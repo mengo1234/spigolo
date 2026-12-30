@@ -8,12 +8,13 @@ import { scolpisci, corpiInCostume, ricuci } from './corpo-nudo.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { DRAPPO } from './drappo.js'
 import { DIRNDL } from './dirndl.js'
+import { DIRNDL_SVELTO, zoneSvelte } from './svelto-zone.js'
 import { CAPPUCCIO } from './cappuccio-stoffa.js'
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
 import { conSole } from './luce-pelle.js'
 import * as THREE from 'three'
-import { pressioneLana } from './filamenti.js'
+import { nelColletto, pressioneLana, SOTTO_CASCO } from './filamenti.js'
 import { sulCorpo, chiomaPiena, orecchieSotto, rialzo } from './figure-forme.js'
 import { BATTITO, SGUARDO, CORNEA } from './sguardo-gente.js'
 import { MIMICA } from './muscoli-viso.js'
@@ -123,7 +124,7 @@ const NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strat
 const CUCITI = new Set(GRUPPI) // le rifiniture di pista: solo da vicino, e se il loro file manca se ne fa a meno
 function prendi1(c, l) { if (CUCITI.has(c.n)) return !l && VICINI[c.n] || NIENTE; if (l > 1 && BARBE.includes(c.n)) return NIENTE;
   if (c.n === 'cappuccio') { const g = NUOVI.cappuccio[l]; return c.disegno === DISEGNO.trapunta ? g.trapunta : g }
-  if (c.su && !l && RICUCITI[c.n + c.su]) return RICUCITI[c.n + c.su]; if (SCARPE.includes(c.n)) return scarpe(c.n, l); if (c.prima) { if (l > 1 && c.n === 'ricci') { if (c.lana && c.lana !== 'fascia') return NIENTE; const z = D.pezzi.ricci, [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } } return taglioDonnaSubito(c.n, l, c.testa, c.seme) } if (TAGLI[c.n]) return taglio(c.n, l, c.testa, c.seme); if (NUOVI[c.n]?.[l]) return NUOVI[c.n][l]; if (!l && VICINI[c.n]) return VICINI[c.n]; const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato } }
+  if (c.su && !l && RICUCITI[c.n + c.su]) return RICUCITI[c.n + c.su]; if (SCARPE.includes(c.n)) return scarpe(c.n, l); if (c.prima) { if (l > 1 && c.n === 'ricci') { if (c.lana && c.lana !== 'fascia') return NIENTE; const z = D.pezzi.ricci, [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato, disegno: DISEGNO.capelli } } return taglioDonnaSubito(c.n, l, c.testa, c.seme, c.prima > 1) } if (TAGLI[c.n]) return taglio(c.n, l, c.testa, c.seme); if (NUOVI[c.n]?.[l]) return NUOVI[c.n][l]; if (!l && VICINI[c.n]) return VICINI[c.n]; const z = D.pezzi[c.n], [v0, n, i0, m] = z.liv[l]; return { i16: B.i16, i8: B.i8, u8: B.u8, i: B.i, v0, n, i0, m, strato: z.strato } }
 /** Le ossa in ordine: prima i padri. */
 export const ORDINE = []
 const FRONTE_LIBERA = ['corti', 'scalato', 'mosso', 'spettinato', 'ricci', 'riga', 'ciuffo']
@@ -216,7 +217,7 @@ export function cuci(persone, livello) { const g = cuciPiano(persone, livello); 
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   const JS = SPALLE.map((n) => INDICE[n])
-  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
+  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme, c.prima > 1) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); const entra = sua && (sua.donna > .5 || sua.vecchio) && !sua.bambino && !capi.some((c) => c.n === 'busto'); for (const c of capi) {
@@ -244,7 +245,7 @@ export function* cuciPiano(persone, livello) {
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
         if (gonfi && c.lana !== 'fascia' && a < 1.12 && t < 1 && p[1] > 1.655 && p[1] < 1.745) { p[0] *= .68; p[2] = .012 + z * .68 } // la frangia corta resta sotto il cappello: se no ne spuntavano pezzetti sulla fronte
-        else if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } }
+        else if (t) { const y = p[1] - 1.702, r = Math.hypot(p[0] / .073, z / .092, y > 0 ? y / .1 : 0); if (r > 1) { const k = 1 + (1 / r - 1) * t; p[0] *= k; p[2] = .012 + z * k; if (y > 0) p[1] = 1.702 + y * k } } if (c.lana === 'casco' && SOTTO_CASCO.includes(c.n)) nelColletto(p) }
       const latoCalzone = p[0], quotaCalzone = p[1], zManica = p[2]
       const visoVicino = livello < 2 && forma?.tratti && !forma.tratti.comePrima && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
       if (visoVicino) rigira(p, nor, q * 4, forma)
@@ -308,7 +309,7 @@ export async function pila(file, lato, srgb, vuoto) {
   await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
   t.needsUpdate = true; return t
 }
-export const trame = { value: null }, comune = { rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: null }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
+export const trame = { value: null }, comune = { uSpinta: { value: new THREE.Vector2(0, 0) }, /* solo nell'ombra: testa cucita e ciocche si allontanano dal sole di tanti metri */ rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: null }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
 /** Il tempo e il vento (m/s, nel mondo) che muovono capelli e pelo: una volta per quadro. */
 export function aria(t, x, y, z) { comune.ora.value = t; if (x !== undefined) comune.vento.value.set(x, y, z) }
 let scritteP = null, trameP = null, chiave = ''
@@ -411,7 +412,7 @@ vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga
 ${FIBRA}
 ${SGUARDO}
 ${PELLE_NUDA}
-${DIRNDL}
+${DIRNDL}${DIRNDL_SVELTO}
 ${CAPPUCCIO}
 vec3 gFilo; float gDir = 0., gLuce, gAlfa = 1.;
 ${PELLE_VISO}
@@ -635,7 +636,7 @@ const RIPIEGO = COLORE.slice(0, COLORE.indexOf('  if (strato == 13) {')) + /* gl
     if (tipo == 2 || tipo == 3) col = mix(col, t1, .35); else if (strato < 6 && strato != 2 && tipo != 4 && tipo != 5 && tipo != 13 && tipo != 14) { col = mix(col, t1, m.x); if (strato != 5) col = mix(col, tinta(2.).rgb, m.y); }
     if (strato < 2 && vChi.x == 15. && (tipo == 0 || tipo == 15)) giaccaSvelta(col, t0.rgb, t1, tinta(3.).rgb, mo, m.y);
     if (strato == 3 && vChi.x == 25. && (tipo == 0 || tipo == 4 || tipo == 19)) { vec4 tg = grezza(29.); int ca = tipo == 0 ? int(tg.w * 255. + .5) - 1 : -1; float bo; if (ca < 7) col = taglioCalzone(col, lin(tg), ca, .001, bo); }
-    if (tipo != 5) col *= .94; if (vChi.x > 14.5 && vChi.x < 29.5 && tipo != 5) col = telaVera(col);
+` + zoneSvelte(COLORE) + /* glsl */`    if (tipo != 5) col *= .94; if (vChi.x > 14.5 && vChi.x < 29.5 && tipo != 5) col = telaVera(col);
     if (vCav > 1.05) col *= .5; }
   if (tipo >= 7 && tipo <= 9) col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16);
 ` + COLORE.slice(COLORE.lastIndexOf(BIANCO))
@@ -705,6 +706,6 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
     s.fragmentShader = conSole(s.fragmentShader)
     for (const f of GANCI) f(s)
   }
-  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } cadeChioma(transformed, nR); transformed += soffia() - nR * .012; vCioc = vec3(uvp.x * 32., 0., 0.); if (abs(mod(chi.w + .1, 32.) - 20.1) < .5 && position.z > .055 && position.y > 1.5 && texelFetch(tinteT, ivec2(58, int(chi.y + .5)), 0).y > .42) vCioc.y = 1.;').replace('void main() {', 'varying vec3 vCioc;\nvoid main() {'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vCioc;\nvoid main() {\n  if (vCioc.y > .5 && mod(floor(vCioc.x), 3.) > .5) discard; // le ciocche sulla fronte dei bambini: ne fa ombra una su tre, se no sul viso restano strisce nere'); for (const f of GANCI) f.ombra?.(s) }
+  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } cadeChioma(transformed, nR); transformed += soffia() - nR * .012; vCioc = vec3(uvp.x * 32., 0., 0.); if (abs(mod(chi.w + .1, 32.) - 20.1) < .5 && position.z > .055 && position.y > 1.5 && texelFetch(tinteT, ivec2(58, int(chi.y + .5)), 0).y > .42) vCioc.y = 1.;').replace('#include <project_vertex>', '#include <project_vertex>\n{ float tp = mod(chi.w + .1, 32.); if (position.y > 1.5) gl_Position.z -= projectionMatrix[2][2] * (abs(tp - 8.1) < .5 ? uSpinta.x : abs(tp - 20.1) < .5 ? uSpinta.y : 0.); }').replace('void main() {', 'uniform vec2 uSpinta; varying vec3 vCioc;\nvoid main() {'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vCioc;\nvoid main() {\n  if (vCioc.y > .5 && mod(floor(vCioc.x), 3.) > .5) discard; // le ciocche sulla fronte dei bambini: ne fa ombra una su tre, se no sul viso restano strisce nere'); for (const f of GANCI) f.ombra?.(s) }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }
 }

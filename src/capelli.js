@@ -24,6 +24,7 @@ export function normaleCranio(p, c) { const x = p[0] - CX, y = p[1] - CY, z = p[
 /** L'attaccatura dei capelli: altezza sotto cui, a quell'angolo (gradi dal naso), la pelle è nuda. La rasatura dipinta la legge da qui, punto per punto (persone-corpo.js, quarto numero della normale). */
 export function attaccatura(an, stempio = 0) {
   // più bassa di prima e mai diritta: rientra e sporge di uno o due millimetri
+  if (stempio < 0 && an < 83) { const y = 1.7340 + .0028 * Math.cos(an * .1) + .0016 * Math.sin(an * .37 + 1) + .0010 * Math.sin(an * .93) - .0195 * S(20, 58, an); return an < 58 ? y : mis(mis(y, 1.6830, S(56, 73, an)), 1.7005, S(74, 83, an)) } // BASSA: chi li ha tirati su ha la fronte un dito più bassa, le tempie tonde e una basetta corta
   if (an < 50) return 1.7462 + .003 * Math.cos(an * .1) + .0013 * Math.sin(an * .37 + 1) + .0008 * Math.sin(an * .93) + stempio * .030 * S(10, 34, an) - .024 * S(32, 50, an) * (1 - stempio * .5)
   if (an < 65) return mis(1.7245 + stempio * .042, 1.664, S(50, 65, an)); if (an < 98) return mis(1.664, 1.7005, S(73, 83, an))
   return mis(1.7005, 1.588, S(96, 122, an))
@@ -342,6 +343,8 @@ export { BARBE }
 export const LUNGHI = ['lunghi', 'lisci', 'frangia', 'boccoli'], GRANDI = ['ricci', ...LUNGHI, 'coda', 'codabassa', 'raccolti', 'trecce', 'treccia', 'caschetto', 'mediolungo'], CHIOME = [...GRANDI, ...Object.keys(CORTI), 'corona']
 /** Quanto sono salite le tempie, da 0 a 1: la stessa misura per le ciocche e per la tinta sotto. */
 const STEMPIO = { corona: .4, stempiati: .5, ciuffo: .15, corti: .12, cortiCoperti: .12 }
+/** La linea dei capelli legati di donne e bambine, da dare al posto della stempiatura. */
+export const BASSA = -.5, lineaDi = (n) => ['coda', 'codabassa', 'raccolti', 'treccia', 'trecce'].includes(n) ? BASSA : stempioDi(n)
 export function stempioDi(n) { return STEMPIO[n] ?? .1 }
 /** I tagli che non passano da chiome.js: qui i fili in meno si tolgono uno sì e uno no. */
 const RADI = ['ricci', 'coda', 'codabassa', 'raccolti', 'trecce', 'treccia', 'corona', 'basette']
