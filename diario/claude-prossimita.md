@@ -212,3 +212,10 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **PC, 30/12 (Ultra, misura sporca: processore al 100%)**: persone 12,7 ms con le reazioni e 13,1 senza, nella stessa partita; con 6 persone entro 5 m 15,2. Valori assoluti da non usare. Caricamento: mondo 86 s, gente del paese 35 s.
 - I tre «salti» da 13 a 19 m di quella partita erano un errore della prova: ripartiva da posizioni vecchie dopo i ms. Corretta.
 - `filo` costa 0,009 ms a quadro con 64 persone. `prossimita-folla` rossa su Linux: macchina lenta il doppio, rossa anche su main.
+
+## Consegna e berretti sospesi, 30/12
+- Consegna su 9fd5c85d4: ramo `claude/spigolo-prossimita` (lo stesso codice di gioco di `claude/spigolo-sci-in-spalla` 8256adbe7), 38 persone sole in Ultra. I 45 restano da rimettere quando la partita regge.
+- **Visti in partita sul Mac**: busto girato, sci dritti. Zero salti nel giro 52762769721: gli spostamenti di scatto erano solo di chi è in autobus. **Spalla che cede: non ancora vista**, chi gioca la copriva; camera spostata.
+- Visti nello stesso giro quattro berretti sospesi senza la persona (base 947898f41). Correzione sul ramo `claude/spigolo-berretti-sospesi`, provata solo in Node.
+- `giro-mac.sh`: con lo stesso «prima» il giro non partiva, in silenzio. Corretto.
+- Restano: persone basse mentre camminano scendendo da un gradino (3 in quel giro), cambi di forma a 7-8 m, appoggiarsi, cerchi di 3-4, mani con telefono, borse, cane e passeggino, sera.
