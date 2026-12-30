@@ -1,6 +1,6 @@
 # Tute, attrezzi, divise e vestiti (ramo `claude/spigolo-tute-attrezzi`)
 
-**PRONTO PER MAIN, undicesimo ingresso: `abe906e9`** (sostituisce `6a6120a4`; dentro c'è già main fino a `6aed4667`) (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
+**PRONTO PER MAIN, dodicesimo ingresso: `2cad456a`** (sostituisce tutti quelli prima: su main non è ancora arrivato niente dal settimo in poi; è già unito a main di adesso, senza conflitti) (il commit dopo cambia solo questo diario). Sedere degli sciatori e delle sciatrici in una forma sola, e uomini e donne adulti in costume. Contiene tutti gli ingressi di prima.
 - `PROVA=1 su-main` verde: costruzione, gambe-pista, strati-gambe, tagli-vestiti, gamba-viva, rifiniture-pista, giacche-pista, orlo-atleta, figure-giunture, colletto-camicia, tessili, protetti-urti. A parte: bastoni-corpo (13 264 pose) e bastoni-corpo-tu (960), zero contatti.
 - **Sedere** (`src/accosciato.js`, `src/calzoni-pista.js`): piegati, la tela scavalca la valle che la maglia ha a riposo fra le due metà; via l'ombra dipinta nel solco; la luce non prende più al contrario qualche triangolo (`DRITTA`).
 - **Costume** (`src/corpo-nudo.js`, `src/pelle-nuda.js`, foglio `tute-costume.jpg`): ginocchia con rotula, fossette, incavo dietro e attacco del polpaccio; piegate non fanno più la palla (la sporgenza della stoffa valeva anche per la pelle). Fianchi e cosce della donna senza scalini, spalle dell'uomo meno gonfie. Proporzioni naturali, solo adulti.
@@ -17,6 +17,7 @@
 - **Capelli zuppi** (`cranio()` e `bagnati` in `src/persone-corpo.js`): si abbassano sulla cute vera di ogni testa senza entrarci, più scuri e lucidi, a ciocche, quasi fermi al vento. Anche la barba si scurisce.
 - `tinteggia` azzera le caselle 53 e 54, perché una riga può venire da chi era in costume.
 - **Per chi unisce le chat dei visi** (dodici-meglio, visi-donne, gente-nuova, chiome-folte): conflitto in `src/persone-corpo.js`. Nel ramo `tipo == 7 || tipo == 9` tenere il loro `PELLE_K` e anche `bagnata(...)` in fondo a `tipo == 9`; nella riga del vertice tenere `vAlt = transformed.y;` dopo `transformed = vivo + soffia()`: se si perde, le gocce e il filo d'acqua finiscono alla quota sbagliata.
+- **Unione con main**: conflitti risolti in `accosciato.js`, `pelle-nuda.js`, `persone-corpo.js`, `persone-guardaroba.js`. `specchio-vasca.js` usa `interi()`, perché `chi` e `ossa4` ora sono normalizzati. `gamba-viva` e `colletto-camicia` fallivano già su main: cercavano righe che il programma più corto ha riscritto; ora controllano le righe nuove. Rifatti i bastoncini: 13 264 e 960 pose, zero contatti.
 - **Restano**: tempo della scheda e PC di Fabio non misurati.
 
 Sesto ingresso: `38fe0600` (sostituisce `be7f0bef`) (il commit dopo cambia solo questo diario). Sedere rifatto da capo, caduta con la gamba al petto, orlo della giacca; ora anche senza la puntina dell'orlo sui fianchi; contiene anche gli ingressi di prima. La spinta su main la fa la regia.
