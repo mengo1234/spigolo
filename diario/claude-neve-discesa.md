@@ -118,3 +118,18 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - Errore mio corretto in `src/vista-dentro.js` (non è su main): `vicino` era sia il mezzo a cui ci si avvicina sia il piano vicino della camera, e guidando si azzerava. Il mezzo ora si chiama `accosto`.
 - Prova delle foto finali (52712736284): a piedi non si è saliti sul gatto, niente foto dello specchio. Ora riprova a salire e scrive perché; rilanciata col giro 52718859319.
 - Da fare: foto dello specchio uguale, poi su main i campioni uguali da soli; turno PC unico con e senza rimedio; edifici magri da votare.
+
+## Foto finali: prova pronta, turno PC in fila (30 dicembre, 11:20)
+
+- Regia: fette e campioni uguali vanno su main insieme se sul PC il quadro più lungo sta sotto 0,5 s e la foto dello specchio è uguale. Per la cabina prima si ripete la prova di guida.
+- Giro 52726503683: lo specchio nella foto si vede (acceso contro spento 58.069 punti diversi). Senza le cose sotto 0,7 punti: 1.820 punti diversi, massimo 19 su 255, come rifacendo la stessa foto. È il confronto coi campioni uguali: quello con «prima» si fa solo sul PC, perché sui Mac la scheda cadeva in quel passaggio (52719365055, 52723483236).
+- Edifici magri da Rinner: 151-176 punti diversi con gli elenchi corti in uso (rumore 8-12), zero coi mirini. Terrazza non fatta: con ogni probabilità il limite di otto minuti della prova (ora undici).
+- Trovato: `vicino` era due cose in `src/vista-dentro.js`, corretto. Se i campioni cambiano, lo specchio si riprepara a fette.
+- In fila sul PC `43884.json` (`cabina-finale`, 12 minuti): main c52b6727 e poi il mio ramo, a 1920x1080, con specchio fermo e guidando, Rinner e terrazza.
+
+## Consegna del 30 dicembre: specchi a fette ed edifici magri (12:10)
+
+- Ramo `claude/spigolo-specchi-magri` 435c2dd8, unito a main f598cdbd: lo unisce la regia. Dentro: specchietti a fette coi campioni della scena, elenchi corti di edifici e stazioni. Fuori: la cabina preparata in anticipo (vista-dentro, vetro-vivo), manca la prova di guida.
+- Turno PC finale, misura sporca (memoria fino a 0,2 GB liberi): dopo essersi seduti quadro più lungo 0,31 s, main 0,34. Tempo finito prima delle foto.
+- Non ancora visti: specchio guidando, foto coi campioni di prima, edifici da Rinner e terrazza sul PC. Chiesto un turno di 10 minuti.
+- Non provata in partita la combinazione consegnata: specchi a fette senza cabina preparata.
