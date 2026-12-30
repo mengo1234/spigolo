@@ -86,7 +86,7 @@ export class Oste {
   cambia(persone, n, terra) {
     if (!persone || (this.persone === persone && this.n === n)) return; this.via(); this.persone = persone; this.n = n
     const mio = () => this.persone === persone && this.n === n && !this.gruppo, abi = ABITI[n % ABITI.length], chi = { ...CHI[n % CHI.length], camicia: abi.camicia } /* i polsini degli uomini sono della loro camicia */, cuci = async () => {
-      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const _ of a.cuce()) { await calma(); if (!mio()) { a.via(); return null } }
+      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const attesa of a.cuce()) { await attesa; await calma(); if (!mio()) { a.via(); return null } }
       for (const da = performance.now(); !disegnabile(a.mesh) && performance.now() - da < 9000;) { await new Promise((r) => setTimeout(r, 40)); if (!mio()) { a.via(); return null } } // se no al primo arrivo si vede il corpo senza abiti
       return a }
     Promise.all([carica(), cuci()]).then(([, abito]) => {
@@ -98,10 +98,12 @@ export class Oste {
     }).catch((e) => console.warn('[oste]', e))
   }
   /** Appena nasce: le mani vere addosso, e dopo ogni posa del corpo le cose tornano in mano. */
-  nasce(g) { const p = g.gente[0], c = p.corpo, quadro = c.quadro; this.K.nasce(p); this.abito.indossa(p); this.verso = 0; this.passoZ = QUI.z; c.quadro = (dt, riga) => { quadro.call(c, dt, riga); this.abito?.passo(); this.K.dopo(c); for (const l of [0, 1]) this.presa[l].copy(this.K.pezzi[l].mano.position) } }
+  nasce(g) { const p = g.gente[0], c = p.corpo, quadro = c.quadro; this.K.nasce(p); this.abito.indossa(p); this.abito.mesh.userData.mani = () => (this.K.chi === p ? this.K.tutte : null); this.verso = 0; this.passoZ = QUI.z; c.quadro = (dt, riga) => { quadro.call(c, dt, riga); this.abito?.passo(); this.K.dopo(c); for (const l of [0, 1]) this.presa[l].copy(this.K.pezzi[l].mano.position) } }
   via() { const P = this.persone; if (this.gruppo && P) { const i = P.gruppi.indexOf(this.gruppo); if (i >= 0) P.gruppi.splice(i, 1); this.gruppo.via = true; if (this.gruppo.pronto) this.gruppo.spegni() } this.gruppo = null; this.abito?.via(); this.abito = null; this.K.via(); this.lascia(); this.ripone() }
   /** La persona c'è e sta al suo posto? Se scappa o non è ancora scesa dalla rete, le cose si muovono lo stesso. */
   get pronto() { const p = this.gruppo?.pronto && this.gruppo.gente[0]; return p && p.rif.stato === 'festa' && this.K.chi === p ? p : null }
+  /** … e la scheda grafica ha finito di prepararlo: se si alza il nero adesso si vede subito, intero. */
+  get visibile() { return this.vicino && !!this.abito?.mesh && [this.abito.mesh, this.pronto.maglie[0]].map((m) => disegnabile(m)).every(Boolean) }
   /** C'è, ed è già vestita da vicino. */
   get vicino() { const p = this.pronto; return !!p && !!p.maglie[0] && p.liv === 0 }
   fai(fase) { if (fase === this.fase && fase !== 'saluta') return; if (fase === 'saluta') { this.spillata = false; if (this.boccale) this.boccale.visible = false } if (fase !== 'calmo') this.passoX = QUI.x; this.fase = fase; this.da = this.t; if (fase !== 'calmo' || this.gesto === 'scaffale') this.cambiaGesto(fase === 'aspetta' ? 'appoggio' : null) }
@@ -229,7 +231,7 @@ export class Oste {
         const { k: lama } = this.speck, k = this.colpo ?? 0, su = k > 0 && k < 7 ? Math.abs(Math.cos(PI * k)) : 1, z = -0.05 + 0.0152 * Math.min(6, k) + 0.012; if (K.mani[1].cosa === null || K.mani[1].cosa === o) K.lascia(1); C.set(-0.15 + 0.03 * Math.sin(PI * k * 2), 0.03 + 0.034 * su, z).applyQuaternion(o.quaternion).add(o.position); M.compose(C, Q.setFromAxisAngle(ASSE_Y, -PI / 2 + 0.08).premultiply(o.quaternion), UNO); K.per(1, 'coltello', M, OUT); K.va(1, OUT, 20); K.stringe(1, lama, 'coltello'); c.gomito(1, -1, -0.5, -0.3)
         C.copy(this.speck.s.position); this.mette(0, C.x + 0.055, C.y + 0.05, C.z + 0.005, verso([-0.78, -0.55, 0.28], [-0.2, 0.3, 1]), 'brinda', 14); T[B.tx] += 6; c.guarda(o.position.x - 0.06, PIANO, o.position.z, 0.95)
       } else {
-        if (K.mani[1].cosa === this.speck?.k) K.lascia(1); const larga = this.id === 'tagliere' ? 0.122 : this.id === 'canederli' ? 0.088 : 0.108, via = liscio(H.la, H.la + 0.2, u)
+        if (K.mani[1].cosa === this.speck?.k) K.lascia(1); const larga = this.id === 'tagliere' ? 0.122 : this.id === 'canederli' || this.id === 'selvaggina' ? 0.088 : 0.108, via = liscio(H.la, H.la + 0.2, u)
         for (const l of [0, 1]) { if (!l && !tocca) { this.ritira(H); continue } const s = l ? -1 : 1; if (l && u > H.la + 0.25) { this.appoggia(1, -0.24); continue } C.set(this.Mc.p.x + s * (larga + 0.012 + 0.05 * via), this.Mc.p.y + 0.016, this.Mc.p.z - 0.03 - 0.1 * via); this.mette(l, C.x, C.y, C.z, verso([-s * 0.38, -0.02, 0.92], [s * 0.72, 0.68, 0.15]), 'piatto', 14) }
         // il piatto sta fra le due mani
         if (tocca && u > 0.25 && !this.affetta) { const a = K.pezzi[0].mano.position, b = K.pezzi[1].mano.position; C.addVectors(a, b).multiplyScalar(0.5).setY((a.y + b.y) / 2 - 0.016); C.z += 0.03; if (C.y < PIANO && u > H.su) C.y = PIANO; const d = Math.min(1, C.distanceTo(this.Mc.p) / 0.12); o.position.lerp(C, 1 - d) }

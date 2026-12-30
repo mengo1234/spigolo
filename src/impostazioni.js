@@ -5,6 +5,7 @@ import { provaScheda, scritto, BUDGET } from './prova-scheda.js'
 import './impostazioni.css'
 import { FATTORI } from './risoluzione.js'
 import { GRUPPI, LIVELLI, personali } from './qualita.js'
+import { SOTTOTITOLI } from './fumetto.js'
 import { SENSIBILITA } from './comandi.js'
 import { FORZE } from './tremito.js'
 import { TEMPO } from './aspetto.js'
@@ -16,8 +17,8 @@ const SCALE = [0, 0.5, 0.67, 0.75, 0.85, 1, 1.25, 1.5, 2], DECIMI = [0, 0.1, 0.2
 const per = (T) => Object.entries(T).map(([v, n]) => [v, Array.isArray(n) ? n[0] : n]), cento = (v) => `${Math.round(v * 100)}%`
 
 /** Com'è appena installato: la grafica la decide il livello, l'upscaling è spento (si calcolano tutti i punti, lo accende solo chi gioca), i volumi sono pieni. */
-export const DI_FABBRICA = { risoluzione: 0, upscaling: 'spento', filo: 1, fps: 'auto', ombre: 'auto', luci: 'auto', bosco: 'auto', lontano: 'auto', neve: 'auto', trame: 'auto', chiaro: 1, campo: 0, intero: true, contatore: null, tutto: 1, voci: 1, effetti: 1, musica: 1, fischio: 1, inverti: false }
-const AMMESSI = { risoluzione: SCALE, upscaling: Object.keys(FATTORI), filo: [0.4, 1, 1.4], chiaro: [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3], campo: [-8, 0, 8, 16], contatore: [null, 'spento', 'numero', 'completo'], tutto: DECIMI, voci: DECIMI, effetti: DECIMI, musica: DECIMI, fischio: DECIMI, intero: [true, false], inverti: [true, false], ...Object.fromEntries(Object.keys(GRUPPI).map((g) => [g, Object.keys(COME)])) }
+export const DI_FABBRICA = { risoluzione: 0, upscaling: 'spento', filo: 1, fps: 'auto', ombre: 'auto', luci: 'auto', bosco: 'auto', lontano: 'auto', neve: 'auto', trame: 'auto', chiaro: 1, campo: 0, intero: true, contatore: null, tutto: 1, voci: 1, effetti: 1, musica: 1, fischio: 1, sottotitoli: true, inverti: false }
+const AMMESSI = { risoluzione: SCALE, upscaling: Object.keys(FATTORI), filo: [0.4, 1, 1.4], chiaro: [0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3], campo: [-8, 0, 8, 16], contatore: [null, 'spento', 'numero', 'completo'], tutto: DECIMI, voci: DECIMI, effetti: DECIMI, musica: DECIMI, fischio: DECIMI, intero: [true, false], sottotitoli: [true, false], inverti: [true, false], ...Object.fromEntries(Object.keys(GRUPPI).map((g) => [g, Object.keys(COME)])) }
 /** Un salvataggio vecchio, rovinato o di un altro dispositivo: vale quello che si capisce, il resto torna di fabbrica. */
 export function sane(o) {
   const v = { ...DI_FABBRICA }; if (!o || typeof o !== 'object') return v
@@ -48,7 +49,7 @@ export class Impostazioni {
     const { o, io, comandi } = this; personali(o)
     this.ritmo.limite = o.fps === 'auto' ? 0 : o.fps === 'tutti' ? Infinity : o.fps
     this.suono.alza({ tutto: o.tutto, voci: o.voci, effetti: o.effetti, musica: o.musica, fischio: o.fischio })
-    comandi.sensi = (SENSIBILITA[io.sensi] ?? SENSIBILITA.media)[1]; comandi.tremito.forza = (FORZE[io.trema] ?? FORZE.forte)[1]; comandi.inverti = o.inverti
+    comandi.sensi = (SENSIBILITA[io.sensi] ?? SENSIBILITA.media)[1]; comandi.tremito.forza = (FORZE[io.trema] ?? FORZE.forte)[1]; comandi.inverti = o.inverti; SOTTOTITOLI.accesi = o.sottotitoli; SOTTOTITOLI.muto = !(o.tutto && o.voci)
     TEMPO.scelto = io.tempo in TEMPI && io.tempo !== 'auto' ? io.tempo : null; if (o.contatore) this.fps.come = o.contatore; this.prova.metti(!!io.ritardo)
     this.grafica()
   }
@@ -83,6 +84,7 @@ export class Impostazioni {
       ],
       suono: [
         ['Volume', forte('tutto')], ['Voci', forte('voci')], ['Effetti', forte('effetti')], ['Musica', forte('musica')], ['Fischio alle orecchie', { ...forte('fischio'), nota: () => 'Dopo un botto vicino' }],
+        ['Sottotitoli della gente', mio('sottotitoli', () => [[false, 'No'], [true, 'Sì']], () => this.applica(), () => (o.sottotitoli ? '' : 'Si scrive solo chi non ha la voce'))],
         ['Maestro', { k: 'voce', valori: () => [[false, 'Muto'], [true, 'Parla']], ora: () => io.voce !== false, metti: (v) => { io.voce = this.voce.accesa = v; if (v) { this.voce.prepara(); this.voce.di('Ti seguo io') } } }],
         ['Timbro', { k: 'timbro', prova: 'Cambia', valori: () => [], ora: () => null, metti: () => { this.voce.sblocca(); const n = this.voce.prossima(); if (n) io.timbro = n; this.voce.di('Ciao! Sono il tuo maestro. Andiamo a sciare?', { prova: true }) } }],
       ],
@@ -97,8 +99,16 @@ export class Impostazioni {
         ['Tempo', suo('tempo', TEMPI, 'auto', () => this.applica())],
         ['Sangue', { k: 'sangue', valori: () => [[false, 'No'], [true, 'Sì']], ora: () => io.sangue !== false, metti: (v) => { io.sangue = v; this.sangue(v) } }],
         ['Effetti visivi', { k: 'visivi', valori: () => [[false, 'Pieni'], [true, 'Leggeri']], ora: () => !!io.sballo?.leggero, metti: (v) => { (io.sballo ??= {}).leggero = v }, nota: () => 'Leggeri: niente onde né dondolii' }], // UNITO: sballo
+        ...(tel && navigator.serviceWorker?.controller ? [['Senza rete', { k: 'senzaRete', prova: 'Scarica', valori: () => [], ora: () => null, ferma: () => this.quanto === 1 || this.scarica, metti: () => this.tuttoQui(), nota: () => (this.quanto === 1 ? 'Tutto il gioco è sul telefono' : this.scarica ? `Scarico: ${Math.floor((this.quanto ?? 0) * 100)}%` : this.quanto === -1 ? 'Interrotto: tocca per riprendere' : 'Circa 150 MB, meglio col Wi-Fi') }]] : []),
       ],
     }
+  }
+
+  /** Il gioco intero sul telefono, per giocare senza rete: lo prende chi risponde da vite.config.js (sw.js). */
+  tuttoQui(chiede = 'tutto') {
+    const c = new MessageChannel(); if (chiede === 'tutto') this.scarica = true
+    c.port1.onmessage = ({ data }) => { if (this.quanto !== -1 || data === 1) this.quanto = data; if (data === 1 || data === -1) this.scarica = false; if (data === 1 && chiede === 'tutto') { this.io.senzaRete = true; this.salva() } }
+    if (chiede === 'tutto') this.quanto = undefined; navigator.serviceWorker.controller?.postMessage(chiede, [c.port2])
   }
 
   // ───────── La schermata
@@ -109,7 +119,7 @@ export class Impostazioni {
     for (const b of E.querySelectorAll('[data-pagina]')) b.onclick = () => { this.pagina = b.dataset.pagina; this.disegna() }
   }
   apri(torna) {
-    this.costruisci(); this.torna = torna; this.prima = document.body.dataset.schermo; document.body.dataset.schermo = 'impostazioni'; this.disegna()
+    this.costruisci(); if (!this.scarica && navigator.serviceWorker?.controller) this.tuttoQui('quanto'); this.torna = torna; this.prima = document.body.dataset.schermo; document.body.dataset.schermo = 'impostazioni'; this.disegna()
     clearInterval(this.battito); this.battito = setInterval(() => (document.body.dataset.schermo === 'impostazioni' ? this.scrivi() : clearInterval(this.battito)), 500) // i punti e il livello di adesso cambiano da soli
   }
   chiudi() { clearInterval(this.battito); document.body.dataset.schermo = this.prima; this.torna?.() }

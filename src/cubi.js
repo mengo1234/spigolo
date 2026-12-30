@@ -7,10 +7,11 @@ import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './p
 import { sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
 import { modello as modelloCibo, riempi } from './cibi.js'
-import { fumetto } from './gente-pista.js'
+import { dice } from './gente-pista.js'
 import { parlata } from './parlata.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
+import { comeNellaFoto, davanti } from './fumo-sopra.js'
 import { PalleCorpo } from './palle-corpo.js'
 import { protetto } from './armi.js'
 import { TIRO, lanciaInPista, tempi } from './lancio-pista.js'
@@ -81,7 +82,7 @@ export class Cubi {
     this.tiri = new THREE.InstancedMesh(pallaPigiata(0.8), materiaNeve(), 8); this.tiri.castShadow = true; this.tiri.userData.senzaPiede = true
     this.fronte = new Fronte(this.scena, this.altezza)
     { const t = document.createElement('canvas'); t.width = t.height = 128; const x = t.getContext('2d'); x.lineCap = 'round'; for (const [col, w] of [['rgba(22, 32, 48,.85)', 17], ['#ffb52e', 9]]) { x.strokeStyle = col; x.lineWidth = w; for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(64, 64, 46, k * Math.PI / 2 + 0.35, k * Math.PI / 2 + 1.22); x.stroke() } }
-      const T = new THREE.CanvasTexture(t); T.colorSpace = THREE.SRGBColorSpace; this.mirino = new THREE.Sprite(new THREE.SpriteMaterial({ map: T, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false })); this.mirino.renderOrder = 8; this.mirino.visible = false }
+      const T = new THREE.CanvasTexture(t); T.colorSpace = THREE.SRGBColorSpace; this.mirino = new THREE.Sprite(comeNellaFoto(new THREE.SpriteMaterial({ map: T, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false, sizeAttenuation: false }))); this.mirino.renderOrder = 8; this.mirino.visible = false; davanti(this.mirino) }
     // quello che tieni in mano
     this.palla = new PallaInMano(); const cioccolata = modelloCibo('cioccolata'), yeti = new THREE.Mesh(cristalli().scale(0.42, 0.42, 0.42), new THREE.MeshStandardMaterial({ color: 0x8a6bff, emissive: 0x4a22e0, emissiveIntensity: 0.5, roughness: 0.12, metalness: 0.1 }))
     this.mani = { palla: this.palla.g, tazza: cioccolata, yeti }; for (const m of Object.values(this.mani)) { m.visible = false; m.castShadow = true }
@@ -158,7 +159,7 @@ export class Cubi {
   /** Quello che dice chi resta in piedi. */
   dico(n, G) {
     const nuove = SPLAT.filter((t) => !parlata.detta(t, true)), testo = nuove[Math.random() * nuove.length | 0]
-    if (testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
+    if (testo && !n.bimbo && dice(n, testo, 3.4, 2.35, 3, 'una palla di neve addosso')) { n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
   }
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */

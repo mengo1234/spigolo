@@ -8,7 +8,7 @@
 /* ───── il telefono in mano ───── */
 body.leva[data-leva=tocco] { --mappa: clamp(78px, 21vmin, 128px) }
 body.leva[data-leva=tocco] #sci .alto { --g: clamp(50px, 13.5vmin, 84px); gap: 0; left: calc(10px + var(--sx)); top: calc(8px + var(--su)) }
-body.leva[data-leva=tocco] .tachimetro { padding-bottom: calc(var(--g) * .2) } body.leva[data-leva=tocco] .tachimetro small { font-size: 11px; padding-bottom: 1px }
+body.leva[data-leva=tocco] .tachimetro { padding-bottom: calc(var(--g) * .2) } body.leva[data-leva=tocco] .tachimetro small { font-size: 14px; padding-bottom: 1px }
 body.leva[data-leva=tocco] .pillole { flex-direction: column; flex-wrap: nowrap; gap: 4px; margin-top: 4px } body.leva[data-leva=tocco] .pillole > span { font-size: clamp(14px, 3.6vmin, 20px); gap: 5px }
 body.leva[data-leva=tocco] .pillole .vita div { width: 46px; height: 4px } body.leva.libero[data-leva=tocco] .pillole :is(.p-tempo, .p-pendio, .sacca.vuota) { display: none } /* in giro il tempo e i gradi non servono a scendere */
 body.leva.libero[data-leva=tocco] #minimappa { width: var(--mappa); right: calc(10px + var(--dx)); border-width: 3px; box-shadow: 0 0 0 1.5px #161e2a, 0 3px 8px rgba(12, 17, 24, .4) }
@@ -37,7 +37,7 @@ body.leva.seggiovia[data-leva=tocco] #salta { font-size: clamp(18px, 5vmin, 26px
 
 /* i fotogrammi: un numerino in basso al centro. Un tocco e torna intero */
 [data-leva=tocco][data-schermo=sci] #fps { top: auto; bottom: calc(4px + var(--giu, 0px)); left: 50%; translate: -50% }
-[data-leva=tocco][data-schermo=sci] #fps.chiuso { padding: 2px 7px 3px; background: rgba(15, 21, 31, .34); opacity: .75 } [data-leva=tocco][data-schermo=sci] #fps.chiuso b { font-size: 13px } [data-leva=tocco][data-schermo=sci] #fps.chiuso i { font-size: 9px; padding: 0 }
+[data-leva=tocco][data-schermo=sci] #fps.chiuso { padding: 2px 7px 3px; background: rgba(15, 21, 31, .34); opacity: .75 } [data-leva=tocco][data-schermo=sci] #fps.chiuso b { font-size: 14px } [data-leva=tocco][data-schermo=sci] #fps.chiuso i { font-size: 12px; padding: 0 }
 
 @media (orientation: landscape) {
   body.leva[data-leva=tocco] .pillole { flex-direction: row; gap: 12px }
@@ -66,3 +66,4 @@ body.leva:not([data-leva=tocco])[data-schermo=sci] #fps { padding: 3px 9px 4px; 
 body.leva:not([data-leva=tocco])[data-schermo=sci] #fps { top: auto; bottom: calc(14px + var(--giu, 0px)); left: calc(16px + var(--sx, 0px)); translate: none } body.leva:not([data-leva=tocco]):has(#attacca:not([hidden]))[data-schermo=sci] #fps { bottom: calc(82px + var(--giu, 0px)) }
 /* il corpo davanti alla fotocamera: la radio in alto, i consigli restano sotto; il contatore sotto la cartina rotonda, non sulla barra del peso */
 .libero[data-leva=tocco][data-schermo=sci]:not(.leva) #fps { bottom: auto; top: calc(clamp(104px, 27vmin, 180px) + 28px + var(--su, 0px)); left: auto; right: calc(40px + var(--dx, 0px)); translate: none }
+@media (orientation: landscape) { body.dialogo[data-leva=tocco] #fps { opacity: 0 !important } } /* di traverso la frase lunga ci finiva addosso */

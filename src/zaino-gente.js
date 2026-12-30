@@ -23,7 +23,7 @@ function* misura(m, G) {
 }
 /** La giacca cucita di una persona: solo la stoffa di sopra, senza il colletto alto e il cappuccio. */
 function stoffa(g) {
-  const A = g.attributes, chi = A.chi, O = A.ossa4, I = K.INDICE, L = []; for (let i = 0; i < chi.count; i++) { const c = chi.getX(i); if (c >= K.POSTO.sopra && c < K.POSTO.sotto && !(O.getY(i) === I.Neck && O.getZ(i) === I.Head)) L.push(i) }
+  const A = g.attributes, chi = A.chi, O = A.ossa4, I = K.INDICE, L = []; for (let i = 0; i < chi.count; i++) { const c = chi.array[i * 4]; if (c >= K.POSTO.sopra && c < K.POSTO.sotto && !(O.array[i * 4 + 1] === I.Neck && O.array[i * 4 + 2] === I.Head)) L.push(i) }
   const p = new Float32Array(L.length * 3), n = new Float32Array(L.length * 3), w = new Float32Array(L.length * 4), j = new Uint8Array(L.length * 4); L.forEach((i, k) => { for (let c = 0; c < 3; c++) { p[k * 3 + c] = A.position.array[i * 3 + c]; n[k * 3 + c] = A.normal.array[i * 4 + c] / 127 } for (let c = 0; c < 4; c++) { w[k * 4 + c] = A.pesi4.array[i * 4 + c] / 255; j[k * 4 + c] = O.array[i * 4 + c] } })
   const s = new THREE.BufferGeometry(); for (const [k, a, q] of [['position', p, 3], ['normal', n, 3], ['skinWeight', w, 4], ['skinIndex', j, 4]]) s.setAttribute(k, new THREE.BufferAttribute(a, q)); return new Giacca(s)
 }
@@ -44,7 +44,7 @@ export function* suMisura(base, tipo, colori, lod, { g, forma, riga, largo = 1, 
     const o = i * 3, x = m.P[o], y = m.P[o + 1], z = m.P[o + 2]; sacco(a, x, y, z); b.fromArray(m.N, o); for (let k = 0; k < 4; k++) { O[i * 4 + k] = A.skinIndex.array[i * 4 + k]; W[i * 4 + k] = Math.round(A.skinWeight.array[i * 4 + k] * 255) }
     if (i >= m.da) {
       if (i % 60 === 0) yield; const j = i - m.da, h = m.alto[j], f = S(.018, .05, h) * S(-.02, -.06, z) // chi va dalla spalla al sacco: metà e metà
-      if (f < 1) { c[0] = m.base[j * 3]; c[1] = m.base[j * 3 + 1]; c[2] = m.base[j * 3 + 2]; K.deforma(c, forma); u.fromArray(c); const s = G.su(u, h + sopra, w); a.lerp(s.p, 1 - f); u.fromArray(m.verso, j * 3); b.applyQuaternion(q.setFromUnitVectors(u.normalize(), s.n)); if (f) for (let k = 0; k < 4; k++) { w[O[i * 4 + k]] = w[O[i * 4 + k]] * (1 - f) + A.skinWeight.array[i * 4 + k] * f } quattro(w, O, W, i) }
+      if (f < 1) { c[0] = m.base[j * 3]; c[1] = m.base[j * 3 + 1]; c[2] = m.base[j * 3 + 2]; K.deforma(c, forma); u.fromArray(c); w.fill(0); const s = G.su(u, h + sopra, w); if (w.some((v) => v > 0)) { a.lerp(s.p, 1 - f); u.fromArray(m.verso, j * 3); b.applyQuaternion(q.setFromUnitVectors(u.normalize(), s.n)); if (f) for (let k = 0; k < 4; k++) { w[O[i * 4 + k]] = w[O[i * 4 + k]] * (1 - f) + A.skinWeight.array[i * 4 + k] * f } quattro(w, O, W, i) } } // l'elastico in fondo al sacco non ha stoffa vicina: resta col sacco (senza un osso finiva fra i piedi, una riga nera dalla schiena a terra)
     }
     a.toArray(P, o); b.normalize().toArray(N, o)
   }

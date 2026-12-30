@@ -11,6 +11,7 @@
 //   node prove/giro-fluido.mjs tabella prima dopo   la tabella per il diario
 //   node prove/giro-fluido.mjs chiudi
 import puppeteer from 'puppeteer-core'
+import { programmiNati } from './programmi-nati.js'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 const E = process.env, [, , che = 'giro', nome = 'prova', terzo] = process.argv, SPIA = E.SPIA ?? 9333, PORTA = E.PORTA ?? 5410, DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
 const [W, H] = (E.MISURA ?? '2560x1440').split('x').map(Number), LIVELLO = E.LIVELLO ?? 'estrema', SU = E.SU ?? 'spento'
@@ -42,6 +43,7 @@ const NELLA_PAGINA = async () => {
     stazione: () => { const i = imp('Saxner'); guarda(i.valle[0], i.valle[1], 19, Math.atan2(i.valle[0] - i.monte[0], -(i.valle[1] - i.monte[1])) + 0.5); S.pilota = fermo; S.giro.riposo = 1e9; return gira(0.08) },
     seggiovia: () => { S.giro.sali(imp('Saxner')); document.body.classList.add('seggiovia') },
     festa: () => { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith('Ratsch')) ?? S.R.extra.festa.posti[0]; guarda(q.x, q.z, 10, 2.4); S.pilota = fermo; return gira(0.08) },
+    rinner: () => { S.giro.vai(268, -1322, Math.atan2(256 - 268, 1346 - 1322)); S.pilota = fermo }, // davanti alla terrazza più piena, dove la scheda è caduta
     lago: () => { const [x, z] = M.paesaggio.centro, q = M.paesaggio.contorno.reduce((a, b) => (Math.hypot(b[0] - 545, b[1] - 540) < Math.hypot(a[0] - 545, a[1] - 540) ? b : a)), d = Math.hypot(x - q[0], z - q[1]); S.giro.vai(q[0] - (x - q[0]) / d * 5, q[1] - (z - q[1]) / d * 5, Math.atan2(x - q[0], -(z - q[1]))); S.pilota = fermo; return gira(0.05) },
     ghiaccio: () => { let v = 0, q = punto.g; if (!q) { const m = {}; for (const P of M.M.piste) for (const [a, b] of P.p) { M.piste.vicina(a, b, m); const g = m.margine > 3 ? ghiaccio(M, a, b, m.margine) : 0; if (g > v) { v = g; q = punto.g = [a - m.tx * 30, b - m.tz * 30, Math.atan2(m.tx, -m.tz)] } } } S.giro.vai(...(q ?? [-420, -330, 0])); S.d.v = 6 },
     nevicata: () => { M.cielo.meteo('nevicata', 0); M.nevicata.imposta({ posata: 0.6, addosso: 0.6, pista: 0.4, fuori: 0.6 }); S.giro.parti(imp('Rinner')); S.d.v = 8 },
@@ -51,10 +53,20 @@ const NELLA_PAGINA = async () => {
     veloce: () => { S.giro.parti(imp('Rinner')); S.d.v = 18; return () => { if (!S.giro.salita && !S.d.caduta) { S.d.v = Math.max(S.d.v, 17); S.d.immune = 1 } } },
     valle: () => { const g = [...M.M.piste].sort((a, b) => b.p.length - a.p.length)[0], a = g.p[2], b = g.p[4]; S.giro.vai(a[0], a[1], Math.atan2(b[0] - a[0], -(b[1] - a[1]))); S.d.v = 9; return () => { if (!S.giro.salita && !S.d.caduta) { S.d.v = Math.max(S.d.v, 9); S.d.immune = 1 } } },
   }
+  // dentro un rifugio, davanti al banco; e davanti a un animale ferito che resta lì
+  let rifugio = null, demo = null
+  const { dentro: vita } = await import(performance.getEntriesByType('resource').map((r) => r.name).filter((q) => q.includes('/src/sopravvivi.js')).pop() ?? '/src/sopravvivi.js') // quello del gioco, col suo indirizzo intero: un altro sarebbe una seconda copia, mai partita
+  posti.rifugio = () => { const V = vita(), q = V.posti.find((o) => !o.rotto && M.altezza(o.x, o.z) > 0); S.giro.vai(q.tu[0], q.tu[1], q.rotta); S.pilota = fermo; rifugio = async () => { // si aspetta davvero di essere al banco, e se non ci si riesce si dice perché
+    const { vivo } = await import(performance.getEntriesByType('resource').map((r) => r.name).filter((q) => q.includes('/src/vivo.js')).pop() ?? '/src/vivo.js'), L = V.locanda; await dormi(2500); let dopo = []
+    for (let k = 0; k < 600 && L.fase !== 'menu'; k++) { if (!L.attiva && dopo.length < 5) { const era = vivo.padrone, r = L.entra({ S, A: V.A, scena: s, io: __s.io, posto: q }); dopo.push(`${k}: ${r} (occupato da ${era}, fase ${S.fase})`); if (!r) { S.R.extra.vivi.H.interrompi?.(); if (vivo.padrone === era) vivo.azzera() } } await dormi(100) }
+    if (L.fase !== 'menu') throw Error('non si arriva al banco: fase ' + L.fase + ', tentativi ' + dopo.join(' · ')) } }
+  posti.ferito = () => { const A = M.animali ?? S.R.extra.animali ?? S.R.extra.vivi?.animali, b = [...(A?.vivi ?? [])].filter((o) => o.vivo && o.nome !== 'cane' && !o.magica).sort((x, y) => y.S.peso - x.S.peso)[0]; if (!b) throw Error('nessun animale'); window.__ferito = b; guarda(b.x, b.z, 4, 0.5); S.pilota = fermo; A.colpito({ rif: b, x: b.x, y: b.y + b.S.raggio, z: b.z, vx: 60, vz: 0, giu: true }) }
   let ogni = null; { const passo = S.giro.passo.bind(S.giro); S.giro.passo = (m, dt) => { const r = passo(m, dt); ogni?.(dt); return r } }
   F.vai = async (n) => {
+    if (vita()?.locanda?.attiva) vita().locanda.sgombra(); if (demo) { [S.demo, S.leva] = demo; demo = null }
     S.R.extra.vivi.H.interrompi?.(); S.giro.salita = null; S.giro.riposo = 2; S.d.caduta = null; S.pilota = pilota; S.durata = 1e9; ogni = null; document.body.classList.remove('seggiovia'); if (M.cielo.nome !== 'sereno') { M.cielo.meteo('sereno', 0); M.nevicata.imposta({ posata: 0, addosso: 0, pista: 0, fuori: 0 }) } M.cielo.auto = false; if (Math.abs(M.cielo.h - 11) > 0.01) M.cielo.ora(11, 0)
-    s.salta = true; ogni = posti[n]() ?? null; s.trAp?.azzera?.(); M.prepara(S.d.x, S.d.z); await M.pronto; s.salta = true; if (S.fase !== 'scia') S.fase = 'scia'
+    if (n === 'rifugio') { if (S.passi) S.passi = null; demo = [S.demo, S.leva]; S.demo = false; S.leva = true /* nella dimostrazione i rifugi sono spenti (sopravvivi.js, accesa): si gioca davvero finché si resta qui */; for (let k = 0; !vita(); k++) { if (k > 100) throw Error('la sopravvivenza non parte: fase ' + S.fase); await dormi(100) } } // la sopravvivenza nasce al primo quadro senza lezione, e senza non si entra
+    s.salta = true; ogni = posti[n]() ?? null; s.trAp?.azzera?.(); M.prepara(S.d.x, S.d.z); await M.pronto; s.salta = true; if (S.fase !== 'scia') S.fase = 'scia'; if (rifugio) { const r = rifugio; rifugio = null; await r() }
   }
   /** Tutto fermo in un posto: chi scia non si muove, la camera nemmeno. */
   F.fermo = async (n) => { await F.vai(n); const g = [S.d.x, S.d.z, S.d.rotta], sale = !!S.giro.salita; ogni = () => { if (!sale) { S.d.x = g[0]; S.d.z = g[1]; S.d.rotta = g[2] } S.d.v = 0 }; if (!sale) S.pilota = fermo; const t0 = performance.now(); while (performance.now() - t0 < 3500 || (!s.guardia.libera && performance.now() - t0 < 12000)) await dormi(100) }
@@ -169,7 +181,8 @@ export async function pronta(p) {
   await p.goto(`http://127.0.0.1:${PORTA}/`, { timeout: 120000 }); await p.waitForFunction('window.__s?.scena?.mondo && document.body.dataset.vivo', { timeout: 240000 })
   if (E.FUSIONE) await p.evaluate(async () => { (await import('/src/fusione.js')).FUSIONE.spenta = false })
   await p.evaluate(() => { __s.scena.r.debug.checkShaderErrors = false }) // come nel gioco pubblicato: in sviluppo three.js si ferma ad aspettare il compilatore a ogni programma nuovo, e gli scatti misurati sarebbero finti
-  await p.evaluate((b) => { __s.scena.bloccaQualita = b; document.getElementById('giretto').click() }, E.APRE !== 'libero'); await p.waitForFunction('__s.S?.fase === "scia" && !document.body.classList.contains("sipario") && __s.S.gente?.pronti', { timeout: 280000 }); await p.evaluate(NELLA_PAGINA)
+  await p.evaluate((b) => { __s.scena.bloccaQualita = b; document.getElementById('giretto').click() }, E.APRE !== 'libero'); const da = Date.now(), dove = () => Promise.race([p.evaluate(() => ({ fase: __s.S?.fase, sipario: document.body.classList.contains('sipario'), gente: !!__s.S?.gente?.pronti, coda: __s.scena.guardia.fila.length, corso: __s.scena.guardia.corso.length, quadri: __s.scena.r.info.render.frame, persa: !!__s.scena.guardia.persa })).then(JSON.stringify, (e) => 'errore ' + e.message), new Promise((f) => setTimeout(f, 15000, 'la pagina non risponde da 15 s'))]), dice = setInterval(async () => console.log('attesa', Math.round((Date.now() - da) / 1000), 's', await dove()), 45000)
+  try { await p.waitForFunction('__s.S?.fase === "scia" && !document.body.classList.contains("sipario") && __s.S.gente?.pronti', { timeout: +(E.APERTURA ?? 280) * 1000 }) } finally { clearInterval(dice) } await p.evaluate(NELLA_PAGINA)
 }
 if (che === 'apri') {
   const b = await puppeteer.launch({ dumpio: !!E.PARLA, executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: false, defaultViewport: null, protocolTimeout: 1200000, ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), args: [`--remote-debugging-port=${SPIA}`, ...(E.PARLA ? ['--enable-logging=stderr'] : []), '--start-fullscreen', '--ignore-gpu-blocklist', '--force_high_performance_gpu', ...(E.ANGOLO ? [`--use-angle=${E.ANGOLO}`] : []), '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] })
@@ -309,5 +322,6 @@ if (che === 'apri') {
   if (che === 'ombre') for (const n of scelti) for (const [c, t, L] of await p.evaluate((q) => __giro.ombre(q), n)) console.log(`■ ${n} : ${c} disegni, ${(t / 1e6).toFixed(2)} M\n` + L.map(([k, [a, b]]) => `■   ${(a / 1e3).toFixed(0).padStart(6)} mila ${String(b).padStart(4)} ch  ${k}`).join('\n'))
   if (che === 'testa') for (const n of scelti) for (const q of await p.evaluate((n) => __giro.testa(n), n)) { if (q.guasto) { for (const l of q.guasto.righe) console.log('■  ', q.gradi, l); for (const k in q.guasto.foto) writeFileSync(`${DOVE}/testa-${n}-${q.gradi}-${k}.jpg`, Buffer.from(q.guasto.foto[k].split(',')[1], 'base64')) } console.log(`■ testa ${n} ${String(q.gradi).padStart(3)}° · stesso modo ${JSON.stringify(q.stesso)} · modi diversi ${JSON.stringify(q.diverso)} · ${q.prima[0]} → ${q.nuovo[0]} ch · ${(q.prima[1] / 1e6).toFixed(2)} → ${(q.nuovo[1] / 1e6).toFixed(2)} M`) }
   if (che === 'pesi') { const T = {}; for (const n of scelti) { await p.evaluate((l) => { window.__soloPesi = l[0]; window.__muro = l[1] }, [E.SOLO?.split(',') ?? null, !!E.MURO]); await p.evaluate((g) => { window.__giri = g }, +E.GIRI || 0); const o = T[n] = await p.evaluate((q) => __giro.pesi(q), n); console.log('uguali?', n, JSON.stringify(await p.evaluate(() => __giro.uguali))); console.log(`\n■ ${n} (${Object.values(o)[0][0].toFixed(1)} ms${await p.evaluate(() => __giro.muto) ? ', cronometro muto: tempi aspettando la scheda' : ''})`); for (const [k, [a, c, cpu, tr, ch, [me, giu, su]]] of Object.entries(o).sort((x, y) => (y[1][0] - y[1][1]) - (x[1][0] - x[1][1]))) console.log(`  ${k.padEnd(24)} scheda ${(a - c).toFixed(1).padStart(6)} ms · processore ${cpu.toFixed(1).padStart(5)} ms · ${(tr / 1e6).toFixed(2)} M · ${ch} ch · a coppie ${me.toFixed(1)} (metà fra ${giu.toFixed(1)} e ${su.toFixed(1)})`) } writeFileSync(`${DOVE}/${nome}-pesi-${W}x${H}.json`, JSON.stringify(T, null, 1)) }
-  b.disconnect(); process.exit(0)
+  const nati = await p.evaluate(programmiNati).catch(() => null); for (const r of nati?.rotti ?? []) console.log('■ NO, programma non nato:', r.chi, r.detto) // numeri presi con qualcosa che non si disegna non valgono
+  b.disconnect(); process.exit(nati?.rotti.length ? 1 : 0)
 }
