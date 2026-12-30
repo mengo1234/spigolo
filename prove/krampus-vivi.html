@@ -44,7 +44,8 @@ class Misura { // come in src/prova-scheda.js
   constructor(gl) { this.g = gl; this.e = gl.getExtension('EXT_disjoint_timer_query_webgl2') }
   async una(fa) { const g = this.g, e = this.e, t0 = performance.now(); if (!e) { fa(); return { ms: 0, cpu: performance.now() - t0 } } const q = g.createQuery(); g.beginQuery(e.TIME_ELAPSED_EXT, q); fa(); g.endQuery(e.TIME_ELAPSED_EXT); g.flush(); const cpu = performance.now() - t0; for (let i = 0; i < 400 && !g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE); i++) await new Promise((f) => setTimeout(f, 2)); const ok = g.getQueryParameter(q, g.QUERY_RESULT_AVAILABLE) && !g.getParameter(e.GPU_DISJOINT_EXT), ms = ok ? g.getQueryParameter(q, g.QUERY_RESULT) / 1e6 : 0; g.deleteQuery(q); return { ms, cpu } }
 }
-const PRESTO = FORME.presto
+const PRESTO = 1 // 307dfd0f con 0.65 buca le ombre di tre case: quando arriva la correzione dei rifugi si rimette FORME.presto
+FORME.presto = PRESTO
 window.misura = async ({ da, a, campo = 62, giri = 24, piccolo = false }) => {
   r.setSize(...(piccolo ? [320, 200] : [1280, 800])); c.aspect = 1.6; const M = new Misura(r.getContext()), P = new T.Vector3(da[0], alt(da[0], da[1]) + (da[2] ?? 2.2), da[1]), A = new T.Vector3(a[0], alt(a[0], a[1]) + (a[2] ?? 1.2), a[1]); vol(P, A, campo); c.userData.a = A; c.userData.l = 25
   const corpi = [...KS.vivi.values()].filter((v) => v.vero).map((v) => v.corpo), C = { tutto: [1, 1, 1], 'senza corpi': [1, 0, 1], 'senza villaggio': [0, 1, 1], 'senza niente': [0, 0, 1], 'corpi interi': [1, 1, 0], 'villaggio di prima': [1, 1, 1, 'ne forme ne colori ne presto'], 'solo forme': [1, 1, 1, 'colori'], 'solo colori': [1, 1, 1, 'forme'] }, R = {}; for (const n in C) R[n] = { ms: [], cpu: [], conti: [] }
