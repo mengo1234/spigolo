@@ -1,6 +1,6 @@
 // Quello che resta attorno a chi ci abita: neve calpestata, neve addossata ai muri, ghiaccioli, pelli tese, stendardi, attrezzi lasciati dove capita, stanze piene.
 // Le capanne stanno in krampus-capanne.js, i salti in krampus-park.js: qui c'è solo il vissuto. Le vie passano dove passa la gente, e niente sta in mezzo.
-import { segno } from './vissuto.js'
+import { segno } from './krampus-vissuto.js'
 import * as THREE from 'three'
 import { duefacce } from './scultura.js'
 import { PI, caso, gira, box, metti, tronco, curvo, mossa, balla, pallet, gomma, corno, teschio, campanaccio, pelliccia, sasso, corda, colora, ruggine, tornio, velo, fili, ciocche, bidone, nuvole, rumore } from './krampus-cose.js'

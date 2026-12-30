@@ -1,0 +1,58 @@
+# Spigolo sul cellulare (30 dicembre 2026)
+
+Fabio: «ovviamente ottimizzando e spremendo il massimo, però non deve laggare minimamente e non devo vedere proprio tutto sgranato».
+
+## Da dove si partiva
+Emulato, non misurato su un telefono vero: Chrome senza scheda video su Linux, schermo da 3 punti per punto della pagina. Triangoli, chiamate, memoria e foto valgono; i tempi no.
+
+| Posto (livello Media) | Punti disegnati | dello schermo | Triangoli | di cui ombre | Chiamate | Memoria scheda |
+|---|---|---|---|---|---|---|
+| Pista, Pixel in piedi | 627 × 1260 | 47% per lato | 1,45 M | 0,67 M | 230 | 999 MB |
+| Paese (ma guardava il bosco: posto corretto dopo) | 627 × 1260 | 47% | 1,48 M | 0,36 M | 209 | 1.044 MB |
+| Bosco | 627 × 1260 | 47% | 2,50 M | 0,35 M | 383 | 1.083 MB |
+| Festa, iPhone in piedi | 562 × 1036 | 47% | 3,3 M | 1,05 M | 317 | 1.147 MB |
+| Pista, Pixel di traverso, Leggera | 997 × 400 | 33% | 1,15 M | 0,31 M | 257 | 861 MB |
+
+- **Lo sgranato** veniva da qui: a Leggera ogni punto calcolato ne copriva nove dello schermo, e l'automatico poteva scendere fino al 27% per lato. Non c'era un minimo.
+- **Alla prima apertura** si scaricavano 198,5 MB in anticipo, mentre si giocava.
+
+## Decisioni
+- **Un minimo di punti** (`mano` in `src/qualita.js`): 1,75 per punto della pagina a Media, 1,5 a Leggera. Scelto guardando la stessa inquadratura ferma a 1,12 · 1,4 · 1,75 · 2 · 2,25 · 3: a 1,4 bastoncini e zaino hanno ancora la scaletta, a 1,75 no, oltre si guadagna poco. Le scritte sono sempre alla risoluzione piena.
+- **Si scende di passo, non di punti** (`src/ritmo.js`): sul telefono 60, poi 40 (schermi da 120), poi 30, sempre regolari. Per risalire si prova, e ogni volta che va male si aspetta di più. La grafica non sale mentre il passo è tirato, e se salendo costa fotogrammi torna indietro.
+- **Scaricare solo quello che serve** (`corto=1` in `vite.config.js`): 40,6 MB alla prima apertura; il resto resta salvato la prima volta che si usa. In Impostazioni, Gioco, «Senza rete» scarica tutto. Sul computer niente di diverso.
+- **Ombre con meno triangoli** (`src/ombre-magre.js`): un punto della carta è largo 4 cm, le maglie erano da millimetri. Solo telefono.
+
+## Prove
+`prove/ritmo.mjs`, `prove/qualita.mjs`, `prove/impostazioni.mjs`, `prove/ombre-magre.mjs`; dopo `vite build`: `prove/telefono-offline.mjs`, `aggiorna-offline`, `voci-offline`, `tute-offline`.
+Emulata: `bash strumenti/cellulare-qui.sh dopo`. Sul telefono di Fabio: indirizzo del gioco con `?provatelefono` in fondo, un minuto, si fotografa la tabella (`&minuti=15` per il caldo).
+
+## Il sarto acceso anche sul telefono
+Tagliare e cucire i vestiti della gente sono 10,7 secondi di conti sul PC di Fabio (`vestiti` 4,6, `scoperti` 6,1), con un picco di 178 MB. Sui telefoni l'operaio era spento per risparmiare memoria, e quei conti cadevano sul filo principale mentre si sciava: nel profilo del Mac virtuale 72 ms per fotogramma in pista. Acceso, tiene una ventina di MB e dà le stesse 126 maglie, numero per numero (`prove/sarto-fuori.mjs`). Il suo file ora è anche in `sw.js`: prima ne era escluso, e senza rete si sarebbe tornati a cucire sul filo principale.
+
+## Da dove parte ogni telefono (`indovina` in `src/qualita.js`)
+- Buono (Pixel 10, iPhone, Adreno 740 e oltre, Immortalis, Xclipse 9xx): Media piena.
+- Medio: Media con meno punti (1,75). Debole, o con 2 GB: Leggera (1,5).
+- Nessuno parte da Alta: se non la regge scende mentre si scia. Chi ha agio ci sale da solo.
+- I tablet Android ora contano come telefoni: il browser dice `mobile: false`.
+
+## Numeri da non usare
+- **«Prova di Fabio» sui Mac di GitHub prima del giro 52662538049**: la sonda si presentava solo col nome da Android, il gioco si credeva su un computer e disegnava 358 × 720. Le quattro scene della sonda invece erano giuste (`telefono true`). Ora la pagina scrive «Telefono» o «Computer».
+- I fps dei Mac virtuali ballano molto da un giro all'altro (in Pista il processore è passato da 29 a 53 ms con codice quasi uguale): servono a capire chi pesa, non quanto va un telefono.
+- Fino a qui **nessuna misura su un telefono vero**.
+
+## Ombre magre: viste uguali
+Stesso istante fermo, elenco magro contro elenco vero (`MAGRE=1` nella sonda), in Pista, Bosco, Festa e Paese. In Pista 1,14 milioni di triangoli contro 1,25; la differenza, ingrandita otto volte, è un filo sul bordo dell'ombra. Negli altri tre posti cambia quanto cambia l'immagine da sola fra due foto. La preparazione prende al massimo un millesimo per fotogramma mentre si gioca (prima 6: alla festa si sentiva).
+
+## Aperto: la memoria della scheda
+Alla festa, Media: circa 1,6 GB, di cui 1.070 MB di immagini non compresse e 500 di forme. In un giro su cinque del Mac (52664971369) la scheda ha perso il contesto fra Festa e Bosco: stesso difetto già scritto in `diario/fluidita.md` per la festa. Su un telefono vuol dire blocco o pagina chiusa. Le voci più grosse: trame di muri e gente a strati (1024 × 1024 × 12, × 8, × 8: 150 MB), 23 fogli da 1024 (123 MB), un foglio 2048 × 4608 (48 MB), alberi lontani (60 MB). Dimezzarle alla cieca rifà lo sgranato: serve una foto da vicino per ognuna, o trame compresse.
+
+## Prima e dopo (emulato su Linux senza scheda: contano punti, triangoli, memoria; niente tempi)
+| Posto | Punti prima | Punti dopo | Triangoli | di cui ombre | Memoria scheda |
+|---|---|---|---|---|---|
+| Pista, Pixel in piedi, Media | 627 × 1260 | 851 × 1710 | 1,45 → 1,15 M | 0,67 → 0,25 M | 999 → 999 MB |
+| Bosco, Media | 627 × 1260 | 851 × 1710 | 2,50 → 2,31 M | 0,35 → 0,19 M | 1.083 → 1.080 MB |
+| Festa, iPhone, Media | 562 × 1036 | 763 × 1406 | 3,3 → 2,79 M | 1,05 → 0,45 M | 1.147 → 957 MB |
+| Pista di traverso, Leggera | 997 × 400 | 1595 × 640 | 1,15 → 0,99 M | | 861 → 857 MB |
+| Paese (posto corretto, senza un «prima») | | 851 × 1710 | 3,55 M | 0,71 M | 1.216 MB |
+
+Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 52667657324).

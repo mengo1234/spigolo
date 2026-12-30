@@ -12,6 +12,7 @@ export const STRETTE = [1, 1.15, 1.3, 1.5, 1.75, 2]
 export function misura({ Q, k = 1, dpr = 1, w, h, telefono = false, risoluzione = 0, upscaling = 'spento', stretta = 2, lato = 8192 }) {
   const f = upscaling === 'fluido' ? stretta : FATTORI[upscaling] ?? 0, stai = (milioni) => Math.sqrt(milioni * 1e6 / (w * h)), tetto = lato / Math.max(w, h)
   if (risoluzione) { const mostra = Math.min(tetto, Math.max(0.35, dpr * risoluzione)); return { disegna: f ? Math.max(0.35, mostra / f) : mostra, mostra } } // scelta a mano: nessuno la tocca più, nemmeno l'automatico
+  if (telefono && !f && Q.mano) { const uno = Math.min(tetto, dpr, Q.mano[k < 1 ? 0 : 1], Math.max(1, stai(Q.mano[2]))); return { disegna: uno, mostra: uno } }
   const base = Math.max(0.6, Math.min(telefono || f ? dpr : Math.max(dpr, Q.oltre ?? 0), Q.scala, stai(Q.punti)))
   if (!f) { const uno = Math.min(tetto, Math.max(0.6, Q.esatti && !telefono ? Math.min(dpr, base * k) : base * k)); return { disegna: uno, mostra: uno } }
   if (upscaling === 'fluido') { const mostra = Math.min(tetto, Math.max(0.6, Math.min(dpr, Q.scala, stai(Q.mostra)))); return { disegna: Math.max(0.5, mostra / f), mostra } } // tutti i punti dello schermo e non di più: il resto del fiato va ai fotogrammi
