@@ -13,6 +13,7 @@ import { TALLONI, solcaSeduto } from './solco-seduti.js'
 import { Gesti } from './gesti-vivi.js'
 import { pallaPigiata } from './palle-neve.js'
 import { compilaPrima } from './ombre.js'
+import { disegnabile } from './guardia.js'
 import { verso } from './comparse.js'
 import { CorpoAttore } from './corpo-attore.js'
 import { TestaNuova } from './testa-nuova.js'
@@ -115,6 +116,12 @@ export class Attore {
     for (const b of S.bastoni) b.visible = C.bastoni === 'mano' && C.fa !== 'seduto'
     for (const q of S.piedi) q.userData.sci.visible = C.sci !== false
     this.tieni(C.cosa ?? (g?.nome === 'beve' ? 'thermos' : null)); this.faccia(d, C, parla)
+    this.nuova?.sveglia(); if (!this.visto) this.compare()
+  }
+  /** Si mostra solo tutto intero. La guardia salta un pezzo finché le sue immagini non sono sulla scheda: per un fotogramma mancava il berretto, e sotto si vedeva la calotta. Dopo sei secondi e 240 quadri si mostra comunque: contando solo i secondi, su un computer lento i pezzi non erano pronti. */
+  compare() {
+    const L = [], prendi = (o) => { if (!o.visible) return; if (o.material && o.layers.mask) L.push(o); if (o.isLOD) { for (const l of o.levels) l.object.traverse((q) => { if (q.material) L.push(q) }); return } for (const c of o.children) prendi(c) }; prendi(this.s.gruppo)
+    this.daQuando ??= performance.now(); this.visto = disegnabile({ userData: {}, traverse: (f) => L.forEach(f) }) || (this.quadriAttesi = (this.quadriAttesi ?? 0) + 1) > 240 && performance.now() - this.daQuando > 6000; if (!this.visto) this.s.gruppo.visible = false
   }
   tieni(nome) {
     if (nome === this.inMano) return
@@ -170,7 +177,7 @@ export class Compagnia {
       if (ogni === 1 || (this.quadro + c.n) % ogni === 0 || !a.s.gruppo.visible) { a.passo(a.resto, c, this.mondo, tu, camera); a.resto = 0 }
       if (c.bastoni === 'neve' || c.bastoni === 'terra') this.pianta(bastoni++, a, c, dt)
     }
-    for (const a of this.attori.values()) if (!usati.has(a.chi.id)) a.s.gruppo.visible = false
+    for (const a of this.attori.values()) if (usati.has(a.chi.id)) a.via = 0; else { a.s.gruppo.visible = false; if ((a.via = (a.via ?? 0) + dt) > 20) a.nuova?.riposa() }
     for (let i = bastoni; i < this.piantati.length; i++) this.piantati[i].visible = false
   }
   /** Chi parla vicino a chi: serve a chi ascolta. voceTua: la battuta di chi gioca, se il dialogo gliene dà una ({ testo, t, dura }). */

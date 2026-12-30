@@ -1,5 +1,6 @@
 # Le forme di base della gente comune: ogni passante e' una somma di queste. python forme.py <cartella public/gente/teste>   (dalla cartella di lavoro di LEGGIMI.md, con comune.json gia' fatto)
 # gente.bin/.json: la testa media, le forme e i tratti come spostamenti (pelle, occhi, bocca, ciglia), piu' il campo: gli stessi spostamenti letti per angolo e altezza, con cui visi.js piega
+# Un pacchetto di teste in piu': python forme.py <cartella> <nome> <teste.json> scrive solo gente-<nome>.* e campo-<nome>.* con le teste della lista (stesse voci di FORME); base e forme di prima non si toccano.
 # le teste di media distanza, i capelli, le barbe e i cappelli. Vicino e lontano hanno cosi' la stessa faccia. Prima servono ponte_tu.npz e ponte_maestro.npz (combacia.py tu, combacia.py maestro).
 import numpy as np,json,sys,os; sys.path.insert(0,'.'); import gnm,tratti; from scipy.spatial import cKDTree as KD; from scipy.ndimage import gaussian_filter as gf
 DOVE=sys.argv[1]; G=gnm.G; T=gnm.A('triangles'); V0=gnm.V0.astype(float); est=G['skin_exterior']>.5; S6=np.load('sesso.npz'); K=np.load('uvpelle.npz'); CO=json.load(open(DOVE+'/comune.json')); CB=open(DOVE+'/comune.bin','rb').read()
@@ -28,6 +29,10 @@ def pesi(f): return tratti.ritocca(gnm.persona(f['seme'],f.get('sesso',0),0,f['f
 W={n:pesi(f) for n,f in FORME.items()}; w0=np.mean(list(W.values()),0); piega=lambda w:np.tensordot(w,gnm.BI.astype(float),1); w0=np.mean([W[n] for n in list(W)[:8]],0); BASE=V0+pari(piega(w0)) # la media resta quella delle prime otto
 # a riposo gli angoli della bocca stanno in piano: un filo della mossa del sorriso
 MO=np.load('mosse.npz'); BASE=BASE+pari((MO['sorrisoS']+MO['sorrisoD'])*.16)
+PIU=json.load(open(sys.argv[3],encoding='utf8')) if len(sys.argv)>3 else None
+if PIU:
+    W={n:pesi({**f,'etnia':{int(k):x for k,x in f['etnia'].items()}}) for n,f in PIU.items()}
+    print('distanza fra le teste, mm'); X={n:pari(piega(w-w0))[est] for n,w in W.items()}; [print(a,{b:round(float(np.sqrt(((X[a]-X[b])**2).sum(1).mean())*1000),1) for b in X if b!=a}) for a in X]
 D={n:pari(piega(w-w0)) for n,w in W.items()}
 TR=dict(naso_largo=dict(naso_largo=2.6),naso_fuori=dict(naso_fuori=2.2),naso_su=dict(naso_su=2.),mandibola=dict(mandibola=6),zigomi=dict(zigomi=4),mento_giu=dict(mento_giu=3),mento_fuori=dict(mento_fuori=3),occhi_larghi=dict(occhi_larghi=1.4),occhi_alti=dict(occhi_alti=.8),mandorla=dict(occhi_mandorla=1.2),labbra=dict(labbro_su=.9,labbro_giu=1.1),bocca=dict(bocca=3),fronte=dict(fronte=4))
 for n,m in TR.items(): D[n]=pari(piega(tratti.ritocca(w0,**m)-w0))
@@ -61,7 +66,7 @@ def cranio(Z,c): # la stessa calotta di src/teste.js, src/capelli.js
 ZT={}; masc=[]
 for t in ('tu','maestro'):
     Z=np.load(f'ponte_{t}.npz')['Z'].copy(); Z,k=cranio(Z,CRANI[t]); m=(1-k)*sm(1.492,1.550,Z[:,1])*np.maximum(1-sm(92,125,np.degrees(abs(np.arctan2(Z[:,0],Z[:,2]-.008)))),or_>.3); ZT[t]=Z; masc.append(m)
-masc=liscia(np.minimum(*masc),40); masc[~est]=1; D={n:d*masc[:,None] for n,d in D.items()} # dentro la bocca e gli occhi si va con la pelle: li' la maschera e' 1
+masc=liscia(np.minimum(*masc),40); masc[~est]=1; D={n:d*masc[:,None] for n,d in D.items() if not PIU or n in PIU} # dentro la bocca e gli occhi si va con la pelle: li' la maschera e' 1
 def testa_base(t): return ZT[t]+(pt(BASE)-ZT[t])*masc[:,None]
 TB={t:testa_base(t) for t in ZT}
 # ---- i vertici del gioco: pelle, occhi, bocca, ciglia
@@ -76,24 +81,25 @@ class File:
     def metti(s,a,t,sc=1.):
         a=np.asarray(a,float).ravel(); m={'i2':32767,'u2':65535,'i1':127,'u1':255}[t]; q=np.round(a/sc*m); assert abs(q).max(initial=0)<=m,(t,abs(a).max()); x=q.astype('<'+t).tobytes(); r=dict(t=t,o=s.o,n=int(a.size),s=sc); s.b.append(x+b'\0'*(-len(x)%4)); s.o+=len(s.b[-1]); return r
     def interi(s,a,t): a=np.asarray(a); x=a.astype('<'+t).tobytes(); r=dict(t=t,o=s.o,n=int(a.size),s=0); s.b.append(x+b'\0'*(-len(x)%4)); s.o+=len(s.b[-1]); return r
-F=File(); J=F.J; J['pezzi']=[[n,len(v)] for n,v in NE]; J['nomi']=list(D); J['forme']=list(FORME)
-J['base']={t:F.metti(P_[UNO]-[0,1.6,0],'i2',.35) for t,P_ in TB.items()}; J['spost']=[]
+F=File(); J=F.J; J['pezzi']=[[n,len(v)] for n,v in NE]; J['nomi']=list(D); J['forme']=list(PIU or FORME)
+J['base']={t:F.metti(P_[UNO]-[0,1.6,0],'i2',.35) for t,P_ in TB.items()} if not PIU else {}; J['spost']=[]
 for n,d in D.items(): x=vr(d)[UNO]; s=max(abs(x).max(),1e-4)*1.0001; J['spost'].append(F.metti(x,'i2',s)); print(n,'fino a mm',round(abs(x).max()*1000,1))
 # occhi: centri come somma, come tutto il resto
 def centro(V,l): k=G[l]>.5; s=k&(G['scleras']>.5)&(G['eye_interiors']>.5); A=np.c_[2*V[s],np.ones(s.sum())]; return np.linalg.lstsq(A,(V[s]**2).sum(1),rcond=None)[0][:3]
 B0=centro(BASE,'left_eye'); J['occhio']=dict(base=pt(B0[None])[0].tolist(),spost=[(vr((centro(BASE+d,'left_eye')-B0)[None])[0]).tolist() for d in D.values()])
 A_=lambda V:np.mean([np.ptp(V[r_,1]) for r_ in RIM]); Q=gnm.A('quads'); ri=np.unique(Q[est[Q].any(1)&(G['eye_sockets']>.5)[Q].any(1)]); ri=ri[est[ri]]; RIM=[ri[V0[ri,0]*s>0] for s in (1,-1)]; J['apre']=dict(base=A_(BASE)/A_(V0)*1.04,spost=[(A_(BASE+d)-A_(BASE))/A_(V0)*1.04 for d in D.values()])
-c=np.load('fatti/chiara.npz'); m=np.load('fatti/uomo.npz'); assert (c['pelle0_da']==dap).all(); J['ao']=F.metti(np.clip((c['pelle0_ext'][:,0]+m['pelle0_ext'][:,0])/2,0,1),'u1'); J['radiceD']=F.metti(np.clip(c['pelle0_ext'][:,1],0,1),'u1'); J['radiceU']=F.metti(np.clip(m['pelle0_ext'][:,1],0,1),'u1')
-from matplotlib.path import Path
-BA=[(549,404),(585,406),(612,416),(632,434),(655,446),(690,438),(716,418),(728,390),(747,385),(758,440),(752,490),(722,540),(670,575),(610,592),(549,596)]; dentro=lambda q:Path(BA+[(1098-x,y) for x,y in BA[::-1]]).contains_points(q)&(((q[:,0]-549)/62)**2+((q[:,1]-450)/19)**2>1)
-ru=np.random.default_rng(5).normal(size=(24,2))*8; J['barba']=F.metti((np.mean([dentro(uv+o) for o in ru],0)*est)[dap],'u1') # dove cresce la barba: sotto le ciocche la pelle e' gia' scura
-J['occhioUv']=[F.metti(np.clip(c[f'occhio{i}_uv'],0,1),'u2') for i in (0,1)]; J['occhioOmbra']=[F.metti(np.clip(c[f'occhio{i}_ext'][:,0],0,1),'u1') for i in (0,1)]
+if not PIU:
+    c=np.load('fatti/chiara.npz'); m=np.load('fatti/uomo.npz'); assert (c['pelle0_da']==dap).all(); J['ao']=F.metti(np.clip((c['pelle0_ext'][:,0]+m['pelle0_ext'][:,0])/2,0,1),'u1'); J['radiceD']=F.metti(np.clip(c['pelle0_ext'][:,1],0,1),'u1'); J['radiceU']=F.metti(np.clip(m['pelle0_ext'][:,1],0,1),'u1')
+    from matplotlib.path import Path
+    BA=[(549,404),(585,406),(612,416),(632,434),(655,446),(690,438),(716,418),(728,390),(747,385),(758,440),(752,490),(722,540),(670,575),(610,592),(549,596)]; dentro=lambda q:Path(BA+[(1098-x,y) for x,y in BA[::-1]]).contains_points(q)&(((q[:,0]-549)/62)**2+((q[:,1]-450)/19)**2>1)
+    ru=np.random.default_rng(5).normal(size=(24,2))*8; J['barba']=F.metti((np.mean([dentro(uv+o) for o in ru],0)*est)[dap],'u1') # dove cresce la barba: sotto le ciocche la pelle e' gia' scura
+    J['occhioUv']=[F.metti(np.clip(c[f'occhio{i}_uv'],0,1),'u2') for i in (0,1)]; J['occhioOmbra']=[F.metti(np.clip(c[f'occhio{i}_ext'][:,0],0,1),'u1') for i in (0,1)]
 # ciglia: attaccate al punto della palpebra dove nascono; qui solo lo scarto da quel punto
-Vc=None; pos={int(v):i for i,v in reversed(list(enumerate(dap)))}; P=[];ra=[];la=[]
-for i in range(4): P.append(c[f'ciglia{i}_P']); ra.append(c[f'ciglia{i}_da'].astype(int)); la.append(c[f'ciglia{i}_larg'])
-P=np.concatenate(P); ra=np.concatenate(ra); la=np.concatenate(la); pp=c['pelle0_pos']; radi=np.array([pos[int(v)] for v in ra]); O=vr(P-pp[radi][:,None]); q=[0,2,4,5] if P.shape[1]==6 else range(P.shape[1]); O=O[:,list(q)]; J['ciglia']=dict(n=len(O),q=O.shape[1],su=[int(c[f'ciglia{i}_P'].shape[0]) for i in range(4)],da=F.interi(radi,'u2'),scarto=F.metti(O,'i2',abs(O).max()*1.0001),larg=F.metti(la*ks,'i2',.001)); print('ciglia',O.shape)
+    Vc=None; pos={int(v):i for i,v in reversed(list(enumerate(dap)))}; P=[];ra=[];la=[]
+    for i in range(4): P.append(c[f'ciglia{i}_P']); ra.append(c[f'ciglia{i}_da'].astype(int)); la.append(c[f'ciglia{i}_larg'])
+    P=np.concatenate(P); ra=np.concatenate(ra); la=np.concatenate(la); pp=c['pelle0_pos']; radi=np.array([pos[int(v)] for v in ra]); O=vr(P-pp[radi][:,None]); q=[0,2,4,5] if P.shape[1]==6 else range(P.shape[1]); O=O[:,list(q)]; J['ciglia']=dict(n=len(O),q=O.shape[1],su=[int(c[f'ciglia{i}_P'].shape[0]) for i in range(4)],da=F.interi(radi,'u2'),scarto=F.metti(O,'i2',abs(O).max()*1.0001),larg=F.metti(la*ks,'i2',.001)); print('ciglia',O.shape)
 # ---- il campo: spostamento per angolo e altezza, su un lato solo (l'altro e' lo specchio). NA colonne fitte davanti, NY righe
-NA,NY,Y0,Y1,ZC=64,112,1.455,1.845,.012; FC=File(); JC=FC.J; JC['nomi']=list(D); JC['forme']=list(FORME); JC['campo']=dict(NA=NA,NY=NY,y0=Y0,y1=Y1,zc=ZC,esp=.7,teste={})
+NA,NY,Y0,Y1,ZC=64,112,1.455,1.845,.012; FC=File(); JC=FC.J; JC['nomi']=list(D); JC['forme']=list(PIU or FORME); JC['campo']=dict(NA=NA,NY=NY,y0=Y0,y1=Y1,zc=ZC,esp=.7,teste={})
 ei=np.where(est)[0]; fa=np.zeros(len(V0)); [np.add.at(fa,F_[:,i],np.linalg.norm(np.cross(V0[F_[:,1]]-V0[F_[:,0]],V0[F_[:,2]]-V0[F_[:,0]]),axis=1)) for i in range(3)]
 for testa in ('tu','maestro'):
     Z=ZT[testa]; z=Z[ei]; u=(np.arctan2(abs(z[:,0]),z[:,2]-ZC)/np.pi)**.7*(NA-1); v=(z[:,1]-Y0)/(Y1-Y0)*(NY-1); sg=np.sign(z[:,0])+(z[:,0]==0); pe=fa[ei]
@@ -106,5 +112,5 @@ for testa in ('tu','maestro'):
         for s,p in ((.55,1.),(1.2,.02),(3,.0004),(8,8e-6),(25,1e-7)): g=gf(den,s,mode='nearest'); d_=d_+p*g; n_=n_+p*np.stack([gf(num[...,c_],s,mode='nearest') for c_ in range(3)],-1)
         o=(n_/np.maximum(d_,1e-30)[...,None])[10:10+NY,NA:2*NA]; o[:,0,0]=0; return o
     y=np.linspace(Y0,Y1,NY); 
-    L=[griglia(TB[testa]-Z)]+[griglia(vr(d)) for d in D.values()]; JC['campo']['teste'][testa]=[FC.metti(g,'i1',max(abs(g).max(),1e-4)*1.0001) for g in L]; print(testa,'base fino a mm',round(abs(L[0]).max()*1000,1))
-F.J['centro']=[0,1.6,0]; open(DOVE+'/gente.bin','wb').write(b''.join(F.b)); json.dump(J,open(DOVE+'/gente.json','w'),separators=(',',':')); open(DOVE+'/campo.bin','wb').write(b''.join(FC.b)); json.dump(JC,open(DOVE+'/campo.json','w'),separators=(',',':')); print('KB',F.o//1024,'campo',FC.o//1024)
+    L=([] if PIU else [griglia(TB[testa]-Z)])+[griglia(vr(d)) for d in D.values()]; JC['campo']['teste'][testa]=[FC.metti(g,'i1',max(abs(g).max(),1e-4)*1.0001) for g in L]; print(testa,'fino a mm',round(abs(L[0]).max()*1000,1))
+F.J['centro']=[0,1.6,0]; N_='-'+sys.argv[2] if PIU else ''; open(DOVE+'/gente'+N_+'.bin','wb').write(b''.join(F.b)); json.dump(J,open(DOVE+'/gente'+N_+'.json','w'),separators=(',',':')); open(DOVE+'/campo'+N_+'.bin','wb').write(b''.join(FC.b)); json.dump(JC,open(DOVE+'/campo'+N_+'.json','w'),separators=(',',':')); print('KB',F.o//1024,'campo',FC.o//1024)

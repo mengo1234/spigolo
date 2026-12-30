@@ -59,7 +59,7 @@ export class CorpoAttore {
     // della vecchia tuta resta la testa; del vecchio guanto resta il posto, dove si attaccano le cose in mano
     const s = this.a.s; s.atleta.maglia.visible = false; s.atleta.taglio.value = 1.512; for (const q of s.guanti) for (const p of [q.mano, q.polso]) for (const m of p.isMesh ? [p] : [...p.children]) m.isMesh && m.layers.disableAll()
     s.zaino.visible = false; s.atleta.gruppo.add(this.g); for (const m of this.a.teste.vecchi ?? []) m.visible = false
-    if (this.a.nuova) { s.testaGiu = this.a.nuova.giu; for (const m of this.a.teste) m.visible = false; this.g.add(this.a.nuova.gruppo) }
+    if (this.a.nuova) { s.testaGiu = this.a.nuova.giu; for (const m of this.a.teste) m.visible = false; s.atleta.gruppo.traverse((m) => { if (m.isSkinnedMesh && m.material.name === 'corpo') m.visible = false }) /* del corpo di prima usciva lo scaldacollo a coste, che bucava le spalle della giacca */; this.g.add(this.a.nuova.gruppo) }
   }
   tingi(abito) {
     const r = this.riga, v = this.a.chi.veste ?? {}; K.numeri(r, S.viso + 4, ...(v.disegno === 'banda' ? [(POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, 3 / 255] : [0, 0, 0, 0])); K.numeri(r, S.sopra + 4, 0, 0, 0, 0); K.numeri(r, S.gambe + 4, 0, 0, 0, 0); const c = { giacca: '#394b63', spalle: '#2a2d31', pantaloni: '#23262c', filo: '#dfe1e2', ...this.a.chi.abito, ...abito }, cinque = (p, L, a) => L.forEach((x, i) => K.tingi(r, p + i, x, a)), lana = this.spec.capi[0].n === 'maglione'; this.coloreLana = c.giacca; this.a.nuova?.mColletto?.color.set(c.giacca)
@@ -122,7 +122,7 @@ export class CorpoAttore {
     }
     P.avanti(); if (tiene) appendi(P, I, this.nomeCosa, this.cosa, dt); if (this.lascia && this.entra <= 0) this.posa(); P.scrivi(this.riga)
     const vuole = lontano < (this.L ? 6.5 : 7.5) ? 0 : 1; if (vuole !== this.L && this.mix >= 1) { this.L = vuole; this.mix = Math.abs(lontano - (this.eraLontano ?? 1e9)) > 1.5 ? 1 : 0 /* allo stacco di una ripresa si cambia di colpo: la dissolvenza a puntini si vedrebbe */ } this.eraLontano = lontano; this.mix = Math.min(1, this.mix + dt / 0.28)
-    const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 1; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
+    const o = this.riga * K.RIGA + LIV, B = K.datiOssa; B[o] = this.L; B[o + 1] = 1 - this.L; B[o + 2] = this.mix; B[o + 3] = 2; this.maglie.forEach((m, l) => { m.visible = l === this.L || this.mix < 1 })
     if (this.a.nuova) this.testa(this.a.nuova, lontano)
   }
 }

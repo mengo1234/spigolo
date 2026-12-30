@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { limita, liscio } from './animali-corpo.js'
 
-export const IMPRONTA = { zoccolo: 0, zampa: 1, lepre: 2, uccello: 3, solco: 4, goccia: 5, pozza: 6, tana: 7, scarpone: 3.7 } // lo scarpone (orme-gente.js) sta prima delle gocce: sopra il 4,5 il disegno non è più scavato
+export const IMPRONTA = { zoccolo: 0, zampa: 1, lepre: 2, uccello: 3, solco: 4, goccia: 5, schizzo: 5.3, pozza: 6, tana: 7, scarpone: 3.7 } // lo scarpone (orme-gente.js) sta prima delle gocce: sopra il 4,5 il disegno non è più scavato
 const QUANTE = 900
 
 /** L'ombra di contatto: sotto la pancia e attorno a ogni zampa la luce del cielo arriva meno. Senza, un animale all'ombra sembra sospeso. */
@@ -78,6 +78,18 @@ export class Tracce {
         void main(){
           float lontano=1.-smoothstep(38.,60.,vLontano), fitto=max(fwidth(vQ.x),fwidth(vQ.y)); if(lontano<=0.) discard;
           if(vC.y>6.5){ float r=length(vQ)+(nn(vQ*3.+vC.w*20.)-.5)*.28, b=(r-.98)*5., k=mix(.10,1.,smoothstep(.34,.92,r))*(1.+.07*exp(-b*b)); gl_FragColor=vec4(vec3(mix(1.,k,lontano*(1.-smoothstep(1.1,1.28,length(vQ)))))*.5,1.); return; } // la bocca della tana
+          if(vC.y>5.5){ // la pozza sotto chi è a terra: quattro forme, ognuna girata, schiacciata e sfrangiata a modo suo; il bordo si beve nella neve
+            float w=fract(vC.w), fo=floor(w*4.), s=fract(w*4.); vec2 q=vQ*vec2(1.08+.5*s,1.08), m=vec2(nn(q*1.7+w*61.),nn(q*1.7+w*61.+7.))-.5; q+=m*.75+(vec2(nn(q*5.+w*23.),nn(q*5.+w*23.+5.))-.5)*.26; float d;
+            if(fo<.5) d=length(q); // tonda, a lobi
+            else if(fo<1.5) d=min(length(q-vec2(-.18,-.24))*1.35,length((q-vec2(.30,.42))*vec2(1.,1.25))*2.); // due che si toccano
+            else if(fo<2.5) d=length(vec2(q.x*1.75+.75*q.y*q.y-.25,q.y*.98)); // una lingua curva
+            else d=min(length(q-vec2(.1,-.1))*1.45,min(length(q-vec2(-.55,.36))*2.7,length(q-vec2(.34,.62))*3.4)); // una grande e due piccole
+            float g=nn(vQ*22.+w*40.)*.6+nn(vQ*47.+w*11.)*.4, k=(1.-smoothstep(.42,1.02,d+(g-.5)*.62))*(1.-smoothstep(1.12,1.28,length(vQ))), denso=smoothstep(.72,.08,d+(g-.5)*.16); k*=mix(.62,1.,denso)*vC.z*lontano; if(k<.01) discard;
+            gl_FragColor=vec4(mix(vec3(.5),mix(vec3(.90,.36,.31),vec3(.40,.018,.016),denso)*.5,k),1.); return; }
+          if(vC.y>5.15){ // la goccia tirata nel verso del colpo: coda sottile, testa piena, uno spruzzo davanti
+            float w=vC.w*50., y=vQ.y, x=vQ.x+(nn(vec2(y*2.6,w))-.5)*.22, l=mix(.035,.27,smoothstep(-1.05,.45,y))*sqrt(max(0.,1.-pow(max(0.,(y-.30)/.42),2.))), g=(nn(vQ*9.+w)-.5)*.10;
+            float k=(1.-smoothstep(l*.45,l*1.2+.03,abs(x)+g))*smoothstep(-1.15,-.55,y)*(1.-smoothstep(.62,.72,y)); k=max(k,1.-smoothstep(.03,.10,length((vQ-vec2((fract(w)-.5)*.3,.98))*vec2(1.3,.8)))); k*=vC.z*lontano; if(k<.01) discard;
+            gl_FragColor=vec4(mix(vec3(.5),mix(vec3(.80,.17,.13),vec3(.42,.02,.018),smoothstep(.0,.5,y+.4))*.5,k),1.); return; }
           if(vC.y>4.5){ // il sangue: gocce tonde con gli schizzi, o la macchia che si allarga
             float r=length(vQ), a=atan(vQ.y,vQ.x), n=nn(vQ*(vC.y>5.5?2.6:3.4)+vC.w*50.), k; k=1.-smoothstep(.55,.72,r+(n-.5)*.75+(vC.y>5.5?0.:.12*sin(a*7.+vC.w*40.)));
             vec2 c=floor(vQ*5.5), f=fract(vQ*5.5)-.5; float g=step(.80,hh(c+vC.w*91.))*(1.-smoothstep(.14,.30,length(f)))*step(r,1.25); k=max(k,g*.9)*vC.z*lontano; if(k<.01) discard;

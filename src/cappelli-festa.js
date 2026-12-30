@@ -128,15 +128,11 @@ export function colbacco(G, C, d, seme = 1) {
   const fase = seme * 2.4
   const cotto = (u,v,m) => per(pel, .94 + .12*Math.sin(6*PI*u + 4*v + fase) + .18*(caso(m,71)-.5))
   const bordo = (u,v) => per(base, 1 - .22*sfuma(.64,1,v) - .12*(2*u-1)**4)
-  // la calotta trapuntata a spicchi
+  // la calotta a spicchi, sotto il pelo
   const cal = (u, v, e = 0) => { const a = dove(u), s = Math.max(.004, v * versoY(a, .045)), sp = Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - .5) * 2; const nervo = (.0026*Math.exp(-((sp/.10)**2)) - .0013*Math.exp(-(((sp-.17)/.09)**2)))*sfuma(0,.2,v)
     return suTesta(a,s,.013 + .014*sfuma(1,.3,v) - nervo + .0013*Math.sin(a*11+seme)*v*v + e) }
-  P.stendi(giri, [24, 14, 7][d], cal, (u,v)=>[u*12,v*4], (u,v) => per(sopra, (.82 + .28*sfuma(1,.7,v))*(1-.38*Math.max(0,-Math.cos(6*PI2*u))**8)), { giro: true })
-  if (!d) for(let j=0;j<6;j++){
-    const u=(j+.5)/6
-    // Cuciture doppie lungo le coste, interrotte sotto la fascia.
-    for(const lato of [-1,1]) cucitura(P,10,(t,e)=>cal(u+lato*.011,.17+t*.62,e+.00045),per(sopra,2.1))
-  }
+  P.stendi(giri, [24, 14, 7][d], cal, (u,v)=>[u*12,v*4], (u,v) => per(base, (.80 + .14*sfuma(1,.7,v))*(1-.16*Math.max(0,-Math.cos(6*PI2*u))**8)), { giro: true })
+  const cupola = (u, v, e = 0) => cal(u, .05 + .93 * Math.sqrt(v), e) // il pelo copre anche la cupola, fitto uguale dalla cima all'orlo
   const fascia = (u, v, e = 0) => { const a = dove(u), g = v * PI, y = mis(orlo(a) + .002, .066 - .012 * Math.max(0, -Math.cos(a)), (1 - Math.cos(g)) / 2); return suTesta(a, versoY(a, y), .0045 + .014 * Math.sin(g) ** .5 + e) }
   P.stendi(giri, [12, 8, 5][d], fascia, (u,v)=>[u*8,v*1.6], () => base, { giro: true })
   // la falda alzata davanti
@@ -181,7 +177,7 @@ export function colbacco(G, C, d, seme = 1) {
       for (const t of [.11, .84]) P.tubo([nastro(0,t), nastro(0,t + .03), nastro(0,t + .06)], v => .005 + .0006 * Math.sin(v * PI), 8, undefined, () => chiaro)
     }
   }
-  if (n) { manto(peli, 5200 * n, fascia, l, w, cotto, .5, .9, fase); manto(peli, 2100 * n, falda, l, w, cotto, .35, .9, fase) }
+  if (n) { manto(peli, 3600 * n, cupola, l * 1.15, w * 1.35, cotto, .5, .95, fase + 3); manto(peli, 2170 * n, fascia, l, w, cotto, .5, .9, fase); manto(peli, 1900 * n, falda, l, w, cotto, .35, .9, fase) }
   pezzo(G, P.forma(), d===2 ? fibra() : sottopelo()); if (peli.length) pezzo(G, pelo(peli), vello(), d === 0)
 }
 

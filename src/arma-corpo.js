@@ -40,7 +40,7 @@ export function respingi(g, P, { petto, assS, su, fronte, zaino, testa, onda, os
     let m = 0; for (let i = 0; i < P.length; i++) { const q = Q[i], x = q.x + D.x, y = q.y + D.y, z = q.z + D.z, o = onda ? limita(y / .45 + 1, 0, 1) : 0, xb = o ? x - onda.x * o : x, zb = o ? z - onda.z * o : z // il petto vero va avanti e di lato con la schiena, il bacino no
       let d = dentro(FETTE.busto, xb, y, zb, zaino ? .008 : 0) /* gli spallacci */ - morbido; if (d > m) { m = d; X.copy(N) }
       if (zaino && (d = dentro(FETTE.zaino, xb, y, zb) - morbido) > m) { m = d; X.copy(N) }
-      if (testa) { W.set(x - testa.x, y - testa.y, z - testa.z); const l = W.length(); if ((d = .142 - l) > m && l > .01) { m = d; X.copy(W).divideScalar(l) } }
+      if (testa) { W.set(x - testa.x, y - testa.y, z - testa.z); const l = W.length(), giu = testa.su && testa.fianco ? W.dot(testa.su) : 0, r = .142 - .053 * Math.min(1, Math.max(0, -giu / .055)); /* il casco finisce all'orecchio: sotto c'è la guancia, e lì il calcio si appoggia */ if (testa.fianco) { if (r > l) { d = Math.sqrt(Math.max(0, r * r - W.y * W.y - W.z * W.z)) - W.x + .004; if (d > .004 && d > m) { m = d; X.set(1, 0, 0) } } } /* alla spalla scivola di fianco al viso, mai su sopra la testa: quanto basta, in un passo solo */ else if ((d = r - l) > m && l > .01) { m = d; X.copy(W).divideScalar(l) } }
       if (ossa) for (const o of ossa) if (o.r > 0) { W.set(x, y, z); K.subVectors(W, o.a); AB.subVectors(o.b, o.a); const t = limita(K.dot(AB) / (AB.lengthSq() || 1), 0, 1); K.addScaledVector(AB, -t); const l = K.length(); if ((d = o.r - l) > m && l > .004) { m = d; X.copy(K).divideScalar(l) } } }
     if (m < .0015) break; D.addScaledVector(X, m); mossa += m
   }
@@ -60,7 +60,7 @@ export function gomito(spalla, polso, vuole, g, P, B, memo, dt, mano = null, [om
   let meglio = 1e9, th = 0; const prima = memo.th ?? 0
   for (let k = memo.th === undefined ? -8 : -9; k < 8; k++) { const t = k < -8 ? prima : k * Math.PI / 8; /* prima dov'era: se va ancora bene ci resta, e non trema */ E.copy(spalla).addScaledVector(A1, a).addScaledVector(U1, Math.cos(t) * h).addScaledVector(U2, Math.sin(t) * h)
     const b = braccioNelBusto(spalla, E, polso, B); T.copy(E).sub(B.petto); const dietro = T.dot(B.fronte) < -.32 ? .03 : 0
-    const resta = Math.max(0, b - .004) * 8 + dietro + .035 * (1 - Math.cos(t)) + .02 * (1 - Math.cos(t - prima)) + (mano && !memo.libera ? .07 * (1 - T.copy(E).sub(polso).normalize().dot(mano)) : 0); // l'avambraccio segue la mano: il polso non si spezza
+    const resta = Math.max(0, b - .004) * 8 + dietro + .035 * (1 - Math.cos(t)) + .02 * (1 - Math.cos(t - prima)) + (mano && !memo.libera ? .07 * (1 - T.copy(E).sub(polso).normalize().dot(mano)) : 0) + (memo.giu ? Math.max(0, T.copy(E).sub(spalla).dot(B.su) - .06) * 1.4 : 0); // l'avambraccio segue la mano: il polso non si spezza
     const tetto = Math.min(meglio, memo.tetto ?? 1e9) - (k > -8 && th === prima ? .012 : 0); if (resta >= tetto) continue; const basta = (tetto - resta) / 6 + .006; let m = 0 // appena un angolo perde, si smette di contarlo: i punti sono tanti
     for (let i = 0; i < n && m < basta; i++) m = Math.max(m, .06 - lontano(Q[i], spalla, E), .06 - lontano(Q[i], E, polso))
     const v = Math.max(0, m - .006) * 6 + resta
