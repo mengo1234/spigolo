@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { FRAMMENTO, STUBN, VERTICE, leggi } from './stubn-viva.js'
 import { LUCE } from './luce.js'
+import { smaltita } from './scheda-libera.js'
 import { DENTRO } from './lumi.js'
 import { POSTO, STANZA, DENTRO_NEGOZIO } from './negozio-misure.js'
 import { urtoNegozio } from './negozio-urti.js'
@@ -98,12 +99,17 @@ export class NegozioStanza {
       const T = this.foto = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), K = new THREE.CubeCamera(0.05, 20, T), S = new THREE.Scene(), o = new THREE.Mesh(this.o.geometry, this.o.material)
       o.onBeforeRender = (r, s, c) => { this.o.material[0].uniforms.occhio.value.setFromMatrixPosition(c.matrixWorld); this.comuni.forza.value = 1; this.o.material[0].uniformsNeedUpdate = this.o.material[1].uniformsNeedUpdate = true }
       S.add(o); K.position.set(...CENTRO); const mia = this.o, dove = R.getRenderTarget(); R.setRenderTarget(T); R.compile(S, K.children[0]); R.setRenderTarget(dove)
-      const prova = () => {
-      if (this.o !== mia) { T.dispose(); return } // nel frattempo si è andati via
-      if (!mia.material.every((m) => [...R.properties.get(m).programs?.values() ?? []].every((w) => w.isReady()))) { setTimeout(prova, 60); return }
-      this.aspetta = false
-      const ombre = R.shadowMap.autoUpdate, lin = LUCE.uLineare?.value; this.scatta = true; R.shadowMap.autoUpdate = false; if (lin !== undefined) LUCE.uLineare.value = 1
-      const era = this.comuni.foto.value; this.comuni.foto.value = null; K.update(R, S); this.comuni.foto.value = T.texture ?? era; this.comuni.fotoSi.value = 1; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
+      const via = () => this.o !== mia && (T.dispose(), true), scatta = (k) => { // una faccia per volta, e la prossima solo quando la scheda ha finito: tutte insieme, dietro alla coda della terrazza, fermavano il gioco otto secondi
+        const ombre = R.shadowMap.autoUpdate, lin = LUCE.uLineare?.value, era = this.comuni.foto.value, dove = R.getRenderTarget(), mip = T.texture.generateMipmaps; this.scatta = true; R.shadowMap.autoUpdate = false; if (lin !== undefined) LUCE.uLineare.value = 1; this.comuni.foto.value = null
+        T.texture.generateMipmaps = k === 5 && mip; R.setRenderTarget(T, k); R.render(S, K.children[k]); R.setRenderTarget(dove); T.texture.generateMipmaps = mip; this.comuni.foto.value = era; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
+      }
+      const prova = async () => {
+        const L = () => mia.material.flatMap((m) => [...R.properties.get(m).programs?.values() ?? []])
+        while (!L().every((w) => w.isReady())) { await new Promise((f) => setTimeout(f, 60)); if (via()) return } // nel frattempo si è andati via
+        await smaltita(R); if (via()) return; for (const w of L()) { w.getUniforms(); w.getAttributes() }
+        if (K.coordinateSystem !== R.coordinateSystem) { K.coordinateSystem = R.coordinateSystem; K.updateCoordinateSystem() } K.updateMatrixWorld()
+        for (let k = 0; k < 6; k++) { await smaltita(R); if (via()) return; scatta(k) }
+        this.aspetta = false; this.comuni.foto.value = T.texture; this.comuni.fotoSi.value = 1
       }
       prova()
     })

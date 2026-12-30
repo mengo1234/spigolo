@@ -33,9 +33,9 @@ const carica = () => (file ??= Promise.all([fetch(dove() + 'json').then((r) => r
 function materia() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.name = 'ruote-vere'
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cosa; attribute float seme; varying vec4 vCosa; varying vec3 vRu; varying float vSeme;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCosa=cosa; vRu=position; vSeme=seme;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cosa; attribute float seme; varying vec4 vCosa; varying vec3 vRu; varying float vSeme, vGiu;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCosa=cosa; vRu=position; vSeme=seme; vGiu=-(instanceMatrix*vec4(position,0.)).y/length(instanceMatrix[1].xyz);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec4 vCosa; varying vec3 vRu; varying float vSeme; float velR=0.;
+      varying vec4 vCosa; varying vec3 vRu; varying float vSeme, vGiu; float velR=0.;
       float hR(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
       float nR(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hR(i),hR(i+vec3(1,0,0)),f.x),mix(hR(i+vec3(0,1,0)),hR(i+vec3(1,1,0)),f.x),f.y),mix(mix(hR(i+vec3(0,0,1)),hR(i+vec3(1,0,1)),f.x),mix(hR(i+vec3(0,1,1)),hR(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -46,16 +46,16 @@ function materia() {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(vCosa.x+(cheR==2.?.05*(a2-.5):0.),.93,velR),.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vCosa.y*(1.-velR);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         if(cheR==3.&&fuoco>0.){ float gi=sin(rR*900.)*.05*fuoco; normal=normalize(normal+gi*normalize(vec3(vRu.y,vRu.z,0.)+1e-4)); } /* i giri del tornio sul disco */`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat occR=vCosa.w; reflectedLight.indirectDiffuse*=occR; reflectedLight.indirectSpecular*=occR*occR; reflectedLight.directDiffuse*=mix(.45,1.,occR); reflectedLight.directSpecular*=mix(.25,1.,occR);')
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat terraR=smoothstep(.45,1.,vGiu), occR=vCosa.w*mix(1.,.16,terraR); /* verso terra la strada le toglie il cielo */ reflectedLight.indirectDiffuse*=occR; reflectedLight.indirectSpecular*=occR*occR; reflectedLight.directDiffuse*=mix(.45,1.,occR); reflectedLight.directSpecular*=mix(.25,1.,occR);')
   }
-  m.customProgramCacheKey = () => 'ruote-vere-1'; return m
+  m.customProgramCacheKey = () => 'ruote-vere-2'; return m
 }
 
 const A = new THREE.Matrix4(), B = new THREE.Matrix4(), T = new THREE.Matrix4(), GRANDE = new THREE.Sphere(new THREE.Vector3(), 1e6)
 /** La matrice della ruota i (l'ordine è quello di macchine.json: davanti −x, davanti +x, dietro −x, dietro +x) dentro l'auto. Lo sterzo è lo stesso di auto.js, con i due angoli di Ackermann. */
 export function posaRuota(m, i, giro, sterzo, q = new THREE.Matrix4(), gira = true) {
   const [x, y, z, R] = m.ruote[i], l = x < 0 ? -1 : 1; let a = 0; if (i < 2 && sterzo) { const s = Math.sin(sterzo); a = Math.atan2(s, Math.cos(sterzo) - x / (m.assi[0][1] - m.assi[1][1]) * s) }
-  q.makeTranslation(x, y, z); if (a) q.multiply(B.makeRotationY(a)); if (gira) q.multiply(B.makeRotationX(giro)); if (l < 0) q.multiply(B.makeRotationY(Math.PI))
+  q.makeTranslation(x, y - 0.01, z) /* la gomma si schiaccia di un centimetro: appoggia su un palmo, non su un filo */; if (a) q.multiply(B.makeRotationY(a)); if (gira) q.multiply(B.makeRotationX(giro)); if (l < 0) q.multiply(B.makeRotationY(Math.PI))
   if (!gira) q.multiply(B.makeRotationX((i < 2 ? -1 : 1) * l * 1.25)) // la pinza davanti sta dietro il mozzo, quella di dietro davanti
   return q.multiply(B.makeScale(R * 1.06, R, R))
 }

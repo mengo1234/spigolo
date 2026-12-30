@@ -18,7 +18,7 @@ import * as THREE from 'three'
 import { calzaLana } from './figure-forme.js'
 import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
-import { cambiaInsieme } from './guardia.js'
+import { cambiaInsieme, siDisegna } from './guardia.js'
 import { soloChiSiVede } from './folla-corta.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado, scoperta } from './persone-guardaroba.js'
@@ -148,6 +148,11 @@ function orpelliDi(p) {
 }
 /** Una cosa che copriva i capelli e adesso non è più in testa. */
 const COPRE = /^(casco|berretto|colbacco|tirolese|corna|fascia)/, copreVia = (q) => q.via && q.lato === 'T' && COPRE.test(q.tipo)
+/** Il corpo di p si disegna in questo quadro? Quello del suo livello, o quello da cui sta passando. Visibile non basta: la scheda può non averlo pronto. */
+export function corpoSiDisegna(p, chiede = siDisegna) {
+  for (const l of p.mix < 1 ? [p.liv, p.prima] : [p.liv]) { const o = l < 2 ? p.maglie[l] : p.gruppo.maglia[l]; if (o && (l > 1 || o.visible) && chiede(o)) return true } // i corpi comuni (2 e 3) li accende il gruppo più tardi nello stesso quadro
+  return false
+}
 /** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
  *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
 export const TARDI = 8; export function cappelloTardi(p, dt, arriva, cuce) {
@@ -237,7 +242,7 @@ export class Persone {
       if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
-      this.muovi(p, dt, b, coro, hey)
+      this.muovi(p, dt, b, coro, hey); if (p.cose.length) this.colCorpo(p)
       if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = (p.mix >= 1 || p.prima < 2) && !(p.tarda > 0 && !p.senza); q.spec = p.spec; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
     }
     if (!this.vera) passoVisi(dt, this.livello) // una volta per quadro: la gente vista dai vetri del rifugio (stubn-viva.js) si propone e basta, le sue proposte contano al quadro dopo. Chiamarla anche da lì buttava via ogni volta le teste di chi sta fuori
@@ -324,8 +329,17 @@ export class Persone {
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
     if (p.d.assente && st === 'festa') strada(p, this.t, h) // il paese e i sentieri: src/intenzioni.js
+    if (st === 'festa' && p.cose.length && !c.siede) this.maniVuote(p)
     c.mente?.ultima.set(c.T); if (st !== 'festa') c.calmo = false
     c.quadro(h, -1)
+  }
+  /** Niente posa senza oggetto: la mano di chi porta una cosa che la scheda grafica non sa ancora disegnare resta lungo il fianco. */
+  maniVuote(p) {
+    if (!this.cose.siVede) return; const c = p.corpo
+    for (const q of p.cose) {
+      if (q.via || q.persa || q.vista_ || q.tipo === 'scio' || q.tipo === 'coperta' || q.tipo === 'palla' || q.lato === 'T' || q.lato === 'Z' || q.lato === 'X' && !q.h?.visto /* non lo sta usando */) continue; if (this.cose.siVede(q.h)) { q.vista_ = true; continue }
+      for (const i of q.lato === 'X' ? [0, 1] : [q.lato === 'R' ? 1 : 0]) { const s = i ? -1 : 1; c.mano(i, s * .262, .905, .06); c.gomito(i, s * .35, -.25, -1); c.palmo(i, s * .04, -1, .22, -s, 0, -.15); c.dita(i, .32, .25) }
+    }
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
@@ -453,9 +467,14 @@ export class Persone {
     ruo(d[0], d[1], d[2], VA); const dn = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], nx = n[0] - d[0] * dn, ny = n[1] - d[1] * dn, nz = n[2] - d[2] * dn, l = Math.hypot(nx, ny, nz) || 1; ruo(nx / l, ny / l, nz / l, VB); const yx = (VB.y * VA.z - VB.z * VA.y) * s, yy = (VB.z * VA.x - VB.x * VA.z) * s, yz = (VB.x * VA.y - VB.y * VA.x) * s, e = m.elements
     P.punto(HERO, i, 0, 0, 0); e[0] = VA.x * k; e[1] = VA.y * k; e[2] = VA.z * k; e[3] = 0; e[4] = yx * k; e[5] = yy * k; e[6] = yz * k; e[7] = 0; e[8] = VB.x * k; e[9] = VB.y * k; e[10] = VB.z * k; e[11] = 0; e[12] = HERO.x + (VA.x * lungo + VB.x * fuori) * k; e[13] = HERO.y + (VA.y * lungo + VB.y * fuori) * k; e[14] = HERO.z + (VA.z * lungo + VB.z * fuori) * k; e[15] = 1; return m
   }
+  /** Cappello, zaino e cose in mano si vedono solo col corpo: se no restano sospesi in aria. A ogni quadro, perché posaCose per chi è lontano gira di rado. Gli sci no: stanno anche in rastrelliera e sull'autobus. */
+  colCorpo(p) {
+    const nudo = !corpoSiDisegna(p, this.chiede); if (nudo === !!p.nudo) return; p.nudo = nudo
+    if (nudo) { for (const q of p.cose) if (!q.via && q.lato !== 'X') this.cose.nascondi(q.h) } else if (p.liv < 4) this.posaCose(p, 0)
+  }
   posaCose(p, dt) {
     const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; const testa = p.dist > this.Q.cose * 2.6; for (const q of p.cose) {   // il casco resta in testa anche a chi scappa
-      if (q.via) continue
+      if (q.via || p.nudo && q.lato !== 'X') continue
       if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); else if (q.tipo === 'coperta') posaCoperta(this, p, q.h); else if (q.tipo === 'scio') posaSci(this,p,q.h); continue }
       if ((q.lato === 'T' || q.lato === 'Z' ? testa || q.lato === 'T' && p.senza && p.liv < 2 : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)

@@ -4,6 +4,12 @@ import { MeshoptSimplifier as M } from 'three/examples/jsm/libs/meshopt_simplifi
 
 export const ERRORI = [0.08, 0.2, 0.5] // metri
 export const pronta = M.ready
+/** Solo per l'ombra, solo sui telefoni (src/ombre-magre.js): conta la sagoma, non le tinte. Le pareti lisce, spezzate per gli angoli scuri, tornano di pochi triangoli. Errore garantito in metri, sotto un punto della carta (4 cm). */
+export const TELEFONO = /android|iphone|ipad|mobile/i.test(globalThis.navigator?.userAgent ?? ''), OMBRA = 0.02
+export function perOmbra(p, i, minimo = 1500) {
+  if (!M.supported || !i || i.length / 3 < minimo) return null
+  const [r] = M.simplify(Uint32Array.from(i), p, 3, 0, OMBRA / M.getScale(p, 3), []); return !r.length || r.length > i.length * 0.75 ? null : p.length / 3 < 65536 ? Uint16Array.from(r) : r
+}
 /** p: posizioni; tinte: [[numeri, passo, quanti, scala, peso], …] quello che non si deve mescolare (normali, colori, materia); i: indici. Torna [[errore, indici], …]. */
 export function magrezza(p, tinte, i, minimo = 1500) {
   if (!M.supported || i.length / 3 < minimo) return []
