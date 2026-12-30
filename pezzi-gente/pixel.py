@@ -25,8 +25,20 @@ def insieme(*N):
     t = s
     for n in N: t = corta(n, PROVE[n])(t)
     return t
-V = [('corte ' + n, insieme(n)) for n in PROVE if n in NOMI] + [('corte onde+caso', insieme('f_onde', 'f_caso')), ('corte tinta+grezza', insieme('f_tinta', 'f_grezza')), ('corte tutte', insieme(*PROVE))]
-V += [('senza ' + n, vuota(s, n)) for n in ('f_cresta', 'f_coperto', 'f_grana', 'f_peli', 'f_puntoTuta', 'f_bottoncino', 'f_stoffaBagno', 'f_elastico') if n in NOMI]
+FINTA = {'f_grezza': 'return frac(_uvChi * ({0} + 1.7));', 'f_tinta': 'return frac(_uvChi * ({0} + 1.7));'}  # dipende dalla persona: i rami restano tutti
+def finte(*N):
+    t = s
+    for n in N: t = corta(n, FINTA[n])(t)
+    return t
+def una_volta(t, n, pref, minimo=1): # ogni posto letto una volta sola, in cima al programma
+    C = [k for k in dict.fromkeys(re.findall(n + r'\(([0-9.]+)\)', t)) if len(re.findall(n + r'\(' + re.escape(k) + r'\)', t)) >= minimo]; nomi = {k: pref + re.sub(r'\D', '_', k) for k in C}
+    for k in C: t = t.replace(f'{n}({k})', nomi[k])
+    m = T.search(t); t = t[:m.start()] + ''.join(f'static float4 {v} = {{0, 0, 0, 0}};\n' for v in nomi.values()) + t[m.start():]
+    return t.replace('@@ MAIN PROLOGUE @@\n', '@@ MAIN PROLOGUE @@\n' + ''.join(f'{v} = {n}({k});\n' for k, v in nomi.items()), 1)
+def riga(t): # la riga della persona calcolata una volta sola
+    a = 'int_ctor((_uvChi.y + 0.5))'; assert a in t; t = t.replace(a, 'rigaMia'); m = T.search(t); t = t[:m.start()] + 'static int rigaMia = 0;\n' + t[m.start():]; return t.replace('@@ MAIN PROLOGUE @@\n', '@@ MAIN PROLOGUE @@\nrigaMia = ' + a + ';\n', 1)
+G1 = una_volta(s, 'f_grezza', 'gz'); T1 = una_volta(s, 'f_tinta', 'tz')
+V = [('finta grezza', finte('f_grezza')), ('finta tinta', finte('f_tinta')), ('finte tutte e due', finte('f_grezza', 'f_tinta')), ('grezza una volta', G1), ('tinta una volta', T1), ('tutte e due una volta', una_volta(G1, 'f_tinta', 'tz')), ('una volta solo chi si ripete', una_volta(una_volta(s, 'f_grezza', 'gz', 2), 'f_tinta', 'tz', 2)), ('riga una volta', riga(s))]
 if parte == 0: print('più uscite:', *piu)
 def giro(b):
     for n, t in (('a', s), ('b', b)): open(f'pezzi/{n}-fs.hlsl', 'w', encoding='utf8').write(t)
@@ -34,7 +46,7 @@ def giro(b):
 for n, t in V[parte::8]:
     if crono == 'x': print(n, len(s), len(t), t == s); continue
     R = []
-    for _ in range(2):
+    for _ in range(4):
         (a, b), O = giro(t)
         if a and b: R.append((b / a, a, b, O[1].split(',')[-1]))
         else: print('NO', n, O, flush=True); break
