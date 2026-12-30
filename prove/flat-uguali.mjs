@@ -1,0 +1,28 @@
+// I valori `flat varying` sono uguali sui tre vertici di ogni triangolo? Se sì, prendere il primo vertice al posto dell'ultimo (WEBGL_provoking_vertex) dà la stessa immagine. Senza browser: node prove/flat-uguali.mjs
+import { readFile } from 'node:fs/promises'
+import { registerHooks } from 'node:module'
+import * as THREE from 'three'
+registerHooks({ load(url, c, poi) { const m = poi(url, c); if (url.endsWith('/src/folla.js')) m.source = String(m.source) + '\nexport { CORPI, CORPO_PISTA }'; if (url.endsWith('/src/persone-corpo.js')) m.source = String(m.source).replace(/export (const|async function|function) caricaTrame/, 'export const caricaTrame = async () => {}; $1 trameVere'); return m } }) // come prove/gente-media.mjs: niente disegni delle stoffe, servono solo le forme
+const finto = new Proxy({ measureText: () => ({ width: 64 }), createRadialGradient: () => finto, createLinearGradient: () => finto, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) }, { get: (o, k) => o[k] ?? (() => {}), set: () => true })
+globalThis.document ??= { fonts: { load: async () => [] }, createElement: () => ({ getContext: () => finto, width: 1, height: 1 }) }
+process.on('uncaughtException', (e) => { if (/disegni\.js/.test(e.stack)) return; console.error(e); process.exit(1) })
+const rete = globalThis.fetch; globalThis.fetch = async (f) => (/^https?:/.test(f) ? rete(f) : new Response(await readFile('public/' + String(f).split('?')[0].replace(/^\//, ''))))
+const K = await import('../src/persone-corpo.js'), { vesti } = await import('../src/persone-guardaroba.js'); await K.caricaCorpi(); let male = 0
+/** leggi(v) torna i valori flat di un vertice, già come li calcola il programma. */
+const conta = (nome, I, leggi) => { let tri = 0; const div = new Map(); for (let i = 0; i < I.length; i += 3) { tri++; const [a, b, c] = [leggi(I[i]), leggi(I[i + 1]), leggi(I[i + 2])]; a.forEach((x, k) => { if (x !== b[k] || x !== c[k]) div.set(k, (div.get(k) ?? 0) + 1) }) } return { nome, tri, div } }
+const somma = {}, metti = (che, q) => { const s = somma[che] ??= { tri: 0, div: {}, es: new Set() }; s.tri += q.tri; for (const [k, n] of q.div) { s.div[k] = (s.div[k] ?? 0) + n; s.es.add(q.nome) } }
+const coppie = new Map()
+for (const tipo of ['sciatore', 'sciatrice', 'piumino', 'montanaro', 'tirolese', 'dirndl', 'anni80', 'cameriere', 'nonno', 'nonna', 'bambino', 'bambina', 'maestro']) for (let i = 1; i <= 4; i++) for (const liv of [0, 1, 2, 3]) {
+  const s = vesti(tipo, i * 7, { cappello: true }), g = K.cuci([{ ...s, riga: 5 }], liv), C = g.attributes.chi; if (!g.index) continue
+  metti('corpi, livello ' + liv, conta(tipo + '#' + i * 7, g.index.array, (v) => { const z = Math.floor(C.getZ(v) + .5), k = z > 254.5 ? 0 : Math.floor(z / 16 + .001), w = C.getW(v); const x = C.getX(v); return [x > 63.5 ? x - 49 : x, C.getY(v), z > 254.5 ? 255 : z - k * 16, w % 32, Math.floor(w / 32 + .01)] })); { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const x = [0, 1, 2].map((k) => C.getX(I[i + k])); if (x[0] !== x[1] || x[0] !== x[2]) { const k = [...new Set(x)].sort().join('+') + ' disegno ' + C.getW(I[i]) % 32; coppie.set(k, (coppie.get(k) ?? 0) + 1) } } } g.dispose()
+}
+// la folla (vBianco) e la figura media (vTipo, vRiga)
+const Fo = await import('../src/folla.js'), { MEDIA } = await import('../src/gente-media.js'), { CorpiPista, QUALITA_PISTA } = await import('../src/corpi-pista.js')
+const bianco = Fo.sarto.BIANCO.map(Math.fround)
+for (const [serie, n, lods] of [['scia', 12, [0, 1, 2]], ['fermo', 8, [0, 1]], ['festa', 6, [0, 1]], ['passo', 6, [0, 1]]]) for (let i = 0; i < n; i++) for (const lod of lods) { let g; try { g = Fo.modella(serie, i, lod) } catch (e) { console.log('non costruita', serie, i, lod, String(e).slice(0, 80)); continue } const U = g?.attributes?.uv; if (!U) continue; const I = g.index ? g.index.array : Uint32Array.from({ length: U.count }, (_, k) => k); metti('folla, bianco', conta(serie + ' ' + i, I, (v) => [Math.fround(U.getX(v)) === bianco[0] && Math.fround(U.getY(v)) === bianco[1]])) }
+{ const P = new CorpiPista({ livello: { ...QUALITA_PISTA.ultra } }), S = new THREE.Scene(), L = []; for (let i = 0; i < 14; i++) { const g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo); L.push({ i, vivo: true, liv: 1, tipo: 'tranquillo', stoffa: { ...Fo.CORPI[Fo.CORPO_PISTA[i % Fo.CORPO_PISTA.length]] }, g, corpo, stato: 'scia', forma: 'scia', curva: 0, vc: 9, giu: 0, spinta: 0, x: 0, y: 0, z: 0, maglie: [{ morphTargetInfluences: new Float32Array(40), parent: {}, material: { userData: {} } }] }) }
+  P.conMedie(S, [], .016); const M = P.medie; await M.lavoro; for (const n of L) await M.cuoci(n); const A = M.A, X = Object.entries(M).find(([, v]) => v?.index?.array)?.[1]?.index?.array ?? M.I?.array ?? M.indici?.array; if (!X) console.log('media: indici non trovati fra', Object.keys(M).join()); else metti('figura media', conta('media', X, (v) => [A.ossa4.array[v * 4 + 3], A.pesi4.array[v * 4 + 3]])) }
+console.log('capi diversi nello stesso triangolo:', [...coppie].map(([k, n]) => k + ': ' + n).join(' | '))
+const nomi = ['capo (chi.x)', 'riga (chi.y)', 'mappa (chi.z)', 'disegno (chi.w)', 'livello che sfuma (chi.w)']
+for (const [che, s] of Object.entries(somma)) { const q = Object.entries(s.div); if (q.length) male++; console.log(q.length ? 'DIVERSI' : 'uguali ', che, s.tri, 'triangoli', q.map(([k, n]) => `${nomi[k]}: ${n}`).join(', '), [...s.es].slice(0, 6).join(' ')) }
+console.log(male ? 'NON riuscita' : 'riuscita'); process.exit(male ? 1 : 0)

@@ -85,7 +85,8 @@ for(const chi of CHI){
   const spec=vesti(chi.tipo,chi.seme,chi)
   const capi=spec.capi.filter(c=>c.disegno===K.DISEGNO.ciocche)
   const g=K.cuci([{...spec,capi,riga:0}],0)
-  assert(g.index.count>0 && g.index.count<3*62000)
+  // l'indice porta in coda anche gli stessi capi con meno triangoli (ordine-triangoli.js): qui conta quello intero
+  assert(g.index.count>0 && capi.reduce((n,c)=>n+taglio(c.n,0,c.testa,c.seme).m/3,0)<62000)
   console.log(chi.tipo,chi.seme,capi.map(c=>c.n).join('+'),g.index.count/3)
   g.dispose()
 }

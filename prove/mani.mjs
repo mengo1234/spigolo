@@ -85,12 +85,14 @@ Object.assign(SCENE, {
   barra: siede(1, [-0.3, 0.3, -0.45]), barra2: siede(1, [0.5, 0.25, 0.1]),
   caduta: async () => { await p.evaluate(async () => { F.esci(); const { cadi } = await import('/src/caduta.js'); F.S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); F.S.d.v = 8; F.vai(0.3); F.disegna(2); F.S.d.cade = true; F.S.d.immune = 0; cadi(F.S.d, 'avanti'); for (let t = 0; t < 1.5; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await intorno(1, [-1.4, 0.6, 0.35]) },
 })
-// un boccone di canederli, quadro per quadro: dal piatto alla bocca. da: quando comincia
+// un boccone di canederli (o PIATTO=selvaggina), quadro per quadro: dal piatto alla bocca. da: quando comincia
+const PIATTO = process.env.PIATTO ?? 'canederli', CUCCHIAIO = PIATTO === 'selvaggina' ? 'bocconeCarne' : 'boccone'
 const boccone = (da, n = 14, passo = 1 / 15) => async () => {
-  await ordina('canederli', da)
+  if (PIATTO === 'selvaggina') await p.evaluate(async () => { const v = (await import('/src/sopravvivi.js')).dentro(); v.fiato.v.osti = Object.fromEntries(v.posti.map((q) => [q.nome, { n: 1, fra: 1e6, s: 'cervo' }])) })
+  await ordina(PIATTO, da)
   for (let k = 0; k < n; k++) {
     if (k) await p.evaluate((q) => { for (let t = 0; t < q - 1e-6; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, passo)
-    console.log(JSON.stringify(await p.evaluate(() => { const L = F.L, c = L.pezzo('boccone'), P = L.pezzo('canederli'), v = new F.V3(0, 0.004, 0.066); c.updateWorldMatrix(true, false); P.updateWorldMatrix(true, false); c.localToWorld(v); const n = Math.max(0, Math.min(5, Math.floor((L.t - 1.05) / 1.2))), q = P.localToWorld(new F.V3(...P.userData.prese[n].punto)); const m = F.sc.tu.gruppo.localToWorld(L.dita.labbra.clone()), d = F.prima ? v.distanceTo(F.prima[0]) / Math.max(1e-3, L.t - F.prima[1]) : 0; F.prima = [v.clone(), L.t]; return { t: +L.t.toFixed(2), al_secondo_m: +d.toFixed(1), dalle_labbra_cm: +(v.distanceTo(m) * 100).toFixed(1), boccone: n, cucchiaio_dal_punto_cm: +(v.distanceTo(q) * 100).toFixed(1), sul_cucchiaio: c.userData.boccone.visible, interi: P.userData.tagli.filter((o) => o.visible).length } })))
+    console.log(JSON.stringify(await p.evaluate(([CUCCHIAIO, PIATTO]) => { const L = F.L, c = L.pezzo(CUCCHIAIO), P = L.pezzo(PIATTO), v = new F.V3(0, 0.004, 0.066); c.updateWorldMatrix(true, false); P.updateWorldMatrix(true, false); c.localToWorld(v); const n = Math.max(0, Math.min(5, Math.floor((L.t - 1.05) / 1.2))), q = P.localToWorld(new F.V3(...P.userData.prese[n].punto)); const m = F.sc.tu.gruppo.localToWorld(L.dita.labbra.clone()), d = F.prima ? v.distanceTo(F.prima[0]) / Math.max(1e-3, L.t - F.prima[1]) : 0; F.prima = [v.clone(), L.t]; return { t: +L.t.toFixed(2), al_secondo_m: +d.toFixed(1), dalle_labbra_cm: +(v.distanceTo(m) * 100).toFixed(1), boccone: n, cucchiaio_dal_punto_cm: +(v.distanceTo(q) * 100).toFixed(1), sul_cucchiaio: c.userData.boccone.visible, interi: P.userData.tagli.filter((o) => o.visible).length } }, [CUCCHIAIO, PIATTO])))
     await banco([0.12, 1.34, 0.3], [-0.72, 1.5, -0.5]); await p.screenshot({ path: `${dove}/boccone-${da}-${String(k).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 })
   }
 }

@@ -90,7 +90,7 @@ function mattoni(r) {
 // ───────── Leggere una maglia e scriverne una nuova
 /** Le facce che toccano una scatola (coordinate dell'edificio), lette dai numeri nudi: le maglie hanno centomila triangoli e quasi tutti sono altrove. f(i): posto della faccia nell'indice. */
 function vicine(g, x0, y0, z0, x1, y1, z1, f) {
-  const P = g.attributes.position, A = P.isInterleavedBufferAttribute ? P.data.array : P.array, s = P.isInterleavedBufferAttribute ? P.data.stride : 3, o = P.offset ?? 0, I = g.index.array, n = I.length
+  const P = g.attributes.position, A = P.isInterleavedBufferAttribute ? P.data.array : P.array, s = P.isInterleavedBufferAttribute ? P.data.stride : 3, o = P.offset ?? 0, I = g.index.array, n = g.userData.vero ?? I.length // `vero`: le case dei Krampus tengono in coda le loro copie leggere, che qui non contano
   if (P.normalized || (!(A instanceof Float32Array))) { for (let i = 0; i < n; i += 3) if (I[i] !== I[i + 1]) f(i); return }
   for (let i = 0; i < n; i += 3) {
     const p = I[i], q = I[i + 1]; if (p === q) continue; const a = p * s + o, b = q * s + o, c = I[i + 2] * s + o, ax = A[a], bx = A[b], cx = A[c]; if ((ax > x1 && bx > x1 && cx > x1) || (ax < x0 && bx < x0 && cx < x0)) continue

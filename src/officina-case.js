@@ -1,4 +1,5 @@
 // Dal nome di un rifugio (o da un isolato del paese) ai suoi numeri: gira nel lavoratore, o nella pagina quando serve subito.
+import { officina as krampus } from './krampus-officina.js'
 import { Cantiere, materiali } from './edile.js'
 import { VERI } from './rifugi-veri.js'
 import { monta } from './casa.js'
@@ -21,6 +22,7 @@ const COSTRUTTORI = { casa: (c) => (C) => monta(C, conTerra(c)), chiesa: (c, dat
 /** { tipo: 'rifugio', nome }, { tipo: 'pronto', dati: C.chiudi() } o { tipo: 'isolato', case: [{ che, c, dato, x, y, z, giro }] }: la base, ancora a triangoli sciolti. */
 export function costruisci(L) {
   if (L.tipo === 'pronto') return L.dati // numeri già chiusi da un cantiere aperto nella pagina: le terrazze delle feste
+  if (L.tipo === 'krampus') return krampus(L)
   if (L.tipo === 'rifugio') { const g = VERI[VERI[L.nome] ? L.nome : 'capanna'](materiali()); let q = g.next(); while (!q.done) q = g.next(); return q.value }
   const C = new Cantiere(); C.raccolto = true // meno maglie: qui gli arredi non spariscono mai da soli
   for (const { che, c, dato, x, y, z, giro } of L.case) { const passi = COSTRUTTORI[che](c, dato)(C); let fine = false; while (!fine) C.entro(x, y, z, giro, () => { fine = passi.next().done }) }
