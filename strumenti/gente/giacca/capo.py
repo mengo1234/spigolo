@@ -225,6 +225,7 @@ elif os.environ.get('RIVEDI'):
     z_=np.load(USC+'.npz'); print('punti',len(z_['Q']),len(R0)); 
     if len(z_['Q'])<len(R0): TF=np.array([(q.vertices[0],q.vertices[i],q.vertices[i+1]) for q in TELA.polygons for i in range(1,len(q.vertices)-1)]); R0=np.array([list(v.co) for v in TELA.vertices])
     sc.frame_set(FM); bpy.context.view_layer.update(); PO=legato(R0,fuori(z_['Q']))
+    if os.environ.get('SOLO_PUNTI'): np.savez(os.environ['SOLO_PUNTI'],PO=PO,pr=pr,V0=V0); print('fatto',flush=True); os._exit(0)
 elif SOLO: sc.frame_set(FM); bpy.context.view_layer.update(); O,M=telaio(leggi(G),ti,ba);  PO=O+np.einsum('nij,nj->ni',M,loc)
 else:
     lati=np.array([tuple(e.vertices) for e in TELA.edges]); l0=np.linalg.norm(np.array([list(v.co) for v in TELA.vertices])[lati[:,0]]-np.array([list(v.co) for v in TELA.vertices])[lati[:,1]],axis=1)
