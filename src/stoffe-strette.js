@@ -21,36 +21,36 @@ const RILEGGE = '#version 300 es\nprecision highp float; precision highp sampler
 class Pressa {
   constructor(r, p, lato, fogli, filo) {
     const gl = this.gl = r.getContext(), livelli = this.livelli = Math.log2(lato) + 1; Object.assign(this, { r, lato, fogli }); this.misure = []; let n = 0
-    for (let l = 0; l < livelli; l++) { const w = Math.max(1, lato >> l), b = Math.ceil(w / 4); this.misure.push({ w, b, da: n, n: b * b * 16 }); n += b * b * 16 }
+    for (let l = 0; l < livelli; l++) { const w = Math.max(1, lato >> l), b = Math.ceil(w / 4); this.misure.push({ w, b, da: n, n: b * b * 16 }); n += b * b * 16 } this.intero = n
     const T = gl.TEXTURE_2D_ARRAY, X = gl.getExtension('EXT_texture_filter_anisotropic'), A = this.esce = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, A); gl.texStorage3D(T, livelli, BC5, lato, lato, fogli + Math.ceil(fogli / 2))
     gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (X && filo > 1) gl.texParameteri(T, X.TEXTURE_MAX_ANISOTROPY_EXT, filo)
-    this.vere = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, livelli, gl.RGBA8, lato, lato); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t })
+    this.vere = [null, null]; this.vuota = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, livelli, gl.RGBA8, lato, lato); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t }
     this.tela = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tela); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, lato / 4, lato / 4); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
-    this.quadro = gl.createFramebuffer(); this.vao = gl.createVertexArray(); this.posto = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.posto); gl.bufferData(gl.PIXEL_PACK_BUFFER, n, gl.STREAM_COPY); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+    this.quadro = gl.createFramebuffer(); this.vao = gl.createVertexArray(); this.posto = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.posto); gl.bufferData(gl.PIXEL_PACK_BUFFER, n * 3, gl.STREAM_COPY); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
     this.p = p; this.u = Object.fromEntries(['pari', 'dispari', 'lv', 'incavo'].map((k) => [k, gl.getUniformLocation(this.p, k)])); this.rende()
   }
   /** three.js si ricorda com'era la scheda: dopo di noi deve ripartire da capo. */
   rende() { const { r } = this, dove = r.getRenderTarget(); r.resetState(); r.setRenderTarget(dove) }
   pulisce() { const gl = this.gl; for (const k of [gl.BLEND, gl.DEPTH_TEST, gl.STENCIL_TEST, gl.SCISSOR_TEST, gl.CULL_FACE, gl.SAMPLE_ALPHA_TO_COVERAGE, gl.RASTERIZER_DISCARD]) gl.disable(k); gl.colorMask(true, true, true, true); for (const k of [gl.PACK_ROW_LENGTH, gl.PACK_SKIP_PIXELS, gl.PACK_SKIP_ROWS, gl.UNPACK_ROW_LENGTH, gl.UNPACK_IMAGE_HEIGHT, gl.UNPACK_SKIP_PIXELS, gl.UNPACK_SKIP_ROWS, gl.UNPACK_SKIP_IMAGES]) gl.pixelStorei(k, 0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.PACK_ALIGNMENT, 4) }
   /** La stoffa k, intera, con le sue miniature: ne restano due per volta. */
-  sale(k, dati) { const gl = this.gl; this.pulisce(); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.vere[k & 1]); if (ArrayBuffer.isView(dati)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.lato, this.lato, gl.RGBA, gl.UNSIGNED_BYTE, dati); else { gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, dati); dati.close() } gl.generateMipmap(gl.TEXTURE_2D); this.rende() }
+  sale(k, dati) { const gl = this.gl; this.pulisce(); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); gl.activeTexture(gl.TEXTURE0); if (STOFFE.modo !== 'stessa' || !this.vere[k & 1]) { if (this.vere[k & 1]) gl.deleteTexture(this.vere[k & 1]); this.vere[k & 1] = this.vuota() } else gl.bindTexture(gl.TEXTURE_2D, this.vere[k & 1]); if (ArrayBuffer.isView(dati)) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.lato, this.lato, gl.RGBA, gl.UNSIGNED_BYTE, dati); else { gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, dati); dati.close() } gl.generateMipmap(gl.TEXTURE_2D); this.rende() }
   /** Riscrive in riquadri: le pendenze della stoffa k, o l'incavo della coppia che finisce con k. */
-  stringe(k, incavo) {
+  stringe(k, incavo, z = 0) {
     const gl = this.gl; this.pulisce(); gl.bindVertexArray(this.vao); gl.useProgram(this.p); gl.uniform1i(this.u.pari, 0); gl.uniform1i(this.u.dispari, 1); gl.uniform1i(this.u.incavo, incavo ? 1 : 0)
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.vere[k & 1]); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.vere[incavo ? 0 : k & 1])
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.quadro); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.tela, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0]); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, this.posto)
-    for (const [l, m] of this.misure.entries()) { gl.viewport(0, 0, m.b, m.b); gl.uniform1i(this.u.lv, l); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, m.b, m.b, gl.RGBA_INTEGER, gl.UNSIGNED_INT, m.da) }
+    for (const [l, m] of this.misure.entries()) { gl.viewport(0, 0, m.b, m.b); gl.uniform1i(this.u.lv, l); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.readPixels(0, 0, m.b, m.b, gl.RGBA_INTEGER, gl.UNSIGNED_INT, z * this.intero + m.da) }
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.bindVertexArray(null); this.rende()
   }
   /** Quello che ha riscritto va al suo foglio: un quadro dopo, quando è pronto. */
-  posa(foglio) { const gl = this.gl; this.pulisce(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.esce); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, this.posto); for (const [l, m] of this.misure.entries()) gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, l, 0, 0, foglio, m.w, m.w, 1, BC5, m.n, m.da); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); this.rende() }
-  chiude() { const gl = this.gl; for (const t of [...this.vere, this.tela]) gl.deleteTexture(t); gl.deleteFramebuffer(this.quadro); gl.deleteVertexArray(this.vao); gl.deleteBuffer(this.posto); this.rende() }
+  posa(foglio, z = 0) { const gl = this.gl; this.pulisce(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.esce); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, this.posto); for (const [l, m] of this.misure.entries()) gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, l, 0, 0, foglio, m.w, m.w, 1, BC5, m.n, z * this.intero + m.da); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); this.rende() }
+  chiude() { const gl = this.gl; for (const t of [...this.vere, this.tela]) if (t) gl.deleteTexture(t); gl.deleteFramebuffer(this.quadro); gl.deleteVertexArray(this.vao); gl.deleteBuffer(this.posto); this.rende() }
 }
 
 export const STOFFE = { spente: false, scarto: null, strette: 0, passi: {} }
 const dorme = (ms) => new Promise((si) => setTimeout(si, ms))
 /** Un passo nel momento buono; quanto ha tenuto ferma la pagina resta scritto. */
-const fa = (G, nome, f) => G.quando(() => { const t = performance.now(); f(); STOFFE.passi[nome] = Math.max(STOFFE.passi[nome] ?? 0, +(performance.now() - t).toFixed(1)) })
+const fa = (G, nome, f) => G.quando(() => { const t = performance.now(); f(); (STOFFE.passi[nome] ??= []).push(Math.round(performance.now() - t)) })
 /** Quando la scheda ha finito quello che ha avuto fin qui, senza fermare la pagina. */
 async function finita(gl) { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!s) return; gl.flush(); for (let i = 0; i < 400 && !gl.isContextLost() && gl.getSyncParameter(s, gl.SYNC_STATUS) !== gl.SIGNALED; i++) await dorme(5); gl.deleteSync(s) }
 
@@ -75,12 +75,13 @@ async function capace(G) {
 
 /** La pila stretta, o null se questa scheda non può. `leggi(k)` dà la stoffa k, punti o immagine già a misura; `G` è la guardia. */
 export async function stoffeStrette(quante, lato, filo, G, leggi) {
-  if (STOFFE.spente) return null; const gl = G.r.getContext(); if (!CAPACI.has(gl)) CAPACI.set(gl, capace(G)); const p = await CAPACI.get(gl); if (!p) return null
-  let P = null; await fa(G, 'posto', () => { P = new Pressa(G.r, p, lato, quante, filo) }); if (!P) return null
-  const stringe = async (k, incavo, foglio) => { await fa(G, 'stringe', () => P.stringe(k, incavo)); await finita(gl); await fa(G, 'posa', () => P.posa(foglio)) }
-  for (let k = 0, prossima = leggi(0); k < quante; k++) { // mentre la scheda lavora si apre già la stoffa dopo
-    const dati = await prossima; prossima = k + 1 < quante ? leggi(k + 1) : null; prossima?.catch(() => {})
-    await fa(G, 'sale', () => P.sale(k, dati)); await stringe(k, false, k); if (k & 1 || k === quante - 1) await stringe(k, true, quante + (k >> 1))
+  if (STOFFE.spente) return null; const gl = G.r.getContext(); if (!gl.getExtension('EXT_texture_compression_rgtc')) return null
+  let prossima = leggi(0); prossima.catch(() => {}); if (!CAPACI.has(gl)) CAPACI.set(gl, capace(G)); const p = await CAPACI.get(gl); let P = null; if (p) await fa(G, 'posto', () => { P = new Pressa(G.r, p, lato, quante, filo) }); if (!P) { (await prossima).close?.(); return null }
+  let fine = Promise.resolve()
+  for (let k = 0; k < quante; k++) { // mentre la scheda lavora si apre già la stoffa dopo
+    const dati = await prossima; prossima = k + 1 < quante ? leggi(k + 1) : null; prossima?.catch(() => {}); if (!(k & 1)) await fine
+    await fa(G, 'sale', () => P.sale(k, dati)); await fa(G, 'stringe', () => P.stringe(k, false, k & 1))
+    if (k & 1 || k === quante - 1) { await fa(G, 'stringe', () => P.stringe(k, true, 2)); const fogli = k & 1 ? [[k - 1, 0], [k, 1]] : [[k, 0]]; fine = finita(gl).then(async () => { for (const [f, z] of [...fogli, [quante + (k >> 1), 2]]) await fa(G, 'posa', () => P.posa(f, z)) }) }
   }
-  await fa(G, 'chiude', () => P.chiude()); const t = new ExternalTexture(P.esce); t.dispose = () => { if (t.sourceTexture) gl.deleteTexture(t.sourceTexture); t.sourceTexture = null }; STOFFE.strette++; return t
+  await fine; await fa(G, 'chiude', () => P.chiude()); const t = new ExternalTexture(P.esce); t.dispose = () => { if (t.sourceTexture) gl.deleteTexture(t.sourceTexture); t.sourceTexture = null }; STOFFE.strette++; return t
 }

@@ -35,7 +35,7 @@ import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
 import { GRUPPI } from './rifiniture-pista.js'
 import { BORDI } from './paesaggio-misure.js'
 import { STOFFA } from './pieghe.js'
-import { stoffeStrette } from './stoffe-strette.js'
+import { stoffeStrette, STOFFE } from './stoffe-strette.js'
 import { GOMITO } from './gomito-gente.js'
 import { braccia, cucite } from './braccia-nude.js'
 import { GAMBA, larghezzaGamba } from './gamba-viva.js'
@@ -265,7 +265,7 @@ const prendi = (f) => fetch(DOVE + f).then((r) => { if (!r.ok) throw new Error(f
 export const SCHEDA = { guardia: null }
 /** La stessa pila, un foglio per volta e uno per fotogramma. In un colpo solo i tessuti chiedevano alla scheda 256 MB appena arrivava la prima persona, e altri 192 restavano per sempre in memoria: qui resta solo quello che sta sulla scheda. */
 async function pilaAPassi(file, lato, srgb, G, incavo) {
-  if (incavo && typeof OffscreenCanvas !== 'undefined') { const c = new OffscreenCanvas(lato, lato), x = c.getContext('2d', { willReadFrequently: true }), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()))), t = await stoffeStrette(file.length, lato, PESO.filo, G, async (k) => { const im = await createImageBitmap(blob[k], { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); if (im.width === lato && im.height === lato) return im; x.drawImage(im, 0, 0, lato, lato); im.close(); return x.getImageData(0, 0, lato, lato).data }); if (t) return t }
+  if (incavo && typeof OffscreenCanvas !== 'undefined') { const c = new OffscreenCanvas(lato, lato), x = c.getContext('2d', { willReadFrequently: true }), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()))), t = await stoffeStrette(file.length, lato, PESO.filo, G, async (k) => { const im = await createImageBitmap(blob[k], { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); if (im.width === lato && im.height === lato && STOFFE.modo !== 'tela') return im; x.drawImage(im, 0, 0, lato, lato); im.close(); return x.getImageData(0, 0, lato, lato).data }); if (t) return t }
   const fogli = [], t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => fogli[a / (lato * lato * 4)] }, lato, lato, file.length); t.format = THREE.RGBAFormat; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = PESO.filo
   const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lato, lato) : Object.assign(document.createElement('canvas'), { width: lato, height: lato }), x = c.getContext('2d', { willReadFrequently: true }), gl = G.r.getContext(), blob = await Promise.all(file.map((f) => prendi(f).then((r) => r.blob())))
   for (let k = 0; k < blob.length; k++) {
