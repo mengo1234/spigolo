@@ -83,3 +83,11 @@ Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 5266
 ### Stoffe strette, forme e rilievo (30 dicembre)
 Il rilievo delle stoffe della gente passa da 256 a 96 MB sul PC e sui Mac (a 1024 punti da 64 a 24): `src/stoffe-strette.js` lo fa riscrivere alla scheda in BC5, stessi punti, sempre una pila sola. Le pendenze in un foglio per stoffa, l'incavo a coppie in fogli suoi. BC7 con una riga sola per riquadro perdeva 5-9 dB e metà misura 15: scartati. Il telefono non ha BC5 e non cambia. Senza BC5 o se il collaudo non torna resta la pila di prima. Prova: `prove/stoffe-strette.mjs` (sale di posa, da un metro, sole e ombra).
 Forme e rilievo: solo numeri, con `prove/memoria-forme.mjs` (il gioco intero: su GitHub, mai sul PC). Alla Festa 652 MB di forme: copie 43, percorsi segreti mai visti 93, normali e colori a 32 bit 195. Le due carte del rilievo non sono copie (8 e 25,6 km); la vicina a 2048 farebbe risparmiare 64 MB con 0,6 cm di errore medio di quota.
+
+Dopo l'unione con main la gente a media distanza legge le stesse stoffe: la lettura è una sola, `LEGGE_STOFFA` in `src/stoffe-strette.js`. Chi scrive un programma nuovo che legge `rilievo` usa `stoffa_()`, altrimenti con la pila stretta l'incavo è sbagliato.
+Tempi di apertura delle trame a 2048, prima e dopo: Radeon 890M 1519 e 1562 ms, pezzo più lungo 76 e 72. Sui Mac di GitHub pari in media, ma il pezzo più lungo sale (217-558 ms contro 55-253), sempre alla terza immagine: causa non accertata. Tutto visto nello studio, non in partita.
+
+### Il programma della gente cade su Windows (30 dicembre)
+Da `6a6120a42` (tinozza, pelle e costume bagnati) il programma completo della gente non nasce più in Chrome su Windows e la scheda si perde; svelto e ombra nascono. Non è delle stoffe: cade anche main da solo. Si vede con `prove/programmi-nascono.mjs` su una macchina Windows di `giro-nuvola.sh`. `programmi-windows.mjs` non bastava: cronometra fuori da Chrome e lì cadeva solo quello con le ferite. La prova delle stoffe con le foto tutte vuote diceva «differenza 0»: ora le foto devono essere diverse fra loro.
+
+Corretto nel ramo della consegna (`50f260e83`, `67c52bf54`): il 30 dicembre i sette programmi nascono tutti su Windows online, e le stoffe strette sono verdi col programma completo (2048 e 1024).

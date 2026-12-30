@@ -203,7 +203,7 @@ export class Armi {
 
   /** Prima che il corpo prenda la posa: spalle, testa e braccia di chi mira. Chiamata da scena.js attraverso azione.js. */
   vesti(p) {
-    p.tiene = this.gruppo ? (...a) => this.tieni(p, ...a) : null; const kr = this.kr ?? 0, k = (this.kk ?? 0) * (1 - .75 * kr), kg = this.kg = this.gruppo ? Math.max(this.kk ?? 0, kr) : 0; if (!kg) return // i bastoncini restano appesi al polso: li lascia andare sciatore.js quando la mano stringe altro
+    p.tiene = this.gruppo && this.qLocale ? /* presa in questo fotogramma: la direzione arriva col primo passo */ (...a) => this.tieni(p, ...a) : null; const kr = this.kr ?? 0, k = (this.kk ?? 0) * (1 - .75 * kr), kg = this.kg = this.gruppo ? Math.max(this.kk ?? 0, kr) : 0; if (!kg) return // i bastoncini restano appesi al polso: li lascia andare sciatore.js quando la mano stringe altro
     p.mani = [0, 1].map((i) => (this.T[i].k > .3 ? this.T[i].presa : p.mani?.[i])); p.spinge = 0; p.punta = null; p.uovo = (p.uovo ?? 0) * (1 - kg)
     if (kr) { const e = (a, b) => a + (b - a) * kr * (1 - this.kk * .4), giu = this.arma.id === 'pistola' ? 12 : 20; p.testaS = e(p.testaS ?? 0, -giu); p.testaG = e(p.testaG ?? 0, 5); p.giroSpalle = e(p.giroSpalle ?? 0, -9); p.bustoAvanti = e(p.bustoAvanti ?? 30, limita(p.bustoAvanti ?? 30, 18, 34)) } // un'occhiata alle mani, il busto resta sugli sci
     const yaw = this.sx / R, m = (a, b) => a + (b - a) * k
