@@ -82,9 +82,9 @@ export class Lite {
   // ───────── quello che fai tu
   /** Un tuo colpo è arrivato. danno su 100; `da`: { x, z } da dove arriva, per lo scudo. */
   colpito(id, danno = 12, { da = this.K.tu, arma = 'mani', botta = null } = {}) {
-    const K = this.K, k = this.B.di(id); if (!k || k.stato === 'dorme' && !k.lite || K.M.bimbi(k.x, k.z, LITE.bimbi)) return false; if (!k.lite) { if (k.fase === 'stordito') return false; this.apre(k, 4); K.frase(k, 'avverte') } const q = k.lite, S = this.ora; if (q.giu > 0) return false
+    const K = this.K, k = this.B.di(id); if (!k || k.stato === 'dorme' && !k.lite || K.M.bimbi(k.x, k.z, LITE.bimbi)) return false; if (!k.lite) { if (k.fase === 'stordito') return false; this.apre(k, 4); K.frase(k, 'avverte') } const q = k.lite, S = this.ora; if (q.giu > 0 || k.scosso === 'terra') return false
     if (q.armata && ARMA[k.arma].scudo && da && Math.abs(gira(atan2(da.x - k.x, -(da.z - k.z)) - k.rotta)) < 0.9 && K.caso() < ARMA[k.arma].scudo) { K.manda('para', k, { arma: k.arma }); return 'para' }
-    S.fermo = 0; q.vita -= danno; if (q.tiene <= 0 && q.prende <= 0) { q.att = null; q.dopo = max(q.dopo, 0.45); q.tiene = 2.4 } /* un colpo lo scompone, quelli subito dopo se li tiene: a raffica non lo si blocca */ this.offende(k, 0.35 + danno * 0.012); K.manda('preso', k, { danno, arma, botta }); if (S.corno?.k === k && danno >= 6) { S.corno = null; S.prove++; S.riprova = S.t + LITE.riprova; K.manda('cornoRotto', k); if (S.prove > 1) { S.suonato = true; S.prossima = S.t + 5; K.manda('sentito', k) } /* due mezzi squilli li ha sentiti tutto il villaggio */ }
+    S.fermo = 0; q.vita -= danno; const saldo = !!q.att && (q.tiene > 0 || q.prende > 0); if (q.tiene <= 0 && q.prende <= 0) { q.att = null; q.dopo = max(q.dopo, 0.45); q.tiene = 2.4 } /* un colpo lo scompone, quelli subito dopo se li tiene: a raffica non lo si blocca */ this.offende(k, 0.35 + danno * 0.012); K.manda('preso', k, { danno, arma, botta, saldo }); if (S.corno?.k === k && danno >= 6) { S.corno = null; S.prove++; S.riprova = S.t + LITE.riprova; K.manda('cornoRotto', k); if (S.prove > 1) { S.suonato = true; S.prossima = S.t + 5; K.manda('sentito', k) } /* due mezzi squilli li ha sentiti tutto il villaggio */ }
     if (q.vita <= 0) { q.vita = 0; q.giu = LITE.giu; q.token = 0; k.v = 0; k.campane = false; K.manda('aTerra', k); K.frase(k, 'perde'); this.testimone(k) } return true
   }
   /** Uno è andato giù e nessuno ha ancora chiamato: se un altro ha visto, suona lui. */
@@ -183,7 +183,8 @@ export class Lite {
   /** Il colpo come lo vuole prende(e) di reazione.js: che, dove, da che parte arriva (x, z: verso), lato, forza. */
   /** lato: +1 la sinistra di chi prende. Quasi tutti menano di destro; se gli dai le spalle si rovescia. */
   botta(k, arma) { const tu = this.K.tu, mano = this.K.caso() < 0.75 ? 1 : -1, spalle = tu.rotta != null && Math.sin(tu.rotta) * (tu.x - k.x) - Math.cos(tu.rotta) * (tu.z - k.z) > 0, D = BOTTA[arma].dove, l = dist(k, tu) || 1; return { che: arma, dove: D[Math.floor(this.K.caso() * D.length)], x: (tu.x - k.x) / l, z: (tu.z - k.z) / l, lato: spalle ? -mano : mano, forza: 1, da: k.id } }
-  carica(k, A) { const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
+  carica(k, A) {
+    if (k.scosso === 'terra' || k.scosso && k.lite.tiene > 1.3) return /* per terra, o la botta gli brucia ancora: krampus-botte.js */; const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {
     const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : l < A.raggio + 0.3 && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())

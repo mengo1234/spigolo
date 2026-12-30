@@ -5,6 +5,7 @@ import assert from 'node:assert'
 globalThis.fetch = async (f) => new Response(await readFile('public' + f)); THREE.TextureLoader.prototype.loadAsync = async () => new THREE.Texture(); THREE.TextureLoader.prototype.load = () => new THREE.Texture()
 globalThis.OffscreenCanvas = class { constructor(w, h) { this.width = w; this.height = h } getContext() { return new Proxy({}, { get: (_, k) => k === 'getImageData' ? (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) : () => ({}), set: () => true }) } }; globalThis.Image = class { set src(v) { setTimeout(() => this.onload?.()) } decode() { return Promise.resolve() } }; globalThis.Path2D = class {}; globalThis.createImageBitmap = async () => ({ width: 1, height: 1, close() {} }) // i disegni qui non servono
 const K = await import('../src/persone-corpo.js'), { KrampusCorpo, KRAMPUS } = await import('../src/krampus-corpo.js'), mat = { m: new THREE.MeshBasicMaterial(), d: new THREE.MeshBasicMaterial() }
+K.comune.scritte.value ??= (await import('../src/tabelle-rumore.js')).foglio() // senza pagina non nasce da solo
 await K.carica({ capi: [] }); console.log('ossa', K.NOSSA)
 for (const id of (process.argv[2] ?? Object.keys(KRAMPUS).join(',')).split(',')) {
   const t0 = performance.now(), casa = { righe: [1, 2, 3], mat }, k = await KrampusCorpo.nasce(id, { persone: casa }), nato = performance.now() - t0; const facce = () => { const L = []; k.capo.traverse((o) => { if (o.isMesh && (k.facce.includes(o) || o.material.name.startsWith('krampus-legno')) && o.visible) L.push(o) }); return L }
