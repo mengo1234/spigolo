@@ -302,7 +302,7 @@ export class GentePaese {
       const o = q.corpo; if (q === p || q.rif.stato !== 'festa' || Math.abs(o.x - c.x) > 4 || Math.abs(o.z - c.z) > 4 || Math.abs(o.y - c.y) > 2) continue
       for (const t of [0, 0.5, 1, 1.5]) l = Math.min(l, sciDa(c, c.giro, o.x + (o.vx - c.vx) * t, o.z + (o.vz - c.vz) * t) - t * 0.1)
     }
-    { const E = p.gruppo.eroe, tu = this.tu_; if (E && Math.abs(E.x - c.x) < 4 && Math.abs(E.z - c.z) < 4 && Math.abs(E.y - c.y) < 2) for (const t of [0, 0.4, 0.8]) l = Math.min(l, sciDa(c, c.giro, E.x + ((tu?.vx ?? 0) - c.vx) * t, E.z + ((tu?.vz ?? 0) - c.vz) * t)) } // anche per te: ti si fermava davanti con le code sul petto. Ad alzarli ci vuole quasi un secondo: si comincia prima che arrivi
+    { const E = p.gruppo.eroe, tu = this.tu_; if (E && Math.abs(E.x - c.x) < 4 && Math.abs(E.z - c.z) < 4 && Math.abs(E.y - c.y) < 2) for (let t = 0; t < 0.85; t += 0.1) { const x = E.x + ((tu?.vx ?? 0) - c.vx) * t, z = E.z + ((tu?.vz ?? 0) - c.vz) * t; if (t && Math.hypot(x - c.x, z - c.z) < 0.5) break /* attraverso di lei non passi: da sinistra gli sci li alzava per niente */; l = Math.min(l, sciDa(c, c.giro, x, z)) } } // anche per te: ti si fermava davanti con le code sul petto. Ad alzarli ci vuole quasi un secondo: si comincia prima che arrivi
     if (l < 0.62) m.stretti = 1.6; else if (l > 0.85) m.stretti = Math.max(0, (m.stretti ?? 0) - dt)
     const v = m.stretti > 0 ? 1 : -1, d = c.nuovo || m.alti === undefined ? 1 : dt / 0.85; return m.alti = Math.max(0, Math.min(1, (m.alti ?? 0) + v * d))
   }

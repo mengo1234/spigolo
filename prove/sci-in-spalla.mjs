@@ -10,10 +10,12 @@ b.va(45, () => { for (const p of b.g.gente) { const c = p.corpo; if (p.rif.stato
 const ok = (si, che, d) => { console.log(`${si ? '✓' : '✗'} ${che}: ${d}`); if (!si) process.exitCode = 1 }
 ok(visti.size >= 3 && mosse > 30, 'gente con gli sci che cammina', `${visti.size} persone, ${mosse.toFixed(0)} m`)
 ok(!male && !matti, 'gli sci restano addosso', `il più lontano a ${lontano.toFixed(2)} m, fuori posto ${male} volte, conti rotti ${matti}`)
-// Le arrivi da destra, dalla parte degli sci: quando le code ti sarebbero addosso devono essere già dritti, non passarti davanti al petto
-const { sciDa } = await import('../src/sci-in-spalla.js'); for (const corre of [1.5, 3]) {
-  const X = b.g.G.position; let p = null; for (const q of b.g.gente) { if (!q.d.sci || q.rif.stato !== 'festa' || q.m.bus) continue; const k = q.corpo; b.eroe.set(k.x + X.x + 30, 0, k.z + X.z); Object.assign(q.m, { v: 0, n: 0, k: 0, f: 0, vuole: null, piano: [{ k: 'sta', t: 1e9 }, { k: 'sta', t: 1e9 }] }); b.guarda(k.x + X.x, k.z + X.z, 4, 4, 2); b.va(4); if (q.m.alti === 0) { p = q; break } } // una con posto attorno: gli sci sulla spalla
-  if (!p) { ok(false, 'qualcuno con gli sci sulla spalla', 'nessuno'); break } const c = p.corpo
-  const giro = c.giro, x = c.x + X.x, z = c.z + X.z; let alti = null, vicino = 9, prima = p.m.alti; for (let l = 5; l > 0.52; l -= corre * b.dt) { b.eroe.set(x - Math.cos(giro) * l, 0, z + Math.sin(giro) * l); b.passo(); if (vicino > 0.42) { const d = sciDa(c, c.giro, b.eroe.x - X.x, b.eroe.z - X.z); if (d < vicino) { vicino = d; alti = p.m.alti } } }
-  ok(prima === 0 && alti > 0.7, `arrivi a ${corre} m/s: gli sci sono già su`, `da ${prima} a ${alti?.toFixed(2)} con te a ${vicino.toFixed(2)} m dalla loro riga`) }
+// Arrivi addosso a una che sta ferma da sola (la decisione è quella del gioco, GentePaese.dritti). Dalla parte degli sci devono essere già dritti quando
+// le code ti toccherebbero, non passarti davanti al petto; dall'altra restano sulla spalla: attraverso di lei non passi
+const { sciDa } = await import('../src/sci-in-spalla.js'), { segui } = await import('../src/strada-viva.js'), { GentePaese } = await import('../src/gente-paese.js')
+for (const [da, lato] of [['destra', -1], ['sinistra', 1]]) for (const corre of [1, 1.5, 3, 5]) for (const giro of [0, 2.2]) {
+  const c = { x: 3, y: 0, z: 7, vx: 0, vz: 0, giro, k: 1 }, eroe = new THREE.Vector3(), p = { corpo: c, m: { alti: 0 }, gruppo: { gente: [], eroe } }, G = Object.create(GentePaese.prototype); G.tu_ = undefined
+  let alti = null; for (let l = 6; l > 0.52; l -= corre / 60) { eroe.set(c.x + Math.cos(giro) * l * lato, 0, c.z - Math.sin(giro) * l * lato); segui(G, eroe, 1 / 60); G.dritti(p, 1 / 60); if (alti === null && sciDa(c, giro, eroe.x, eroe.z) < 0.42) alti = p.m.alti }
+  if (lato < 0) ok(alti > 0.7, `da ${da} a ${corre} m/s, voltata ${giro}: già dritti`, `a ${alti?.toFixed(2)} quando le code ti toccherebbero`); else ok(p.m.alti === 0, `da ${da} a ${corre} m/s, voltata ${giro}: restano sulla spalla`, `a ${p.m.alti.toFixed(2)}`)
+}
 process.exit()
