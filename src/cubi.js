@@ -7,7 +7,7 @@ import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './p
 import { sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
 import { modello as modelloCibo, riempi } from './cibi.js'
-import { fumetto } from './gente-pista.js'
+import { dice } from './gente-pista.js'
 import { parlata } from './parlata.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
@@ -159,7 +159,7 @@ export class Cubi {
   /** Quello che dice chi resta in piedi. */
   dico(n, G) {
     const nuove = SPLAT.filter((t) => !parlata.detta(t, true)), testo = nuove[Math.random() * nuove.length | 0]
-    if (testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
+    if (testo && !n.bimbo && dice(n, testo, 3.4, 2.35, 3, 'una palla di neve addosso')) { n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
   }
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */

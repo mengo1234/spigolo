@@ -1,8 +1,8 @@
-// Chi può parlare adesso. Una regola sola per tutti i fumetti del mondo: al massimo due sullo schermo, prima chi ce l'ha con te, poi chi ti aiuta, poi chi
+// Chi può parlare adesso. Una regola sola per tutti i fumetti del mondo: al massimo tre sullo schermo, prima chi ce l'ha con te, poi chi ti aiuta, poi chi
 // chiacchiera; la stessa frase non torna per minuti; mentre si parla con qualcuno di importante gli altri tacciono. E un registro di tutto, col motivo.
 import { FRASI } from './frasi.js'
 
-export const REGOLE = { insieme: 2, lontano: 34, ripete: 420, ripeteForte: 45, fiato: 7, urla: 2.6, battuta: 0.9, accanto: 0.32 } // fumetti insieme, metri, secondi prima di ridire una frase (o un ordine), fra due chiacchiere, fra due urla, quanto resta almeno una battuta, radianti fra due fumetti che si leggono tutti e due
+export const REGOLE = { insieme: 3, lontano: 34, ripete: 420, ripeteForte: 45, fiato: 7, urla: 2.6, battuta: 0.9, accanto: 0.2 } // fumetti insieme, metri, secondi prima di ridire una frase (o un ordine), fra due chiacchiere, fra due urla, quanto resta almeno una battuta, radianti fra due fumetti che si leggono tutti e due
 /** Che persona è: decide le parole. */
 export function chiParla(n) {
   if (n.ruolo === 'pattuglia') return 'carabiniere'; if (n.ruolo === 'soccorritori') return 'soccorso'; if (n.ruolo === 'maestro') return 'maestro'; if (n.bimbo) return 'bimbo'; if (n.gruppo?.tipo === 'famiglia') return 'padre'; if (n.gruppo?.lingua === 'de' || (!n.gruppo && (n.i ?? 0) % 9 === 5)) return 'turista'
