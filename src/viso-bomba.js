@@ -117,7 +117,7 @@ export class VisoBomba {
   /** Un dente per uno: fra l'uno e l'altro, e verso la gengiva, la luce non arriva. */
   denti() {
     for (const m of this.N.maglie) { const A = m.geometry.attributes, E = A.ext; if (m.name !== 'bocca' || E.getY(0) > .5) continue; const P = A.position, n = P.count; let z1 = -9, cx = 0; for (let i = 0; i < n; i++) { z1 = Math.max(z1, P.getZ(i)); cx += P.getX(i) / n } const zc = z1 - .042; const f = new THREE.BufferGeometry(); f.setAttribute('position', P); f.setIndex(m.userData.idx?.[0] ?? m.geometry.index); f.computeVertexNormals() /* a parte: quelle vere sono in due byte, e ricalcolate lì si azzeravano (pixel rotti) */; const Nn = f.attributes.normal, mezzo = this.misure.bocca
-      const E2 = E.clone(); for (let i = 0; i < n; i++) { let x = (P.getX(i) - cx) / .028 ** 2, z = (P.getZ(i) - zc) / .042 ** 2; const l = Math.hypot(x, z) || 1, a = Math.hypot(Nn.getX(i), Nn.getZ(i)) || 1, k = (Nn.getX(i) * x + Nn.getZ(i) * z) / l / a, giu = P.getY(i) < mezzo - .001 ? .80 : 1; E2.setX(i, E.getX(i) * giu * (.30 + .70 * S(.35, .93, k))) } m.geometry.setAttribute('ext', E2) }
+      const E2 = E.clone(); for (let i = 0; i < n; i++) { let x = (P.getX(i) - cx) / .028 ** 2, z = (P.getZ(i) - zc) / .042 ** 2; const l = Math.hypot(x, z) || 1, a = Math.hypot(Nn.getX(i), Nn.getZ(i)) || 1, k = (Nn.getX(i) * x + Nn.getZ(i) * z) / l / a, giu = P.getY(i) < mezzo - .001 ? .84 : 1; E2.setX(i, E.getX(i) * giu * (.74 + .26 * S(.10, .75, k))) } m.geometry.setAttribute('ext', E2) }
   }
   // ───────── quello che ha in testa
   /** Casco, berretto o cappuccio cambiati: i capelli tornano sciolti e si schiacciano di nuovo sotto quello che c'è. */
