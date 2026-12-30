@@ -15,7 +15,7 @@ import { ordina } from './ordine-triangoli.js'
 
 // Romagnolo sui trentacinque: naso con la gobba e un po' storto, zigomi alti, mandibola decisa. Baffi pieni su una barba di quattro giorni: nessuno dei dodici li porta insieme.
 TRATTI.bomba = { tempie: .4, zigomi: 1.4, naso: { gobba: 1.6, punta: .4 }, storto: 1.2, arcata: 1.0, occhi: [0, .2], collo: .5 } // bocca, mento e mandibola sono già nella forma (bomba.json)
-MODELLI.bomba ??= { nome: 'baffi pieni e barba di quattro giorni', peli: 12500, fine: 1, lungo: { baffo: 5, mento: 3.2, guancia: 2.1, basetta: 2.8, collo: 1.8 }, folta: { baffo: 1, mosca: 1, mento: .95, guancia: .58, basetta: .85, collo: .5 }, sfuma: 24, alta: -1, giu: 17, ombra: .42, alza: .20, onda: .05, ciocche: .85, chiazze: .22, spesso: .60, nodi: 3, largo: .86 }
+MODELLI.bomba ??= { nome: 'baffi pieni e barba di quattro giorni', peli: 12500, fine: 1, sporge: 99, lungo: { baffo: 5, mento: 3.2, guancia: 2.1, basetta: 2.8, collo: 1.8 }, folta: { baffo: 1, mosca: 1, mento: .95, guancia: .58, basetta: .85, collo: .5 }, sfuma: 24, alta: -1, giu: 17, ombra: .42, alza: .20, onda: .05, ciocche: .85, chiazze: .22, spesso: .60, nodi: 3, largo: .86 }
 const PELO = { barba: 'bomba', seme: 9, cigli: { spesso: 1.1, folte: 1.1, lunghe: 5.6, disordine: .25, arco: -3, alto: -2, chiare: 3, coda: 1 } }
 const PELLE = { freddo: .7, orecchie: .35, pori: 1.1, macchie: .9, lentiggini: .2, lucido: .5 }
 
