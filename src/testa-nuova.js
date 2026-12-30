@@ -274,7 +274,7 @@ export class TestaNuova {
     const lung = []; { const m = this.maglie.find((x) => x.name === 'capelli'); if (m) { const p = m.geometry.attributes.position.array, n = m.userData.nodi * 6; for (let o = 0; o < p.length; o += n) lung.push(Math.hypot(p[o + n - 6] - p[o], p[o + n - 5] - p[o + 1], p[o + n - 4] - p[o + 2])) } } this.taglio = lung.sort((a, b) => a - b)[lung.length >> 1] ?? 0; const pulita = this.taglio < .024 ? .066 : .014
     for (const m of this.maglie) if (m.name === 'capelli') { const A = m.geometry.attributes.position, p = A.array, n = m.userData.nodi * 2; for (let s = 0; s < p.length / 3; s += n) {
       // una ciocca che dal cappello spunta appena, sulla fronte, resta un trattino: meglio che stia tutta sotto
-      const [giu, fronte] = pende(p, s, n), via_ = giu > -.004 - pulita * liscio(.25, .6, fronte)
+      const [giu, fronte] = pende(p, s, n), via_ = giu > -.004 - (pulita > .02 ? pulita * liscio(.58, .84, fronte) /* solo la fronte: sulle tempie il taglio corto si vede, se no resta la cute dipinta */ : pulita * liscio(.25, .6, fronte))
       for (let j = 0; j < n; j++) { const i = (s + j) * 3, y = p[i + 1]; if (y < c[1] - .10 && !via_) continue; const r = cute(p[i], y, p[i + 2]), su = y - bordo[I]; if (su < -.07 && !via_) continue; const vuole = via_ ? r - .012 : su > .004 ? r - .006 : Math.min(R, r + .004), t = via_ ? 1 : liscio(-.07, -.008, su), n_ = R + (vuole - R) * t; p[i] = c[0] + X / R * n_; p[i + 1] = c[1] + Y / R * n_; p[i + 2] = c[2] + Z / R * n_ } } A.needsUpdate = true }
     return largo
   }
@@ -348,6 +348,6 @@ export function mosseDa(M, v, pesi, F, X, out = PESI) {
   out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .8 + .12 * so * voce * (1 - chiuse); out.apri = apri * .92
   out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse)
   out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)); out.stupore = lim(so2 + .10 * calma + .06 * lim(so), -.2, 1.1); out.ira = ira * .95
-  out.chiudi = lim(v[M.palpebre] + (.33 - .25 * lim(so)) * (X?.socchiude ?? 0) - .14 - .12 * calma - .14 * v[M.guardaY] - .16 * lim(so2) - .06 * lim(so), -.32, 1) /* a stringere gli occhi ci pensa già la mossa del sorriso */
+  out.chiudi = lim(v[M.palpebre] + (.33 - .25 * lim(so)) * (X?.socchiude ?? 0) - .14 - .12 * calma - .14 * v[M.guardaY] - .16 * lim(so2) - .15 * lim(so), -.32, 1) /* a stringere gli occhi ci pensa già la mossa del sorriso */
   return out
 }
