@@ -22,8 +22,11 @@ vec2 filaCalzone(float d, float lungo, float pmm){
   float vede = 1. - smoothstep(.8, 2.2, pmm), a = abs(d);
   return vec2(smoothstep(.55 + pmm * .5, .2, a) * step(.34, fract(lungo * 290.)) * vede, smoothstep(1.5 + pmm, .2, a) * (1. - smoothstep(2., 7., pmm)));
 }
-// Sta in una ventina di posti e il compilatore la ricopia in ognuno: le due file e i loro solchi si fanno insieme, quattro numeri alla volta. I conti sono quelli di filaCalzone.
-void cuciCalzone(inout vec3 col, float d, float lungo, float pmm, float vic){ // cucitura ribattuta: il gradino e due file di punti
+// Le cuciture sono in una ventina di posti e il compilatore ricopia la funzione in ognuno: chi cuce segna solo dove (la più vicina vince), e cuciVera la disegna una volta, alla fine (persone-corpo.js).
+vec4 gCuci = vec4(99., 0., 1., 0.); // mm dalla linea, metri lungo la linea, mm per pixel, quanto si vede
+void cuciCalzone(inout vec3 col, float d, float lungo, float pmm, float vic){ if (abs(d - 4.4) < abs(gCuci.x - 4.4)) gCuci = vec4(d, lungo, pmm, vic); }
+// Le due file e i loro solchi si fanno insieme, quattro numeri alla volta. I conti sono quelli di filaCalzone.
+void cuciVera(inout vec3 col, float d, float lungo, float pmm, float vic){ // cucitura ribattuta: il gradino e due file di punti
   vec3 vede = 1. - smoothstep(vec3(.8, 2., 2.5), vec3(2.2, 7., 9.), vec3(pmm)); vec2 q = abs(d - vec2(2.2, 6.6)); vec4 da = vec2(.55 + pmm * .5, 1.5 + pmm).xxyy, k = clamp((vec4(q, q) - da) / (.2 - da), 0., 1.); k = k * k * (3. - 2. * k);
   k.xy *= step(vec2(.34), fract((lungo + vec2(0., .0017)) * 290.)); float filo = max(k.x, k.y) * vede.x, solco = max(k.z, k.w) * vede.y, g = smoothstep(1.1 + pmm, .1, abs(d)) * vede.z;
   col *= 1. - .40 * g - .13 * solco; col = mix(col, min(vec3(.8), col * 1.5 + .035), filo * .8);
