@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { liscio, posto, scena, scendeDa, specchio, USCITA } from './furto-auto.js'
 import { davanti, Pilota, Rete } from './pilota.js'
 const M1 = new THREE.Matrix4(), P1 = new THREE.Vector3(), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
-export const RIPARTE = { sfogo: 2.6, aspetta: 12, strada: 30, via: 180 }
+export const RIPARTE = { sfogo: 1.6, aspetta: 8, strada: 30, via: 180 }
 
 /** La foto di una posa, e il ritorno graduale verso di lei: k = 1 è la foto. */
 export const foto = (P) => ({ q: Float32Array.from(P.q), x: P.x, y: P.y, z: P.z, giro: P.giro, piega: P.piega, lato: P.lato, bx: P.bx, by: P.by, bz: P.bz })
@@ -19,7 +19,7 @@ const rete = (io) => { const T = io.M.paese?.traffico?.tratti; if (!T?.length ||
 /** Chi è fuori torna alla sua portiera. { x, z } dove andare nel suo gruppo, o vero appena si siede. */
 export function sale(io, g, o, p) {
   const q = g.auto ?? g.C, c = p.corpo, S = specchio(scendeDa(USCITA, q.M, o.dietro), o.lato), N = M1.copy(g.palco.matrixWorld).invert().multiply(q.vera.g.matrixWorld); P1.set(S.p[0], 0, S.p[2]).applyMatrix4(N)
-  const x = P1.x - c.x, z = P1.z - c.z, l = Math.hypot(x, z); if (l > 0.32) return { x: x / l, z: z / l, l }
+  const x = P1.x - c.x, z = P1.z - c.z, l = Math.hypot(x, z); if (l > 0.32 + 0.2 * Math.max(0, Math.min(4, (q.ripresa?.t ?? 0) - 5))) return { x: x / l, z: z / l, l } // se un muro o un'altra auto gli fa girare attorno al punto giusto, dopo un po' sale da dov'è
   o.stato = 'siede'; o.risale = USCITA; o.chiusa = false; o.foto = foto(c.posa); o.fotoT = 0; p.rif.aBordo = true; p.rif.stato = 'festa'; return null
 }
 /** La posa di chi sta risalendo o è già risalito. */

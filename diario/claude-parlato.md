@@ -147,3 +147,6 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - `identita-voci` e `voci-fuori` fallivano su main perché chiedevano una bocca esattamente lineare: ora segue la cadenza della voce, con uno scarto massimo dello 0,5% della frase. Corretta la prova, non il codice.
 - `persone.mjs` vuole il gioco servito in locale: senza, non parte. `gesti-vivi.mjs` non passa per la velocità delle mani prima degli accenti: falliva già prima, è della chat dei gesti.
 - Limite noto: angolo della bocca dei bambini un po' a uncino da vicino.
+- **Errore mio, su main da `c64ddec6` e corretto dopo:** i muscoli del viso scrivevano nelle caselle 218-219 della riga delle ossa, già usate dalle molle di `orli.js` (216-219). Con la stoffa in movimento il sorriso si cancellava. Ora la riga ha due caselle in più, 222-223, solo del viso (`VISO` in `muscoli-viso.js`). `prove/facce-gente.mjs` lo controlla: col vecchio posto 0 quadri su 30, ora 30 su 30.
+- Bocca della gente: denti con colore vero (nella foto erano già in ombra), lingua e guance interne scure e calde (prima riflettevano il cielo ed erano viola), denti arretrati di 2,5 mm perché bucavano il labbro.
+- Foto finali: giro Mac 52535003092, studio. Non ancora visto in partita.

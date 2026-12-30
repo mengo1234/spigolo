@@ -1,0 +1,14 @@
+// La gente vera del lago (persone.js) che pattina, gioca e guarda, senza disegnarla: nessun errore, nessun numero rotto, nessuno che smette. node prove/lago-gente.mjs
+import * as THREE from 'three'
+import { piazza } from './prossimita-banco.mjs'
+const { Persona } = await import('../src/persone.js'), { GenteLago } = await import('../src/lago-gente.js'), { HockeyLago } = await import('../src/hockey-lago.js'), { Birilli } = await import('../src/birilli-ghiaccio.js')
+let male = 0; const ok = (c, t, n = '') => { if (!c) male++; console.log(c ? '  ok ' : '  NO ', t, n) }, no = () => {}
+const b = piazza({ chi: [] }), P = b.P; P.gruppi = []; P.ordine = []; P.mondo.paese = undefined
+const vita = { y: 0, acceso: true, M: { scena: new THREE.Scene(), persone: P, altezza: () => 0 }, P: { offri: no, d: {} }, avviso: no, dopoGente: no, solchi: { lama: () => null }, parla: { colpo: no }, L: { peso: { G: {} } } }
+const pezzi = [new HockeyLago(vita), new Birilli(vita), new GenteLago(vita)]; for (const q of pezzi) { q.suona = no; if (q.voce) q.voce.di = no }
+P.gruppi.forEach((g, k) => { g.gente = g.dati.map((d, i) => new Persona(g, d, d.seme ?? g.seme * 131 + i * 17 + 3)); g.gente.forEach((p, i) => { p.riga = i + 20 * k; p.maglie = [null, null]; p.liv = 1; const m = p.m; if (p.d.vicini) m.vicini = p.d.vicini.map((j) => g.gente[j].corpo) }); for (const l of [2, 3]) { const G = new THREE.BufferGeometry(), n = 3 * g.gente.length; G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); G.setAttribute('chi', new THREE.BufferAttribute(new Float32Array(n * 4).map((_, v) => (v % 4 === 1 ? g.gente[(v / 12) | 0].riga : 0)), 4)); G.setIndex(Array.from({ length: n }, (_, v) => v)); g.maglia[l] = { geometry: G } } g.pronto = true; g.scene?.nasce?.(g) })
+console.log('  · ', P.gruppi.map((g) => `${g.nome ?? '?'} ${g.gente.length}`).join(', '))
+const cam = new THREE.PerspectiveCamera(65, 16 / 9, 0.1, 600), d = { x: 383.4, y: 0, z: 461 }; let errore = null, rotti = 0; try { P.passo(-1.32, cam, d) } catch (e) { errore = e } // il primo quadro può tornare indietro
+for (let i = 0; i < 60 * 40 && !errore; i++) { const a = i / 200; cam.position.set(396 + 20 * Math.cos(a), 4, 466 + 20 * Math.sin(a)); cam.lookAt(396, 1, 466); cam.updateMatrixWorld(); try { for (const q of pezzi) q.passo?.(1 / 60, d); P.passo(1 / 60, cam, d) } catch (e) { errore = e } for (const g of P.gruppi) for (const p of g.gente) if (!Number.isFinite(p.corpo.x + p.corpo.z + p.corpo.giro)) rotti++ }
+ok(!errore, 'quaranta secondi senza errori', errore ? errore.stack.split('\n').slice(0, 7).join('\n') : ''); ok(!rotti, 'nessun numero rotto'); const via = P.gruppi.flatMap((g) => g.gente.filter((p) => p.rif.stato !== 'festa')); ok(!via.length, 'nessuno se ne va')
+process.exit(male ? 1 : 0)

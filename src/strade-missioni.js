@@ -109,7 +109,7 @@ export class Lavori {
   aggancia(H) {
     if (this.di === H) return; this.di = H; const io = this, S = H.storia, scena = H.scena, rinfresca = S.rinfresca.bind(S), proponi = H.proponi.bind(H), meta = H.meta.bind(H), tutte = H.tutte.bind(H), interrompi = H.interrompi.bind(H)
     S.rinfresca = (v) => { S.datori = S.datori.filter((g) => !g.strada); rinfresca(v); if (io.g && !io.ora) S.datori.push(io.g) }; H.proponi = (g) => (io.ora ? false : g.strada ? io.propone(g) : proponi(g)); H.meta = () => io.meta() ?? meta()
-    H.tutte = () => { const L = tutte(); for (const C of io.ora?.C ? [io.ora.C, io.g.C] : io.ora ? [io.g.C] : []) if (!L.includes(C) && Math.hypot(C.x - H.d.x, C.z - H.d.z) < 160) L.push(C); return L }; H.interrompi = (da) => { interrompi(da); if (da === 'arresto' && io.ora) io.perde('I carabinieri ti hanno fermato: il lavoro salta') }
+    H.tutte = () => { const L = tutte(); for (const C of (io.ora ? [io.ora.C, io.g?.C] : []).filter(Boolean)) if (!L.includes(C) && Math.hypot(C.x - H.d.x, C.z - H.d.z) < 160) L.push(C); return L }; H.interrompi = (da) => { interrompi(da); if (da === 'arresto' && io.ora) io.perde('I carabinieri ti hanno fermato: il lavoro salta') }
     const R = scena?.regia; if (R) { const scrivi = R.scriviCompito.bind(R), lascia = R.lascia; R.scriviCompito = (q) => scrivi(q ?? (H.attivo && !H.dialogo ? io.compito() : null)); R.lascia = () => (io.ora ? io.perde('Lavoro lasciato') : lascia?.()) }
   }
   /** Chi ha bisogno adesso: uno per volta, in ordine. Finiti tutti e tre si può ricominciare alla prossima partita. */

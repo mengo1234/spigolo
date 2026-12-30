@@ -124,6 +124,6 @@ export class Palco {
     const colore = (g) => (g.storia ? '#f0a21a' : '#2f86c9'), punta = (c, x, y, r, col) => { c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = r * 0.28; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - r * 0.5, y - r * 0.9, x - r, y - r * 1.1, x - r, y - r * 1.8); c.arc(x, y - r * 1.8, r, Math.PI, 0); c.bezierCurveTo(x + r, y - r * 1.1, x + r * 0.5, y - r * 0.9, x, y); c.stroke(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y - r * 1.8, r * 0.38, 0, 7); c.fill() }
     const piccola = mappa.piccola.bind(mappa), tracciati = mappa.tracciati.bind(mappa)
     mappa.piccola = (tela, x, z, rotta) => { piccola(tela, x, z, rotta); if (this.H.storia.ora) return; const c = tela.getContext('2d'), L = tela.width, k = L / 160, [a, b] = mappa.P([x, z]); for (const g of this.H.storia.datori) { const [u, v] = mappa.P([g.x, g.z]), X = L / 2 + (u - a) * k, Y = L / 2 + (v - b) * k; if (X > 8 && X < L - 8 && Y > 30 && Y < L - 4) punta(c, X, Y, 11, colore(g)) } }
-    mappa.tracciati = (c, u) => { tracciati(c, u); if (!this.H.storia.ora) for (const g of this.H.storia.datori) punta(c, ...mappa.P([g.x, g.z]), 11 * u, colore(g)) }
+    mappa.tracciati = (c, u) => { tracciati(c, u); if (!mappa.daVicino && !this.H.storia.ora) for (const g of this.H.storia.datori) punta(c, ...mappa.P([g.x, g.z]), 11 * u, colore(g)) }
   }
 }

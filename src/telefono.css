@@ -4,7 +4,9 @@
 .cartina #sci > :is(.alto, .piega, .peso, #minimappa, #nomePista, #compito, #avviso, #impresa) { visibility: hidden }
 .apparecchio { --metallo: #8fa2b3; --custodia: #234859; position: relative; width: min(100%, 520px); height: 100%; padding: 7px; border-radius: 40px; background: linear-gradient(115deg, #b9c7d2, var(--metallo) 18%, #55687a 52%, #a8b8c5 82%, #637889); box-shadow: 0 0 0 3px var(--custodia), 0 18px 60px rgba(0, 0, 0, .55); animation: esce .38s cubic-bezier(.2, 1.1, .35, 1) }
 .apparecchio .fianco { position: absolute; right: -7px; top: 22%; width: 5px; height: 62px; border-radius: 0 4px 4px 0; background: #7d8f9f; box-shadow: 0 84px 0 #7d8f9f }
-@keyframes esce { from { transform: translateY(70%) rotate(7deg) } to { transform: none } }
+@keyframes esce { from { transform: translateY(70%) rotate(7deg) } to { transform: none } } @keyframes sfuma { from { opacity: 0 } }
+/* prima lo tira fuori lui (src/gesto-telefono.js), poi lo guardi tu */
+.tirafuori.cartina #telefono { animation: sfuma .3s .55s both } .tirafuori .apparecchio { animation: esce .42s .55s cubic-bezier(.2, 1.1, .35, 1) both }
 .vetro { container: vetro / size; position: relative; height: 100%; border-radius: 33px; overflow: hidden; background: #0f151f; color: #fff; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 600; transition: filter .5s }
 .vetro::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, rgba(255, 255, 255, .07) 0 21%, transparent 21.2%) }
 .vetro.risparmio { filter: grayscale(1) brightness(.86) }
@@ -26,7 +28,7 @@
 /* la prima schermata */
 .vetro main.casa { display: grid; grid-template-rows: minmax(110px, 1fr) auto auto; gap: .7em }
 .carta-m { position: relative; overflow: hidden; clip-path: var(--taglio); min-height: 0 } .carta-m canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover } .carta-m b { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: .3em; padding: .2em 1em .2em .7em; background: #0f151f; font-size: 1.25em }
-.oggi { display: grid; gap: .4em } .tempo { display: flex; align-items: center; gap: .4em } .tempo b { font-size: 1.3em } .sfida { display: flex; align-items: center; gap: .6em; padding: .35em .9em .4em .7em; background: linear-gradient(90deg, var(--s-oro) 0 .4em, transparent 0), #232e3f; clip-path: var(--taglio); line-height: 1.05 } .sfida .ico { margin-left: .3em; color: var(--s-oro) } .sfida small { display: block; color: #d7dde7; font-size: .8em } .sfida > b { margin-left: auto; color: var(--s-oro) }
+.oggi { display: grid; gap: .4em } .tempo { display: flex; align-items: center; gap: .4em } .tempo b { font-size: 1.3em }
 .casa nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3em } .vetro .app { display: grid; justify-items: center; gap: .25em; font-size: .86em; text-align: center; padding: .2em 0 }
 .app i { position: relative; display: grid; place-items: center; width: min(3.3em, 100%); aspect-ratio: 1; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); color: #0f151f; background: var(--s-info) } .app .ico { width: 58%; height: 58% } .a-messaggi i { background: var(--s-bene) } .a-foto i { background: var(--s-brace) } .a-contatti i { background: #e3b3d2 } .a-gioco i { background: #c3ccd8 }
 .app em { position: absolute; right: 14%; top: 4%; min-width: 1.35em; padding: 0 .2em; font: 700 1em/1.35 "Barlow Condensed", sans-serif; color: #fff; background: #b3241a }

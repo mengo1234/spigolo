@@ -70,6 +70,8 @@ export class Luoghi {
   /** Dalle pareti all'eco. Dentro il rifugio è una stanza di legno, sempre la stessa. */
   risponde(salto) {
     if (this.dentro) return this.eco.posto({ vicini: [{ m: 1.7, forza: 0.17, lato: -0.6 }, { m: 2.6, forza: 0.14, lato: 0.7 }, { m: 3.6, forza: 0.1, lato: 0.2 }, { m: 5, forza: 0.07, lato: -0.3 }], coda: 0.2, lunga: 0.42, scuro: 3600 }, true)
+    // il tunnel di ghiaccio: pareti lisce a pochi passi, chiare e fitte; la coda è lunga quanto il tubo, non di più
+    if (this.tunnel) return this.eco.posto({ vicini: [{ m: 2.4, forza: 0.3, lato: -0.7, scuro: 7200 }, { m: 3.1, forza: 0.27, lato: 0.7, scuro: 6800 }, { m: 5.3, forza: 0.19, lato: -0.3, scuro: 5600 }, { m: 8.7, forza: 0.13, lato: 0.4, scuro: 4600 }], lontani: [{ m: 24, forza: 0.09, lato: 0 }], coda: 0.3, lunga: 0.85, scuro: 5200 }, salto)
     const P = this.pesi, V = [], destra = this.destra, lato = (k) => destra ? limita(VERSI[k][0] * destra[0] + VERSI[k][1] * destra[1], -0.9, 0.9) : 0
     for (let k = 0; k < 8; k++) if (this.muro[k] < 45) V.push({ m: this.muro[k], forza: 0.34 / (1 + this.muro[k] / 9), lato: lato(k), scuro: 5200 - 60 * this.muro[k] }) // una facciata intera restituisce quasi tutto
     V.sort((a, b) => a.m - b.m); V.length = Math.min(V.length, 4)
@@ -120,20 +122,24 @@ export class Luoghi {
     if (!this.collega()) return; const d = this.S?.d; if (dentro) { this.dentro = 1; this.soglia = d && [d.x, d.z]; this.segno('porta_apre', 0.62, 0, { asciutto: true, lato: -0.25 }); this.segno('porta_chiude', 0.7, 0, { asciutto: true, lato: 0.2, quando: 1.25 }); this.s.chiudi?.(1, 1.55) }
     else if (this.dentro) { this.dentro = 0; this.x = 1e9; this.segno('porta_apre', 0.5, 0, { asciutto: true, lato: 0.2 }); this.segno('porta_chiude', 0.45, 3, { asciutto: true, lato: 0, quando: 1.5 }); this.s.chiudi?.(0, 0.3) }
   }
-  ascolta(vivo) { return vivo.su('rifugio', ({ dentro }) => this.porta(!!dentro)) }
+  ascolta(vivo) {
+    const via = [vivo.su('rifugio', ({ dentro }) => this.porta(!!dentro)), vivo.su('tunnel', (d) => { if (d.stato === 'dentro') this.tunnel = { x: d.x, z: d.z, crepa: this.t + tra(2, 5) }; else if (d.stato === 'fuori') this.tunnel = null })]
+    return () => { for (const f of via) f() }
+  }
 
   /** A ogni fotogramma, da voce.intorno; pensa dieci volte al secondo. */
   passo(S, camera, dt) {
     this.t += dt; this.S = S; const d = S?.d; if (!d || !this.collega()) return
     // il fiato trattenuto: in volo e dopo una botta il mondo si ferma, e torna piano
     const C = d.caduta, vuole = d.aria > 0.3 ? 1 : C && (C.t ?? 0) > 0.35 && (C.t ?? 0) < 2 ? 0.9 : 0; if (vuole !== this.trattiene || this.s.sospesi) { this.trattiene = vuole; this.s.trattieni(vuole) }
+    this.s.posto = this; this.fresca = d.aria ? this.fresca ?? 0 : (this.fresca ?? 0) * 0.98 + 0.02 * limita(d.fresca ?? 0, 0, 1) // chi spara chiede da qui dove siamo (src/armi-suoni.js)
     if (this.t < this.dopo) return; const passati = Math.min(1, this.t - (this.ultimo ?? this.t)); this.ultimo = this.t; this.dopo = this.t + 0.1
     const M = S.giro && S.R?.mondo; if (!M?.grezza || !M.coperto) { for (const L of Object.values(this.letti)) L.vai(0); this.eco.posto({}); return }
     const e = camera?.matrixWorld?.elements, l = e && Math.hypot(e[0], e[2]); this.destra = l ? [e[0] / l, e[2] / l] : null
     if (this.dentro && this.soglia && Math.hypot(d.x - this.soglia[0], d.z - this.soglia[1]) > 9) this.porta(false) // portato via dalla cartina
     const salto = this.guarda(M, d.x, d.z, passati), P = this.pesi, sale = S.giro.salita, mezzo = S.giro.mezzo, v = sale ? 0 : mezzo ? Math.abs(mezzo.q?.f?.v ?? 0) : d.v ?? 0, fuori = 1 - this.dentro, cabina = sale?.imp?.tipo === 'cabinovia' ? 1 : 0, tira = limita(0.55 * VENTO.brezza + 0.8 * VENTO.qui, 0, 1.2)
     // correndo l'aria nelle orecchie copre il posto: lo si lascia sotto, senza spegnerlo
-    const lascia = fuori * (1 - 0.45 * liscio(5, 20, v)) * (mezzo ? 0.5 : 1), aria = { cresta: 0.4 + 0.75 * tira, bosco: 0.6 + 0.6 * tira, conca: 1, paese: 1 - 0.6 * limita((M.festa?.forza ?? 0) * 3) }, taglio = cabina ? 620 : 12000
+    const lascia = fuori * (1 - 0.45 * liscio(5, 20, v)) * (mezzo ? 0.5 : 1) * (this.tunnel ? 0.22 : 1), aria = { cresta: 0.4 + 0.75 * tira, bosco: 0.6 + 0.6 * tira, conca: 1, paese: 1 - 0.6 * limita((M.festa?.forza ?? 0) * 3) }, taglio = cabina ? 620 : 12000
     for (const n of NOMI) this.letti[n].vai(FORZA[n] * P[n] * aria[n] * lascia * (cabina ? 0.7 : 1), salto ? 0.25 : 0.9, 0, taglio)
     // da fuori la gente del rifugio si sente attraverso il muro: bassa, sorda, dalla parte della casa
     let casa = 1e9, H = null; if (!this.dentro) for (const h of M.case ?? []) { const r = Math.hypot(h.p[0] - d.x, h.p[1] - d.z); if (r < casa) { casa = r; H = h.p } }
@@ -141,6 +147,7 @@ export class Luoghi {
     let D = 1e9, q = null; this.fune = 1e9; for (const i of M.impianti ?? []) { for (const p of [i.valle, i.monte]) { const r = Math.hypot(p[0] - d.x, p[1] - d.z); if (r < D) { D = r; q = p } } const a = d.x - i.valle[0], b = d.z - i.valle[1], s = a * i.ux + b * i.uz; if (s > 0 && s < i.L) this.fune = Math.min(this.fune, Math.abs(a * i.uz - b * i.ux)) }
     this.letti.stazione.vai(D < 110 ? FORZA.stazione * lascia * (1 - liscio(50, 110, D)) / (1 + D / 11) : 0, 0.3, q ? this.verso(q[0], q[1]) * liscio(3, 12, D) : 0, cabina ? 700 : 900 + 9000 * Math.exp(-D / 35))
     this.risponde(salto); if (this.dentro) return
+    if (this.tunnel) { const T = this.tunnel; if (Math.hypot(d.x - T.x, d.z - T.z) > 90) this.tunnel = null; else { if (this.t > T.crepa) { T.crepa = this.t + tra(4, 13); this.scricchiola?.(d) } return } } // là sotto niente uccelli né campane: solo il ghiaccio che lavora
     const o = M.cielo?.ora?.(), Q = { notte: Number.isFinite(o) && (o < 6.6 || o > 18.3), vento: tira, fune: this.fune }; this.abita(Q, v); this.campane(M, d.x, d.z); if (!sale && !mezzo) this.tronchi(M, d, v)
   }
   /** Per le prove: che posto è, adesso. */

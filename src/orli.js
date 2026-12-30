@@ -17,7 +17,7 @@ export function molleggia(s, D, o, I, t) {
   const nuovo = !s; s ??= { t, m: new Float64Array(PESI.length * 12), g: 0, vg: 0, r: 0, vr: 0 }; const dt = t - s.t; if (!nuovo && dt < .004) return s; s.t = t; const fermo = nuovo || dt > .2, n = fermo ? 1 : Math.min(8, Math.ceil(dt / .017)), h = dt / n, ax = D[o + 828], ay = D[o + 829], az = D[o + 830] // casella 207: l'aria che sente
   const su = D[o + 884] > .4; let scossa = 0; if (s.su !== su) { s.su = su; s.cambia = true } // il cappuccio alzato lo porta la testa, abbassato le spalle
   for (let j = 0; j < PESI.length; j++) {
-    const [osso, x, y, z, w, z2, max, aria, sente] = j === 1 && su ? TESTA : PESI[j], b = o + I[osso] * 12, m = s.m, k = j * 12, c = o + (ORLO + j) * 4
+    const Q = j === 1 && su ? TESTA : PESI[j], x = Q[1], y = Q[2], z = Q[3], w = Q[4], z2 = Q[5], max = Q[6], aria = Q[7], sente = Q[8], b = o + I[Q[0]] * 12, m = s.m, k = j * 12, c = o + (ORLO + j) * 4
     for (let a = 0; a < 3; a++) {
       const p = D[b + a * 4] * x + D[b + a * 4 + 1] * y + D[b + a * 4 + 2] * z + D[b + a * 4 + 3], v0 = m[k + 3 + a]; let v = fermo ? 0 : (p - m[k + a]) / dt; if (Math.abs(v) > 12 || j === 1 && s.cambia) v = v0; m[k + a] = p; m[k + 3 + a] = v; if (fermo) { m[k + 6 + a] = m[k + 9 + a] = 0; D[c + a] = 0; continue }
       const acc = Math.max(-45, Math.min(45, (v - v0) / dt)); if (j === 1) scossa += acc * acc; const spinta = aria * (a === 0 ? ax : a === 1 ? ay * .4 : az); let d = m[k + 6 + a], u = m[k + 9 + a]

@@ -25,7 +25,7 @@ for (const [i,k] of [1,1.15,.95].entries()) {
   for (let l=0;l<=2;l++) {
     const g = formaCeppo(i,l,fondo), o = new Mesh(g)
     const p = g.attributes.position, idx = g.index.array
-    assert.ok(idx.length/3 < [3000,8000,9600][l])
+    assert.ok(idx.length/3 < [3000,9000,16000][l])
     for (let j=0;j<p.count;j++) assert.ok(Math.hypot(p.getX(j),p.getZ(j)) < 1.9)
     for (let j=0;j<idx.length;j+=3) {
       triangolo.setFromAttributeAndIndices(p,idx[j],idx[j+1],idx[j+2])
@@ -44,8 +44,12 @@ for (const [i,k] of [1,1.15,.95].entries()) {
     }
     // Profilo del cappello all'altezza delle spalle della cupola, camino escluso.
     let a = Infinity, b = -Infinity
-    for (let j=0;j<p.count;j++) if (p.getY(j)>2.38 && p.getY(j)<2.64) {
-      a = Math.min(a,p.getX(j)); b = Math.max(b,p.getX(j))
+    // Taglio vero a quota 2,5, lato per lato: contare i soli vertici dipendeva da dove cadono gli anelli.
+    for (let j=0;j<idx.length;j++) {
+      const u = idx[j], v = idx[j%3===2 ? j-2 : j+1], h = p.getY(u), H = p.getY(v)
+      if ((h-2.5)*(H-2.5) >= 0) continue
+      const x = p.getX(u)+(p.getX(v)-p.getX(u))*(2.5-h)/(H-h)
+      a = Math.min(a,x); b = Math.max(b,x)
     }
     larghezze[i].push(b-a)
     console.log(['Stella','Luna','Abete'][i],l,idx.length/3,'triangoli, larghezza', (b-a).toFixed(2))

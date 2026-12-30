@@ -165,15 +165,20 @@ const dentroDi = (S, t0, t1, sporge) => (p) => { // sta dentro la superficie? si
 // Il foglio delle scritte ha tre righe: nome sul guscio, nome sul gambale, dati in piccolo.
 const riga3 = (r, v) => (2 - r + limita(v, 0.01, 0.99)) / 3
 /** Lo scarpone da sci. lato 1 destro, −1 sinistro. */
-export function geometriaSci(id, lato, livello = 0, o = new Officina(livello)) {
+export function geometriaSci(id, lato, livello = 0, o = new Officina(livello, true)) {
   const D = DA_SCI[id] ?? DA_SCI['s-cresta'], C = COSA, P2 = Math.PI / 2; o.ossa = true
   // ── suola: gomma sotto, risalti davanti (19 mm) e dietro (30 mm), larghi 69: sono loro che entrano nell'attacco; davanti sale un poco, per camminare
   const g0 = SUOLA_SCI
-  suola(o, [[-0.186, 0.022, g0 + 0.0052, g0 + 0.0185], [-0.183, 0.0305, g0 + 0.0042, g0 + 0.019], [-0.172, 0.0345, g0 + 0.0022, g0 + 0.019], [-0.145, 0.0375, g0 + 0.0008, g0 + 0.0192], [-0.138, 0.043, g0 + 0.0012, g0 + 0.021]], C.gomma, D.scuro)
+  suola(o, [[-0.186, 0.022, g0 + 0.0052, g0 + 0.0185], [-0.183, 0.0305, g0 + 0.0042, g0 + 0.019], [-0.172, 0.0345, g0 + 0.0022, g0 + 0.019], [-0.165, 0.0353, g0 + 0.00184, g0 + 0.01905], [-0.1585, 0.0361, g0 + 0.0015, g0 + 0.0191], [-0.145, 0.0375, g0 + 0.0008, g0 + 0.0192], [-0.138, 0.043, g0 + 0.0012, g0 + 0.021]], C.gomma, D.scuro)
   // Il ponte fra i due risalti è lo stesso pezzo del guscio, scavato sotto l'arco. Di gomma sono soltanto punta e tacco.
   suola(o, [[-0.143, 0.044, g0 + 0.005, g0 + 0.026], [-0.08, 0.0475, g0 + 0.0052, g0 + 0.027], [-0.02, 0.0415, g0 + 0.013, g0 + 0.027], [0.05, 0.0385, g0 + 0.0135, g0 + 0.027], [0.112, 0.0405, g0 + 0.005, g0 + 0.029]], C.guscio, D.guscio)
   suola(o, [[0.108, 0.0385, g0 + 0.001, g0 + 0.03], [0.14, 0.0365, g0, g0 + 0.03], [0.158, 0.0345, g0 + 0.0004, g0 + 0.03], [0.166, 0.029, g0 + 0.0016, g0 + 0.0295], [0.169, 0.02, g0 + 0.004, g0 + 0.027]], C.gomma, D.scuro)
   if (livello < 2) battistrada(o, false, lato, g0, D.acceso === 0xeafffb ? 0x2fd0c0 : D.scuro)
+  if (o.fino) { // sotto: viti che tengono punta e tacco e le nervature dell'arco
+    for (const [z, x, y] of [[-0.156, 0, 0.00152], [0.126, 0.018, 0.0006], [0.126, -0.018, 0.0006]]) o.tondo([x, g0 + y + 0.002, z], [x, g0 + y - 0.0002, z], 0.0042, C.metallo, 0x9aa1a9, 12)
+    for (const x of [-0.026, -0.009, 0.009, 0.026]) o.scatola(0.0042, 0.006, 0.096, C.guscio, D.guscio, x, g0 + 0.0125, 0.022, 0, 0, 0, 0.0016)
+    for (const s of [-1, 1]) { for (const [z, w] of [[-0.178, 0.0328], [-0.1712, 0.0347], [0.13, 0.0373], [0.139, 0.0366], [0.148, 0.0358]]) o.scatola(0.0022, 0.0105, 0.0034, C.gomma, D.scuro, s * w, g0 + (z < 0 ? 0.0105 : 0.0145), z, 0, 0, 0, 0.0009) }
+  }
   if (D.pin) for (const [z, y] of [[-0.168, 0.0105], [0.156, 0.018]]) for (const x of [-1, 1]) o.tondo([x * 0.0335, g0 + y, z], [x * 0.0362, g0 + y, z], 0.0042, C.metallo, 0xc7ccd1, 10) // gli incavi per l'attacco da salita
   // ── guscio basso: la punta arretrata sullo scalino della suola, il collo del piede con la sovrapposizione, il tallone, e il collo che sale dentro il gambale
   const sovr = (t, a) => { // la falda esterna che passa sopra quella interna, nervature di fianco, conca per il gancio
@@ -192,12 +197,16 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello)) {
   const S = manica(A, lato, { quadro: [D.tondo ? .92 : .84, .46], rilievo: sovr, da: 1 }), tutto = (t0, t1) => (u, v) => [t0 + (t1 - t0) * u, -P2 + v * Math.PI * 2]
   telo(o, S, tutto(-1, S.fine), 46, 52, 0, C.guscio, D.guscio, { chiusi: [0, 0, 0, 0], tutto: true })
   telo(o, S, (u, v) => [S.fine - 3 + 3 * u, v * Math.PI * 2], 3, 26, -0.0005 - 0.0016 * livello, C.stoffa, D.scuro, { chiusi: [0, 0, 0, 0], tutto: true, rovescio: true }) // la fodera del collo
+  if (o.fino && !D.tondo) { // lo scalino dello stampo attorno alle dita, e le cime incise sul dorso della punta
+    telo(o, S, (u, v) => [1.02 + u * 0.95 + 0.16 * Math.cos(v * Math.PI * 2), -0.36 + v * (Math.PI + 0.72)], 7, 40, 0.0011, C.guscio, D.guscio, { orlo: 0.0022, fondo: 0 })
+    o.sopra(S.qui(2.42, P2, 0.0006), () => o.entro(0, 0, 0, 0, lato > 0 ? Math.PI : 0, 0, () => o.cime(0.0082, C.vernice, D.acceso === D.guscio ? D.scuro : D.acceso)))
+  }
   // Niente puntali riportati: dalla punta al tallone è un guscio solo. Dietro resta la conchiglia che tiene fermo il calcagno.
   telo(o, S, (u, v) => [7.35 + u * 2.35, Math.PI + 0.62 + v * (Math.PI - 1.24)], 12, 26, 0.0015, C.guscio, D.tallone ?? D.guscio, { orlo: 0.007 })
   if (D.linguettone) { telo(o, S, (u, v) => [2.7 + u * 8.3, P2 - 0.62 + v * 1.24], 40, 14, (u) => 0.0024 + 0.0016 * Math.max(0, Math.sin(u * 46)) * dolce(0.2, 0.35, u) * (1 - dolce(0.85, 0.95, u)), C.guscio, D.linguettone) }
   const fianco = (s, c) => (u, v) => { const b = c(u, v); return [b[0], s > 0 ? b[1] : Math.PI - b[1]] }
   // la scritta sul guscio, fuori, sotto le leve: più su la coprirebbe la ghetta
-  telo(o, S, (u, v) => [2.95 + u * 3.55, -0.47 + v * 0.47], 18, 6, 0.0032, C.stampa, D.scritta[1], { chiusi: [0, 0, 0, 0], uv: (u, v) => [1 - u, riga3(0, v)] })
+  telo(o, S, (u, v) => [2.95 + u * 3.4, -0.445 + v * 0.43], 18, 6, 0.0034, C.stampa, D.scritta[1], { chiusi: [0, 0, 0, 0], uv: (u, v) => [1 - u, riga3(0, v)] })
   if (D.nervi) for (const s of [-1, 1]) for (let q = 0; q < 5; q++) telo(o, S, fianco(s, (u, v) => [2.5 + q * 0.95 + v * 0.17 + u * 0.7, -0.02 + u * 0.30]), 14, 3, 0.0019, C.guscio, D.guscio, { orlo: 0.0022 }) // costole sottili, stampate nel guscio
   if (D.linguettone) for (const s of [-1, 1]) telo(o, S, fianco(s, (u, v) => [2.6 + u * 5.6, -0.5 + v * (0.34 + 0.5 * u * u)]), 24, 8, 0.0018, C.guscio, D.linguettone, { orlo: 0.004 }) // fascia bassa di colore
   if (D.tondo) for (const s of [-1, 1]) for (const [t, a, q] of [[3.0, 0.24, 0.0105], [4.35, 0.36, 0.0078], [5.6, 0.40, 0.0098]]) o.sopra(S.qui(t, s > 0 ? a : Math.PI - a, 0), () => o.metti(new THREE.CylinderGeometry(q * 0.93, q, 0.0052, [26, 18, 8][livello]), C.vernice, D.gambale, 0, -0.0006, 0)) // bolli tondi
@@ -273,13 +282,20 @@ export function superficieMorbida(lato) {
 }
 /** Lo scarpone morbido. */
 export function geometriaTavola(id, lato, livello = 0) {
-  const D = DA_TAVOLA[id] ?? DA_TAVOLA['m-duna'], o = new Officina(livello), C = COSA, P2 = Math.PI / 2; o.ossa = true
+  const D = DA_TAVOLA[id] ?? DA_TAVOLA['m-duna'], o = new Officina(livello, true), C = COSA, P2 = Math.PI / 2; o.ossa = true
   const piega = (p) => dolce(0.132, 0.198, p.y + 0.47 * p.z); o.pesa = piega // quanto ogni punto va con la gamba: il piano della piega passa dal collo del piede al tendine
   // dove premono le due fasce dell'attacco la tomaia cede un poco, e di fianco si gonfia
   const S = superficieMorbida(lato), fine = S.fine, tutto = (t0, t1) => (u, v) => [t0 + (t1 - t0) * u, -P2 + v * Math.PI * 2]
   telo(o, S, tutto(-1, fine), 54, 44, 0, D.cuoio ? C.cuoio : C.stoffa, D.tela, { chiusi: [0, 0, 0, 0], tutto: true })
   // suola: intersuola morbida, battistrada con la punta che sale, tacchetti
-  suola(o, [[-0.176, 0.016, 0.0145, 0.036], [-0.17, 0.033, 0.0095, 0.0345], [-0.15, 0.047, 0.0045, 0.0315], [-0.11, 0.0565, 0.0035, 0.029], [-0.06, 0.0545, 0.0035, 0.028], [-0.01, 0.0485, 0.0045, 0.0285], [0.05, 0.048, 0.004, 0.0295], [0.1, 0.0475, 0.0035, 0.031], [0.122, 0.041, 0.004, 0.032], [0.132, 0.026, 0.0065, 0.0325], [0.135, 0.012, 0.01, 0.031]].map((r) => [...r, lato * -0.0045 * Math.max(0, (-r[0] - 0.05) / 0.12)]), C.gomma, D.suola, 0.42)
+  const pianta = [[-0.176, 0.016, 0.0145, 0.036], [-0.17, 0.033, 0.0095, 0.0345], [-0.15, 0.047, 0.0045, 0.0315], [-0.11, 0.0565, 0.0035, 0.029], [-0.06, 0.0545, 0.0035, 0.028], [-0.01, 0.0485, 0.0045, 0.0285], [0.05, 0.048, 0.004, 0.0295], [0.1, 0.0475, 0.0035, 0.031], [0.122, 0.041, 0.004, 0.032], [0.132, 0.026, 0.0065, 0.0325], [0.135, 0.012, 0.01, 0.031]].map((r) => [...r, lato * -0.0045 * Math.max(0, (-r[0] - 0.05) / 0.12)])
+  // da vicino il battistrada è un foglio di gomma scura sotto l'intersuola chiara, che sta un millimetro più dentro: l'appoggio per terra resta quello
+  const dentro = o.fino ? pianta.map(([z, w, b, a, x], i) => [z + (i ? i === pianta.length - 1 ? -0.0014 : 0 : 0.0014), w - 0.0011, b + 0.0009, a, x]) : pianta
+  suola(o, dentro, C.gomma, D.suola, 0.42)
+  if (o.fino) { // di fianco due solchi e la lista di gomma la spezzano in strati
+    suola(o, pianta.map(([z, w, b, a, x]) => [z, w, b, b + (a - b) * 0.3, x]), C.gomma, D.scuro, 0.42)
+    for (const s of [0, Math.PI]) { o.riga(dentro, 0.42, s ? Math.PI - 0.34 : 0.34, -0.168, 0.13, 0.0008, C.gomma, D.scuro); o.riga(dentro, 0.42, s ? Math.PI - 0.06 : 0.06, -0.15, 0.03, 0.0006, C.gomma, D.lacci ?? D.rotella?.[0] ?? D.pelle) }
+  }
   if (livello < 2) battistrada(o, true, lato, 0, D.scuro)
   else o.scatola(0.088, 0.004, 0.23, C.gomma, D.scuro, 0, 0.002, -0.015)
   // fascione di gomma: più alto in punta e sul tallone

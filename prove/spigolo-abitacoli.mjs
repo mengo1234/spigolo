@@ -1,5 +1,6 @@
 // Dentro l'abitacolo, nel gioco vero: PORTA=5410 USCITE=… node prove/spigolo-abitacoli.mjs prima|dopo [mezzo …]
 // Per ogni mezzo si sale davvero e si fotografa quello che vede chi guida: di giorno in marcia, in curva, sotto la neve con la spazzola a metà, di sera coi fari. Da fuori le stesse camere sulle due versioni.
+// SOLO='fermo|mani|sera$': soltanto quelle foto.
 // Alla fine i millisecondi: da fuori, da dentro, da dentro senza specchi. Un processo per mezzo; una foto nera ferma il gruppo e lo si rifà.
 import puppeteer from 'puppeteer-core'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -45,7 +46,7 @@ try {
     T.pronto = async () => { for (let i = 0; i < 200 && !T.calma(); i++) { T.passo(); await new Promise((r) => setTimeout(r, 20)) } }
     /** La camera di chi gioca, o una fissa nelle coordinate del mezzo; il tempo non passa. */
     T.foto = (da, a, fov) => { const c = sc.c, P = c.position.clone(), Q = c.quaternion.clone(), f = c.fov, n = c.near; if (da) { const g = T.q.visto.telaio; g.updateWorldMatrix(true, false); T.fissa = { da: g.localToWorld(new V3(...da)).toArray(), a: g.localToWorld(new V3(...a)).toArray(), fov }; sc.c.lookAt(...T.fissa.a); sc.c.updateMatrixWorld() } sc.disegna(0); const I = sc.r.info, r = { jpg: T.jpg(), nera: T.nera(), chiamate: I.render.calls, triangoli: I.render.triangles }; if (da) { T.fissa = null; c.position.copy(P); c.quaternion.copy(Q); c.fov = f; c.near = n; c.updateProjectionMatrix(); c.updateMatrixWorld() } return r }
-    T.torna = () => { const { x, z, r } = T.casa, q = T.q; q.f.metti(x, z, r, 0); if (q.quote) q.quote.k = 0; M.prepara(x, z); sc.salta = true; Object.assign(T.c, { gas: 0, sterzo: 0, freno: true }) }
+    T.torna = () => { const { x, z, r } = T.casa, q = T.q; const tr = M.paese?.traffico; if (tr) tr.auto = tr.auto.filter((c) => { const via = Math.hypot(c.x - x, c.z - z) < 24; if (via && c.posto) c.posto.preso = null; return !via }); /* chi si era messo in coda dietro: tornando di colpo ci si finiva dentro */ q.f.metti(x, z, r, 0); if (q.quote) q.quote.k = 0; M.prepara(x, z); sc.salta = true; Object.assign(T.c, { gas: 0, sterzo: 0, freno: true }) }
     T.vista = (si) => { if (!Z.vista) return false; if (Z.vista.vuole !== si) Z.vista.cambia(); return true }
   })
   const salva = (n, r) => { if (!r) return; if (r.nera) { rifai = true; throw new Error('foto nera: ' + n) } const { jpg, nera: _, ...m } = r; void _; writeFileSync(`${cartella}/${n}.jpg`, Buffer.from(jpg.split(',')[1], 'base64')); misure[n] = m }
@@ -64,7 +65,7 @@ try {
       const D = new V(1.75, 0, -0.75).applyMatrix4(m); d.x = D.x; d.z = D.z; d.rotta = r; M.pedone?.passi?.metti(M.pedone.stato()); await T.muto(60, (i) => i > 8 && Z.puo?.auto, 5); if (!Z.puo?.auto) return 'il comando non c’è'; Z.puo.serra = 'aperta'; T.usa(); T.lascia(); await T.muto(420, () => Z.fase === 'guida', 4, 6); T.q = Z.q; if (Z.q) T.casa = { x: Z.q.f.x, z: Z.q.f.z, r: Z.q.f.rotta }; return Z.fase
       function V3_(sc) { return sc.c.position.constructor }
     }, K); console.log(n, fase, `${((Date.now() - t0) / 1000).toFixed(0)} s`); if (fase !== 'guida') { manca.push(`${n}: ${fase}`); continue }
-    const scatta = async (nome, f, ...a) => salva(`${n}-${nome}`, await p.evaluate(f, ...a)), auto = !!K.k || K.k === 0, gas = auto ? 45 : 60
+    const scatta = async (nome, f, ...a) => E.SOLO && !new RegExp(E.SOLO).test(nome) ? null : salva(`${n}-${nome}`, await p.evaluate(f, ...a)), auto = !!K.k || K.k === 0, gas = auto ? 45 : 60
     // da fuori: le stesse camere sulle due versioni
     await p.evaluate(async () => { T.vista(false); T.torna(); T.M.cielo.ora(11, 0); await T.muto(20); await T.pronto() })
     const FUORI = auto ? { 'fuori-muso': [[2.2, 1.35, 3.7], [0, 0.7, 0.6], 46], 'fuori-retro': [[-1.9, 1.3, -3.9], [0, 0.75, -0.8], 46], 'fuori-fianco': [[4.4, 1.5, 0.6], [0, 0.75, 0], 46] } : K.m === 'gatto0' ? { 'fuori-muso': [[2.8, 2.3, 5.8], [0, 1.4, 1], 52] } : { 'fuori-muso': [[1.5, 1.25, 2.6], [0, 0.6, 0.1], 48] }

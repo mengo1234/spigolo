@@ -2,8 +2,8 @@
 import { faccia, FACCE } from '../src/facce-gente.js'
 import { B } from '../src/movimenti.js'
 import { Posa } from '../src/persone-ossa.js'
-import { spinta } from '../src/muscoli-viso.js'
-import { INDICE, caricaCorpi } from '../src/persone-corpo.js'
+import { spinta, VISO } from '../src/muscoli-viso.js'
+import { INDICE, caricaCorpi, comune, datiOssa, RIGA } from '../src/persone-corpo.js'
 import { readFile } from 'node:fs/promises'
 const rete = globalThis.fetch; globalThis.fetch = async (f) => new Response(await readFile('public' + f)); await caricaCorpi(); globalThis.fetch = rete
 let no = 0; const dico = (si, che) => { if (!si) no++; console.log(si ? '✓' : '✗ NO', che) }
@@ -18,4 +18,8 @@ for (const [chi, f] of [['uomo', {}], ['donna', { donna: 1 }], ['bambino', { bam
 dico(ossa({ donna: 1 }, 'diffida').fronte < ossa({}, 'diffida').fronte - 0.5, 'sui visi giovani il broncio è più forte')
 { const T = new Float32Array(57); T[B.bocca] = 0.7; T[B.occhi] = 1; T[B.sorriso] = 0.4; faccia(T, 'diffida', 1, { parla: true }); dico(Math.abs(T[B.bocca] - 0.7) < 1e-6 && T[B.occhi] === 1 && T[B.sorriso] === 0, 'chi parla tiene la sua bocca e il battito di ciglia non si perde'); const U = Float32Array.from(T); faccia(T, 'boh', 1); faccia(T, 'paura', 0); dico(T.every((x, i) => x === U[i]), 'nome sconosciuto o forza zero: niente cambia') }
 { const V = { sorriso: 1, broncio: 0 }; for (const k in FACCE.paura) V[k] ??= 0; for (let i = 0; i < 300; i++) faccia(V, 'paura', 1); dico(Object.values(V).every(Number.isFinite) && V.stupore < 1.2, 'ripetuta ogni quadro non cresce') }
+{ // i muscoli restano scritti mentre la persona si muove e la stoffa molleggia: due pezzi sulle stesse caselle si cancellavano a vicenda e il sorriso spariva in partita
+  const P = new Posa({}), V = { bocca: 0, sorriso: 0, occhi: 0, stupore: 0, broncio: 0 }; faccia(V, 'allegria', 1); P.viso(V); let salvi = 0
+  for (let i = 0; i < 30; i++) { comune.ora.value = i / 60; P.x = 0.05 * i; P.avanti(); P.scrivi(3); if (P.mimica.every((v, k) => datiOssa[3 * RIGA + VISO * 4 + k] === v)) salvi++ }
+  dico(salvi === 30 && P.mimica[0] > 0.9, `in movimento il sorriso resta scritto: ${salvi} quadri su 30`) }
 console.log(no ? 'NON passa' : 'tutto passa'); process.exit(no ? 1 : 0)

@@ -247,7 +247,7 @@ export function scarpate(ap, file) {
 /** Un vialetto spalato da solo, senza casa: `punti` del mondo, `quota(x, z)` il terreno. */
 export function viottolo(ap, punti, largo, quota) { const g = spalatiAPassi(ap, [{ p: punti, largo }], (x, z) => ({ X: x, Z: z, y: quota(x, z), strada: false, dt: 9 }), 0, 0.045); let q = g.next(); while (!q.done) q = g.next(); return q.value }
 function* spalatiAPassi(ap, sentieri, forma, oy, alza = 0.09) {
-  const P = [], C = [], D = [], I = [], F = [], pr = {}; ZOLLE ??= [1, 2, 3].map((q) => { const g = blocco(q, 1); return [g.attributes.position.array, g.index.array] }); let ora = performance.now()
+  const P = [], C = [], D = [], I = [], F = [], pr = {}; ZOLLE ??= [1, 2, 3].map((q) => { const g = blocco(q, 2); return [g.attributes.position.array, g.index.array] }); let ora = performance.now()
   const LUMI = [], frazione = (v) => { const n = Math.sin(v * 127.1) * 43758.5453; return n - Math.floor(n) }, bocche = sentieri.map((q) => q.p.at(-1)) // dove un vialetto entra in un altro il mucchio si apre
   for (const { p: punti, largo } of sentieri) {
     const Q = []; for (let i = 1; i < punti.length; i++) { const [a, b] = [punti[i - 1], punti[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.55)); for (let k = i === 1 ? 0 : 1; k <= n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]) }
