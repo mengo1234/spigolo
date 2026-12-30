@@ -19,7 +19,7 @@ import { BATTITO, SGUARDO, CORNEA } from './sguardo-gente.js'
 import { MIMICA } from './muscoli-viso.js'
 import { FIBRA } from './fibra-capelli.js'
 import { scolpisciViso } from './visi.js'
-import { caricaCampo } from './visi-forme.js'
+import { caricaCampo, visoPari } from './visi-forme.js'
 import { PELLE_VISO } from './pelle-viso.js'
 import { GIACCHE, GIACCA_SVELTA, taschePiumino } from './giacche-pista.js'
 import { DETTAGLI_CAPI, DETTAGLI_DIVISA, ESERCITO } from './capi-gente.js'
@@ -118,6 +118,8 @@ const RICUCITI = {} // teste e mani ricucite sul corpo in costume
 const NUOVI = {} // le teste ritoccate, al posto di quelle del file
 /** Un capo a un livello: dal file, ritoccato, o pettinato dal codice. */
 // da lontano ogni taglio ha il suo telo (telo-capelli.js), con la forma che ha da vicino; la barba è quella dipinta sulla pelle
+/** Una testa a riposo com'è cucita (serve a strumenti/volti-nuovi/pari.mjs). */
+export const testaCruda = (n, l) => ({ ...NUOVI[n][l], scala: D.scala / 32767 })
 const NIENTE = { i16: [], i8: [], u8: [], i: [], v0: 0, n: 0, i0: 0, m: 0, strato: 7 }
 const CUCITI = new Set(GRUPPI) // le rifiniture di pista: solo da vicino, e se il loro file manca se ne fa a meno
 function prendi1(c, l) { if (CUCITI.has(c.n)) return !l && VICINI[c.n] || NIENTE; if (l > 1 && BARBE.includes(c.n)) return NIENTE;
@@ -203,6 +205,13 @@ export function scheletro(f) { const o = new Float32Array(NOSSA * 3), p = [0, 0,
 const PENDE = { giacca: 1, piumino: 1, cappuccio: 1, dotazione: 1, maglione: .9 } // e quanto scende dritto dalla pancia
 const CADE = { giacca: .72, piumino: .85, maglione: .30, dotazione: .70 }
 const SARTO = typeof document === 'undefined' // l'ordine dei triangoli lo mette l'operaio, che non ferma nessuno
+const PV = [0, 0, 0]
+/** Dove il viso segue la testa vera la luce viene dalla sua maglia, com'è adesso: così pieghe, naso e labbra sono quelli della persona e non quelli della testa di partenza. */
+function lucePari({ i16, i, v0, n, i0, m }, pari, pos, nor, v) {
+  const gia = new Map(), uno = new Uint16Array(n); for (let k = 0; k < n; k++) { const h = (v0 + k) * 11, c = i16[h] + ',' + i16[h + 1] + ',' + i16[h + 2]; if (!gia.has(c)) gia.set(c, k); uno[k] = gia.get(c) }
+  const N = new Float32Array(n * 3); for (let t = 0; t < m; t += 3) { const I = [i[i0 + t], i[i0 + t + 1], i[i0 + t + 2]], [a, b, c] = I.map((k) => (v + k) * 3), ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2], x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx; for (const k of I) { const e = uno[k] * 3; N[e] += x; N[e + 1] += y; N[e + 2] += z } }
+  for (let k = 0; k < n; k++) { const h = (v0 + k) * 11, q = pari.punto(i16[h], i16[h + 1], i16[h + 2]); if (q === undefined) continue; const w = pari.w[q] / 255, e = uno[k] * 3, o = (v + k) * 4, l = Math.hypot(N[e], N[e + 1], N[e + 2]) || 1, V = [0, 1, 2].map((a) => nor[o + a] / 127 * (1 - w) + N[e + a] / l * w), g = 127 / (Math.hypot(...V) || 1); for (let a = 0; a < 3; a++) nor[o + a] = Math.round(V[a] * g) }
+}
 /** Cuce una persona: capi = [{ n: pezzo, posto: POSTO.x, disegno: DISEGNO.y, senza: (x,y,z) => bool }]. Restituisce una BufferGeometry. */
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
@@ -215,6 +224,7 @@ export function* cuciPiano(persone, livello) {
     const nome = c.come ?? c.n, forma0 = sua?.donna && (CADE[nome] || c.n === 'dirndl' || nome === 'calzoni' && sopra) ? { ...sua, cade: CADE[nome], gonna: c.n === 'dirndl', sotto: nome === 'calzoni' ? sopra : 0 } : sua?.donna && sopra && c.posto === POSTO.capelli ? { ...sua, cade: sopra } /* trecce e ciocche lunghe si appoggiano alla giacca, non al corpo che c'è sotto: se no restano per aria */ : sua, forma = PENDE[nome] && (sua?.pancia || sua?.robusto > 0) ? { ...forma0, pende: PENDE[nome] } : forma0
     if (!serve(c)) continue
     const z = presi.get(c), { v0, n, i0, m } = z, B = z, st = c.sfila && c.stringi && livello > 1 ? [1.440, 1.372, -.034] /* da lontano i triangoli sono grandi: la pelle bucava la camicetta */ : c.stringi, sp = m && c.posto !== POSTO.capelli && c.posto !== POSTO.barba && c.posto !== POSTO.scarponi && !globalThis.STOFFA_PRIMA ? yield* pesiSpalla(z, sc, JS, c.n === 'busto' || c.n === 'braccia', VESTE.test(c.n) && livello < 3 ? yield* distendiPiano(z, sc, RIPOSO, INDICE) : null) : null
+    const pari = livello < 2 && c.disegno === DISEGNO.testa && forma?.tratti?.ricetta && !forma.tratti.comePrima ? visoPari(forma.tratti.ricetta, forma.maestra ? 'maestro' : 'tu') : null, fatta = pari && { ...forma, tratti: { fatto: true, ricetta: forma.tratti.ricetta } } // il viso cucito prende la forma della testa da vicino, punto per punto
     for (let k = 0; k < n; k++) {
       if (k % 1500 === 1499) yield; const o = (v0 + k) * 22, h = o >> 1, q = v + k; p[0] = B.i16[h] * sc; p[1] = B.i16[h + 1] * sc; p[2] = B.i16[h + 2] * sc; const fuori = (c.n === 'cappuccio' ? 0 : c.gonfia || 0) - (c.n === 'piumino' && livello ? .007 : 0) + (st && Math.abs(p[0]) < .28 ? st[2] * S(st[0], st[1], p[1]) : 0) - (c.sotto ? (.032 + .009 * livello) * S(c.sotto[0], c.sotto[0] + .07, p[1]) * (1 - S(c.sotto[1] - .06, c.sotto[1], p[1])) : 0); if (fuori) for (let a = 0; a < 3; a++) p[a] += B.i8[o + 6 + a] / 127 * fuori
       if (c.cima && p[1] > c.cima) p[1] = c.cima; if (c.fondo && p[1] < c.fondo && Math.abs(p[0]) < .3) { p[1] = c.fondo; p[0] *= .8; p[2] *= .8 }   // costume a vita bassa; camicia che finisce dentro la cintura
@@ -240,13 +250,14 @@ export function* cuciPiano(persone, livello) {
       const visoVicino = livello < 2 && forma?.tratti && !forma.tratti.comePrima && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
       if (visoVicino) rigira(p, nor, q * 4, forma)
       if (!visoVicino && !c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma) } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
-      chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
+      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma) } if (pari) { const i = pari.punto(B.i16[h], B.i16[h + 1], B.i16[h + 2]); if (i !== undefined) { const w = pari.w[i] / 255; for (let a = 0; a < 3; a++) PV[a] = pari.P[i * 3 + a]; sulCorpo(PV, c.taglia || nome); if (c.lana) orecchieSotto(PV, c.lana, pressioneLana); deforma(PV, fatta); for (let a = 0; a < 3; a++) p[a] += (PV[a] - p[a]) * w } } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : pari ? 9 : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = sp ? sp.o[k * 4 + a] : B.u8[o + 14 + a]; pes[q * 4 + a] = sp ? sp.w[k * 4 + a] : B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)
       if (c.cavallo && c.n === 'calzoni') raccordaCalzone(latoCalzone, quotaCalzone, oss, pes, q * 4)
     }
     for (let k = 0; k < m; k++) idx[i + k] = B.i[i0 + k] + v
+    if (pari) lucePari(z, pari, pos, nor, v)
     if (c.taglia) { const alto = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc > c.taglia; for (let k = 0; k < m; k += 3) if (alto(k) && alto(k + 1) && alto(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // quello che sta sotto la giacca non serve, e piegandosi spunterebbe
     if (c.sfila) { const basso = (k) => B.i16[(v0 + B.i[i0 + k]) * 11 + 1] * sc < c.sfila; for (let k = 0; k < m; k += 3) if (basso(k) && basso(k + 1) && basso(k + 2)) idx[i + k + 1] = idx[i + k + 2] = idx[i + k] } // e lo stesso per la pelle sotto il corpetto
     if (corti) { // gli stessi vertici con meno triangoli, per chi è a qualche metro (ordine-triangoli.js)
