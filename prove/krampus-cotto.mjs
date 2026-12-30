@@ -18,6 +18,10 @@ function lieve(m) {
   return { ...m, p: pesca(m.p), n: pesca(m.n), u: pesca(m.u), c: pesca(m.c), s: pesca(m.s), i: parti.length === 1 ? parti[0].T.slice(0, parti[0].V[0][1]) : Uint32Array.from(parti.flatMap((q) => [...q.T.subarray(q.V[0][0], q.V[0][0] + q.V[0][1])])), parti, ...(lontana ? { lontana } : {}) }
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  { // se sul PC qualcuno sta misurando i millesimi (turno-pc) si aspetta: quattro processi insieme gli falserebbero i numeri
+    const { execFileSync } = await import('node:child_process'), git = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).trim(), misura = () => ['turno-pc', 'turno-pc-secca'].some((d) => { try { const c = JSON.parse(readFileSync(`${git}/${d}/chi.json`)); process.kill(c.pid, 0); return c.misura } catch { return false } })
+    for (let i = 0; misura() && i < 60; i++) { if (!i) console.log('qualcuno sta misurando: aspetto'); await new Promise((f) => setTimeout(f, 10000)) }
+  }
   process.on('unhandledRejection', (e) => { if (!/BASE_URL/.test(e?.message)) throw e }) // l'atleta cerca il suo modello, che in Node senza pagina non c'è e qui non serve
   const { costruisci, rifinisci } = await import('../src/officina-case.js'), { pezzi, suLaGriglia, campiona } = await import('../src/krampus-officina.js'), { snelle, pronta } = await import('../src/krampus-snelle.js'), { montagna } = await import('./bivio-montagna.js'), { gunzipSync } = await import('node:zlib'); await pronta
   const W = montagna((n) => { const b = readFileSync('public/racines/' + n); return new Uint8Array(b[0] === 0x1f && b[1] === 0x8b ? gunzipSync(b) : b) }) /* la neve del gioco, spianata sotto case e strade: con un'altra la pagina non li userebbe */, N = campiona((x, z) => W.altezza(x, z)); let q = N.next(); while (!q.done) q = N.next(); const h = q.value, [a, n] = (process.argv[2] ?? '0/1').split('/').map(Number), k = chiave(), L = pezzi(suLaGriglia(h)); mkdirSync(DIR, { recursive: true }); let peso = 0
