@@ -1,8 +1,12 @@
 // Il mammut senza grafica: node prove/mammut.mjs
 import * as THREE from 'three'
-import { Mammut } from '../src/mammut.js'
+import { Mammut, materiale } from '../src/mammut.js'
 import { scolpisciMammut } from '../src/mammut-forma.js'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }
+{ // nel gioco nebbia e luci hanno già i loro nomi: dichiararne uno due volte rende il pelo invisibile
+  const apri = (t) => { for (let i = 0; i < 9 && t.includes('#include <'); i++) t = t.replace(/#include <([\w]+)>/g, (_, n) => THREE.ShaderChunk[n] ?? ''); return t }, nomi = (t) => { const N = new Map(); for (const [, d] of apri(t).replace(/\/\/.*$/gm, '').matchAll(/(?:uniform|varying|attribute)\s+(?:(?:low|medium|high)p\s+)?\w+\s+([^;]+);/g)) for (const q of d.split(',')) { const n = q.trim().match(/^\w+/)?.[0]; if (n) N.set(n, (N.get(n) ?? 0) + 1) } return N }
+  const doppi = []; for (const tipo of [0, 1, 2, 3]) { const L = THREE.ShaderLib.standard, s = { uniforms: {}, vertexShader: L.vertexShader, fragmentShader: L.fragmentShader }; materiale(tipo, {}).onBeforeCompile(s); for (const k of ['vertexShader', 'fragmentShader']) { const a = nomi(L[k]); for (const [n, q] of nomi(s[k])) if (q > Math.max(1, a.get(n) ?? 0)) doppi.push(`${tipo} ${k} ${n}`) } }
+  ok(!doppi.length, `nessun nome dichiarato due volte nei materiali: ${doppi.join(', ') || 'a posto'}`) }
 for (const e of [0, 1]) {
   const G = scolpisciMammut(e); let r, tot = 0, lunga = 0; do { const t = performance.now(); r = G.next(); const q = performance.now() - t; tot += q; lunga = Math.max(lunga, q) } while (!r.done); const Fo = r.value, n = Fo.pelle.attributes.position.count, w = Fo.pelle.attributes.skinWeight.array; let rotti = 0, peso = 0
   for (const g of [Fo.pelle, Fo.rada, Fo.ciocche, Fo.duro]) for (const a of Object.values(g.attributes)) for (const x of a.array) if (!Number.isFinite(x)) rotti++; for (let i = 0; i < n; i++) peso = Math.max(peso, Math.abs(w[i * 4] + w[i * 4 + 1] + w[i * 4 + 2] + w[i * 4 + 3] - 1))
