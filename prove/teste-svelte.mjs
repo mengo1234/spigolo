@@ -18,5 +18,5 @@ for (const [nome, uscita] of [...accoscia, ['snoda', 'if (tipo > 7.5 && tipo < 8
 assert(nomi.length > 9 && quanti < tutti * .9, `si sono cucite solo teste: ${nomi}`)
 // e il programma le salta davvero, nella foto e nell'ombra
 const o = { uniforms: {}, vertexShader: '#include <common>\n#include <begin_vertex>', fragmentShader: '' }; m.d.onBeforeCompile(o)
-for (const v of [V, o.vertexShader]) assert(/tT > 19\.5\) vBianca = cella\(221\)\.z; else \{ snoda\([^{}]*imbianca\([^;]*\); \}/.test(v), 'testa e ciocche rifanno i conti della stoffa')
+for (const v of [V, o.vertexShader]) assert(/tT > 19\.5\) vBianca = cella\(221\)\.z; else \{ bA = cella\(0\); bB = cella\(1\); bC = cella\(2\); snoda\([^{}]*imbianca\([^;]*\); \}/.test(v), 'testa e ciocche rifanno i conti della stoffa')
 console.log(`strati e posti visti: ${[...visti].join(' · ')}\nda vicino saltano ${(100 * quanti / tutti).toFixed(1)}% dei vertici\ntutto ok`); process.exit(0)

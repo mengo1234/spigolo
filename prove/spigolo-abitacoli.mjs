@@ -8,7 +8,8 @@ import { spawnSync } from 'node:child_process'
 const [versione, ...chiesti] = process.argv.slice(2), E = process.env; if (versione !== 'prima' && versione !== 'dopo') { console.error('Uso: node prove/spigolo-abitacoli.mjs prima|dopo [mezzo …]'); process.exit(2) }
 /** k: modello d'auto (macchine.json); m: mezzo della neve. */
 const SCENE = { familiare: { k: 3 }, suv: { k: 4 }, gatto: { m: 'gatto0' }, soccorso: { m: 'motoslitta' }, sportiva: { m: 'sportiva' }, compatta: { k: 0 }, berlina: { k: 2 }, pickup: { k: 6 }, 'due-volumi': { k: 1 }, furgoncino: { k: 5 }, fuoristrada: { k: 7 } }
-const nomi = chiesti.length ? chiesti : versione === 'prima' ? ['gatto'] : ['gatto', 'soccorso', 'familiare', 'suv', 'compatta', 'berlina']; for (const n of nomi) if (!SCENE[n]) { console.error('Mezzo sconosciuto', n); process.exit(2) }
+// prove/abitacoli-giro.txt: finché c'è, il giro sui Mac guarda solo i mezzi scritti lì
+const scelti = versione === 'dopo' && existsSync('prove/abitacoli-giro.txt') ? readFileSync('prove/abitacoli-giro.txt', 'utf8').trim().split(/\s+/) : null, nomi = chiesti.length ? chiesti : scelti ?? (versione === 'prima' ? ['gatto'] : ['gatto', 'soccorso', 'familiare', 'suv', 'compatta', 'berlina']); for (const n of nomi) if (!SCENE[n]) { console.error('Mezzo sconosciuto', n); process.exit(2) }
 const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/abitacoli-${versione}`, t0 = Date.now(), errori = [], manca = [], misure = {}; mkdirSync(cartella, { recursive: true })
 // prove/abitacoli-studio.txt: finché c'è, il giro fotografa nello studio dei soli mezzi (prove/mezzi-studio.mjs) le viste scritte lì, senza caricare il gioco
 if (!E.GRUPPO && !chiesti.length && existsSync('prove/abitacoli-studio.txt')) { if (versione === 'prima') process.exit(0); const r = spawnSync(process.execPath, ['prove/mezzi-studio.mjs', 'studio', ...readFileSync('prove/abitacoli-studio.txt', 'utf8').trim().split(/\s+/)], { stdio: 'inherit', timeout: 40 * 60e3, env: { ...E, PORTA: '', FOTO: cartella, ANGOLO: E.ANGOLO ?? 'swiftshader' } }); process.exit(r.status ?? 1) }
@@ -49,7 +50,7 @@ try {
     T.torna = () => { const { x, z, r } = T.casa, q = T.q; const tr = M.paese?.traffico; if (tr) tr.auto = tr.auto.filter((c) => { const via = Math.hypot(c.x - x, c.z - z) < 24; if (via && c.posto) c.posto.preso = null; return !via }); /* chi si era messo in coda dietro: tornando di colpo ci si finiva dentro */ q.f.metti(x, z, r, 0); if (q.quote) q.quote.k = 0; M.prepara(x, z); sc.salta = true; Object.assign(T.c, { gas: 0, sterzo: 0, freno: true }) }
     T.vista = (si) => { if (!Z.vista) return false; if (Z.vista.vuole !== si) Z.vista.cambia(); return true }
   })
-  const salva = (n, r) => { if (!r) return; if (r.nera) { rifai = true; throw new Error('foto nera: ' + n) } const { jpg, nera: _, ...m } = r; void _; writeFileSync(`${cartella}/${n}.jpg`, Buffer.from(jpg.split(',')[1], 'base64')); misure[n] = m }
+  const salva = (n, r) => { if (!r) return; if (r.nera) { rifai = true; throw new Error('foto nera: ' + n) } const { jpg, nera: _, ...m } = r; void _; writeFileSync(`${cartella}/${n}.jpg`, Buffer.from(jpg.split(',')[1], 'base64')); misure[n] = { qualita: E.LIVELLO ?? 'ultra', ...m }; console.log('foto', n, misure[n].qualita) }
   for (const n of nomi) {
     const K = SCENE[n], fase = await p.evaluate(async (K) => {
       const { M, Z, d, sc, S } = T
