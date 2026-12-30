@@ -3,7 +3,7 @@
 //   Bozza                   → raccoglie superfici con colore e sostanza e ne fa una maglia sola
 //   materiaFine(u)          → il materiale; u viene da luceCabina(d, alto): dentro la cabina arriva il sole solo dai vetri e il cielo solo in parte
 import * as THREE from 'three'
-import { VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
+import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { FINESTRE, finestre } from './abitacolo.js'
 
 let T = null
@@ -51,7 +51,7 @@ export function luceCabina(d, alto) { const u = { ...finestre(d), uCasa: { value
 export function materiaFine(L) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, userData: { insieme: [1, 0, 0] } }) /* qui dentro non nevica */
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, L.u)
+    Object.assign(s.uniforms, L.u, { tRumV: { value: rumore() } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute vec3 cosa; uniform mat4 uCasa, uCasaI; varying vec3 vCosa, vPd, vQui, vNl; varying vec2 vMt;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCosa=cosa; vMt=uv; vPd=(uCasaI*modelMatrix*vec4(position,1.)).xyz; vQui=position; vNl=mat3(uCasaI)*mat3(modelMatrix)*normal;')
       // come l'abitacolo (src/abitacolo.js): l'ombra si legge appena sopra il tetto
@@ -64,9 +64,9 @@ export function materiaFine(L) {
         else if(tr==3.) gr=(texture2D(tGrana,vMt*12.5).zw-.5)*.85;
         if(tr==2.){ vec2 q=vMt/.0021; q.x+=.5*mod(floor(q.y),2.); q=fract(q)-.5; float d=length(q), w=fwidth(vMt.x+vMt.y)/.0021; foro=smoothstep(.24+w,.20,d)*(1.-smoothstep(.45,1.1,w)); diffuseColor.rgb*=1.-.86*foro-.11*smoothstep(.45,1.1,w); gr+=q*smoothstep(.36,.24,d)*step(.18,d)*1.4*(1.-smoothstep(.45,1.1,w)); }
         if(tr==4.){ float a=texture2D(tStampe,vMt).r; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),a); brilla=vec3(.95,.97,1.)*a*uAcceso*.55; }
-        float vicV=1.-smoothstep(1.2,4.,length(vViewPosition)), altV=0.; if(vicV>0.&&tr<3.5){ // l'uso di tutti i giorni (vissuto.js). Il volante si consuma dove si tiene, e il segno gira con lui
+        float vicV=1.-smoothstep(1.2,4.,length(vViewPosition)), altV=0., pxV=length(fwidth(vQui)); if(vicV>0.&&tr<3.5){ // l'uso di tutti i giorni (vissuto.js). Il volante si consuma dove si tiene, e il segno gira con lui
           vec3 nL_=normalize(vNl)*(gl_FrontFacing?1.:-1.), cV=diffuseColor.rgb; float rV=ruv, q_=tr==1.||tr==2.?3.:tr==3.?0.:(vCosa.y>.5||vCosa.x<.3)?2.:0.; bool giro_=length(vQui)<.27;
-          altV=vissutoV(cV,rV,q_,vQui,nL_,max(0.,nL_.y),0.,vicV); if(giro_&&q_==3.){ float mani=smoothstep(.115,.165,abs(vQui.x))*smoothstep(-.10,-.02,vQui.y)*(.55+.45*nV(vQui*60.)); cV=mix(cV,cV*1.55+.014,mani*.6); rV=mix(rV,.24,mani*.75); gr*=1.-.65*mani; }
+          altV=vissutoV(cV,rV,q_,vQui,nL_,max(0.,nL_.y),0.,vicV,pxV); if(giro_&&q_==3.){ float mani=smoothstep(.115,.165,abs(vQui.x))*smoothstep(-.10,-.02,vQui.y)*(.55+.45*nV(vQui*60.)); cV=mix(cV,cV*1.55+.014,mani*.6); rV=mix(rV,.24,mani*.75); gr*=1.-.65*mani; }
           diffuseColor.rgb=mix(diffuseColor.rgb,cV,vicV); ruv=mix(ruv,rV,vicV); }
         if(tr==5.) brilla=diffuseColor.rgb*(.35+.5*uAcceso);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(ruv+foro*.4,.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vCosa.y;')

@@ -1,7 +1,7 @@
 // Di che cosa sono fatte le cose di pista: tela gonfiata, telone, zinco, legno, gomma, pellicola rifrangente, ghiaccio…
 // Un materiale solo per tutto: ogni vertice dice di che sostanza è, che colore ha, che stampa porta, quanta neve ci si ferma e quanto lo muove il vento.
 // Così un arco intero, con corde, cuciture, bulloni e scritte, costa una chiamata di disegno. Le trame le calcola strumenti/sostanze.py.
-import { VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
+import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { perLivello } from './qualita.js'
 import * as THREE from 'three'
 import { SOFFIO, VENTO } from './oggetti.js'
@@ -100,7 +100,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
   const bianco = tipografia().bianco
   const senzaStampa = `vec2(${(bianco.u0 + bianco.u1) / 2},${(bianco.v0 + bianco.v1) / 2})`
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uSoffio: SOFFIO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uIncrosta = { value: addosso }
+    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uSoffio: SOFFIO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) { s.uniforms.uIncrosta = { value: addosso }; s.uniforms.tRumV = { value: rumore() } }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 grana, vento; uniform float uTempo, uVento; uniform vec2 uSoffio;
       #ifdef SERIE
@@ -233,8 +233,8 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
             crosta_=smoothstep(.46,.60,w); float spruzzi=smoothstep(.10,.34,q_*(m*.75+.3*basso)+(k3.g-.50196)*1.6+(k2.r-.50196)*.8-.10)*.75; alta_=smoothstep(.40,.95,w)*(.6+k2.r*.8);
             float t_=max(crosta_,spruzzi*q_); vec3 bianca=mix(vec3(.87,.905,.955),vec3(.60,.585,.56),smoothstep(.35,.0,vLoc.y/uIncrosta.y)*(.18+.35*coda)*clamp(.5+n,0.,1.)); // in fondo e dietro è pestata e un po' sporca
             if(cab_<.5){ diffuseColor.rgb=mix(diffuseColor.rgb,bianca,t_); nevosa=max(nevosa,t_); } else { crosta_=0.; alta_=0.; } }
-          vicC_=cab_*(1.-smoothstep(1.6,4.5,length(vViewPosition))); rvC_=gr.a; if(vicC_>0.&&so!=10&&so!=14){ // la cabina di chi ci lavora dieci ore (vissuto.js)
-            vec3 ln=normalize(vLn)*(gl_FrontFacing?1.:-1.), cC=diffuseColor.rgb; float qC=so==9?(vLoc.y>2.5?7.:1.):so==13?2.:so==8&&vLoc.y<1.235&&abs(ln.y)>.7?5.:0.; altC_=vissutoV(cC,rvC_,qC,vLoc,ln,max(0.,ln.y),smoothstep(1.56,1.28,vLoc.y),vicC_); diffuseColor.rgb=mix(diffuseColor.rgb,cC,vicC_); }
+          vicC_=cab_*(1.-smoothstep(1.6,4.5,length(vViewPosition))); rvC_=gr.a; float pxC=length(fwidth(vLoc)); if(vicC_>0.&&so!=10&&so!=14){ // la cabina di chi ci lavora dieci ore (vissuto.js)
+            vec3 ln=normalize(vLn)*(gl_FrontFacing?1.:-1.), cC=diffuseColor.rgb; float qC=so==9?(vLoc.y>2.5?7.:1.):so==13?2.:so==8&&vLoc.y<1.235&&abs(ln.y)>.7?5.:0.; altC_=vissutoV(cC,rvC_,qC,vLoc,ln,max(0.,ln.y),smoothstep(1.56,1.28,vLoc.y),vicC_,pxC); diffuseColor.rgb=mix(diffuseColor.rgb,cC,vicC_); }
         #endif
       }`)
       .replace('#include <roughnessmap_fragment>', `

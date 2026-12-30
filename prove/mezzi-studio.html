@@ -71,6 +71,8 @@ window.foto = async (nome, { sera = false, sterzo = 0, nevica = 0, porte = false
   if (nome === 'sinistra' || nome === 'destra') c.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), nome === 'sinistra' ? 0.85 : -0.75); if (nome === 'specchio') { c.fov = 26; c.updateProjectionMatrix(); c.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -0.55); c.rotateX(0.16) }
   c.updateMatrixWorld(true); r.render(scena, c); return r.domElement.toDataURL('image/jpeg', 0.92)
 }
+/** I programmi che la scheda sta ancora preparando. */
+window.attesa = () => r.info.programs.filter((q) => !q.isReady()).map((q) => (q.name || q.type) + ' ' + q.cacheKey.replace(/[0-9,.]+$/g, '').slice(-70)).slice(0, 8)
 window.costo = () => ({ chiamate: r.info.render.calls, triangoli: r.info.render.triangles, programmi: r.info.programs.length })
 window.pronto = true
 </script>

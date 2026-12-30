@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
 import { LUCE } from './luce.js'
 import { PORTE } from './autobus-misure.js'
+import { rumore } from './vissuto.js'
 import { cartelli, LUCE_DENTRO, RILIEVO, USURA } from './autobus-dentro.js'
 
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -32,15 +33,15 @@ export function forma(E, nome, vetri, tinte = {}) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('cosa', new THREE.BufferAttribute(K, 4)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g
 }
 const RUMORE = `
-  float hB(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-  float nB(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hB(i),hB(i+vec3(1,0,0)),f.x),mix(hB(i+vec3(0,1,0)),hB(i+vec3(1,1,0)),f.x),f.y),mix(mix(hB(i+vec3(0,0,1)),hB(i+vec3(1,0,1)),f.x),mix(hB(i+vec3(0,1,1)),hB(i+vec3(1,1,1)),f.x),f.y),f.z); }
+  uniform highp sampler3D tRumV; float hB(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+  float nB(vec3 p){ vec3 i=floor(p), f=fract(p); return textureLod(tRumV,(i+f*f*(3.-2.*f)+.5)*.015625,0.).r; } /* la tabella di vissuto.js */
   // tre grane storte una sull'altra: non si vede la griglia
   float sB(vec3 p){ const mat3 M=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 q=M*p; float a=nB(q); q=M*q*2.03+7.; a=a*.52+nB(q)*.30; q=M*q*2.11+3.; return a+nB(q)*.18; }`
 /** `dentro`: di sera lo illuminano le strisce del soffitto. */
 function materia(u, dentro = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }); m.name = 'autobus'
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
+    Object.assign(s.uniforms, u, { tRumV: { value: rumore() } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cosa; varying vec4 vCosa; varying vec3 vB; varying vec3 vNB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCosa=cosa; vB=position; vNB=normal;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vCosa; varying vec3 vB; varying vec3 vNB; uniform vec4 uAcceso; uniform float uFrena; float velB=0.; ${RUMORE}`)
@@ -70,17 +71,18 @@ function materia(u, dentro = false) {
         if(cheB==6.){ float on=subB<.15?uAcceso.x*3.2:subB<.25?.9+2.*uAcceso.x:subB<.35?uAcceso.w*2.4:subB<.45?uAcceso.y*.35+uFrena*2.6:subB<.55?uAcceso.z*1.15:0.; totalEmissiveRadiance+=diffuseColor.rgb*on; if(subB>.55){ vec2 q=vB.xy*vec2(60.,90.); totalEmissiveRadiance+=vec3(.10,.42,.55)*step(.55,hB(vec3(floor(q),1.)))*step(.3,fract(q.y))*.35; } }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${LUCE_DENTRO}\nfloat occB=vCosa.w; reflectedLight.indirectDiffuse*=occB; reflectedLight.indirectSpecular*=occB*occB; reflectedLight.directDiffuse*=mix(.55,1.,occB); reflectedLight.directSpecular*=mix(.3,1.,occB);`)
   }
-  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-3' + dentro; return m
+  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-4' + dentro; return m
 }
 /** I vetri: appena bruniti, più opachi di taglio, sporchi in basso; di sera si vede dentro. */
 function cristallo() {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.05, metalness: 0, transparent: true, depthWrite: false }); m.name = 'autobus-vetro'
   m.onBeforeCompile = (s) => {
+    s.uniforms.tRumV = { value: rumore() }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cosa; varying vec4 vCosa; varying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCosa=cosa; vB=position;')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec4 vCosa; varying vec3 vB; ${RUMORE}`).replace('#include <color_fragment>', '#include <color_fragment>\nfloat spB=vCosa.z>.5?.04:.16*smoothstep(1.75,1.25,vB.y+.3*nB(vB*3.))+.05*nB(vB*6.); diffuseColor.rgb=mix(vec3(.010,.022,.022),vec3(.45,.44,.42),spB);')
       .replace('#include <opaque_fragment>', 'float taB=pow(1.-saturate(abs(dot(normalize(vViewPosition),normal))),4.); diffuseColor.a=clamp((vCosa.z>.5?.05:.30)+spB*.8+taB*.6+dot(outgoingLight,vec3(.33))*.55,0.,.96);\n#include <opaque_fragment>')
   }
-  m.customProgramCacheKey = () => 'autobus-vetro-1'; return m
+  m.customProgramCacheKey = () => 'autobus-vetro-2'; return m
 }
 /** Un pannello scritto: tabellone a punti luminosi, o lettere adesive. */
 function scritta(testo, w, h, { fondo = null, colore = '#ffb52e', punti = false, px = 1024, peso = 700, lato = 'center' } = {}) {

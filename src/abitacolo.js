@@ -1,7 +1,7 @@
 // Dentro le macchine: plancia, volante, sedili, porte e le cose che la gente ci lascia. Le forme e la luce che entra dai vetri le prepara
 // strumenti/abitacoli.mjs; qui c'è il materiale (il sole passa davvero solo dai finestrini), il foglio stampato e chi ha che cosa in macchina.
 import * as THREE from 'three'
-import { VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
+import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { grana } from './materie-dentro.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 91.7 + b * 47.3) * 24634.6345; return n - Math.floor(n) }
@@ -68,7 +68,7 @@ export const finestre = (d) => ({ parabrezza: { value: new THREE.Vector4(...d.pa
 export function materiaDentro(d, alto, riflessi, uniRiflessi) {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0, side: THREE.DoubleSide, userData: { insieme: [1, 0, 0] } /* qui dentro non nevica */ }), u = { ...finestre(d), ...uniRiflessi, stampati: { value: stampati() }, tGrana: { value: grana() } }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
+    Object.assign(s.uniforms, u, { tRumV: { value: rumore() } })
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
         attribute float che, luce, cosa; attribute vec3 tinta; attribute vec4 abita; // abita: che cose ha, seme, luci accese
         varying vec3 vPd, vTi; varying vec4 vDi; varying vec2 vUd; varying vec3 vAx, vAz; varying float vLu;`)
@@ -85,7 +85,7 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         ${FINESTRE} ${riflessi} uniform sampler2D stampati, tGrana; varying vec3 vPd, vTi; varying vec4 vDi; varying vec2 vUd; varying vec3 vAx, vAz; varying float vLu;
         ${VISSUTO}
         float aD(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-        float nD(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(aD(i),aD(i+vec3(1,0,0)),f.x),mix(aD(i+vec3(0,1,0)),aD(i+vec3(1,1,0)),f.x),f.y),mix(mix(aD(i+vec3(0,0,1)),aD(i+vec3(1,0,1)),f.x),mix(aD(i+vec3(0,1,1)),aD(i+vec3(1,1,1)),f.x),f.y),f.z); }`)
+        float nD(vec3 p){ return nV(p); }`)
       .replace('#include <color_fragment>', `float chi=floor(vDi.x+.5), acceso=mod(vDi.w,2.), tipo=floor(vDi.w*.5+.01), lontano=length(vViewPosition), fino=1.-smoothstep(1.2,4.5,lontano), alta_=0., ruv=.72, met=0.; vec3 brilla=vec3(0.), tD=vTi, P1=vPd;
         float sp=nD(P1*31.)*.6+nD(P1*87.)*.4;
         float gp=0., gf=0., fitta=1.; if(chi==0.){ gp=.9; ruv=.60+.08*sp; }
@@ -97,9 +97,9 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
         if(chi==6.){ tD=texture2D(stampati,vUd).rgb; float vs=1.-step(.196,vUd.y), tasti=step(.74,vUd.y)*step(.468,vUd.x); if(vs>.5&&vUd.x<.915){ ruv=.12; brilla=tD*acceso*(vUd.x<.5?.55:vUd.x<.8126?.8:.06); tD*=vUd.x<.5?mix(.55,.3,acceso):mix(.03,.15,acceso); } else if(tasti>.5){ brilla=tD*tD*acceso*.5; ruv=.5; } else ruv=vUd.y>.53?.95:.46; }
         // polvere sui piani, neve sciolta e sale sui tappetini
         float polvere=smoothstep(.55,.95,abs(dot(normalize(vNormal),cross(vAz,vAx))))*step(.02,vLu); if((chi==0.||chi==2.)&&fino<=0.) tD=mix(tD,vec3(.3,.29,.27),polvere*.07);
-        float viveV=fino*(1.-step(.995,vLu)), altV=0.; if(viveV>0.&&chi!=3.&&chi!=5.&&chi!=6.){ // l'uso di tutti i giorni (vissuto.js): sfuma da lontano insieme alla grana
+        float viveV=fino*(1.-step(.995,vLu)), altV=0., pxV=length(fwidth(P1)); if(viveV>0.&&chi!=3.&&chi!=5.&&chi!=6.){ // l'uso di tutti i giorni (vissuto.js): sfuma da lontano insieme alla grana
           vec3 nV_=normalize(vNormal), aY_=cross(vAz,vAx), nL_=vec3(dot(nV_,vAx),dot(nV_,aY_),dot(nV_,vAz)); if(!gl_FrontFacing) nL_=-nL_; float q_=chi==1.?(tipo>.5&&vDi.y>.5&&vDi.y<1.5?3.:1.):chi==2.||(chi==8.&&tipo>.5&&tipo<1.5)?2.:chi==4.?4.:chi==9.?5.:chi==7.?7.:0.; vec3 cV=tD; float rV=ruv;
-          altV=vissutoV(cV,rV,q_,P1,nL_,q_==0.||q_==2.?max(nL_.y,polvere):abs(nL_.y),smoothstep(.52,.24,P1.y),fino); tD=mix(tD,cV,viveV); ruv=mix(ruv,rV,viveV); }
+          altV=vissutoV(cV,rV,q_,P1,nL_,q_==0.||q_==2.?max(nL_.y,polvere):abs(nL_.y),smoothstep(.52,.24,P1.y),fino,pxV); tD=mix(tD,cV,viveV); ruv=mix(ruv,rV,viveV); }
         if((chi==9.||chi==4.)&&viveV<=0.){ float ac=smoothstep(.5,.72,nD(P1*13.+4.)); if(chi==9.) ruv=mix(ruv,.08,ac); tD=mix(tD,tD*.5,ac)+vec3(.11)*smoothstep(.12,.0,abs(nD(P1*13.+4.)-.5))*.5*smoothstep(.55,.4,P1.y); }
         diffuseColor.rgb=tD;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=ruv;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=met;')

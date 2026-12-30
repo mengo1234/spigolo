@@ -1,18 +1,27 @@
 // Gli interni usati ogni giorno: polvere, ditate, graffi di scarponi, pelle lucidata e piegata, macchie sulla stoffa, sale e neve sciolta sul pavimento.
 // Un pezzo di programma solo, in metri: lo usano l'abitacolo delle auto, i pezzi veri (materie-dentro.js) e la cabina dei gatti (sostanze.js).
 // Tutto sparisce da lontano prima di sfarfallare, e costa solo a chi guarda da vicino.
+import * as THREE from 'three'
+
+let R = null
+/** Il rumore in una tabella 64×64×64 che si ripete (uniform tRumV): una lettura al posto di otto conti. Coi conti, su Windows i programmi ci mettevano minuti a prepararsi. */
+export function rumore() {
+  if (R) return R; const n = 64, D = new Uint8Array(n ** 3); let s = 90210; for (let i = 0; i < D.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; D[i] = s >>> 24 }
+  R = new THREE.Data3DTexture(D, n, n, n); R.format = THREE.RedFormat; R.minFilter = R.magFilter = THREE.LinearFilter; R.wrapS = R.wrapT = R.wrapR = THREE.RepeatWrapping; R.unpackAlignment = 1; R.needsUpdate = true; return R
+}
 export const VISSUTO = /* glsl */`
+uniform highp sampler3D tRumV;
 float aV(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float nV(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(aV(i),aV(i+vec3(1,0,0)),f.x),mix(aV(i+vec3(0,1,0)),aV(i+vec3(1,1,0)),f.x),f.y),mix(mix(aV(i+vec3(0,0,1)),aV(i+vec3(1,0,1)),f.x),mix(aV(i+vec3(0,1,1)),aV(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float nV(vec3 p){ vec3 i=floor(p), f=fract(p); return textureLod(tRumV,(i+f*f*(3.-2.*f)+.5)*.015625,0.).r; }
 /* il piano che guarda meglio: le coordinate in metri sulla faccia */
 vec2 facciaV(vec3 p, vec3 n){ n=abs(n); return n.x>n.y&&n.x>n.z?p.zy:n.y>n.z?p.xz:p.xy; }
 /* graffi: un segno per casella, ognuno col suo verso e la sua lunghezza */
 float graffiV(vec2 q, float px){ vec2 i=floor(q), f=fract(q)-.5; float h=aV(vec3(i,3.7)), g=aV(vec3(i,8.1)), a=(h-.5)*1.9; vec2 d=vec2(cos(a),sin(a)), r=vec2(dot(f,d),dot(f,vec2(-d.y,d.x))+(g-.5)*.3); r.y+=r.x*r.x*(h-.5)*.7; float s=.011+px; return smoothstep(s,s*.35,abs(r.y))*smoothstep(.12+.28*g,.05,abs(r.x))*step(.42,fract(g*57.3))*min(1.,.012/s); }
 /* ditate: ovali con le righe del polpastrello */
 float ditateV(vec2 q, float px){ vec2 i=floor(q), f=fract(q)-.5; float h=aV(vec3(i,1.3)), g=aV(vec3(i,5.9)), a=(h-.5)*1.6; f+=(vec2(g,h)-.5)*.4; f=mat2(cos(a),-sin(a),sin(a),cos(a))*f; float d=length(f*vec2(1.5,1.)), rig=.5+.5*sin(length(f*vec2(1.,.75)+vec2(0.,.13))*150.); return smoothstep(.27,.19,d)*mix(rig,.5,smoothstep(.004,.02,px))*step(.55,fract(g*91.7)); }
-/* cosa: 0 plastica, 1 stoffa, 2 lucido, 3 pelle, 4 moquette, 5 tappetino, 7 cielo di stoffa.  su: quanto la faccia guarda in alto.  basso: quanto sta dove arrivano i piedi.  vic: 1 da vicino, 0 lontano. */
-float vissutoV(inout vec3 c, inout float ruv, float cosa, vec3 P, vec3 n, float su, float basso, float vic){
-  vec2 q=facciaV(P,n); float px=length(fwidth(P)), largo=nV(P*2.7+1.7), medio=nV(P*9.3), alt=0.;
+/* cosa: 0 plastica, 1 stoffa, 2 lucido, 3 pelle, 4 moquette, 5 tappetino, 7 cielo di stoffa.  su: quanto la faccia guarda in alto.  basso: quanto sta dove arrivano i piedi.  vic: 1 da vicino, 0 lontano.  px: quanto è grande un punto dello schermo, length(fwidth(P)), preso fuori da ogni scelta. */
+float vissutoV(inout vec3 c, inout float ruv, float cosa, vec3 P, vec3 n, float su, float basso, float vic, float px){
+  vec2 q=facciaV(P,n); float largo=nV(P*2.7+1.7), medio=nV(P*9.3), alt=0.;
   if(cosa<.5){ // plastica
     float passata=smoothstep(.35,.62,nV(vec3(P.x*3.1,P.y*9.,P.z*7.)+4.)); /* dove è passato lo straccio la polvere manca */
     float po=smoothstep(.45,.95,su)*(1.-.65*passata)*(.55+.9*medio), pelucco=smoothstep(.80,.86,nV(P*420.))*smoothstep(.0022,.0006,px);
