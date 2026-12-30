@@ -4,6 +4,7 @@
 // Chi scrive un materiale non deve fare niente. Se vuole starne fuori: materiale.userData.insieme = [colori, piede] (0–1 ciascuno).
 import * as THREE from 'three'
 import { ASPETTO, seCambia } from './aspetto.js'
+import { luceDentro } from './luce-stoffa.js'
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V4 = (x = 0, y = 0, z = 0, w = 0) => new THREE.Vector4(x, y, z, w)
 const vuota = (() => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.needsUpdate = true; return t })()
@@ -76,7 +77,7 @@ cambia('fog_vertex', 'vFogDepth = - mvPosition.z;', `vFogDepth = - mvPosition.z;
 	vPosa = position * length( modelMatrix[ 0 ].xyz );
 #endif`) // MOSSO: chi si muove tiene la neve ferma addosso, non nel mondo
 cambia('fog_pars_fragment', 'varying float vFogDepth;', /* glsl */`varying float vFogDepth; varying vec3 vFoschiaDir;
-	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uPiani, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ], uLumi[ 8 ], uLumiC[ 8 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec3 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
+	uniform float uInsieme; uniform vec3 uRay, uRimbalzo, uCubo[ 6 ]; uniform vec4 uAria, uPiani, uMontiDove, uSuoloDove, uGiorno, uCase[ 4 ], uLumi[ 8 ], uLumiC[ 8 ]; uniform sampler2D uMonti, uSuolo, uPolvere; uniform vec4 uMateria; uniform float uSpecchia; uniform vec4 uFresca, uSpoglie[ 6 ], uOrmeDove; uniform sampler2D uOrme; uniform float uAddosso;
 #ifdef MOSSO
 	varying vec3 vPosa;
 #endif
@@ -304,6 +305,9 @@ else C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, inizio) + /*
 				shadow = ( w0.x * w0.y * textureLod( shadowMap, vec3( insB + p0, shadowCoord.z ), 0.0 ) + w1.x * w0.y * textureLod( shadowMap, vec3( insB + vec2( p1.x, p0.y ), shadowCoord.z ), 0.0 )
 					+ w0.x * w1.y * textureLod( shadowMap, vec3( insB + vec2( p0.x, p1.y ), shadowCoord.z ), 0.0 ) + w1.x * w1.y * textureLod( shadowMap, vec3( insB + p1, shadowCoord.z ), 0.0 ) ) / 16.;` + C.shadowmap_pars_fragment.slice(fine + ') * 0.2;'.length)
 
+// Chi sta dentro un autobus o una cabina prende la luce delle plafoniere, dal casco agli sci (sciatore.js, interno). uMateria c'è solo con la foschia.
+C.aomap_fragment += '\n#if defined( MOSSO ) && defined( USE_FOG ) && ! defined( PIATTO )' + luceDentro('uMateria.w') + '\n#endif\n'
+
 // ───── Dalla luce allo schermo. La neve al sole tiene il disegno (spalla morbida), le ombre restano aperte e appena azzurre.
 cambia('tonemapping_pars_fragment', 'vec3 CustomToneMapping( vec3 color ) { return color; }', /* glsl */`
 uniform vec4 uPresa; uniform vec2 uSchermo; uniform float uScarto;
@@ -353,10 +357,10 @@ const nudo = (m) => { const v = m.userData?.insieme; return !!v && !v[0] && !v[1
 const mosso = (m) => { const v = m.userData?.insieme; return !!v && v[0] > 0 && !v[1] }
 const numeri = new WeakMap()
 const sopra = (m) => (m.map || m.alphaMap || m.polygonOffset ? -1 : 1) // trasparenti: −1 un disegno appoggiato su qualcosa, che la neve nasconde; 1 un vetro, una fune, un telo
-/** Quanto un materiale segue i colori comuni, quanto si sporca di neve al piede e quanta neve ci si posa quando nevica (terzo numero, 1 se manca). */
+/** Quanto un materiale segue i colori comuni, quanto si sporca di neve al piede e quanta neve ci si posa quando nevica (terzo numero, 1 se manca). Il quarto è per chi si muove: le plafoniere del mezzo in cui sta (0 all'aperto). */
 export function materia(m) {
-  let u = numeri.get(m); if (!u) numeri.set(m, (u = { value: new THREE.Vector3(1, 1, 1) }))
-  const v = m.userData?.insieme; if (v) u.value.set(v[0], v[1], v[2] ?? (m.transparent ? (v[1] || m.map ? sopra(m) : 0) : 1)); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0, m.isShaderMaterial ? 0 : sopra(m))
+  let u = numeri.get(m); if (!u) numeri.set(m, (u = { value: new THREE.Vector4(1, 1, 1, 0) }))
+  const v = m.userData?.insieme, w = u.value.w; if (v) u.value.set(v[0], v[1], v[2] ?? (m.transparent ? (v[1] || m.map ? sopra(m) : 0) : 1), w); else if (m.isShaderMaterial || m.transparent) u.value.set(m.transparent ? 0.6 : 0, 0, m.isShaderMaterial ? 0 : sopra(m), w)
   return u
 }
 /** Fuori dall'attacco a terra (chi si muove: sciatori, sci, veicoli). Si può chiamare quando si vuole, anche a scena avviata. */
