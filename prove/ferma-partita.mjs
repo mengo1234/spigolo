@@ -45,6 +45,9 @@ try {
     /** Aspetta, disegnando davvero ogni quadro, che la guardia abbia pronte le carrozzerie delle sei auto; dice quanti quadri e che cosa restava in fila. */
     T.pronte = async (max = 1500) => { const mac = M.paese.macchine, G = sc.guardia, L = M.paese.traffico.auto, si = () => L.map((c) => mac.carrozza(mac.maglie[c.posa.k][0])), conta = () => [G.fila.length, G.corso.length, G.dopo.length], prima = conta(), t = performance.now(), n = await T.muto(max, () => L.length && si().every(Boolean), 4, 1); return { quadri: n, s: Math.round((performance.now() - t) / 1000), auto: L.length, carrozzerie: si(), fila: [prima, conta()], persa: !!G.persa, caduta: sc.r.getContext().isContextLost() } }
     T.libera = () => { T.fissa = null }; void V3; void Z
+    /** Conta i quadri in cui un'auto in marcia vicina non ha ancora la carrozzeria, e quelli in cui nonostante questo restano seduti dei pupazzi, dei vetri o delle ruote. */
+    T.spia = () => { const mac = M.paese.macchine, vero = mac.muovi.bind(mac), C = (T.conta = { quadri: 0, senzaCarrozzeria: 0, resti: 0 }); mac.muovi = (L, x, z) => { vero(L, x, z); const V = L.filter((p) => Math.hypot(p.x - x, p.z - z) < 22); if (!V.length || !mac.maglie) return; C.quadri++; const no = V.filter((p) => !mac.carrozza(mac.maglie[p.k][mac.livello(Math.hypot(p.x - x, p.z - z))])); if (!no.length) return; C.senzaCarrozzeria++
+      const seduti = mac.gente.reduce((n, o) => n + (o?.isMesh && o.visible ? o.count : 0), 0), posti = V.filter((p) => !no.includes(p)).reduce((n, p) => n + 1 + (p.chi[1] > 0), 0); if (seduti > posti || no.some((p) => p.vere)) C.resti++ } }
   })
   for (const n of parti) {
     const r = await p.evaluate(async (n) => {
@@ -55,10 +58,10 @@ try {
       }
       if (n === 'auto') {
         await T.inPaese(); const C = () => M.paese.conducenti, pronte = () => T.persone().filter((q) => q.posto === 's' && q.liv < 4)
-        { const e = T.sei(); if (e) return { errore: e } } ESCE.attesa = await T.pronte(); ESCE.passi = await T.muto(700, () => pronte().length >= 3 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 5); ESCE.persone = T.persone().length; ESCE.carrozzerie = [...C().viste?.values() ?? []]
+        { const e = T.sei(); if (e) return { errore: e } } T.spia(); ESCE.attesa = await T.pronte(); ESCE.passi = await T.muto(700, () => pronte().length >= 3 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 5); ESCE.persone = T.persone().length; ESCE.carrozzerie = [...C().viste?.values() ?? []]
         for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { await T.muto(300, () => pronte().length >= 3, 12, 2); const L = pronte().filter((q) => Math.abs(q.auto.v ?? 0) > 0.5).sort((a, b) => a.dist - b.dist), q = L[giro % Math.max(1, L.length)] ?? pronte()[0]; if (!q) { ESCE.manca = 'nessuno al volante'; continue } const c = q.auto, S_ = q.S.M.siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7
           foto[`auto-${giro}-${D}`] = await T.segue(() => c.posa.m, [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40); (ESCE.visti ??= []).push([giro, D, q.d.tipo + q.seme, q.auto === c ? 'liv ' + q.liv : 'sceso', 'carrozzeria ' + C().viste?.get(M.paese.macchine.maglie[c.posa.k][M.paese.macchine.livello(Math.hypot(c.posa.x - d.x, c.posa.z - d.z))]), +(c.v ?? 0).toFixed(1)]) }
-        ESCE.conti = { ...C().conti }; T.libera(); return ESCE
+        ESCE.conti = { ...C().conti }; ESCE.carrozzerieInRitardo = T.conta; T.libera(); return ESCE
       }
       if (n === 'gatto' || n === 'slitta') {
         await T.muto(30); const q = Z.lista.find((q) => q.T.di === n && !q.preso && q.guidato) ?? Z.lista.find((q) => q.T.di === n && !q.preso); if (!q) return { errore: 'nessun mezzo ' + n, c: Z.lista.map((q) => q.T.di) }
