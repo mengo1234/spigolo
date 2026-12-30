@@ -30,3 +30,10 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - `strumenti/vedi-cucita.mjs` fa vedere una chioma cucita sulla testa vera col solo processore.
 - `VISI_DONNE_PRIMA` nel gioco resta acceso (facce di prima); le mie prove lo spengono con `globalThis.DONNE_NUOVE`.
 - Visto finora solo nell'anteprima: le foto sul PC sono in fila.
+
+### 30 dicembre, mattina: ricci a ciuffi e dirndl
+- Ricci (`riccioli` in `capelli.js`): sottili e raccolti a ciuffi, cima coperta. La coda ora nasce dentro la testa, la peluria della nuca va verso l'elastico (`b2294d1c`).
+- La regia nelle dirndl vuole capelli lunghi, trecce e raccolti morbidi: `dirndlPrima` in `scelta-chioma.js` pesa i tagli di prima, `PESI.dirndl` quelli nuovi. Nessuna coda tirata (`3ba0a20d`).
+- Raccolti morbidi: `raccolta(…, morbido = 1)` ha la riga di lato, i capelli scendono sulle tempie e poi vanno dietro. Scartato: solo più volume senza riga, restava una testa tirata.
+- Col collo delle donne più corto (`8e375fa4`), unito per prova: trecce e lunghi stanno al loro posto e `caduta-chioma` è verde. Le punte dei lunghi arrivano a toccare la spalla.
+- `prove/chioma-lunga.mjs` è rossa da prima: chiama `cuci` senza la forma del corpo.
