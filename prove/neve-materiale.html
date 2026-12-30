@@ -2,7 +2,7 @@
 // Il materiale vero della neve su un pendio finto: ghiaccio, battuto, fresca. Lo apre prove/neve-materiale.mjs.
 import * as THREE from 'three'
 import { LUCE } from '/src/luce.js'
-import { Aperto } from '/src/aperto.js'
+import { Aperto, SOLE } from '/src/aperto.js'
 import { qualita } from '/src/qualita.js'
 import { tramaRumore, tramaRoccia } from '/src/paesaggio-trame.js'
 import { VARIANTI, cambiato } from '/prove/neve-varianti.js'
@@ -17,6 +17,7 @@ const mats = {}, esito = {}
 const fai = (nome) => { const m = finto.materialeNeve(), prima = m.onBeforeCompile; if (nome !== 'ora') { m.defines = { ...m.defines, ['LEVA_' + Object.keys(mats).length]: 1 }; m.onBeforeCompile = function (s, q) { prima.call(this, s, q); const L = []; s.fragmentShader = cambiato(s.fragmentShader, VARIANTI[nome], L); esito[nome] = L } } return (mats[nome] = m) }
 const scena = new THREE.Scene(); scena.fog = new THREE.Fog(0xffffff, 1, 5000); const sole = new THREE.DirectionalLight(0xfff2dd, 3); scena.add(sole)
 const S = new THREE.Vector3(-.56, .47, .68).normalize(); sole.position.copy(S)
+const luceSole = (v) => { SOLE.copy(v); LUCE.uSoleV.value.copy(v) }
 const LUOGHI = { ghiaccio: { c: meglio, mappa: uno(16, 255, 128, 0), mar: 4, su: .42 }, battuto: { c: peggio, mappa: uno(16, 255, 128, 0), mar: 4, su: .2 }, ripido: { c: peggio, mappa: uno(16, 255, 128, 0), mar: 4, su: .42 }, fresca: { c: peggio, mappa: uno(0, 0, 128, 0), mar: -4, su: .2 } }
 const cam = new THREE.PerspectiveCamera(52, W / H, .2, 6000), maglia = new THREE.Mesh(new THREE.BufferGeometry(), null); maglia.frustumCulled = false; maglia.receiveShadow = true; scena.add(maglia)
 function posto(nome) { const L = LUOGHI[nome], [, cx, cz] = L.c, n = 128, R = 80, p = [], q = [], d = [], g = [], ix = []; const N = new THREE.Vector3(0, 1, L.su).normalize(), y = (z) => -(z - cz) * L.su
@@ -25,7 +26,7 @@ function posto(nome) { const L = LUOGHI[nome], [, cx, cz] = L.c, n = 128, R = 80
   return (alt, avanti) => { cam.position.set(cx, y(cz) + alt, cz); cam.lookAt(cx + avanti * .15, y(cz + avanti), cz + avanti); cam.updateMatrixWorld() } }
 const gl = r.getContext(), usa = (nome) => { maglia.material = mats[nome] ?? fai(nome) }, disegna = () => r.render(scena, cam)
 const T = new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType })
-window.confronta = (luogo, alt, avanti, a, b) => { posto(luogo)(alt, avanti); const P = [a, b].map((k) => { usa(k); r.setRenderTarget(null); disegna(); const v = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, v); return [v, r.domElement.toDataURL('image/png')] }); let n = 0, n3 = 0, max = 0, s = 0, luce = 0; for (let i = 0; i < P[0][0].length; i++) { const e = Math.abs(P[0][0][i] - P[1][0][i]); s += e; luce += P[0][0][i]; if (e) n++; if (e > 3) n3++; if (e > max) max = e } return { canali: n, oltre3: n3, max, medio: +(s / P[0][0].length).toFixed(5), chiaro: Math.round(luce / P[0][0].length), errore: gl.getError(), foto: P.map((x) => x[1]) } }
+window.confronta = (luogo, alt, avanti, a, b, basso) => { posto(luogo)(alt, avanti); S.set(...(basso ? [.12, .16, .98] : [-.56, .47, .68])).normalize(); sole.position.copy(S); luceSole(S); const P = [a, b].map((k) => { usa(k); r.setRenderTarget(null); disegna(); const v = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, v); return [v, r.domElement.toDataURL('image/png')] }); let n = 0, n3 = 0, max = 0, s = 0, luce = 0; for (let i = 0; i < P[0][0].length; i++) { const e = Math.abs(P[0][0][i] - P[1][0][i]); s += e; luce += P[0][0][i]; if (e) n++; if (e > 3) n3++; if (e > max) max = e } return { canali: n, oltre3: n3, max, medio: +(s / P[0][0].length).toFixed(5), chiaro: Math.round(luce / P[0][0].length), errore: gl.getError(), foto: P.map((x) => x[1]) } }
 window.costa = async (luogo, alt, avanti, nomi, giri = 16) => { posto(luogo)(alt, avanti); const buf = new Uint8Array(4), fine = () => { r.readRenderTargetPixels(T, 0, 0, 1, 1, new Uint16Array(4)) }, M = nomi.map(() => []); const vai = (k) => { usa(k); r.setRenderTarget(T); disegna(); fine(); const t = performance.now(); for (let i = 0; i < 4; i++) disegna(); fine(); return (performance.now() - t) / 4 }
   for (const k of nomi) vai(k); for (let g = 0; g < giri; g++) { for (let i = 0; i < nomi.length; i++) { const k = (i + g) % nomi.length; M[k].push(vai(nomi[k])) } await new Promise((f) => setTimeout(f, 5)) }
   const q = (v, f) => +[...v].sort((x, y) => x - y)[Math.floor(v.length * f)].toFixed(2); return nomi.map((n, i) => ({ n, ms: q(M[i], .5), inPiu: [.25, .5, .75].map((f) => q(M[i].map((v, g) => v - M[0][g]), f)) })) }
