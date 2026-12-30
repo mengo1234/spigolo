@@ -215,7 +215,20 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 
 ## Consegna e berretti sospesi, 30/12
 - Consegna su 9fd5c85d4: ramo `claude/spigolo-prossimita` (lo stesso codice di gioco di `claude/spigolo-sci-in-spalla` 8256adbe7), 38 persone sole in Ultra. I 45 restano da rimettere quando la partita regge.
-- **Visti in partita sul Mac**: busto girato, sci dritti. Zero salti nel giro 52762769721: gli spostamenti di scatto erano solo di chi è in autobus. **Spalla che cede: non ancora vista**, chi gioca la copriva; camera spostata.
+- **Visti in partita sul Mac**: busto girato, sci dritti. Zero salti nel giro 52762769721: gli spostamenti di scatto erano solo di chi è in autobus. Spalla che cede: vista il pomeriggio, qui sotto.
 - Visti nello stesso giro quattro berretti sospesi senza la persona (base 947898f41). Correzione sul ramo `claude/spigolo-berretti-sospesi`, provata solo in Node.
 - `giro-mac.sh`: con lo stesso «prima» il giro non partiva, in silenzio. Corretto.
 - Restano: persone basse mentre camminano scendendo da un gradino (3 in quel giro), cambi di forma a 7-8 m, appoggiarsi, cerchi di 3-4, mani con telefono, borse, cane e passeggino, sera.
+
+## Berretti sospesi: chiuso, 30/12
+- Causa: `posaCose` accendeva cappello, zaino e cose in mano anche quando la scheda saltava il corpo (non ancora pronto, o persona uscita di scena). Ora `colCorpo` in `persone.js` chiede a ogni quadro `siDisegna` (`guardia.js`): senza corpo, niente cose.
+- Mac, giro 52766860565, stesso paese e stessa ora: cappelli disegnati senza corpo **7 persone in 332 quadri prima, 0 in 270 dopo**. Contato su quello che la scheda disegna davvero.
+- Nuvola, giro 52774046581: costruzione, protetti-urti, bambini-salvi, berretti-sospesi, prossimita verdi; gente-compila verde su Windows.
+- Restano, non toccati: chi scende da un gradino si abbassa per qualche quadro (3 persone, c'era già); cambi di forma a 4-9 m. I millisecondi del controllo in più sono **da misurare sul PC**.
+## La spalla che cede, vista (30/12, pomeriggio)
+- Nella partita la molla dava solo 6 gradi: vicino al contatto chi gioca rallenta, e la spinta seguiva la velocità nuda. Ora ha un minimo (`cede` in `prossimita.js`).
+- `prove/spigolo-sci-in-spalla.mjs`: una persona sola con gli sci in spalla, contatto vero a 0,53 m da destra e da sinistra, camera davanti, uno scatto ogni quindicesimo di secondo.
+- **Mac 52779161234**: su main il busto resta fermo (0,2-0,4 gradi); sul ramo la molla dà 18 gradi, il busto ne gira 9 in un decimo e mezzo di secondo e torna. Poi la persona fa il passo di lato. Foglio: `prove/fogli/spalla-che-cede-3012.jpg`.
+- **Nuvola 52779174748** verde: costruzione, protetti-urti, bambini-salvi, prossimita, spalla, in-piedi, gente-compila su Windows.
+- **Difetti**: se le vai addosso dal lato degli sci, per qualche decimo le code ti passano davanti al petto o dentro la giacca, finché non le alza. Il suo braccio libero sfiora il tuo. Chi scende da un gradino alto si abbassa ancora per meno di un secondo.
+- Da misurare sul PC: niente di nuovo da pesare, la molla è un conto per chi ti tocca.

@@ -12,7 +12,7 @@ const GIRA = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI), Q = n
 /** Dove stanno le cose su ogni mezzo, in metri. y: dove poggiano i piedi; dentro e fuori: i capi della manopola sinistra (slitte.js, macchine.js); perno del manubrio. */
 export const POSTI = {
   slitta: { y: 0.34, z: 0.02, sede: { y: 0.56, z: 0.74 }, perno: [0, 1.0, 0.07], dentro: [0.285, 1.122, -0.04], fuori: [0.41, 1.09, -0.12], busto: 22, base: 1.45, larghi: 0.12 },
-  gatto: { y: SEDILE[1] - 0.46, z: SEDILE[2] + 0.46, sede: { y: 0.5, z: 0.46 }, busto: -5, base: 0.9, larghi: 0 },
+  gatto: { y: SEDILE[1] - 0.46, z: SEDILE[2] + 0.46, sede: { y: 0.465, z: 0.46 }, busto: -5, base: 0.9, larghi: 0 },
 }
 /** Gli sci restano sul mezzo: di fianco alla sella, le punte avanti. Sul gatto stanno nel portasci dietro. */
 function sciLegati(tu, P, gatto, w) {
