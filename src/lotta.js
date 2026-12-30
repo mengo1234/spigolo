@@ -85,10 +85,9 @@ class InPista extends Colpito {
     this.azione.t += dt; if (this.R.passo(dt) || this.morto) return; if (this.finito) return this.lascia(true); o.visto = this.L.gente.corpi.giro
     const x = c.x + this.x0, z = c.z + this.z0; this.L.gente.posa(n, x, z, c.giro, 0.012); if (this.azione.terra) { this.azione.x = x; this.azione.z = z } c.quadro(dt, o.riga); this.cose()
   }
-  cose() { // casco, occhiali e zaino seguono le ossa
+  cose() { // casco e occhiali seguono le ossa; lo zaino le legge da sé (zaino-gente.js)
     const o = this.o, P = o.P, T = P.R, g = P.giro, h = I.Head; Q2.setFromAxisAngle(b.set(0, 1, 0), g); const capo = o.capo ?? o.misura; if (!capo) return; if (P.piega || P.lato) Q2.multiply(Q.setFromEuler(new THREE.Euler(P.piega, 0, P.lato)))
     P.punto(a, h, 0, capo[0] + 0.004, 0.01 * capo[1] - 0.004); Q.fromArray(T, h * 4).premultiply(Q2).multiply(MEZZO); for (const G of o.teste ?? (o.caschi ? [o.caschi[o.L]] : [])) { G.position.copy(a); G.quaternion.copy(Q) }
-    if (o.zaini) { P.punto(a, I.Spine2, 0, 0, 0); Q.fromArray(T, I.Spine2 * 4).premultiply(Q2); for (const G of o.zaini) { G.position.copy(a); G.quaternion.copy(Q) } }
   }
   via() { this.morto = true; this.stacca(); this.L.gente.spegni(this.n) }
   /** Non si rialza: il corpo diventa nostro, così in pista ne resta uno libero per gli altri. */

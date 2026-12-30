@@ -103,8 +103,9 @@ export class Pedone {
     if (L?.gira) this.yaw += L.gira * 1.9 * dt
     if (quanto > 0.02) tetto = L.corri ? PASSO.corsa * Math.max(0.6, quanto) : quanto < 0.72 ? PASSO.piano * quanto / 0.72 : PASSO.piano + (PASSO.svelto - PASSO.piano) * (quanto - 0.72) / 0.28
     if (P) { // il gioco ti porta a un punto preciso (gli sci da rimettere): si va lì e ci si gira giusti
-      const l = Math.hypot(P.x - d.x, P.z - d.z); P.t = (P.t ?? 0) + dt; verso = Math.atan2(P.x - d.x, d.z - P.z); tetto = l > 0.05 ? Math.min(PASSO.piano, l * 3.4 + 0.15) : 0; quanto = tetto ? 1 : 0
-      if (l < 0.35) d.rotta += giro(P.rotta - d.rotta) * Math.min(1, dt * 8); if ((l < 0.06 && Math.abs(giro(P.rotta - d.rotta)) < 0.12) || P.t > 3.5) { d.x = P.x; d.z = P.z; d.rotta = P.rotta; this.vx = this.vz = d.v = 0; this.porta = null; P.fine(); return null }
+      const l = Math.hypot(P.x - d.x, P.z - d.z); P.t = (P.t ?? 0) + dt; if (l > 0.06 && l < (P.l ?? 1e9) - 0.05) { P.l = l; P.t = 0 } verso = Math.atan2(P.x - d.x, d.z - P.z); tetto = l > 0.05 ? Math.min(PASSO.piano, l * 3.4 + 0.15) : 0; quanto = tetto ? 1 : 0
+      if (l < 0.35) d.rotta += giro(P.rotta - d.rotta) * Math.min(1, dt * 8); if ((l < 0.06 && Math.abs(giro(P.rotta - d.rotta)) < 0.12) || P.t > 3.5) { // 3,5 s senza avvicinarsi: è bloccato. Chi arranca nella fresca invece ci arriva coi suoi piedi
+         d.x = P.x; d.z = P.z; d.rotta = P.rotta; this.vx = this.vz = d.v = 0; this.porta = null; P.fine(); return null }
     }
     // la neve e il pendio: in salita si rallenta, nella fresca si arranca, sul duro ripido lo scarpone non tiene
     const gx = duro ? 0 : (this.neve(d.x + 0.7, d.z) - this.neve(d.x - 0.7, d.z)) / 1.4, gz = duro ? 0 : (this.neve(d.x, d.z + 0.7) - this.neve(d.x, d.z - 0.7)) / 1.4, G = Math.hypot(gx, gz), su = duro ? limita(this.neve(d.x + Math.sin(verso) * 0.45, d.z - Math.cos(verso) * 0.45) - this.neve(d.x - Math.sin(verso) * 0.45, d.z + Math.cos(verso) * 0.45), -0.7, 0.7) : gx * Math.sin(verso) - gz * Math.cos(verso); this.salita = su
@@ -193,6 +194,7 @@ export class Pedone {
   posato(i, f, v) {
     const d = this.d, S = this.scena, fx = S?.fxAp; this.toccati = (this.toccati ?? 0) + 1; this.suoni?.('passo', limita(0.3 + v * 0.13, 0, 1), d); { const P = this.M.persone; P?.sfuse?.piede(f.x, this.neve(f.x, f.z), f.z, Math.PI - f.r, this.vx, this.vz, true) } if (!fx) return
     const legno = this.M.nevicata?.legno?.piede(d, i, f, v), y = legno ? this.neve(f.x, f.z) : fx.impronta?.nuda(f.x, f.z) ?? this.neve(f.x, f.z), sx = Math.sin(f.r), sz = -Math.cos(f.r), giu = 0.012 + 0.014 * Math.min(1, v / 4) + (d.affondo ?? 0), duro = d.gelo ?? 0
+    if (!legno && !this.suolo) this.scena.tu?.attrezzi?.nevi?.passoNeve(i, 1 - 0.75 * duro, this.M.nevicata?.umida ?? 0) // si pigia sotto la suola: neve-attrezzi.js
     if (legno) { const P = this.M.nevicata.posata; for (let n = Math.round(MIE.granelli * 0.4 * P); n > 0; n--) fx.sp.lancia(f.x + tra(-0.07, 0.07), y + 0.02, f.z + tra(-0.07, 0.07), this.vx * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.15, 0.6), this.vz * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.006, 0.014), GRANELLO, y); return } // sul legno l'orma la fa src/orme-legno.js
     if (this.suolo && !legno) { if (v > 1.4) fx.sp.lancia(f.x, this.neve(f.x, f.z) + 0.02, f.z, this.vx * 0.2 + tra(-0.3, 0.3), tra(0.2, 0.5), this.vz * 0.2 + tra(-0.3, 0.3), 0.007, GRANELLO, this.neve(f.x, f.z)); return } // sul legno e sulla pietra cade solo la neve attaccata alle suole
     const fonda = MIE.orme && fx.impronta && ((d.affondo ?? 0) > 0.05 || fx.impronta.quota(f.x, f.z) - y > 0.04) // o dentro un cumulo; nella neve fonda la conca scavata; in pista la suola incisa (passi-neve.js), a ogni livello di qualità
