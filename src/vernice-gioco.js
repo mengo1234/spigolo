@@ -37,8 +37,8 @@ export class VerniceInGioco {
   lascia() { this.V?.lascia() }
   /** Da armi.js, a ogni quadro col grilletto premuto: { bocca, dir, dt, vx, vz }; null quando si lascia. */
   getto(q) {
-    const s = this.suoni; if (!q) { this.lascia(); s?.getto?.(0); return false } const D = this.da ??= {}, b = q.bocca, v = q.dir; D.x = b.x; D.y = b.y; D.z = b.z; D.dx = v.x; D.dy = v.y; D.dz = v.z; D.vx = q.vx ?? 0; D.vy = 0; D.vz = q.vz ?? 0
-    const esce = this.spruzza(D, q.dt, 1, this.tinta); s?.getto?.(esce ? 1 : 0, 0.3); return esce
+    const s = this.suoni; if (!q) { this.lascia(); s?.getto?.(0); return false } const D = this.da ??= {}, b = q.bocca, v = q.dir; D.dx = v.x; D.dy = v.y; D.dz = v.z; D.vx = q.vx ?? 0; D.vy = this.scende ?? 0; D.vz = q.vz ?? 0; D.x = b.x + D.vx * q.dt; D.y = b.y + D.vy * q.dt; D.z = b.z + D.vz * q.dt // la bocca arriva dalla posa di prima: quando si disegna chi spara è già più avanti
+    const esce = this.spruzza(D, q.dt, 1, this.tinta); s?.getto?.(esce ? 1 : 0, 0.3); if (esce) this.V.scrivi(0); return esce
   }
   /** Da granate.js, quando la granata si rompe: { x, y, z, vx, vz, colore, raggio }. */
   scoppia(q) { this.scoppio({ raggio: 4, ...q }, q.colore ?? this.tinta) }
@@ -83,7 +83,7 @@ export class VerniceInGioco {
   reagisci(n, S, R) { S.poi = 0; n.gesto = { nome: uno(R.gesti), t: 0, dura: 2, lato: 1 }; this.dice(n, uno(S.volte > 2 ? BASTA : R.dice), 3, 2.35, 3, 'l’hai sporcato di vernice'); if (R.insegue && n.stato === 'scia') { S.insegue = R.insegue; S.v = n.v } }
 
   passo(dt, d) {
-    if (!this.fatto) return; this.V.passo(dt); this.A.passo(dt); this.d = d; this.miei(dt, d)
+    if (!this.fatto) return; this.V.passo(dt); this.A.passo(dt); { const y = d ? d.y ?? this.quota(d.x, d.z) : null; if (y !== null && this.yPrima != null && dt > 0) { const v = (y - this.yPrima) / dt; this.scende = Math.abs(v) < 30 ? (this.scende ?? v) + (v - (this.scende ?? v)) * Math.min(1, dt * 12) : 0 } this.yPrima = y } this.d = d; this.miei(dt, d)
     for (const [n, S] of this.sporchi) {
       if (n.vivo === false) { this.A.lava(n); this.sporchi.delete(n); continue } const o = n.corpoVero ?? n.ossuto ?? this.gente?.corpi?.pronti?.get(n); if (o?.carne) this.A.tieni(n, o.carne)
       if (S.maschera > 0 && (S.maschera -= dt) <= 0) this.A.strofina(n, 'testa')
