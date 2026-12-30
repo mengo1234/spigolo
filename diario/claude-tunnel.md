@@ -42,3 +42,11 @@
 ## Il ghiaccio ferma i colpi, gli arredi nascosti non si disegnano (30 dicembre 2026, sera)
 - `src/tunnel-colpi.js`: `colpito` cerca il primo triangolo vero del ghiaccio, a mazzetti di 48 con la loro scatola (0,2-0,3 ms a colpo in Node). `armi.js` lo chiede in `raggio`: schegge azzurre, foro e suono di sasso sul ghiaccio; da fuori la duna ferma i colpi come neve.
 - `inVista`: baule, nido, polvere, fiammelle, geodi e cuccioli non si disegnano se in mezzo ci sono parete e duna, o se da lontano sono più piccoli di cinque punti. Nel dubbio si disegnano.
+
+### Da qui si continua online (30 dicembre 2026, ore 15)
+- **Subito:** guardare le foto del giro sui Mac 52765388666 (`gh run download 52765388666 -R mengo1234/spigolo`, lanciato su 6658035b3): `mira-*` sono gli spari contro la parete, `arredi-*` il tunnel da 20 m, di fianco e da 90 m. Nel testo le righe `mira` dicono dove sono arrivati i colpi: devono essere `muro`, duri, a pochi metri. Non vedo ancora niente di tutto questo in partita.
+- **Poi:** se è pulito, ultimo commit «PRONTO: …» con prove e difetti nel testo. Su main spinge solo la regia.
+- **Da misurare sul PC (non da online):** `partita:arredi:organo` e l'Organo da fuori, che costava circa 2,2 ms su Ultra 1920×1080 in una misura sporca; dentro invece il ghiaccio disegnato per primo fa guadagnare circa 7 ms.
+- **Difetti aperti:** mirando dalla spalla vicino alla parete lui finisce quasi fuori dallo schermo; la Culla dei Mammut e i suoi tre lupi non sono mai stati visti in partita.
+- **Dopo, uno alla volta:** Tubo di Ghiaccio, Grotta dei Cristalli, tunnel con gli indizi dei Krampus (vicino al villaggio, forse 334, 1203), altri sentieri nascosti. Ognuno con un'idea sua.
+- **Non toccare:** l'aspetto di mammut e yeti, approvato da Fabio. Il pelo con meno strati è stato provato e scartato: si vede la pelle.
