@@ -2,6 +2,9 @@
 import numpy as np,json,sys; sys.path.insert(0,'.'); import gnm,tratti; from scipy.spatial import cKDTree as KD; from scipy.ndimage import gaussian_filter1d as g1
 J=json.load(open(sys.argv[1])); r=np.random.default_rng(J.get('seme',1)); G=gnm.G; T=gnm.A('triangles'); Q=gnm.A('quads'); S6=np.load('sesso.npz'); K=np.load('uvpelle.npz'); est=G['skin_exterior']>.5
 w=gnm.persona(J['seme'],J.get('sesso',0),0,J.get('forza',.75),{int(a):b for a,b in J.get('etnia',{'2':1}).items()})+(S6['F']-S6['M'])*J.get('donna',0); w=tratti.ritocca(w,**J.get('mm',{})); V=gnm.forma(w).astype(float)
+if 'bimbo' in J: import giovane as GI; V=GI.giovane(gnm.forma(GI.volto(J)).astype(float),**J['bimbo']) # bambini e ragazzi: giovane.py
+if 'bimbo' in J: # collo sottile: si stringe sotto la mandibola e torna com'era dove entra nel colletto; la bocca sta serena
+    y_=V[:,1]; y0_=V[est,1].min(); ch_=V[(G['chin_region']>.5),1].min(); q_=np.clip((y_-y0_)/(ch_-y0_),0,1.4); c_=J.get('collo',.16)*np.clip(q_/.45,0,1)**2*(3-2*np.clip(q_/.45,0,1))*(1-np.clip((q_-.80)/.45,0,1)**2*(3-2*np.clip((q_-.80)/.45,0,1))); zc_=V[est&(abs(q_-.5)<.12),2].mean(); V[:,0]*=1-c_; V[:,2]-=(V[:,2]-zc_)*c_*.75; M_=np.load('mosse.npz'); V+=(M_['sorrisoS']+M_['sorrisoD'])*J.get('sereno',.10)
 NE=['surprise','disgust','suck','compress','stretch','happy','squint','platysma','blow','funneler','smile_wide','corners_down','pucker','wink_l','wink_r','mouth_l','mouth_r','lips_in','snarl','tongue']
 if 'posa' in J: V=V+np.tensordot(sum(np.load('espressioni.npy')[NE.index(k)]*v for k,v in J['posa'].items()),gnm.A('expression_basis'),1)
 if J.get('eta'): # gli anni nella forma: borse, solchi, guance che scendono, tempie scavate (millimetri, sul disegno della pelle a 1100)
@@ -74,7 +77,7 @@ qv=Q; ri=np.unique(qv[est[qv].any(1)&(G['eye_sockets']>.5)[qv].any(1)]); ri=ri[e
 for sg in (1,-1):
     v=ri[V[ri,0]*sg>0]; x=V[v,0]*sg; a,b=v[x.argmin()],v[x.argmax()]; yl=V[a,1]+(V[b,1]-V[a,1])*(x-x.min())/np.ptp(x); ce=V[v].mean(0)-[0,0,.012]
     for su in (1,0):
-        k=np.array([a]+[i for i in v[np.argsort(x)] if i not in (a,b) and (V[i,1]>=yl[list(v).index(i)])==bool(su)]+[b]); c=V[k]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; l/=l[-1]; n=(95 if su else 30) if not J.get('sesso') else (70 if su else 34); t=np.sort(r.uniform(.10,.99,n)); c=np.stack([np.interp(t,l,g1(c[:,i],1.2,mode='nearest')) for i in range(3)],1); lu=(.0072 if su else .0029)*(1 if not J.get('sesso') else .8)*np.sin(np.clip(.35+t*.75,0,1)*np.pi*.62)*r.uniform(.75,1.1,n)
+        k=np.array([a]+[i for i in v[np.argsort(x)] if i not in (a,b) and (V[i,1]>=yl[list(v).index(i)])==bool(su)]+[b]); c=V[k]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; l/=l[-1]; n=(95 if su else 30) if not J.get('sesso') else (70 if su else 34); t=np.sort(r.uniform(.10,.99,n)); c=np.stack([np.interp(t,l,g1(c[:,i],1.2,mode='nearest')) for i in range(3)],1); lu=(.0072 if su else .0029)*(1 if not J.get('sesso') else .8)*J.get('ciglia',1)*np.sin(np.clip(.35+t*.75,0,1)*np.pi*.62)*r.uniform(.75,1.1,n)
         o=uni(c-ce); o=uni(o*[1,.25,1]+np.c_[(t-.42)*sg*.75+np.sin(t*70)*.10+r.normal(0,.08,n),np.zeros(n),np.zeros(n)]); s=np.linspace(0,1,6)[None,:,None]; al=(np.array([0,1,0])*(1 if su else -1)); P=c[:,None]+lu[:,None,None]*(o[:,None]*(s*1.0-.18*s**2)+al*((-.16*s+.52*s**2) if su else (.12*s+.35*s**2))); NN=np.broadcast_to(uni(np.cross(o,[0,1,0]))[:,None]*0+[0,1,0],P.shape); w0=np.full(n,.00030 if su else .00015)
         strisce('ciglia',P,np.ones(P.shape[:2]),NN,w0,np.zeros(n),np.ones(n),np.zeros((n,2)),0,.96,ri0[KD(V[ri0]).query(c)[1]])
 # ---- capelli
