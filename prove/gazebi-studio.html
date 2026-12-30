@@ -26,6 +26,6 @@ let O = null; window.oste = async (n) => { const [{ Persone }, { Oste }] = await
   const P = O.mondo.persone, lontano = { x: 0, y: 0, z: 3 }; c.position.set(0, 1.6, 2); c.lookAt(0, 1.4, -1); c.updateMatrixWorld(); O.o.cambia(P, n - 5, () => 0); let dopo = 0
   for (const t = performance.now(); performance.now() - t < 240000;) { P.passo(1 / 30, c, lontano); O.o.passo(1 / 30); if (O.o.vicino && ++dopo > 60) return P.gruppi[0].gente.map((q) => q.liv).join(''); await new Promise((r) => setTimeout(r, O.o.vicino ? 0 : 30)) } return 'NON ARRIVATO' }
 /** Le versioni sfoltite, col lavoratore del gioco. Torna i triangoli di ogni gradino e, alla distanza dell'ultima foto, quanti se ne disegnano. */
-window.sfoltito = async (si) => { const { alleggerisci, legaDistanza } = await import('/src/gazebo-leggero.js'), { GRADINI } = await import('/src/gradini-armi.js'), L = G.children.slice(0, 2); GRADINI.accesi = si; for (const o of L) if (!o.geometry.userData.gradini) { legaDistanza(o); if (!await alleggerisci(o)) return 'NON ARRIVATO' } return L.map((o) => o.geometry.userData.gradini.map((q) => q[1] / 3)) }
+window.sfoltito = async (si) => { const { alleggerisci, legaDistanza } = await import('/src/gazebo-leggero.js'), { GRADINI } = await import('/src/gradini-armi.js'), L = G.children.slice(0, 2); GRADINI.gazebi = si; for (const o of L) if (!o.geometry.userData.gradini) { legaDistanza(o); if (!await alleggerisci(o)) return 'NON ARRIVATO' } return L.map((o) => o.geometry.userData.gradini.map((q) => q[1] / 3)) }
 window.pronto = true
 </script>
