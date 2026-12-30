@@ -19,7 +19,7 @@ const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), gira = (a) =
 /** Da che distanza c'è il villaggio, da che distanza chi ci vive ha un corpo, e quanti corpi insieme. */
 const LONTANO = { villaggio: 950, smonta: 1300, corpo: 95, via: 130, corpi: 7 }
 /** Chi ha la maschera votata dalla regia. Gli altri restano fuori dal gioco finché parlato non scrive che è pubblicata, anche se il corpo c'è già. */
-const PRONTI = new Set(['murl', 'vroni', 'zottel', 'zack', 'perchta', 'ploff', 'lumpi'])
+const PRONTI = new Set(['murl', 'vroni', 'zottel', 'zack', 'perchta', 'ploff', 'lumpi', 'gidi', 'urschl', 'hias', 'hois', 'burga', 'vigil', 'nandl'])
 /** Quanta luce c'è a quell'ora: la giornata la sente così, non guarda l'orologio. */
 const luceDi = (h) => { const q = (a, b) => { const t = lim((h - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }; return q(6.6, 8.2) * (1 - q(16.4, 17.9)) }
 /** I colpi con le armi li farà krampus-mosse.js: finché non ci sono si vede lo spintone, chi va giù si siede e chi si arrende alza le mani. */

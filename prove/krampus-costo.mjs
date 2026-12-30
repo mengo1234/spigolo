@@ -1,4 +1,4 @@
-// Quanto costano sulla scheda il villaggio e i sette Krampus, accesi e spenti a turno, nello studio. node prove/krampus-costo.mjs <cartella> [viste]   PICCOLO=1: finestra piccola, per provarla su Linux. Sul PC sempre col turno (strumenti/turno-pc.mjs). GIRI: quante volte ogni caso.
+// Quanto costano sulla scheda il villaggio e i quattordici Krampus, accesi e spenti a turno, nello studio. node prove/krampus-costo.mjs <cartella> [viste]   PICCOLO=1: finestra piccola, per provarla su Linux. Sul PC sempre col turno (strumenti/turno-pc.mjs). GIRI: quante volte ogni caso.
 // Senza cronometro della scheda (Linux) serve solo a vedere che la prova funzioni: quei numeri non valgono.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
