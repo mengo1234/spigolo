@@ -58,4 +58,4 @@
 - A luci tutte spente orecchie, mani e bordo del casco danno ancora un filo di rosso, e il viso si accende di rosso col sole dal finestrino. La correzione è 596e68b8 su claude/spigolo-dodici-meglio: quando arriva su main vanno rifatte le foto.
 - Il nastro scuro sulla giacca scura dei carabinieri si distingue appena.
 - Il pilota dell'aereo è ancora fuso nel modello.
-- Millisecondi: misura a coppie sul PC in fila, `prove/ferma-costo.mjs`.
+- **Da misurare sul PC** quando Fabio non lo usa: `MISURA=1 node strumenti/turno-pc.mjs conducenti-ms --minuti 12 -- node prove/ferma-costo.mjs`, tetto 1 ms. Dopo l'alleggerimento non è mai stato misurato.

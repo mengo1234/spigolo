@@ -275,9 +275,11 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   chiudi(o, n) { o.visible = !!n; for (const a of [o.instanceMatrix, o.instanceColor, o.neve, o.moto]) a.needsUpdate = true; if (o.ombra) { o.quante = n; o.count = 0 } else o.count = n }
   /** A ogni fotogramma: le macchine in marcia si accodano alle ferme nelle stesse maglie, con chi guida dentro quelle vicine. */
   muovi(lista, x, z) {
+    // finché la scheda prepara la carrozzeria l'auto non c'è: se no restavano per strada ruote, vetri e i pupazzi seduti per aria. La carrozzeria si mette sempre: è mettendola che la scheda la prepara
+    const viste = new Map(), intera = (p, d) => { const o = this.maglie[p.k][this.livello(d)]; if (!viste.has(o)) viste.set(o, this.carrozza(o)); return viste.get(o) }
     if (this.maglie) { // le ruote vere: prima chi si muove, poi le ferme più vicine
       this.ruote ??= new RuoteVere(this.gruppo); const quante = RUOTATE[ADESSO.nome] ?? 1, erano = this.ruote.pronte, si = this.ruote.prepara() && quante > 0; if (si && !erano) this.da = [1e9, 1e9]
-      const L = []; for (const p of lista) p.d_ = Math.hypot(p.x - x, p.z - z); for (const p of [...lista].sort((a, b) => a.d_ - b.d_)) { p.vere = si && p.d_ < VERE && L.length < quante; if (p.vere) L.push(p) }
+      const L = []; for (const p of lista) p.d_ = Math.hypot(p.x - x, p.z - z); for (const p of [...lista].sort((a, b) => a.d_ - b.d_)) { p.vere = si && p.d_ < VERE && L.length < quante && intera(p, p.d_); if (p.vere) L.push(p) }
       // una ferma già scelta ha il guscio senza ruote: non si può lasciarla senza, quindi le ferme non si contano sul limite di chi passa
       if (L.length || this.ferme4 !== this.messe || this.mosseV) { this.ruote.passo([...(this.ferme4 ?? []), ...L].map((p) => ({ m: p.m, modello: this.modelli[p.k], moto: p.moto, s: p.s }))); this.messe = this.ferme4; this.mosseV = L.length }
     }
@@ -286,7 +288,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     const metti = (o, p) => { const i = o.ferme + (uso.get(o) ?? 0); if (i >= o.posti + IN_MOTO) return; uso.set(o, i - o.ferme + 1); this.scrivi(o, i, p); (o.boundingSphere ??= new THREE.Sphere()).copy(uso.get(o) > 1 ? o.boundingSphere : o.base).union(SFERA.set(PUNTO.set(p.x, p.m.elements[13] + 0.7, p.z), 3.2)) }
     let ombre = this.sotto.ferme ?? 0
     for (const p of lista) {
-      const d = Math.hypot(p.x - x, p.z - z), l = this.livello(d); metti(this.maglie[p.k][l], p); if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
+      const d = Math.hypot(p.x - x, p.z - z), l = this.livello(d); metti(this.maglie[p.k][l], p); if (!intera(p, d)) continue; if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
       if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { if (!p.chiVero?.s) dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0 && !p.chiVero?.d) dentro[p.chi[1]].push([p, -1]) } // chiVero: la persona vera di gente-ferma.js
     }
     const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else this.chiudi(o, o.ferme + (uso.get(o) ?? 0))
