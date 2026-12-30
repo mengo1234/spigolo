@@ -164,9 +164,9 @@ export class Lite {
     if (q.att) { B.frena(k, dt); if (q.att.t > 0.15) B.volta(k, this.verso(k), dt, 1.7); if ((q.att.t -= dt) <= 0) this.mena(k, A, l); return }
     if (q.ruolo === 'chiama') { if (l < 5 && S.corno?.t > 2.6) { const a = atan2(k.x - tu.x, k.z - tu.z); B.verso(k, this.posto(tu, a, l + 2.5), dt, 1.8); return } /* prima si fa indietro */ B.frena(k, dt); B.volta(k, this.verso(k), dt, 1.5); return }
     if (q.ruolo === 'aiuta' && q.aiuta?.lite) { const g = q.aiuta; if (dist(k, g) > 1.15) { q.su = 0; const a = atan2(k.x - g.x, k.z - g.z); B.verso(k, { x: g.x + 0.8 * sin(a), z: g.z + 0.8 * cos(a) }, dt, 2) } else { B.frena(k, dt); B.volta(k, atan2(g.x - k.x, -(g.z - k.z)), dt, 2.4); if (!q.su_) { q.su_ = true; K.manda('aiuta', k, { di: g.id }); if (!S.zitto) { S.zitto = 3; K.frase(k, 'aiuta') } } if ((q.su += dt) > LITE.aiuta) { q.su = 0; q.su_ = false; q.aiuta = null; this.rialza(g, 40) } } return }
-    if (q.ruolo === 'copre' && q.copre) { const g = q.copre, a = atan2(tu.x - g.x, tu.z - g.z), m = min(1.4, dist(g, tu) / 2); this.vai(k, { x: g.x + m * sin(a), z: g.z + m * cos(a) }, dt, 1.9); if (l < A.raggio && !q.dopo) this.carica(k, A); return }
+    if (q.ruolo === 'copre' && q.copre) { const g = q.copre, a = atan2(tu.x - g.x, tu.z - g.z), m = min(1.4, dist(g, tu) / 2); this.vai(k, { x: g.x + m * sin(a), z: g.z + m * cos(a) }, dt, 1.9); if (l < A.raggio && !q.dopo && !tu.terra) this.carica(k, A); return }
     const lontano = q.ruolo === 'lontano', r = lontano ? A.sta : q.token > 0 ? A.raggio * 0.82 : LITE.cerchio + 0.5 * (k.i % 2); this.attornoA(k, r, dt, l)
-    if (q.dopo || tu.giu || S.sfiora || Math.abs(gira(this.verso(k) - k.rotta)) > 0.45) return; if (lontano ? l < A.raggio && l > 4 && this.pulita(k) : q.token > 0 && l < A.raggio) this.carica(k, A)
+    if (q.dopo || tu.giu || tu.terra /* chi è a terra non si mena: aspettano che si rialzi */ || S.sfiora || Math.abs(gira(this.verso(k) - k.rotta)) > 0.45) return; if (lontano ? l < A.raggio && l > 4 && this.pulita(k) : q.token > 0 && l < A.raggio) this.carica(k, A)
   }
   dentro(k) { return this.B.P.muri.some((m) => m.id && this.B.dentro(m, k)) }
   /** Un posto attorno a te; se lì c'è un muro o il fuoco si prova un po' più in là. */
@@ -186,7 +186,7 @@ export class Lite {
   carica(k, A) { const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {
-    const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : l < A.raggio + 0.3 && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6; q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
+    const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : l < A.raggio + 0.3 && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
     if (preso) { S.fiato -= A.danno; S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno: A.danno, preso, tx: tu.x, tz: tu.z, botta: preso ? this.botta(k, arma) : null }); this.offende(k, preso ? 0.05 : 0.12)
   }
   rialza(k, vita) { const q = k.lite; q.giu = 0; q.vita = vita; q.dopo = 1.5; q.attesa = 1; q.su = 0; k.campane = true; this.K.manda('rialza', k) }
