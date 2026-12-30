@@ -7,6 +7,7 @@ const libera = () => new Promise((v) => { const s = createServer().listen(0, '12
 const vite = ['node_modules', '../../../node_modules'].map((d) => d + '/vite/bin/vite.js').find(existsSync)
 const nome = process.argv[2] ?? 'bosco-pesi', DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
 const PORTA = await libera(), SPIA = await libera(), env = { ...process.env, MISURA: process.env.MISURA?.includes('x') ? process.env.MISURA : '1920x1080', PORTA, SPIA, POSTI: process.env.POSTI ?? 'bosco', LIVELLO: 'ultra', SU: 'spento', APRE: 'ultra', GIRI: process.env.GIRI ?? 9 }
+if (env.SOLO && !env.SOLO.includes('mio ombre')) env.SOLO = 'mio ombre,' + env.SOLO
 const inizio = Date.now(), FINE = +(process.env.FINE ?? 330) * 1000, figli = []; let fuori = ''
 const scrivi = (t) => { fuori += t; process.stdout.write(t) }
 const via = (c, a, e = env) => { const f = spawn(c, a, { env: e, stdio: ['ignore', 'pipe', 'pipe'] }); figli.push(f); f.stdout.on('data', (d) => scrivi(String(d))); f.stderr.on('data', (d) => scrivi(String(d))); return f }
