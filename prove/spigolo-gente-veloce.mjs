@@ -1,5 +1,5 @@
 // Il programma della gente nel gioco vero: nasce davvero, sta nelle immagini che la scheda permette, e la gente si vede.   POSTI=festa,paese  LIVELLO=ultra  PORTA, CHROME, ANGOLO, USCITE
-//   …/turno-pc.mjs gente-veloce --minuti 6 -- node prove/spigolo-gente-veloce.mjs dopo       Rossa se un programma qualunque non nasce, se manca quello della gente o se legge più immagini del massimo.
+//   …/turno-pc.mjs gente-veloce --minuti 6 -- node prove/spigolo-gente-veloce.mjs dopo       Rossa se un programma qualunque non nasce, se manca quello della gente o se un programma legge più di 15 immagini.
 import puppeteer from 'puppeteer-core'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -19,7 +19,7 @@ try {
     try {
       await p.evaluate((q) => __giro.vai(q), n); let fermo = 0; for (let k = 0; k < 80 && fermo < 3; k++) { await dormi(1500); const [a, c] = await p.evaluate(() => [__s.scena.guardia.fila.length, __s.scena.guardia.corso.length]); fermo = a + c ? 0 : fermo + 1 } // la fila dei programmi è vuota da qualche secondo
       const o = await p.evaluate(programmiNati), u = await p.evaluate((q) => __giro.foto(q), n); writeFileSync(`${U}/${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); dice(`■ ${n}: ${o.provati} programmi, i più carichi ${o.piu?.nome} ${o.piu?.n} di ${o.massimo} · gente ${o.persone?.n} (${o.persone?.quali.join(' ')})${fermo < 3 ? ' · la fila non si è svuotata' : ''}`); esiti.push({ posto: n, ...o })
-      for (const r of o.rotti) { male++; dice('NO non nato', r.chi, r.detto) } if (!o.persone) { male++; dice('NO il programma della gente non c’è') } if (o.piu?.n > o.massimo) { male++; dice('NO troppe immagini') }
+      for (const r of o.rotti) { male++; dice('NO non nato', r.chi, r.detto) } if (!o.persone) { male++; dice('NO il programma della gente non c’è') } for (const c of o.troppo) { male++; dice('NO troppe immagini:', c.nome, c.n, c.quali.join(' ')) }
     } catch (e) { male++; dice('NO', n, String(e.stack ?? e).slice(0, 400)) }
   } if (!esiti.length) male++
 } catch (e) { male++; dice('INTERROTTA', String(e.stack ?? e).slice(0, 600)) } finally { await b?.close().catch(() => {}); G?.kill(); V?.kill() }
