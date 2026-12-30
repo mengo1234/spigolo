@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { OROLOGIO } from './orologio.js'
-const E = process.env; if (!E.PORTA) { const { createServer } = await import('vite'); E.PORTA = '5496'; await (await createServer({ server: { port: 5496, strictPort: true, hmr: false, watch: null }, logLevel: 'error' })).listen() }
+const E = process.env; if (!E.PORTA) { const { createServer } = await import('vite'); const v = await createServer({ server: { port: 5400 + process.pid % 500, strictPort: false, hmr: false, watch: null }, logLevel: 'error' }); await v.listen(); E.PORTA = String(v.httpServer.address().port) }
 const DOVE = E.USCITE ?? 'prove/uscite/tavola-partita'; mkdirSync(DOVE, { recursive: true }); let ko = 0; const ok = (v, che, dato = '') => { if (!v) ko++; console.log(`${v ? '  ok' : '  NO'}  ${che} ${dato}`) }, errori = []
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--mute-audio'] })
 const p = await b.newPage(); p.setDefaultTimeout(300000); await p.setViewport({ width: 800, height: 540 }); p.on('pageerror', (e) => { errori.push(e.message); console.log('ERR', String(e.stack).slice(0, 500)) }); p.on('console', (m) => { if (/context lost/i.test(m.text())) { console.log('scheda ceduta'); process.exit(3) } if (/shader error|not valid|ERROR:/i.test(m.text())) { errori.push('shader'); console.log('ERR', m.text().slice(0, 800)) } })

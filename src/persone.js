@@ -18,6 +18,7 @@ import * as THREE from 'three'
 import { calzaLana } from './figure-forme.js'
 import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
+import { cambiaInsieme } from './guardia.js'
 import { soloChiSiVede } from './folla-corta.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
 import { vesti, tinteggia, dado, scoperta } from './persone-guardaroba.js'
@@ -186,9 +187,10 @@ export class Persone {
   leggera() { K.passaA({ RIPIEGO: '' }) }
   /** Prima il ripiego, che è pronto presto; poi il programma vero, che ha già dentro le ferite: da quando il rumore sta in tabella ci mette meno di quanto ci metteva quello senza, e prepararli tutti e due teneva occupato il compilatore per niente. Si prepara su un materiale gemello, e solo quando è pronto prende il posto dell'altro: nessuno sparisce e nessuno aspetta. */
   async intera(prepara) {
-    const m = this.mat.m, q = { CON_FERITE: '' }; if ('CON_FERITE' in m.defines) return
-    const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-    this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero: lo legge prove/spigolo-capelli-ripiego.mjs
+    const q = { CON_FERITE: '' }; if ('CON_FERITE' in this.mat.m.defines) return
+    const gemella = (m) => { const g = new THREE.MeshStandardMaterial().copy(m), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; return g }
+    const o = new THREE.Mesh(this.provino[0].geometry, gemella(this.mat.m)); o.receiveShadow = true; this.gemelle = [o.material]; await prepara([o]); if (this.tolta) return
+    const L = await cambiaInsieme(K.stoffe, gemella, () => { K.passaA(q); (this.stadi ??= []).push(performance.now()) } /* quando arriva il programma vero: lo legge prove/spigolo-capelli-ripiego.mjs */, () => this.tolta); if (L) this.gemelle.push(...L)
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
   async provaSci() {
@@ -475,7 +477,7 @@ export class Persone {
     if (this.lanciNeve.lascia(this, q.h, a, V.y)) return
     // Se tutte le istanze sono occupate resta lo spruzzo originale.
     p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
-  togli() { this.tolta = true; for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemella?.dispose(); this.mat.d.dispose() }
+  togli() { this.tolta = true; for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemelle?.forEach((g) => g.dispose()); this.mat.d.dispose() }
 }
 const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
 

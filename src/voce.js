@@ -39,6 +39,13 @@ const scuola = new Set(Object.keys(incise.frasi).filter(k => correzione(incise.f
 const pacchi = [...new Set(['pericolo', ...Object.values(incise.frasi).flat().map(t => t[0]).filter(pronta)])]
 // I numeri sono pronunciati insieme al nome e all’unità. Si monta solo fra
 // due frasi intere, programmando entrambe sull’orologio audio del dispositivo.
+/** La chiave della battuta che viene dopo in un dialogo, se è scritta lì: 'hois/…pulirsi le scarpe.' */
+export function seguito(D) {
+  const b = D.copione?.[D.i]
+  if (!Array.isArray(b) || typeof (b[2]?.de ?? b[1]) !== 'string') return null
+  return (D.persone?.[b[0]]?.chi?.id ?? b[0]) + '/' + (b[2]?.de ?? b[1]).replace(/[«»“”]/g, '')
+}
+
 export function segmenti(testo, indice = incise.frasi) {
   if (Object.hasOwn(indice, testo)) return [testo]
   if (/^p[0-9]+\//.test(testo)) return misuraDetta(testo,indice)
@@ -180,6 +187,12 @@ export class Voce {
       }
     } else if (!C) this.inArrivo = null
     const D = S.R?.extra?.vivi?.H?.dialogo
+    // La battuta dopo si carica mentre si sente questa: chi risponde attacca subito.
+    if (D && !D.finito && D.i !== this.dopoDi) {
+      this.dopoDi = D.i
+      const k = seguito(D)
+      if (k && incise.frasi[k]) this.banca.carica(incise.frasi[k][0][0])
+    }
     this.attorno.passo(S, camera, dt, { scena: !!D && !D.finito || !!this.ora?.o.detto, voce: !!this.ora })
     // Le chiacchiere di sottofondo aspettano che chi ha un fumetto abbia finito.
     if (this.attorno.vive.length || this.attorno.attesa.length) this.vicine.cede()

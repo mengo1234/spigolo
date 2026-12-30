@@ -165,7 +165,7 @@ const COLORE = /* glsl */`
   else if (tipo == 6) { gLente = col; col = vec3(.01); gRuvido = .2; }
   else if (tipo == 7) gRuvido = .4;
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
-  if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
+  if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; if (textureSize(rilievo, 0).z > 12) { vec2 inc = texture(rilievo, vec3(vUvp, float(12 + strato / 2)), -.6).xy; gNorm.z = strato % 2 == 0 ? inc.x : inc.y; } /* la pila stretta tiene l'incavo a parte: src/stoffe-strette.js */ float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
   gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
