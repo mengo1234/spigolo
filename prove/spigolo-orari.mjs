@@ -14,7 +14,7 @@ const striscia = async (nome, k, ogni) => { for (let i = 0; i < k; i++) { const 
 const scena = async (nome, f) => { if (SOLO && !SOLO.test(nome)) return; for (let volta = 0; volta < 2; volta++) { const da = n; for (let k = 0; persa && k < 3; k++) { persa = false; try { await apri() } catch { persa = true } } await una(nome, f); if (!persa) return; for (let k = da; k < n; k++) rmSync(`${dir}/${nomi[k]}`, { force: true }) } dico(false, nome + ': la scheda grafica è caduta due volte, niente foto') }
 const una = async (nome, f) => { nota(`— ${nome}`); try { await p.evaluate(() => __d.azzera()); await f(); const m = await p.evaluate(() => __d.misure()); tutto[nome] = m; nota(JSON.stringify(m)) } catch (e) { dico(false, nome, e.stack?.split('\n').slice(0, 2).join(' | ')) } }
 async function apri() {
-  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 180000 })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`, { waitUntil: 'domcontentloaded', timeout: 150000 }) /* il primo avvio del server sul PC occupato passa i 30 secondi */; await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 180000 })
   await p.evaluate(() => { __s.scena.bloccaQualita = true; __s.avvia(__s.LIBERO) }); await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario')", { timeout: 240000 }); await p.waitForFunction('__s.S?.giro && !__s.S.demo && !__s.S.passi', { timeout: 60000 })
   await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
   const i = await p.evaluate(async (liv) => {
@@ -23,7 +23,7 @@ async function apri() {
     const C = [256, -1346]; S.giro.salita = null; S.giro.riposo = 1e9; S.giro.vai(...C, 0); M.prepara(...C); await M.pronto; let g = null; for (let k = 0; k < 1200 && !(g = P.gruppi.find((q) => q.nome === 'paese' && q.pronto)); k++) await dormi(50); if (!g) return { errore: 'la gente del paese non arriva' }
     const V = M.paese.gente, D = (window.__d = { S, M, P, G, V, B, g, cam: null, chi: null, camera: null, tieni: null }); for (let k = 0; k < 80 && !G.P.attivo; k++) { S.d.v = 0; S.d.aria = 0; G.scendi(); await dormi(150) } if (!G.P.attivo) return { errore: 'non scende a piedi' }
     await dormi(12000) // entrano uno alla volta
-    const mondo = (q) => [q.corpo.x + V.ox, q.corpo.y + V.oy, q.corpo.z + V.oz], gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), qui = () => g.gente.filter((q) => q.rif.stato === 'festa' && !q.dentro); Object.assign(D, { mondo, gira, qui })
+    const mondo = (q) => [q.corpo.x + V.ox, q.corpo.y + V.oy, q.corpo.z + V.oz], gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), qui = () => (V.gruppo ?? g).gente.filter((q) => q.rif.stato === 'festa' && !q.dentro); Object.assign(D, { mondo, gira, qui })
     D.eta = (q) => !!q.rif.bambino; D.fino = async (t) => { for (let k = 0; k < 400 && P.t < t; k++) await dormi(15) }
     D.metti = (x, z, r) => { Object.assign(S.d, { x, z, y: M.altezza(x, z), rotta: r, v: 0, vy: 0, aria: 0 }); G.P.porta = null; G.P.vx = G.P.vz = 0; G.P.yaw = r }
     /** Si cammina davvero verso un punto, col passo del gioco: meta() lo ridà a ogni fotogramma. */
@@ -35,11 +35,11 @@ async function apri() {
     D.foto = async () => { const raf = () => new Promise((r) => requestAnimationFrame(r)); await raf(); await raf(); D.camera?.(); if (D.cam) mira(sc.c); dis(1e-4); if (sc.r.getContext().isContextLost()) console.warn('context lost'); return sc.r.domElement.toDataURL('image/jpeg', 0.9) }
     let m = null; D.azzera = () => { D.cam = D.camera = D.tieni = null; G.P.porta = null; m = { t0: P.t, sfiora: 9, fra: 9, visti: new Map(), salti: 0, scivola: 0, forme: 0, compare: 0, era: new Map() } }; D.azzera()
     const pp = P.passo.bind(P); P.passo = (dt, c, e) => { D.tieni?.(); if (D.cam) { D.camera?.(); mira(c) } pp(dt, c, e); if (!(dt > 0)) return; const d = S.d, L = qui(), vicini = new Set()
-      for (const q of L) { const w = mondo(q), l = Math.hypot(w[0] - d.x, w[2] - d.z); if (l > 9) continue; const id = g.gente.indexOf(q); vicini.add(id); const o = m.era.get(id), a = gira(Math.atan2(d.x - w[0], d.z - w[2]) - q.corpo.giro), testa = (q.corpo.X?.[B.ty] ?? 0) * Math.PI / 180
+      for (const q of L) { const w = mondo(q), l = Math.hypot(w[0] - d.x, w[2] - d.z); if (l > 9) continue; const id = (V.gruppo ?? g).gente.indexOf(q); vicini.add(id); const o = m.era.get(id), a = gira(Math.atan2(d.x - w[0], d.z - w[2]) - q.corpo.giro), testa = (q.corpo.X?.[B.ty] ?? 0) * Math.PI / 180
         if (o) { const salto = Math.hypot(w[0] - o.w[0], w[2] - o.w[2]); if (salto > 0.25 + 4 * dt) m.salti++; if (l < 6 && o.liv !== q.liv) m.forme++ } else if (l < 6 && P.t - m.t0 > 1 && !m.prima?.has(id)) m.compare++
         m.era.set(id, { w, liv: q.liv }); m.sfiora = Math.min(m.sfiora, l); const s = m.visti.get(id) ?? { guarda: 0, t: 0, l: 9, lato: 0 }; s.t += dt; s.l = Math.min(s.l, l); if (l < 5 && Math.abs(gira(a - testa)) < 0.35) s.guarda += dt; m.visti.set(id, s)
         for (const r of L) if (r !== q && Math.abs(r.corpo.x - q.corpo.x) < 1) m.fra = Math.min(m.fra, Math.hypot(r.corpo.x - q.corpo.x, r.corpo.z - q.corpo.z)) } m.prima = vicini; for (const id of m.era.keys()) if (!vicini.has(id)) m.era.delete(id) }
-    D.misure = () => ({ secondi: +(P.t - m.t0).toFixed(1), sfiora: +m.sfiora.toFixed(2), fraLoro: +m.fra.toFixed(2), salti: m.salti, forme: m.forme, compare: m.compare, visti: m.visti.size, guardano: [...m.visti.values()].filter((s) => s.guarda > 0.4).length, chi: [...m.visti].filter(([, s]) => s.l < 3).map(([k, s]) => `${g.gente[k].d.tipo}:${g.gente[k].d.ruolo} ${s.l.toFixed(1)}m sguardo ${s.guarda.toFixed(1)}s`) })
+    D.misure = () => ({ secondi: +(P.t - m.t0).toFixed(1), sfiora: +m.sfiora.toFixed(2), fraLoro: +m.fra.toFixed(2), salti: m.salti, forme: m.forme, compare: m.compare, visti: m.visti.size, guardano: [...m.visti.values()].filter((s) => s.guarda > 0.4).length, chi: [...m.visti].filter(([, s]) => s.l < 3).map(([k, s]) => `${(V.gruppo ?? g).gente[k]?.d.tipo}:${(V.gruppo ?? g).gente[k]?.d.ruolo} ${s.l.toFixed(1)}m sguardo ${s.guarda.toFixed(1)}s`) })
     return { livello: qualita.livello, gente: g.gente.length, fuori: qui().length, ruoli: qui().map((q) => `${q.d.tipo}:${q.d.ruolo}:${q.m.piano?.[q.m.n]?.k ?? q.m.storia ?? ''}`).join(' ') }
   }, LIV); if (i.errore) throw new Error(i.errore); nota(JSON.stringify(i)); dico(i.livello === LIV && i.fuori > 5, 'in partita, a piedi in paese', `${i.fuori} per strada`)
 }
@@ -52,10 +52,11 @@ try {
     const p = Q?.punti.filter((p) => p.linea && Q.vie[p.q].c !== 'nera').sort((a, b) => Math.hypot(a.x - 262, a.z + 1354) - Math.hypot(b.x - 262, b.z + 1354))[0]
     return { chiavi: G ? 'gente ok' : Object.keys(D.S).join(' ') + ' | ' + Object.keys(D.S.R).join(' ') + ' | ' + Object.keys(D.S.R.extra ?? {}).join(' '), pista: p && [p.x, p.z, p.q, p.s], piazza: y(248, -1343) }
   }); nota(JSON.stringify(posti)); dico(!!posti.pista, 'trovata la gente delle piste')
-  const CAM = { piazza: [[268, 5, -1378], [250, 0.5, -1344]], fermata: [[312, 7, -1352], [262, 0.5, -1356]] }
-  for (const quando of ['prima', 'dopo']) for (const h of [8.7, 12.7, 16.4, 19.5]) {
+  const CAM = { strada: [[312, 7, -1352], [262, 0.5, -1356]] }
+  for (const quando of (E.QUANDO ?? 'prima dopo').split(' ')) for (const h of (E.ORE ?? '8.7 12.7 16.4 19.5').split(' ').map(Number)) {
     const nome = `${String(h).replace('.', '')}-${quando}`; await scena('paese-' + nome, async () => {
       await p.evaluate(([si, h]) => { const D = __d; D.orari(si); D.M.cielo.ora(h, 0); D.metti(250, -1346, 0); D.rinasce() }, [quando === 'dopo', h]); await dormi(30000)
+      await p.evaluate(() => { const D = __d, [x, z] = D.V.mete.fermata, y = D.M.altezza(x, z); if (!D.fissa) { D.inquadra([x, y, z], [x, y + 0.9, z], 11, 3.4, 0, 62); D.fissa = D.cam } D.cam = D.fissa }); await dormi(2500); await foto('piazza-' + nome) /* sempre la stessa, davanti alla fermata: quella di prima finiva dietro un mucchio di neve */
       for (const [n, [da, a]] of Object.entries(CAM)) { await p.evaluate(([da, a]) => { const D = __d, y = (q) => [q[0], D.M.altezza(q[0], q[2]) + q[1], q[2]]; D.cam = { da: y(da), a: y(a), fov: 62 } }, [da, a]); await dormi(2500); await foto(n + '-' + nome) }
       nota(await p.evaluate(() => { const L = __d.qui(), c = {}; for (const q of L) { const k = q.d.ruolo + ':' + (q.m.piano?.[q.m.n]?.k ?? ''); c[k] = (c[k] ?? 0) + 1 } return `in paese ${L.length} · ${Object.entries(c).map(([k, n]) => k + ' ' + n).join(', ')}` })) })
     if (posti.pista) await scena('pista-' + nome, async () => {

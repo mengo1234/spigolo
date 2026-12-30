@@ -10,7 +10,7 @@ import { SALA } from './biglietteria.js'
 import { qualita } from './qualita.js'
 import { Giornata, LAVORO, ARNESI } from './giornata.js'
 import { RifugiOre } from './rifugi-ore.js'
-import { FilaBus, attende, devia, occhiata, segui, spalla } from './strada-viva.js'
+import { FilaBus, attende, devia, mezzoPasso, occhiata, segui, spalla } from './strada-viva.js'
 import { prossima, viste } from './mete-paese.js'
 import { DA_SE, MESTIERI, porta, riponi } from './mestieri.js'
 
@@ -198,6 +198,11 @@ export class GentePaese {
     const c = p.corpo, m = p.m; if (!m.via) { m.via = this.strada(p, s); m.k = 0; if (!m.via) return this.avanti(p) }
     if (this.passo(p, m.via, dt)) this.avanti(p)
   }
+  /** Sulle strisce c'è una macchina ferma: si passa davanti o dietro, invece di aspettare che si muova. j: il primo punto in strada. */
+  attorno(m, j, L) {
+    const V = m.via, G = this.paese.traffico.sbarra?.(L); if (!G) return; let n = j; while (n < V.length && n < j + 40 && [2, 3].includes(this.P.tipo(...V[n]))) n++; if (n >= V.length) return
+    for (const [a, b] of G) { const N = V.map((q, i) => (i >= j && i < n ? [q[0] + a, q[1] + b] : q)); if (N.slice(j, n).every((q) => this.P.tipo(...q) !== 0 && !this.paese.traffico.arriva(...q))) { m.via = N; return } }
+  }
   passo(p, V, dt, v = p.d.passo) {
     const c = p.corpo, m = p.m, x = c.x + this.ox, z = c.z + this.oz, E = p.gruppo.eroe; let k = m.k ?? 0
     while (k < V.length - 1 && Math.hypot(V[k][0] - x, V[k][1] - z) < (k < V.length - 2 ? 1.25 : 0.75)) k++; m.k = k; const ultimo = k === V.length - 1; let dx = V[k][0] - x, dz = V[k][1] - z; const d = Math.hypot(dx, dz)
@@ -205,18 +210,18 @@ export class GentePaese {
     if (ultimo && (d < 0.18 || m.fermoDa > 6 || m.presso > 0.8)) { c.vx = c.vz = 0; m.v = 0; m.fermoDa = m.presso = 0; return true } if (m.tu_?.lato && !ultimo) { const q = V[Math.min(V.length - 1, k + 3)], t = this.P.tipo((x + q[0]) / 2, (z + q[1]) / 2); if (t !== 0 && t === this.P.tipo(x, z)) { dx = q[0] - x; dz = q[1] - z } } /* mentre ci si scosta si mira più avanti: il punto vicino tirava indietro */ { const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l }
     // le strisce: chi ci arriva si ferma finché chi guida non si è fermato
     const qui = this.P.tipo(x, z), su = qui === 2 || qui === 3; m.vuole = null; let fermo = false
-    if (!su) for (let j = k, l = d; j < V.length && l < 1.7; j++) { const t = this.P.tipo(...V[j]); if (t === 2 || t === 3) { const L = []; for (let i = j; i < V.length && i < j + 14; i++) { const w = this.P.tipo(...V[i]); if (w !== 2 && w !== 3) break; if ((i - j) % 3 === 0) L.push([V[i][0], V[i][1], PRIMA, true]) } if (L.some(([a, b]) => this.paese.traffico.arriva(a, b))) { fermo = true; m.vuole = L } break } if (j + 1 < V.length) l += Math.hypot(V[j + 1][0] - V[j][0], V[j + 1][1] - V[j][1]) }
+    if (!su) for (let j = k, l = d; j < V.length && l < 1.7; j++) { const t = this.P.tipo(...V[j]); if (t === 2 || t === 3) { const L = []; for (let i = j; i < V.length && i < j + 14; i++) { const w = this.P.tipo(...V[i]); if (w !== 2 && w !== 3) break; if ((i - j) % 3 === 0) L.push([V[i][0], V[i][1], PRIMA, true]) } if (L.some(([a, b]) => this.paese.traffico.arriva(a, b))) { fermo = true; m.vuole = L; if (V === m.via) this.attorno(m, j, L) } break } if (j + 1 < V.length) l += Math.hypot(V[j + 1][0] - V[j][0], V[j + 1][1] - V[j][1]) }
     // chi viene incontro: ci si sposta a destra; chi sta davanti e va piano: si rallenta
     let spinta = 0, freno = 1; const altri = (a, b, r, muove) => { const ex = a - c.x, ez = b - c.z, l = Math.hypot(ex, ez), av = (ex * dx + ez * dz) / (l || 1); if (l < r && av > 0.2) { const lato = ex * dz - ez * dx; spinta += (Math.abs(lato) < 0.05 ? -1 : -Math.sign(lato)) * (1 - l / r); if (l < 0.75 && av > 0.75) freno = Math.min(freno, muove ? 0.45 : 0.25) } }
     const N = (m.tu_ ??= { lato: 0, stretto: 0 }), passa = (l) => { for (const a of [0.8, 1.9]) { const t = this.P.tipo(x + dx * a + dz * l * 0.8, z + dz * a - dx * l * 0.8); if (t === 0 || !su && (t === 2 || t === 3)) return false } return true }, tu = this.tu_ ?? { vx: 0, vz: 0 } // strada-viva.js: chi gioca lo si schiva già da lontano, con una curva sola
-    spinta += devia(N, E.x - c.x, E.z - c.z, dx, dz, m.v ?? 0, tu.vx, tu.vz, passa); { const l = Math.hypot(E.x - c.x, E.z - c.z); if (l < 0.75 && ((E.x - c.x) * dx + (E.z - c.z) * dz) / (l || 1) > 0.75) freno = 0.25 } { const L = this.giornata?.lavagna; if (L?.fuori && !(ultimo && d < 1.2)) altri(L.x, L.z, 1.5, true) } for (const q of p.gruppo.gente) if (q !== p && q.rif.stato !== 'via' && q.d.capo !== p.gruppo.gente.indexOf(p)) { const o = q.corpo; if (Math.abs(o.x - c.x) < 3.4 && Math.abs(o.z - c.z) < 3.4 && (q.m.v ?? 0) > 0.3 && o.vx * dx + o.vz * dz < -0.2) spinta += devia((m.lui_ ??= new WeakMap()).get(q) ?? (m.lui_.set(q, {}), m.lui_.get(q)), o.x - c.x, o.z - c.z, dx, dz, m.v ?? 0, o.vx, o.vz, passa) * 0.6; else altri(o.x, o.z, 1.3, true) }
+    spinta += devia(N, E.x - c.x, E.z - c.z, dx, dz, m.v ?? 0, tu.vx, tu.vz, passa); const M = (m.mezzo_ ??= { x: 0, z: 0, lato: 0 }); mezzoPasso(M, N, E.x - c.x, E.z - c.z, (m.mx ?? 0) - M.x, (m.mz ?? 0) - M.z, tu.vx, tu.vz, dt, (a, b) => { const t = this.P.tipo(x + a * 0.55, z + b * 0.55); return t !== 0 && (su || t !== 2 && t !== 3) }); { const l = Math.hypot(E.x - c.x, E.z - c.z); if (l < 0.75 && ((E.x - c.x) * dx + (E.z - c.z) * dz) / (l || 1) > 0.75) freno = 0.25 } { const L = this.giornata?.lavagna; if (L?.fuori && !(ultimo && d < 1.2)) altri(L.x, L.z, 1.5, true) } const GP = p.gruppo.gente, ioN = GP.indexOf(p); for (const q of GP) if (q !== p && Math.abs(q.corpo.x - c.x) < 3.4 && q.rif.stato !== 'via' && q.d.capo !== ioN) { const o = q.corpo; if (Math.abs(o.x - c.x) < 3.4 && Math.abs(o.z - c.z) < 3.4 && (q.m.v ?? 0) > 0.3 && o.vx * dx + o.vz * dz < -0.2) spinta += devia((m.lui_ ??= new WeakMap()).get(q) ?? (m.lui_.set(q, {}), m.lui_.get(q)), o.x - c.x, o.z - c.z, dx, dz, m.v ?? 0, o.vx, o.vz, passa) * 0.6; else altri(o.x, o.z, 1.3, true) }
     const eroe = Math.hypot(E.x - c.x, E.z - c.z) < 0.7; const vuole = fermo ? 0 : v * (su ? 1.15 : 1) * freno * (ultimo ? Math.min(1, 0.25 + d) : 1) * (eroe ? 0.3 : 1) * volto(c, dx, dz)
     if ((m.v ?? 0) < 0.03 && vuole > 0.1) { m.parte = (m.parte ?? 0) + dt } else if (m.v > 0.5 || vuole < 0.05) m.parte = 0; const pronto = !(m.parte > 0) || c.carica(m.parte) || m.v > 0.03; if (pronto && m.parte > 0 && m.v > 0.03) { m.parte += dt; c.carica(m.parte) }
     m.v = !pronto ? 0 : (m.v ?? 0) + (vuole - (m.v ?? 0)) * Math.min(1, dt * (vuole > (m.v ?? 0) ? 2.4 : 4.5)); m.fermoDa = m.v < 0.12 && !fermo ? (m.fermoDa ?? 0) + dt : 0
     m.lato_ = (m.lato_ ?? 0) + (Math.max(-0.9, Math.min(0.9, spinta)) - (m.lato_ ?? 0)) * Math.min(1, dt * (N.lato ? 5 : 3.5)); const l = Math.abs(m.lato_) < 0.01 ? 0 : m.lato_ /* ci si scosta e si rientra piano: da un fotogramma all'altro faceva zigzag */, ux = dx - dz * -l, uz = dz + dx * -l, n = Math.hypot(ux, uz) || 1, nx = c.x + ux / n * m.v * dt, nz = c.z + uz / n * m.v * dt
-    const muro = l && this.P.tipo(nx + this.ox, nz + this.oz) === 0; vira(m, (muro ? dx : ux / n) * m.v, (muro ? dz : uz / n) * m.v, dt); c.vx = m.mx; c.vz = m.mz; c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt)
+    const lm = 0.34 * Math.sign(l), muro = l && (this.P.tipo(nx + this.ox, nz + this.oz) === 0 || this.P.tipo(x + dz * lm, z - dx * lm) === 0) /* scostandosi non si striscia la spalla sul muro */; vira(m, (muro ? dx : ux / n) * m.v + M.x, (muro ? dz : uz / n) * m.v + M.z, dt); c.vx = m.mx; c.vz = m.mz; c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt)
     if (m.v > 0.08 || vuole > 0.02) c.giro += gira(Math.atan2(ux, uz) - c.giro) * Math.min(1, dt * 6); if (m.v <= 0.08) c.vx = c.vz = 0
-    if (m.v > 0.08) { AZIONI.cammina(c, p.t, m); spalla(p, N, dt); const io = p.gruppo.gente.indexOf(p), con = p.gruppo.gente[io + 1]; if (con?.d.capo === io && con.rif.stato === 'festa' && !N.lato) occhiata(p, con.corpo) } else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
+    if (m.v > 0.08) { AZIONI.cammina(c, p.t, m); spalla(p, N, dt, E.x - c.x, E.z - c.z); const io = p.gruppo.gente.indexOf(p), con = p.gruppo.gente[io + 1]; if (con?.d.capo === io && con.rif.stato === 'festa' && !N.lato) occhiata(p, con.corpo) } else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
     return false
   }
   sta(p, s, dt) {
@@ -297,12 +302,13 @@ export class GentePaese {
       const o = q.corpo; if (q === p || q.rif.stato !== 'festa' || Math.abs(o.x - c.x) > 4 || Math.abs(o.z - c.z) > 4 || Math.abs(o.y - c.y) > 2) continue
       for (const t of [0, 0.5, 1, 1.5]) l = Math.min(l, sciDa(c, c.giro, o.x + (o.vx - c.vx) * t, o.z + (o.vz - c.vz) * t) - t * 0.1)
     }
+    { const E = p.gruppo.eroe, tu = this.tu_; if (E && Math.abs(E.x - c.x) < 4 && Math.abs(E.z - c.z) < 4 && Math.abs(E.y - c.y) < 2) for (const t of [0, 0.4]) l = Math.min(l, sciDa(c, c.giro, E.x + ((tu?.vx ?? 0) - c.vx) * t, E.z + ((tu?.vz ?? 0) - c.vz) * t)) } // anche per te: ti si fermava davanti con le code sul petto
     if (l < 0.62) m.stretti = 1.6; else if (l > 0.85) m.stretti = Math.max(0, (m.stretti ?? 0) - dt)
     const v = m.stretti > 0 ? 1 : -1, d = c.nuovo || m.alti === undefined ? 1 : dt / 0.85; return m.alti = Math.max(0, Math.min(1, (m.alti ?? 0) + v * d))
   }
   /** Gli sci sulla spalla destra, come chi sale sul tetto in follie.js ma senza mai posarli. */
   sci(p, eng, dt) {
-    p.corpo.ingombro = true; const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
+    p.corpo.ingombro = true; const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; if (eng.cose.siVede && !(eng.cose.siVede(H[0]) && eng.cose.siVede(H[1]))) { m.sci = null; m.alti = 0; return } c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
     const alti = this.dritti(p, dt), u = alti * DRITTI; m.sci = alti < 0.5 ? 'spalla' : 'dritti'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
     if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); const su = c.y - c.posa.y; Q.y += c.cala && Math.abs(su) < 0.3 ? c.cala[3] / 60 : su /* sui gradini la spalla sale col corpo, non coi piedi */ }
     const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, u, coppia[i]); q.h = h; afferraSci(c, i, q, u, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }

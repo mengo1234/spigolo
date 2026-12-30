@@ -80,9 +80,23 @@ export function devia(N, ex, ez, dx, dz, v, ox, oz, passa) {
   const av = ex * dx + ez * dz, fi = ex * dz - ez * dx, chiude = v - (ox * dx + oz * dz); if (av < -0.35 || av > DA + 1 || chiude < 0.15) { N.lato = 0; N.stretto = 0; return 0 }
   if (av > DA) return 0; const tempo = Math.min(4, Math.max(0, av) / chiude), poi = fi + (ox * dz - oz * dx) * tempo
   if (!N.lato) { if (Math.abs(poi) > LARGO) { N.stretto = 0; return 0 } N.lato = Math.abs(poi) < 0.14 ? -1 : -Math.sign(poi); if (!passa(N.lato) && passa(-N.lato)) N.lato = -N.lato; N.chiuso = !passa(N.lato) }
-  const manca = LARGO - (poi * -N.lato); N.stretto = lim((manca - 0.18) / 0.4, 0, 1) * (N.chiuso ? 1 : 1 - liscio(1.3, 2.4, av)) * (1 - liscio(2.2, 3.2, av)); if (manca <= 0 || av < 0) return 0
+  const manca = LARGO - (poi * -N.lato); N.stretto = lim((manca + 0.25) / 0.6, 0, 1) * (N.chiuso ? 1 : 1 - liscio(1.3, 2.4, av)) * (1 - liscio(2.2, 3.2, av)); if (manca <= 0 || av < 0) return 0
   if (N.chiuso) return 0 // fra due muri non ci si sposta: ci si mette di taglio
   return N.lato * lim(manca / Math.max(0.45, (av - 0.3) * v / chiude), 0, 0.85) // i metri che faccio io prima di incrociarlo
 }
-/** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. */
-export function spalla(p, N, dt) { const m = p.m, c = p.corpo; m.taglio_ = (m.taglio_ ?? 0) + ((N.stretto ?? 0) * -(N.lato || 0) - (m.taglio_ ?? 0)) * Math.min(1, dt * 5); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }
+/**
+ * Il mezzo passo di lato: se fra poco sarai a meno di `LARGO` ci si toglie davvero, qualunque curva faccia la propria strada (con la sola deviazione, dove la strada gira, ci si sfiorava lo stesso).
+ * (ex, ez): dove sei, da qui · (vx, vz): come vado · (ox, oz): come vai · passa(x, z): lì si può stare. Lascia in M i metri al secondo di lato.
+ */
+export function mezzoPasso(M, N, ex, ez, vx, vz, ox, oz, dt, passa) {
+  const rx = ox - vx, rz = oz - vz, vv = rx * rx + rz * rz, t = vv > 0.04 ? -(ex * rx + ez * rz) / vv : 0, l = Math.hypot(ex, ez); let ux = 0, uz = 0
+  if (l < 3.4 && t > 0 && t < 1.5) {
+    let mx = ex + rx * t, mz = ez + rz * t, m = Math.hypot(mx, mz); const w = Math.sqrt(vv), p = (-rz * mx + rx * mz) / w; if (M.lato && p * M.lato < -0.35) M.lato = 0; const s = M.lato || (m < 0.12 && N.lato ? Math.sign(rx * vx + rz * vz) * N.lato : Math.sign(p)) || 1; M.lato = s // da che parte, rispetto a come ci si avvicina: una volta scelta non si cambia
+    const fuori = p * s, manca = LARGO - fuori; if (manca > 0) { const v = Math.min(0.85, manca / Math.max(0.3, t)); for (const g of [1, -1]) { mx = rz / w * s * g; mz = -rx / w * s * g; if (passa(mx, mz)) { ux = mx * v; uz = mz * v; if (g < 0) M.lato = -s; break } if (fuori > 0.25) break } }
+  } else M.lato = 0
+  const k = Math.min(1, dt * 7); M.x = (M.x ?? 0) + (ux - (M.x ?? 0)) * k; M.z = (M.z ?? 0) + (uz - (M.z ?? 0)) * k; if (Math.abs(M.x) + Math.abs(M.z) < 0.004) M.x = M.z = 0; return M
+}
+/** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. (ex, ez): dov'è chi passa; resta di taglio finché non l'ha passato, prima tornava dritto proprio mentre ci si affiancava. */
+export function spalla(p, N, dt, ex = 9, ez = 9) {
+  const m = p.m, c = p.corpo, s = Math.sin(c.giro), h = Math.cos(c.giro), lato = ex * h - ez * s, av = ex * s + ez * h, l = Math.hypot(ex, ez); let vuole = (N.stretto ?? 0) * -(N.lato || 0)
+  if (l < 1.45 && av > -0.55 && Math.abs(lato) > 0.15) vuole = Math.sign(lato) * Math.max(vuole * Math.sign(lato), 1 - liscio(0.95, 1.45, l)); m.taglio_ = (m.taglio_ ?? 0) + (vuole - (m.taglio_ ?? 0)) * Math.min(1, dt * 7); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }

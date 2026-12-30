@@ -176,3 +176,27 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Si tirano indietro** (`src/scansa.js`): chi è grande si scosta di lato se arrivi veloce con sci o macchina, e arretra da un'arma in mano che vede. Usa la `minaccia` di `bambini-salvi.js`. In Node ti passa a 1,8 m invece che addosso, poi torna al suo posto. Prova `scansa.mjs`. In partita non ancora visto.
 - Chi accompagna non cammina più nel mucchio di neve a bordo strada (ci spariva fino alla vita).
 - **Coppie ferme come statue** (`compagnia.js`): chi restava indietro si fermava a 1,58 m, l'altro lo voleva entro 1,4 e aspettava 14 secondi. Ora se si è fermato lì vicino si riparte. Era la prova `prossimita-insieme` rossa su main.
+- **Ti sfioravano** (0,56 m in partita; in Node 11 incontri su 60 sotto i 60 cm): la deviazione segue la strada di chi cammina, e dove la strada gira riportava addosso. Ora c'è anche il mezzo passo di lato (`mezzoPasso`), calcolato su dove sarete fra poco: 3 su 60, tutti di chi si sta fermando o fra due ostacoli.
+- **La spalla non si vedeva** perché lo sguardo la cancellava: chi ti guardava riportava il busto dritto (`mostra` in `prossimita.js`). Ora le due cose si sommano, e il busto accompagna di più la testa.
+- **Piste piene** dalle 9:12 alle 15:48 (regia, 30 dicembre).
+- **Sci in mano:** finché il modello da vicino non è pronto resta quello leggero, invece di sparire.
+- **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
+- Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
+- **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.
+- **Piste, più gente** (regia, 30 dicembre): piene al 94% alle 8:42 e al 100% dalle 9:06 alle 16:30, anche a pranzo; poi si scende, la sera resta vuota.
+- **Niente posa senza oggetto** (`siVede` in `persone-cose.js`, `maniVuote` in `persone.js`): finché la scheda grafica prepara sci, attrezzi, bicchieri o telefoni, chi li porta in piedi tiene le mani lungo i fianchi. Chi è seduto a tavola è escluso: con la mano giù entrerebbe nel tavolo. Prova `mani-vuote.mjs`.
+- **Ginocchia piegate:** in Node chi porta gli sci e chi no piegano uguale (mediana 44° e 43° sul marciapiede in pendenza, 33° e 36° in piano): non viene dalla posa degli sci ma dal passo di tutti. Non toccato, è misurato dalle prove `passi-*`.
+- **Chi ce l'ha con te ti fissa** anche se ti stava già guardando: notarti da più lontano gli toglieva lo sguardo lungo.
+
+## 30 dicembre — la folla fitta costa meno (456b9f97)
+- Causa: in prossimita-folla ci si muove di corsa in mezzo a 64 persone, e quasi tutte si tirano da parte (si-scansa.js). Ognuna rifaceva tutti i conti a ogni fotogramma.
+- Adesso chi non ha niente di urgente ragiona ogni 0,03 o 0,06 s; entro 1,1 m, o con un pericolo nuovo, sempre. Il corpo si muove a ogni fotogramma. A 30 fotogrammi al secondo il turno da 0,03 s non fa risparmiare: lì contano gli altri tagli e il turno da 0,06.
+- Il nome per la memoria si compone una volta sola; gli ostacoli guardano solo chi è entro mezzo metro; il moto di chi gioca si calcola una volta.
+- Linux: prima +1,37 ms su 2,58 (e +1,59 su 2,56), dopo +0,62 su 1,87. Erano macchine diverse e il confronto ingannava: sulla stessa macchina (giro 52652223941, tre volte ciascuno) si passa da +0,38 a +0,29 ms, circa un quarto in meno. Sul PC di Fabio occupato la prova resta rossa (+2,03 su 4,75). Limite 1 ms non toccato. Giro 52649798667: 17 verdi, 0 rosse.
+- Strumento nuovo: `strumenti/dove-va-il-tempo.mjs` (profilo di una prova Node; `SOTTO=regola` per il tempo compreso).
+- I 127 salti nel negozio: in Node, quattro volte 90 s in paese, se ne trovano solo 27, tutti di 0,6 m, nei primi quattro secondi: chi accompagna compare addosso all'altro e al fotogramma dopo va al suo fianco. Non spiega i 127: causa ancora ignota.
+- **Partita sul PC, 30 dicembre 04:52** (c1fcf208, Ultra, fermata a 6 minuti: il caricamento ne ha presi oltre quattro). Visto in partita: chi porta gli sci ti guarda, si sposta e passa a 0,85 e 0,87 m; sci in mano e mano piena; nessun salto, cambio di forma o comparsa. Difetto: fermo davanti a te aveva le code degli sci sul tuo petto. `dritti` guardava solo la gente, ora guarda anche chi gioca. Da rivedere in partita.
+- Piste in Ultra: chi scia per conto suo da 38 a 45, in tutto al massimo 100 (tetto riferito dal tema media distanza).
+- **Di taglio mentre ci si affianca:** la spalla tornava dritta proprio nel momento del passaggio (busto a 10-20°); ora resta di taglio finché non ti ha passato: a metà 45° in Node (`prove/spalla.mjs`, `spalla` in `strada-viva.js`).
+- **Se gli vai addosso la spalla cede** e torna come una molla, circa 16° in più (`cede` in `mostra`, `prossimita.js`), uguale a 30, 60 e 120 al secondo. In partita da vedere: scena `urta`.
+- La prova della strada scrive quanto dura ogni fase del caricamento.
