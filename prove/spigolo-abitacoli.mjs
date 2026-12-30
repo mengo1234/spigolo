@@ -49,7 +49,7 @@ try {
     T.torna = () => { const { x, z, r } = T.casa, q = T.q; const tr = M.paese?.traffico; if (tr) tr.auto = tr.auto.filter((c) => { const via = Math.hypot(c.x - x, c.z - z) < 24; if (via && c.posto) c.posto.preso = null; return !via }); /* chi si era messo in coda dietro: tornando di colpo ci si finiva dentro */ q.f.metti(x, z, r, 0); if (q.quote) q.quote.k = 0; M.prepara(x, z); sc.salta = true; Object.assign(T.c, { gas: 0, sterzo: 0, freno: true }) }
     T.vista = (si) => { if (!Z.vista) return false; if (Z.vista.vuole !== si) Z.vista.cambia(); return true }
   })
-  const salva = (n, r) => { if (!r) return; if (r.nera) { rifai = true; throw new Error('foto nera: ' + n) } const { jpg, nera: _, ...m } = r; void _; writeFileSync(`${cartella}/${n}.jpg`, Buffer.from(jpg.split(',')[1], 'base64')); misure[n] = m }
+  const salva = (n, r) => { if (!r) return; if (r.nera) { rifai = true; throw new Error('foto nera: ' + n) } const { jpg, nera: _, ...m } = r; void _; writeFileSync(`${cartella}/${n}.jpg`, Buffer.from(jpg.split(',')[1], 'base64')); misure[n] = { qualita: E.LIVELLO ?? 'ultra', ...m }; console.log('foto', n, misure[n].qualita) }
   for (const n of nomi) {
     const K = SCENE[n], fase = await p.evaluate(async (K) => {
       const { M, Z, d, sc, S } = T
