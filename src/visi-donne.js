@@ -16,7 +16,7 @@ const STACCA = { naso_largo: .11, labbra: -.26, fronte: .08, eta: 1.04, peso: -.
 
 export function ricetta(r, { donna, vecchio, robusto = 0 }, R) {
   const f = {}, s = R.s, g = () => (r() + r() + r() - 1.5) * 1.55, T = (n, k, c = 0) => { f[n] = c + g() * k }, da = !vecchio && r.si(.2), L = vecchio ? (donna ? NONNE : NONNI) : da ? ALTROVE : DONNE, nomi = Object.keys(L), prima = r.uno(nomi), O = da ? ORIGINE[prima] : null
-  f[prima] = r.fra(.94, 1.06); const anni = L[prima] + r.fra(-6, vecchio ? 6 : 9), e = lim((anni - (L[prima] > 45 ? L[prima] : 34)) / 38); R.anni = Math.round(anni) // gli anni che la testa ha già non si aggiungono due volte
+  f[prima] = r.fra(.94, 1.06); const anni = L[prima] + r.fra(-5, vecchio ? 6 : 16), e = lim((anni - (L[prima] > 45 ? L[prima] : 34)) / 38); R.anni = Math.round(anni) // gli anni che la testa ha già non si aggiungono due volte
   // i tratti suoi: poco, le teste sono già diverse
   T('naso_largo', .4); T('naso_fuori', .4); T('naso_su', .4); T('gobba', .35, .05); T('mandibola', .35); T('zigomi', .4); T('mento_giu', .4); T('mento_fuori', .3); T('occhi_larghi', .3); T('mandorla', .3); T('bocca', .5); T('fronte', .3); T('orecchie', .3, vecchio ? .2 : -.1); T('labbra', .5)
   f.peso = lim(robusto * .55 + g() * .3 - .1, -.5, .9)
@@ -27,6 +27,8 @@ export function ricetta(r, { donna, vecchio, robusto = 0 }, R) {
   R.f = f; R.origine = O; R.ciglia = vecchio ? .62 : donna ? r.fra(.8, 1.05) : 1; R.pelle = r.uno(O ? CARNAGIONI[O] : NOSTRANA)
   // zona per zona, da teste di età vicina. Chi viene da lontano resta coi suoi lineamenti
   const altre = nomi.filter((n) => n !== prima && Math.abs(L[n] - L[prima]) < 20 && (!da || ORIGINE[n] === O)); R.zone = mischia(r, prima, altre, vecchio ? .55 : .7); if (vecchio || !Object.keys(R.zone).length) for (const n of ['naso_largo', 'naso_fuori', 'naso_su', 'mandibola', 'zigomi', 'mento_giu', 'bocca', 'fronte']) f[n] *= vecchio ? 1.4 : 1.6 /* chi ha una testa sola si distingue coi tratti */; aggiusta(R, vecchio ? VECCHI : TUTTE, .25)
+  const h = Math.round(Math.abs(f.naso_largo) * 1e5) % 9973; { const k = caso(h, 22), j = caso(h, 23); R.iride = O ? (j < .6 ? 0x3a2616 : 0x5b3d22) : k < .38 ? (j < .5 ? 0x5b3d22 : 0x7a5a34) : k < .72 ? 0x5a7f9a : 0x4b6b52 } // in montagna gli occhi chiari sono tanti quanto quelli scuri
+  if (donna && !vecchio) { const k = caso(h, 21); R.arco = /fatima|zola/.test(prima) ? (k < .5 ? 7 : 9) : [7, 9, 11, 11, 13][k * 5 | 0] } // quattro forme di sopracciglia
   const m = R.zone?.bocca; f.chiusa = lim((somma(STACCA, m ? { ...f, [prima]: 0, [m]: 1 } : f) - .22) / .48, -.6, 5)
 }
 
@@ -38,7 +40,9 @@ export function pelle(spec, a, seme) {
   a.eta = vecchio ? lim((anni - 40) / 34, .7, 1) : anni < 39 ? 0 : lim((anni - 39) / 30) * .5; if (donna && !vecchio) a.foto = [scura ? 'p_zola' : anni > 38 ? 'p_berta' : 'f001', 'nonna']
   a.freddo = scura ? .12 : .08 + (vecchio ? .3 : .26) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .35 + .4 * c(4) : .45 + .6 * c(4); a.pori = vecchio ? 1.1 : .5 + .4 * c(11) + (anni > 40 ? .3 : 0); a.macchie = .5 + .7 * c(12); a.orecchie = a.freddo * (.8 + .6 * c(13))
   a.labbra = scura ? .04 : vecchio ? .08 + .14 * c(5) : .24 + .30 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else { a.trucco *= .35; if (c(6) > .25) a.rossetto = 0 }
-  if (!R.origine) { const k = c(15); a.iride = k < .38 ? 'nocciola' : k < .72 ? 'azzurro' : 'verde'; a.luceIride = a.iride === 'nocciola' ? .75 + .5 * c(16) : .8 + .25 * c(16) } else a.luceIride = Math.max(a.luceIride, .6) // qui in montagna gli occhi chiari sono tanti quanto quelli scuri; quelli scuri non sono mai neri
+  a.luceIride = a.iride === 'nocciola' ? (R.origine ? .62 + .3 * c(16) : .8 + .45 * c(16)) : .8 + .25 * c(16) // quelli scuri non sono mai neri
   a.sopracciglia = vecchio ? .16 : .40 + .16 * c(7)
-  a.riposo = { sorriso: vecchio ? .18 + .30 * c(8) : .08 + .26 * c(8), stretta: vecchio ? -.16 : -.08 - .10 * c(9), chiudi: .01 + .05 * c(10), stupore: 0 }
+  // ognuno ha la sua aria: serena, allegra, mezzo sorriso da una parte, curiosa, calda (gli occhi sorridono con la bocca). Le labbra restano chiuse
+  const ARIE = [{ sorriso: .42 }, { sorriso: .62, chiudi: .05 }, { sorriso: .46, storto: .55 }, { sorriso: .34, stupore: .14 }, { sorriso: .54, chiudi: .09, storto: -.25 }], z = ARIE[c(8) * 5 | 0], q = vecchio ? .85 : 1
+  a.riposo = { sorriso: z.sorriso * q + .06 * c(9), stretta: (vecchio ? -.16 : -.08 - .08 * c(9)) - (z.sorriso > .5 ? .10 : 0), chiudi: .01 + (z.chiudi ?? 0) + .03 * c(10), stupore: z.stupore ?? 0, storto: z.storto ?? 0 }
 }

@@ -29,13 +29,14 @@ function* barba(N, liv, testa, seme, nome) {
   N.fine = resta
 }
 /** Sopracciglia: seme pari da uomo, dispari da donna; tre arcate per uno. alto: mezza altezza; su: quanto è più in alto l'arco. */
-const CIGLIA = { 0: { alto: .0040, lunghe: 7.8, folte: 1.05, disordine: .3 }, 2: { alto: .0047, lunghe: 9.6, folte: 1.4, disordine: .7, su: -.0004 }, 4: { alto: .0034, lunghe: 6.8, folte: .8, disordine: .15 }, 1: { alto: .0031, lunghe: 5.8, folte: 1, disordine: .1 }, 3: { alto: .0036, lunghe: 6.4, folte: 1.15, disordine: .25 }, 5: { alto: .0026, lunghe: 5.4, folte: .85, disordine: .05, su: .0005 } }
+const CIGLIA = { 0: { alto: .0040, lunghe: 7.8, folte: 1.05, disordine: .3 }, 2: { alto: .0047, lunghe: 9.6, folte: 1.4, disordine: .7, su: -.0004 }, 4: { alto: .0034, lunghe: 6.8, folte: .8, disordine: .15 }, 1: { alto: .0031, lunghe: 5.8, folte: 1, disordine: .1 }, 3: { alto: .0036, lunghe: 6.4, folte: 1.15, disordine: .25 }, 5: { alto: .0026, lunghe: 5.4, folte: .85, disordine: .05, su: .0005 },
+  7: { alto: .0045, lunghe: 8.2, folte: 1.7, disordine: .35, arco: .0040, coda: .0012 }, 9: { alto: .0042, lunghe: 7.4, folte: 1.6, disordine: .2, arco: .0060 }, 11: { alto: .0036, lunghe: 6.8, folte: 1.35, disordine: .3, arco: .0047, coda: .0032 }, 13: { alto: .0030, lunghe: 5.9, folte: 1.15, disordine: .12, arco: .0067, su: .0004 } } // donne con la testa vera: folte e dritte, folte ad arco, morbide, sottili e alte
 /** Le voci da mettere in TAGLI: n(N, liv, cranio, seme, testa). */
 export function tagliBarba() {
   const T = Object.fromEntries(BARBE.map((n) => [n, function* (N, liv, c, seme, testa) { yield* barba(N, liv, testa, seme, n) }]))
   /** Peli veri sopra le sopracciglia dipinte. Nel posto dei capelli, tinta 4. */
   T.sopracciglia = function* (N, liv, c, seme, testa) {
-    if (liv) return; const pelle = pelleDi(testa); if (!pelle) return; const d = seme % 2, C = CIGLIA[seme % 6], su = C.su ?? 0, arco = (x) => [su + (d ? 1.6965 + .0062 * Math.sin(lim((x - .012) / .043, 0, 1) * 2.35) - .0022 * S(.040, .060, x) : 1.6952 + .0056 * Math.sin(lim((x - .010) / .048, 0, 1) * 2.3) - .004 * S(.044, .062, x)), C.alto * (1 - .72 * S(.028, .060, x))]
+    if (liv) return; const pelle = pelleDi(testa); if (!pelle) return; const d = seme % 2, C = CIGLIA[seme] ?? CIGLIA[seme % 6], su = C.su ?? 0, arco = (x) => [su + (d ? 1.6965 + (C.arco ?? .0062) * Math.sin(lim((x - .012) / .043, 0, 1) * 2.35) - (C.coda ?? .0022) * S(.040, .060, x) : 1.6952 + .0056 * Math.sin(lim((x - .010) / .048, 0, 1) * 2.3) - .004 * S(.044, .062, x)), C.alto * (1 - .72 * S(.028, .060, x))]
     const B = yield* seminaCigli(pelle, arco, [d ? .013 : .010, .058], { seme, quanti: d ? 720 : 860, folte: C.folte, lunghe: C.lunghe, disordine: C.disordine })
     for (const [i, o] of B.entries()) N.ciocca(o.p, o.p.map(() => o.n), (t) => o.largo * 1.15 * mis(.7, 1, S(0, .25, t)) * (1 - .85 * t * t), { tinta: 4, seme: caso(i, 36) * 7.9, storta: (caso(i, 37) - .5) * .52, ossa: ossaDi(testa, o) })
     if (d) ciglia(N, testa)
