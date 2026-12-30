@@ -48,6 +48,7 @@ export const SCENE = {
   brule: async () => { await ordina('brule', 2.5); await mano(1, [-0.4, 0.05, -0.32]) },
   tazza: async () => { await ordina('cioccolata', 1.65); await mano(1, [-0.25, 0.14, -0.4]) },
   canederli: async () => { await ordina('canederli', 1.46); await banco([0.14, 1.12, 0.12], [-0.24, 1.42, -0.22]) },
+  canederli2: async () => { await ordina('canederli', 5.5); await banco([0.14, 1.1, 0.12], [-0.02, 1.36, 0.36]) },
   mangia: async () => { await ordina('canederli', 1.9); await mano(1, [-0.42, 0.1, -0.34]) },
   strudel: async () => { await ordina('strudel', 2.58); await banco([0.12, 1.12, 0.12], [-0.24, 1.42, -0.22]) },
   speck: async () => { await ordina('tagliere', 1.9); await mano(1, [-0.4, 0.06, -0.34]) },
@@ -84,5 +85,15 @@ Object.assign(SCENE, {
   barra: siede(1, [-0.3, 0.3, -0.45]), barra2: siede(1, [0.5, 0.25, 0.1]),
   caduta: async () => { await p.evaluate(async () => { F.esci(); const { cadi } = await import('/src/caduta.js'); F.S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); F.S.d.v = 8; F.vai(0.3); F.disegna(2); F.S.d.cade = true; F.S.d.immune = 0; cadi(F.S.d, 'avanti'); for (let t = 0; t < 1.5; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await intorno(1, [-1.4, 0.6, 0.35]) },
 })
+// un boccone di canederli, quadro per quadro: dal piatto alla bocca. da: quando comincia
+const boccone = (da, n = 14, passo = 1 / 15) => async () => {
+  await ordina('canederli', da)
+  for (let k = 0; k < n; k++) {
+    if (k) await p.evaluate((q) => { for (let t = 0; t < q - 1e-6; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, passo)
+    console.log(JSON.stringify(await p.evaluate(() => { const L = F.L, c = L.pezzo('boccone'), P = L.pezzo('canederli'), v = new F.V3(0, 0.004, 0.066); c.updateWorldMatrix(true, false); P.updateWorldMatrix(true, false); c.localToWorld(v); const n = Math.max(0, Math.min(5, Math.floor((L.t - 1.05) / 1.2))), q = P.localToWorld(new F.V3(...P.userData.prese[n].punto)); const m = F.sc.tu.gruppo.localToWorld(L.dita.labbra.clone()), d = F.prima ? v.distanceTo(F.prima[0]) / Math.max(1e-3, L.t - F.prima[1]) : 0; F.prima = [v.clone(), L.t]; return { t: +L.t.toFixed(2), al_secondo_m: +d.toFixed(1), dalle_labbra_cm: +(v.distanceTo(m) * 100).toFixed(1), boccone: n, cucchiaio_dal_punto_cm: +(v.distanceTo(q) * 100).toFixed(1), sul_cucchiaio: c.userData.boccone.visible, interi: P.userData.tagli.filter((o) => o.visible).length } })))
+    await banco([0.12, 1.34, 0.3], [-0.72, 1.5, -0.5]); await p.screenshot({ path: `${dove}/boccone-${da}-${String(k).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 })
+  }
+}
+Object.assign(SCENE, { boccone1: boccone(2.25, 20), boccone2: boccone(7.6, 8, 2 / 15) })
 for (const n of nomi.length ? nomi : Object.keys(SCENE)) { const t = Date.now(); try { await SCENE[n](); await p.screenshot({ path: `${dove}/${n}.jpg`, type: 'jpeg', quality: 92 }); console.log(n, ((Date.now() - t) / 1000).toFixed(0) + ' s'); if (process.env.DIMMI) console.log(JSON.stringify(await p.evaluate(process.env.DIMMI))) } catch (e) { console.log('NO', n, e.message.slice(0, 500)) } }
 await b.close()
