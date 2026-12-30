@@ -1,0 +1,8 @@
+// node prove/turno-cucito.mjs   Quanto aspetta ognuno il suo corpo in una piazza piena: coi tempi misurati, prima il medio a tutti; chi è a tu per tu non aspetta.
+import { turnoCucito } from '../src/turno-cucito.js'
+let no = 0; const ok = (n, v, x = '') => { console.log(v ? 'ok ' : 'NO ', n, x); if (!v) no++ }
+const COSTO = [.514, .031], QUADRO = 1 / 30, gente = Array.from({ length: 79 }, (_, i) => 2.5 + 27 * Math.sqrt(i / 78)) // secondi per un intero e per un medio; metri
+const giro = (turno) => { const coda = gente.flatMap((d, i) => i < 26 && d < 24 ? [{ d, i, l: 1 }, { d, i, l: 0 }] : [{ d, i, l: 1 }]), medio = {}, intero = {}; let t = 0; while (coda.length) { let m = 0; for (let k = 1; k < coda.length; k++) if (turno(coda[k].d, coda[k].l) < turno(coda[m].d, coda[m].l)) m = k; const [q] = coda.splice(m, 1); t += COSTO[q.l] + QUADRO; (q.l ? medio : intero)[q.i] = t } return { ultimo: Math.max(...Object.values(medio)), lontani: Math.max(...gente.map((d, i) => d > 15 && d < 25 ? Math.min(medio[i], intero[i] ?? 1e9) : 0)), interi: Math.max(...Object.values(intero)), vicino: intero[0] } }
+const era = giro((d, l) => d * (l ? 1 : 2.5)), ora = giro(turnoCucito), s = (r) => `15-25 m ${r.lontani.toFixed(1)} s, l'ultimo medio ${r.ultimo.toFixed(1)} s, il più vicino intero ${r.vicino.toFixed(1)} s, tutti gli interi ${r.interi.toFixed(1)} s`
+console.log('prima:', s(era)); console.log('ora:  ', s(ora)); ok('a 15-25 m il corpo arriva prima', ora.lontani < era.lontani && ora.lontani < 7); ok('chi è a tu per tu non aspetta', ora.vicino <= era.vicino + .1); ok('gli interi finiscono nello stesso tempo', Math.abs(ora.interi - era.interi) < 1)
+process.exit(no ? 1 : 0)
