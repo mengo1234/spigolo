@@ -14,4 +14,4 @@ jobs:
         parte: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
-      - run: python -I pezzi-gente/uscite.py pezzi-gente/gente.hlsl strumenti/cronometra-hlsl.py ${{ matrix.parte }}
+      - run: python -I pezzi-gente/vertici.py pezzi-gente/gente-vs.hlsl strumenti/cronometra-hlsl.py ${{ matrix.parte }}
