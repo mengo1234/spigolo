@@ -24,4 +24,8 @@ for (const [t, s, c] of [['bambino', 9576, false], ['bambino', 9576, true], ['ba
   dice(posto.every((q, i) => q > (i ? posto[i - 1] : -1)) && v.includes('if (CODA.aspetta) return') && v.indexOf('if (CODA.aspetta) return') < v.indexOf('disegnabile(TESTE[0].o)'), 'il programma della testa vera si chiede dopo lo svelto della gente e prima di quello intero')
   V.CODA.aspetta = true; let t = performance.now(); await V.primaLaTesta('ultra', { tetto: 300, ogni: 20 }); t = performance.now() - t; dice(!V.CODA.aspetta && t >= 280 && t < 2000, `se la testa non arriva, la gente intera parte lo stesso (dopo ${Math.round(t)} ms, tetto di prova 300)`)
   V.CODA.aspetta = true; t = performance.now(); await V.primaLaTesta('media'); t = performance.now() - t; dice(!V.CODA.aspetta && t < 200, 'dove la testa si prepara solo da vicino, la gente intera non aspetta') }
+// Il cappello che non arriva: prima si aspetta col viso cucito, poi capelli non schiacciati; quando arriva torna tutto com'era.
+{ const { tardaCappello, TARDI } = await import('../src/persone.js'), p = { cose: [{ lato: 'T', tipo: 'berretto3', h: { visto: true, v: { tarda: true } } }] }; tardaCappello(p, 1); const subito = p.tarda; for (let i = 0; i < 400; i++) tardaCappello(p, 1 / 30); const dopo = p.tarda; p.cose[0].h.v.tarda = false; tardaCappello(p, 1 / 30)
+  dice(subito > 0 && subito <= TARDI && dopo > TARDI && p.tarda === 0, `cappello in ritardo: si aspetta ${TARDI} s, poi ci si pettina senza, e quando arriva si rimette`)
+  const { scoperta } = await import('../src/persone-guardaroba.js'), S = vesti('bambino', 9576), N = scoperta(S); dice(S.capi.some((c) => c.lana) && !N.capi.some((c) => c.lana) && N.coperta === S, 'senza cappello nessun capo resta schiacciato sotto la lana') }
 process.exit(male)

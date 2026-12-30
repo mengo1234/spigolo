@@ -143,7 +143,9 @@ function orpelliDi(p) {
   return L
 }
 /** Una cosa che copriva i capelli e adesso non è più in testa. */
-const copreVia = (q) => q.via && q.lato === 'T' && /^(casco|berretto|colbacco|tirolese|corna|fascia)/.test(q.tipo)
+const COPRE = /^(casco|berretto|colbacco|tirolese|corna|fascia)/, copreVia = (q) => q.via && q.lato === 'T' && COPRE.test(q.tipo)
+/** Da quanti secondi il cappello è addosso ma la scheda non lo sa ancora disegnare. Sotto i capelli sono già schiacciati: per TARDI secondi resta il viso cucito, poi si pettina come chi il cappello l'ha perso, e quando arriva si rimette. */
+export const TARDI = 8, tardaCappello = (p, dt) => (p.tarda = p.cose.some((q) => q.lato === 'T' && !q.via && q.h?.visto && q.h.v.tarda && COPRE.test(q.tipo)) ? (p.tarda ?? 0) + dt : 0)
 /** Il berretto che ha: sotto la mascherina è quello schiacciato. */
 const lanaDi = (p) => p.spec.lana + (orpelliDi(p).some(([t]) => t.startsWith('mascherina')) ? 'm' : '')
 function orpelli(p) { for (const [tipo, lato] of orpelliDi(p)) p.cose.push({ h: p.gruppo.capo.cose.prendi(tipo), lato, tipo }); p.cose = p.cose.filter((q) => q.h) }
@@ -222,12 +224,12 @@ export class Persone {
     for (const p of O) {
       const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
-      if (p.liv < 2 && p.cose.length) { const via = p.cose.some(copreVia); if (via !== !!p.spec.coperta) this.scopre(p, via) }
+      if (p.liv < 2 && p.cose.length) { const via = tardaCappello(p, dt) > TARDI || p.cose.some(copreVia); if (via !== !!p.spec.coperta) this.scopre(p, via) }
       if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
-      if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = (p.mix >= 1 || p.prima < 2) && !p.cose?.some((c) => c.lato === 'T' && !c.via && c.h?.v?.tarda) /* il cappello non si può ancora disegnare: i capelli sono già schiacciati, e la testa vera resterebbe calva */; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
+      if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = (p.mix >= 1 || p.prima < 2) && !(p.tarda > 0 && p.tarda <= TARDI); q.spec = p.spec; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
     }
     if (!this.vera) passoVisi(dt, this.livello) // una volta per quadro: la gente vista dai vetri del rifugio (stubn-viva.js) si propone e basta, le sue proposte contano al quadro dopo. Chiamarla anche da lì buttava via ogni volta le teste di chi sta fuori
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
