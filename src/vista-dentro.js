@@ -13,6 +13,7 @@ import { luceCabina } from './materie-dentro.js'
 import { volanteVero } from './volante-vero.js'
 import { interniVeri, RICCO } from './interni-veri.js'
 import { GIRO_GATTO, LEVA, VOLANTE } from './cabina-gatto.js'
+import { nascondiTesta } from './testa-nascosta.js'
 /** I vetri della cabina del gatto, come li vuole la luce (src/abitacolo.js): z e y sotto e sopra davanti, lo stesso dietro. */
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
 
@@ -44,8 +45,8 @@ export class VistaDentro {
   }
   /** Prima della scena di sempre: la camera torna com'era, così da dietro nessuno si accorge di niente. */
   prima(sc) { this.sc = sc; if (this.dentro) { sc.c.near = this.vicino; this.capo(sc.tu, true) } }
-  /** La testa di chi guida: casco e capelli sono nel gruppo, viso e collo sono del corpo e si tagliano nel loro materiale (l'ombra per terra resta intera). */
-  capo(tu, si) { tu.testa.visible = si; const D = tu.viso?.teste?.[1]; if (D) D.visible = si /* i denti sono una maglia a parte (conBocca): il taglio non li toglie */; const t = tu.atleta?.taglio; if (!t) return; if (si) { if (this.collo !== undefined) t.value = this.collo; this.collo = undefined } else { this.collo ??= t.value; t.value = 9 } }
+  /** La testa di chi guida: casco e capelli sono nel gruppo, viso e collo sono del corpo e si tagliano nel loro materiale (l'ombra per terra resta intera, casco compreso: testa-nascosta.js). */
+  capo(tu, si) { nascondiTesta(tu, si ? null : this.sc.c); const D = tu.viso?.teste?.[1]; if (D) D.visible = si /* i denti sono una maglia a parte (conBocca): il taglio non li toglie */; const t = tu.atleta?.taglio; if (!t) return; if (si) { if (this.collo !== undefined) t.value = this.collo; this.collo = undefined } else { this.collo ??= t.value; t.value = 9 } }
   /** Quello che serve a questo mezzo. */
   prendi(q) {
     if (this.corredo?.q === q) return this.corredo; this.lascia(); const casa = q.visto?.telaio; if (!casa) return null; const C = this.corredo = { q, casa, g: new THREE.Group(), nuovo: true }; C.g.name = 'vista-dentro'; C.g.visible = false; casa.add(C.g)
