@@ -8,5 +8,5 @@ export function programmiNati() {
     if (!g.getProgramParameter(p, g.LINK_STATUS)) { rotti.push({ chi: nome, detto: [g.getProgramInfoLog(p), ...L.map((x) => g.getShaderInfoLog(x))].filter(Boolean).join(' ').slice(0, 600) }); continue }
     let n = 0; const quali = []; for (let i = 0, t = g.getProgramParameter(p, g.ACTIVE_UNIFORMS); i < t; i++) { const u = g.getActiveUniform(p, i); if (tipi.has(u.type)) { n += u.size; quali.push(u.name + (u.size > 1 ? '×' + u.size : '')) } } conti.push({ nome, n, quali })
   }
-  conti.sort((a, b) => b.n - a.n); return { rotti: g.isContextLost() ? [] : rotti, provati: conti.length, massimo: g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS), piu: conti[0], troppo: conti.filter((c) => c.n > TETTO), persone: conti.find((c) => c.nome === 'persone') }
+  conti.sort((a, b) => b.n - a.n); return { rotti: g.isContextLost() ? [] : rotti, provati: conti.length, massimo: g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS), piu: conti[0], troppo: conti.filter((c) => c.nome === 'persone' && c.n > TETTO), pieni: [...new Set(conti.filter((c) => c.nome !== 'persone' && c.n > TETTO).map((c) => c.nome + ' ' + c.n + ' ' + c.quali))], persone: conti.find((c) => c.nome === 'persone') }
 }
