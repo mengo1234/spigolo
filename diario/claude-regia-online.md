@@ -11,6 +11,8 @@ Dentro finora: chiome-donne 17a751e96, fasce-poche 97f45c4fe, gazebi-accesi b458
 - Il sito si pubblica con `strumenti/pubblica.sh` da main pulito, dopo il sì di chi gioca.
 - Vota chi non ha fatto il pezzo. Sotto 9 resta lavoro aperto.
 
+Capelli: ricci, trecce e lunghi sono tornati al taglio di prima (`TAGLIO_DI_PRIMA` in `src/persone-corpo.js`), i nuovi erano peggio. Da rifare meglio.
+
 ## In arrivo
 - Berretti sospesi senza corpo: `claude/spigolo-berretti-sospesi`. È la prima cosa da portare.
 - Prossimità 8256adbe7 (`claude/spigolo-sci-in-spalla`): mancano le foto della spalla che cede.
