@@ -26,6 +26,12 @@ export class Pozza {
   brucia(x, y, z, largo = 0.35) { return this.F.some((f) => f.forza > 0.25 && Math.hypot(f.x - x, f.z - z) < f.r + largo && y < f.y + 1.1) }
   /** Lo disegna incendio.js, che si chiama a ogni quadro. */
   disegna(inc, dt, lontano) {
-    for (const [i, f] of this.F.entries()) { if (f.forza < 0.02) continue; inc.fiamma(f, 0.05, lontano, dt); if (i < 2 && (f.stende = (f.stende ?? 0) - dt) < 0) { f.stende = 0.4; f.largo = Math.min(0.85, (f.largo ?? 0.15) + 0.06); inc.sporca(f, f.largo, 0.9 + f.r * 2, 0.35, 0.02 + 0.03 * f.forza) } if (Math.random() < dt * 2.5) inc.sbuffo(f.x + caso(-0.7, 0.7), f.y + 0.12, f.z + caso(-0.7, 0.7), ARIA_VIVA.x * 0.2, caso(0.7, 1.4), ARIA_VIVA.z * 0.2, 0.15, caso(0.6, 1.2), caso(1.2, 2.2), 0.5, 0.2) } // il vapore della neve
+    inc.dentro = 1.3 // il fuoco esce da dentro la conca
+    for (const [i, f] of this.F.entries()) { if (f.forza < 0.02) continue; inc.fiamma(f, 0.05, lontano, dt)
+      inc.una(f.x, f.y + 0.12, f.z, 0, 1.5 + f.r * 1.6, 0, (0.3 + 0.05 * Math.sin(this.t * 15 + i * 2)) * f.forza, 1, f.gx ?? 0, f.gz ?? 0) // la neve vicina accesa d'arancione
+      for (let k = 0; k < 3; k++) { const s = f.semi ??= Array.from({ length: 3 }, () => [caso(0, 6.283), caso(1.15, 1.9), caso(0.14, 0.32), caso(0.55, 1), Math.random()]), [a, R, alta, quando, q] = s[k], vive = f.forza * limita((this.t - f.nato - 0.25 - k * 0.2) * 3, 0, 1) * limita((quando * f.dura - this.t + f.nato) * 1.5, 0, 1); if (vive < 0.05) continue // macchie basse attorno, dove è schizzato
+        const X = f.x + Math.cos(a) * R * f.r * 1.5, Z = f.z + Math.sin(a) * R * f.r * 1.5, Y = this.alt(X, Z), b = 0.8 + 0.2 * Math.sin(this.t * (6 + 3 * q) + k * 2); inc.una(X, Y, Z, (alta + 0.16) * b * (0.4 + 0.6 * vive), 0.2 + 0.5 * alta, q, vive, 0.3, 0, 0); for (let j = 0; j < 2; j++) inc.una(X + (j - 0.5) * 0.16, Y - 0.02, Z + (0.5 - j) * 0.1, alta * b, 0.05 + alta * 0.24, (q + j * 0.37) % 1, vive, 0, 0, 0) }
+      if (i < 2 && (f.stende = (f.stende ?? 0) - dt) < 0) { f.stende = 0.4; f.largo = Math.min(1, (f.largo ?? 0.15) + 0.09); inc.sporca(f, f.largo, 0.9 + f.r * 2, 0.35, 0.02 + 0.03 * f.forza) } if (Math.random() < dt * 2.5) inc.sbuffo(f.x + caso(-0.7, 0.7), f.y + 0.12, f.z + caso(-0.7, 0.7), ARIA_VIVA.x * 0.2, caso(0.7, 1.4), ARIA_VIVA.z * 0.2, 0.15, caso(0.6, 1.2), caso(1.2, 2.2), 0.5, 0.2) } // il vapore della neve
+    inc.dentro = 0
   }
 }

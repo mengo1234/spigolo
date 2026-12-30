@@ -10,7 +10,8 @@ import { Gesti } from './gesti.js'
 import { FUMO, FUOCO, SCINTILLA, Fumo } from './fumo.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Cortina, CORTINA } from './cortina.js'
-import { accecaAgenti, Occhi, preso } from './abbaglio.js'
+import { accecaAgenti, copronoGliOcchi, Occhi, preso } from './abbaglio.js'
+import { LampoAccecante } from './lampo-accecante.js'
 import { Pozza, vicinoAiPiccoli } from './pozza-fuoco.js'
 import { attacca, mezzoToccato, scatti, segue, VENTOSA } from './ventosa.js'
 import { colpetto, palo } from './palo.js'
@@ -50,7 +51,7 @@ export class Granate {
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
     this.cerchio = new THREE.Mesh(new THREE.RingGeometry(0.86, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a45, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.cerchio.visible = false; scena.add(this.cerchio)
     this.nevi = new THREE.InstancedMesh(pallaPigiata(0.7), materiaNeve(), 12); this.nevi.frustumCulled = false; this.nevi.count = 0; this.nevi.castShadow = true; scena.add(this.nevi)
-    this.lampo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.lampo.visible = false; this.lampoT = 9; scena.add(this.lampo)
+    this.lampo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.lampo.visible = false; this.lampoT = 9; scena.add(this.lampo); this.bianco = new LampoAccecante(scena)
     this.onda = new THREE.Mesh(anello(), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.onda.visible = false; scena.add(this.onda); this.o = new THREE.Object3D()
   }
   trova(id) { this.ho = { id, n: LANCI[id].quante }; this.gesti.azzera(); modello(id); this.suoni.prepara?.(id); this.mostra?.(); return LANCI[id] }
@@ -68,7 +69,7 @@ export class Granate {
   passo(S, dt, scena, az, manoLibera) {
     this.t += dt; this.braccio += dt; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || this.braccio < 0.45 ? dt : -dt) / 0.24, 0, 1); // la racchetta di quella mano
     const d = this.chi = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
-    if (h?.id === 'fumogena') this.cortina?.scalda(scena?.guardia, scena?.scenaAp)
+    if (h?.id === 'fumogena') this.cortina?.scalda(scena?.guardia, scena?.scenaAp); else if (h?.id === 'accecante') this.bianco?.scalda(scena?.guardia, scena?.scenaAp)
     const mira = !!h && this.premuto && !d.caduta && !d.trick; this.k = limita(this.k + (mira ? dt / 0.2 : -dt / 0.25), 0, 1)
     if (h && mano) {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))
@@ -92,7 +93,7 @@ export class Granate {
   }
   /** Lampo, onda e fumo si spengono sempre, anche se sei su un mezzo o dentro una scena. */
   sfuma(dt) {
-    if (this.pronto) { this.fumo.passo(dt); this.cortina.passo(dt); this.occhi?.passo(dt) }
+    if (this.pronto) { this.fumo.passo(dt); this.cortina.passo(dt); this.bianco.passo(dt); this.occhi?.passo(dt) }
     if (this.lampo?.visible) { this.lampoT += dt; const u = this.lampoT / 0.13; this.lampo.scale.setScalar(this.lampoR * (0.35 + u)); this.lampo.material.opacity = Math.max(0, 1 - u) * 0.9; if (u > 1) this.lampo.visible = false }
     if (this.onda?.visible) { this.ondaT += dt; const u = this.ondaT / 0.42, r = this.lampoR * (0.6 + 4.2 * u ** 0.6); this.onda.scale.set(r, 1, r); this.onda.material.opacity = 0.34 * Math.max(0, 1 - u); if (u > 1) this.onda.visible = false }
   }
@@ -153,11 +154,11 @@ export class Granate {
   /** L'accecante: un lampo, una rosa di scintille, il fischio. Non butta giù nessuno e non ferisce. */
   lampeggia(S, scena, az, q) {
     const l = { x: q.x, y: q.y + 0.15, z: q.z }, d = S.d, c = scena.c, F = this.fumo, dir = c.getWorldDirection(V()), k = preso(l, c.position.x, c.position.y, c.position.z, dir.x, dir.z), n = V(l.x, l.y, l.z).project(c), davanti = n.z < 1 && Math.abs(n.x) < 1.2, dist = Math.hypot(d.x - q.x, d.z - q.z)
-    this.lampo.position.set(l.x, l.y + 0.3, l.z); this.lampoR = 2.6; this.lampoT = 0; this.lampo.visible = true; this.onda.position.set(l.x, l.y + 0.1, l.z); this.ondaT = 0.12; this.onda.visible = true
+    { const h = (a, b) => this.alt(l.x + a, l.z + b); this.bianco.parte(l.x, l.y + 0.2, l.z, (h(2, 0) - h(-2, 0)) / 4, (h(0, 2) - h(0, -2)) / 4) }
     for (let i = 0; i < 70; i++) { const u = caso(-0.1, 1), a = Math.random() * 6.283, w = Math.sqrt(1 - u * u), v = caso(6, 17); F.lancia(SCINTILLA, l.x, l.y, l.z, Math.cos(a) * w * v, u * v, Math.sin(a) * w * v, caso(0.04, 0.09), caso(0.18, 0.55), 1, 0.97, 0.9) }
-    for (let i = 0; i < 12; i++) { const a = Math.random() * 6.283, g = caso(0.7, 0.85); F.lancia(FUMO, l.x, l.y + 0.2, l.z, Math.cos(a) * caso(1, 3), caso(0.6, 2), Math.sin(a) * caso(1, 3), caso(0.4, 0.9), caso(1.4, 2.6), g, g, g * 1.03, 0.05) }
+    { const inc = this.M.mezzi?.danni?.inc_, caldo = inc?.caldo; for (let i = 0; i < 16; i++) { const a = i * 2.4 + Math.random(), v = caso(0.4, 1.8), g = caso(0.4, 0.55); if (caldo) inc.sbuffo(l.x + Math.cos(a) * 0.15, l.y + caso(0.1, 0.5), l.z + Math.sin(a) * 0.15, Math.cos(a) * v, caso(0.5, 1.9), Math.sin(a) * v, caso(0.18, 0.35), caso(0.9, 1.7), caso(2.2, 4.6), caso(0.2, 0.3), caso(0.4, 0.62)); else F.lancia(FUMO, l.x, l.y + 0.2, l.z, Math.cos(a) * v, caso(0.6, 2), Math.sin(a) * v, caso(0.4, 0.9), caso(1.6, 3), g, g, g * 1.03, 0.05) } } // il fumo grigio che resta
     this.sbuffo(scena, l.x, l.y, l.z, 22); (this.occhi ??= new Occhi()).colpo(k, davanti ? n.x * 0.5 + 0.5 : 0.5, davanti ? 0.5 - n.y * 0.5 : 0.5); if (this.suoni.acceca) this.suoni.acceca(dist, az.panico?.pan?.(q) ?? 0, k); else { this.suoni.scoppietta(dist * 0.4); if (k > 0.2) this.suoni.ovatta(k) }
-    accecaAgenti(az.carabinieri?.caccia, l); vivo.manda('paura', { x: q.x, z: q.z, r: 30, perche: 'botto' })
+    accecaAgenti(az.carabinieri?.caccia, l); copronoGliOcchi(az.armi?.bersagli(S, az.carabinieri?.lista) ?? [], l); vivo.manda('paura', { x: q.x, z: q.z, r: 30, perche: 'botto' })
   }
 
   /** Lo scoppio. `az` è l'azione: sa chi c'è intorno e come farlo cadere. */
