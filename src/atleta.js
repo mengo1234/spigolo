@@ -8,7 +8,7 @@ import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
 import * as THREE from 'three'
-import { LUCE_STOFFA, TUTA_RUVIDA } from './luce-stoffa.js'
+import { LUCE_STOFFA, luceDentro, TUTA_RUVIDA } from './luce-stoffa.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { infittisci } from './infittisci.js'
 import { giunti, ombraSnodata, snoda, torsione } from './giunti.js'
@@ -105,6 +105,7 @@ export class Atleta {
     const g = this.gruppo = new THREE.Group(), m = clone(MODELLI[tipo]); g.add(m); g.updateMatrixWorld(true)
     const B = this.B = {}; m.traverse((o) => { if (o.isBone) B[o.name] = o })
     this.tinta = { value: new THREE.Vector4(1, 0.05, 0.03, 0) }; this.scelta = { value: 0 }; this.fletti = { value: new THREE.Vector2() }; this.vento = { value: new THREE.Vector2() }
+    this.interno = { value: 0 } // le plafoniere di un mezzo addosso a tuta e viso: 0 all'aperto, 1 al massimo (luce-stoffa.js)
     this.alza = { value: new THREE.Vector4() }; this.gom = { value: new THREE.Vector2() }; this.gin = { value: new THREE.Vector2() }; this.busto = { value: new THREE.Vector3() }; this.neve = { value: new THREE.Vector2() }; this.neveB = { value: new THREE.Vector4() }; this.neveC = { value: new THREE.Vector4() }; this.neveG = { value: new THREE.Vector2() }; this.brina = { value: 0 }; /* neve addosso: busto e cosce [davanti, dietro, sinistra, destra], gambe [fin dove, quanto è farina] */ this.molle = { value: new THREE.Vector2() }; this.cosce = { value: [V(), V(), V(), V()] }; this.coperto = { value: 1 }; this.taglio = { value: 1.548 } // coperto: casco e mascherina in testa; taglio: fin dove scende lo scaldacollo
     // pieghe vive e neve addosso
     this.completo(m, TUTE[tipo], colori) // va cucito sullo scheletro a riposo, prima di girarlo e scalarlo
@@ -135,7 +136,7 @@ export class Atleta {
     this.lungaManica = { value: .457 }
     mat.onBeforeCompile = (q) => {
       snoda(q, this.snodi); insanguinabile(q, ferite, 'vD.xyz') // gomiti e ginocchia: src/giunti.js; le macchie di sangue: src/ferite.js
-      Object.assign(q.uniforms, { uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uBrina: this.brina, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
+      Object.assign(q.uniforms, { uDentro: this.interno, uIncavo: { value: incavo }, uAlza: this.alza, uFletti: this.fletti, uVento: this.vento, uGom: this.gom, uGin: this.gin, uBusto: this.busto, uNeve: this.neve, uNeveB: this.neveB, uNeveC: this.neveC, uNeveG: this.neveG, uBrina: this.brina, uMolle: this.molle, uCosce: this.cosce, uFondo: { value: fondo }, ...tinte, uManica: this.lungaManica, tinta: this.tinta, scelta: this.scelta, scritta: { value: scritta(C) },
         mis: { value: new THREE.Vector4(Mi.orlo, Mi.spalla, Mi.anca, Mi.sx) }, mis2: { value: new THREE.Vector2(Mi.ginocchio, Mi.caviglia) } })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 disegno; attribute vec2 paramento; varying vec2 vPezza; varying vec4 vD; varying vec3 vNr; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; uniform vec2 uVento; uniform vec2 uMolle; uniform vec3 uCosce[4]; uniform vec4 mis; uniform vec2 mis2;' + PIEGHE + COPERTA).replace('#include <project_vertex>', '#include <project_vertex>\nif(disegno.w<.5 && paramento.x+paramento.y>0.){ vec4 q=projectionMatrix*(mvPosition+vec4(0.,0.,.009,0.)); gl_Position.z=q.z/q.w*gl_Position.w; } // le pezze cucite sui calzoni hanno la maglia più rada della tela: stanno davanti, se no la tela le buca').replace('#include <begin_vertex>', `#include <begin_vertex>
 vD=disegno; vPezza=paramento; vNr=normal; transformed+=normal*piega(disegno.xyz,disegno.w);
@@ -159,7 +160,7 @@ if(uVento.x>0. && disegno.w<1.5){
 if(disegno.w>.5 && disegno.w<1.5){ vec4 stesa=sopraCosce(riposo_,transformed,mis.w,0.); if(stesa.w>0.) vNormal=normalize(mix(vNormal,normalMatrix*stesa.xyz,.85*stesa.w)); 
 }`)
       q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa; uniform float uBrina; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
+uniform vec3 cG,cS,cP,cL; uniform float uManica; varying float vRil; uniform vec4 tinta,mis; uniform vec2 mis2; uniform float scelta; uniform sampler2D scritta; uniform float uPassoStampa,uDentro; uniform float uBrina; uniform vec2 uNeve,uNeveG; uniform vec4 uNeveB,uNeveC; varying vec4 vD; varying vec3 vNr; varying vec2 vPezza;${PIEGHE}${COPERTA}
 ${IMPUNTURE}
 float caso(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
 float nuvola(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
@@ -317,7 +318,7 @@ float altezza_(vec3 d,float tipo){
         .replace('#include <common>', '#include <common>\n' + LUCE_STOFFA)
         .replace('#include <roughnessmap_fragment>', TUTA_RUVIDA)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-          luceStoffa(reflectedLight,normal,vViewPosition,stoffa,roughnessFactor,mix(.32,.23,giac));`)
+          luceStoffa(reflectedLight,normal,vViewPosition,stoffa,roughnessFactor,mix(.32,.23,giac));${luceDentro('uDentro')}`)
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nif(vPezza.x>=.125 && vPezza.x<.25) metalnessFactor=.67*(1.-neve);')
         .replace('#include <opaque_fragment>', `{ float acc = scelta<.5?0.: scelta<1.5?pant: scelta<2.5?giac+collo: scelta<3.5?0.: scelta<5.5?1.: scelta<6.5?pant*step(0.,x):pant*step(x,0.);
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
@@ -348,14 +349,14 @@ float altezza_(vec3 d,float tipo){
     for (let i = 0; i < si.count; i++) for (let j = 0; j < 4; j++) if (/Hand|Finger/.test(S[si.getComponent(i, j)].name)) a[i] += sw.getComponent(i, j)
     o.geometry.setAttribute('mano', new THREE.BufferAttribute(a, 1))
     m.onBeforeCompile = (q) => {
-      Object.assign(q.uniforms, { uGiu: this.sciarpaGiu, uGola: this.gola, uBocca: this.bocca, uCasco: this.coperto, uFondoCollo: this.taglio, tinta: this.tinta, scelta: this.scelta, ...this.tinteCollo })
+      Object.assign(q.uniforms, { uDentro: this.interno, uGiu: this.sciarpaGiu, uGola: this.gola, uBocca: this.bocca, uCasco: this.coperto, uFondoCollo: this.taglio, tinta: this.tinta, scelta: this.scelta, ...this.tinteCollo })
       q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float mano; uniform float uCasco,uGola; varying float vM; varying vec3 vB;' + SCIARPA)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vM=mano; vB=position; transformed+=normal*.007*(1.-smoothstep(-.012,.004,position.y-sciarpa(position)));
           { float su=(position.y-1.552-.02*uGola)/.014; transformed.z+=.0075*uGola*exp(-su*su-position.x*position.x*2600.)*step(.02,position.z); } // il pomo sale mentre manda giù
           { float dentro=uCasco*smoothstep(1.585,1.64,position.y)*(1.-smoothstep(.012,.05,position.z)); // nuca e orecchie stanno dentro il casco: non devono bucarlo
             transformed.x=mix(transformed.x,clamp(transformed.x*.86,-.06,.06),dentro); transformed.z=mix(transformed.z,transformed.z*.82+.004,dentro); }`)
-      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta,uCasco,uFondoCollo,uBocca; uniform vec3 cS,cL; varying float vM; varying vec3 vB;' + SCIARPA)
+      q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 tinta; uniform float scelta,uCasco,uFondoCollo,uBocca,uDentro; uniform vec3 cS,cL; varying float vM; varying vec3 vB;' + SCIARPA)
         .replace('#include <map_fragment>', `#include <map_fragment>
           if(uBocca>.5&&vMapUv.x<.196&&vMapUv.y>.6&&vB.z>.03&&vB.y>1.575&&vB.y<1.65) discard; // dentro ci sono i denti veri
           if(vM>.5 || vB.y<uFondoCollo) discard; // sotto il colletto non si vede pelle
@@ -367,6 +368,7 @@ float altezza_(vec3 d,float tipo){
             diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.8,.76),clamp(guance*.7+naso*smoothstep(1.612,1.63,vB.y)*.8,0.,1.));
             diffuseColor.rgb*=1.-.55*smoothstep(1.615+.02*naso,1.648+.02*naso,vB.y); diffuseColor.rgb*=1.-.35*(1.-smoothstep(0.,.012,su)); }`)
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(min(roughnessFactor,.56),.95,panno);')
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>' + luceDentro('uDentro'))
         .replace('#include <opaque_fragment>', `{ float acc = scelta<4.5?0.: scelta<5.5?1.: 0.;
           float w=acc*tinta.a, b=pow(1.-saturate(dot(normal,normalize(vViewPosition))),2.); outgoingLight=mix(outgoingLight,tinta.rgb*(.35+dot(outgoingLight,vec3(.6))),w*.62)+tinta.rgb*b*w*1.3; }
           outgoingLight+=diffuseColor.rgb*(.1+.22*max(0.,dot(normal,normalize(vViewPosition))));

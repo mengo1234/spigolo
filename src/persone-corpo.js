@@ -5,7 +5,7 @@ import { raccordaCalzone } from './strati-gambe.js'
 import { sagomaGamba } from './taglio-gambe.js'
 import { PELLE_NUDA } from './pelle-nuda.js'
 import { scolpisci, corpiInCostume, ricuci } from './corpo-nudo.js'
-import { LUCE_STOFFA } from './luce-stoffa.js'
+import { LUCE_STOFFA, luceDentro } from './luce-stoffa.js'
 import { DRAPPO } from './drappo.js'
 import { DIRNDL } from './dirndl.js'
 import { DIRNDL_SVELTO, zoneSvelte } from './svelto-zone.js'
@@ -305,6 +305,8 @@ export const RIGA = LARGA * 4
 export function tingi(riga, slot, hex, a = .7) { const o = (riga * SLOT + slot) * 4; datiTinte[o] = hex >> 16 & 255; datiTinte[o + 1] = hex >> 8 & 255; datiTinte[o + 2] = hex & 255; datiTinte[o + 3] = Math.round(a * 255); comune.tinteT.value.needsUpdate = true }
 /** La neve addosso (cappuccio-su.js): cappuccio 0 giù … 1 su, giubbotto 0 tolto … 1 chiuso, (la terza casella è la neve: manto-gente.js), 1 = giubbotto portato apposta. */
 export function copri(riga, su, giaccone, portato = 0) { const o = riga * RIGA + CASELLA * 4; datiOssa[o] = su; datiOssa[o + 1] = giaccone; datiOssa[o + 3] = portato }
+/** Le plafoniere accese attorno a questa persona (autobus, cabine): 0 all'aperto, 1 al massimo. Una casella libera delle tinte, spedita alla scheda solo quando cambia. */
+export function interno(riga, quanto) { const o = (riga * SLOT + 60) * 4, v = Math.round(Math.min(1, Math.max(0, quanto)) * 255); if (datiTinte[o] !== v) { datiTinte[o] = v; comune.tinteT.value.needsUpdate = true } }
 export function numeri(riga, slot, a, b, c, d) { const o = (riga * SLOT + slot) * 4; datiTinte[o] = a * 255; datiTinte[o + 1] = b * 255; datiTinte[o + 2] = c * 255; datiTinte[o + 3] = d * 255; comune.tinteT.value.needsUpdate = true }
 
 // ---- il materiale
@@ -670,7 +672,7 @@ export function materiale() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#define USE_TANGENTE_DA_UV\n' + FRAG).replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
 mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_pos), q1 = dFdy(eye_pos); vec2 st0 = dFdx(uv), st1 = dFdy(uv); vec3 N = surf_norm, q1perp = cross(q1, N), q0perp = cross(N, q0); vec3 T = q1perp * st0.x + q0perp * st1.x, B = q1perp * st0.y + q0perp * st1.y; float det = max(dot(T, T), dot(B, B)); float sc = det == 0. ? 0. : inversesqrt(det); return mat3(T * sc, B * sc, N); }`)
       .replace('#include <map_fragment>', '#ifndef RIPIEGO\n' + COLORE + '\n#else\n' + RIPIEGO + '\n#endif\n').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetallo;').replace('#include <normal_fragment_maps>', NORMALE)
-      .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : tipo == 9 ? mix(2., .8, versoPolso()) : 2.); }')
+      .replace('#include <aomap_fragment>', 'luceStoffa(reflectedLight,normal,vViewPosition,gStoffa,roughnessFactor,gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;' + NEVE + '{ float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); reflectedLight.indirectDiffuse *= 1. + (1.-gStoffa) * gVello * bordo * 1.6; if (tipo >= 7 && tipo <= 9) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(.10, .025, .012) * bordo * (tipo == 7 ? .8 : tipo == 9 ? mix(2., .8, versoPolso()) : 2.); }' + luceDentro('grezza(60.).x * gOcc'))
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float seraLume;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));') // il lume delle lanterne addosso alla gente
     for (const f of GANCI) f(s); interi(s)
   }
