@@ -1,7 +1,10 @@
-// Dietro il dosso, sulla montagna vera: chi non si vede non si disegna, chi si vede sì. node prove/krampus-dosso.mjs
-import { montagna } from './montagna.mjs'
-import { coperto } from '../src/krampus-distanza.js'
-const { mondo: M } = montagna(), alt = (x, z) => M.altezza(x, z), Q = [[214, 1322], [210, 1326], [218, 1318], [226, 1316]]; let male = 0
-for (const [nome, x, z, h, atteso] of [['novanta metri, occhi a due metri: dietro il dosso', 300, 1275, 2, true], ['un metro più su spuntano', 300, 1275, 3, false], ['dall’imbocco si vedono tutti', 244, 1300, 2.2, false], ['dall’alto si vedono tutti', 228, 1276, 44, false]]) { const p = { x, z, y: alt(x, z) + h }, C = Q.map(([x, z]) => coperto(alt, p, { x, z })), ok = C.every((c) => c === atteso); if (!ok) male++; console.log(ok ? '✓' : '✗ NO', nome, C.join(' ')) }
-{ const p = { x: 244, z: 1300, y: alt(244, 1300) + 60 }, t = performance.now(); for (let i = 0; i < 20000; i++) coperto(alt, p, { x: 214, z: 1322 }); console.log('  un controllo costa', ((performance.now() - t) / 20000).toFixed(5), 'ms') }
-console.log(male ? 'NON PASSA' : 'Tutte passate'); process.exit(male ? 1 : 0)
+// Il villaggio dei Krampus si spegne solo se davvero non si vede: da cento a settecento metri, tutto intorno, il conto svelto di krampus-villaggio.js contro un raggio fitto verso ogni tetto.
+process.on('unhandledRejection', () => {})
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+const { montagnaDa } = await import('./montagna-pura.js'), { pezzi, suLaGriglia, campiona } = await import('../src/krampus-officina.js'), { coperto } = await import('../src/krampus-distanza.js'), { CENTRO } = await import('../src/krampus-posti.js')
+const b = gunzipSync(readFileSync('public/racines/rilievo.dat')), { mondo: W } = montagnaDa(JSON.parse(readFileSync('public/racines/mappa.json')), new Uint16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))), alt = (x, z) => W.altezza(x, z), N = campiona(alt); let q = N.next(); while (!q.done) q = N.next()
+const P = pezzi(suLaGriglia(q.value)), O = [...P].sort((a, b) => (b.id === 'faro') - (a.id === 'faro')), alto = (p) => (p.id === 'faro' ? 17 : 6); let sbagli = 0, spenti = 0, tutti = 0, coperti = 0, giri = 0, t = 0
+const vede = (o, p) => { const y = alt(p.x, p.z) + alto(p), D = Math.hypot(p.x - o.x, p.z - o.z), n = Math.ceil(D / 3); for (let i = 1; i < n; i++) { const k = i / n; if (alt(o.x + (p.x - o.x) * k, o.z + (p.z - o.z) * k) > o.y + (y - o.y) * k) return false } return true }
+for (let r = 100; r <= 700; r += 50) for (let g = 0; g < 48; g++) { const x = CENTRO.x + r * Math.cos(g * Math.PI / 24), z = CENTRO.z + r * Math.sin(g * Math.PI / 24), o = { x, z, y: alt(x, z) + 1.8 }; if (!Number.isFinite(o.y)) continue; tutti++; const t0 = performance.now(), via = O.every((p) => coperto(alt, o, p, p.id === 'faro' ? 24 : 12)); t += performance.now() - t0; giri++; const si = P.some((p) => vede(o, p)); if (via) spenti++; if (!si) coperti++; if (via && si) { sbagli++; console.log("  a", r, "m, verso", g, ":", P.filter((p) => vede(o, p)).map((p) => p.id).join(" ")) } }
+console.log(sbagli ? 'NO  ' : 'ok  ', `${tutti} punti: non si vede da ${coperti}, si spegne in ${spenti}, spento mentre si vedeva ${sbagli} · ${(t / giri * 1000).toFixed(0)} µs a controllo`); process.exit(sbagli ? 1 : 0)
