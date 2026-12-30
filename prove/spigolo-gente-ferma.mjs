@@ -1,0 +1,2 @@
+// Fogli dello studio della gente ferma per il giro sui Mac: chi guida e chi lavora sui mezzi. Il gioco intero non serve. QUALI='slitta@1.5 gatto' per una parte sola
+process.argv.splice(2, 99, process.env.USCITE ?? 'prove/uscite/ferma', ...(process.env.QUALI ?? 'auto:suv auto:compatta auto:carabinieri slitta gatto sceso auto:suv+ombra@1.5 auto:suv+nero@1.5 slitta+ombra@1.5 gatto+ombra@1.5').split(' ')); await import('./ferma-studio.mjs')
