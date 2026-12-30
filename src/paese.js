@@ -185,6 +185,14 @@ export function tracciati() {
   const vie = [fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)), ...STATALE.map((q) => fa(q, 7.5))]
   // sotto la sala la via che scende da Sant'Andrea finiva nove metri prima della strada della valle, sospesa sulla scarpata con le auto a metà nel vuoto: qui ci entra di fianco, dove hanno la stessa quota
   const scesa = vie.find(({ p }) => Math.hypot(p.at(-1)[0] - 230.1, p.at(-1)[1] + 1386.9) < 3); scesa?.p.push([226.1, -1386.5], [222.2, -1385.8], [218.3, -1384.9], [214.4, -1383.8], [210.5, -1383.1])
+  // dove due fogli di mappa si coprono la stessa via era disegnata due volte, dieci metri più in là: si toglie il doppione e si ricuce con una curva dolce, se no le auto passavano da una all'altra sulla neve
+  const capo = (x, z, k) => vie.find(({ p }) => Math.hypot(p.at(k)[0] - x, p.at(k)[1] - z) < 3)?.p
+  for (const [fine, inizio, togli] of [[[-391.4, -1470.4], [-469.2, -1508.8], 28], [[-51.4, -1481.8], [-63.2, -1492.8], 5], [[-51.4, -1302], [-63.2, -1312], 9]]) {
+    const A = capo(...fine, -1), B = capo(...inizio, 0); if (!A || !B) continue
+    B.splice(0, togli); const [a, b] = [A.at(-1), B[0]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dir = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l * L, (q[1] - p[1]) / l * L] }, u = dir(A.at(-3), a), v = dir(b, B[2]), n = Math.max(1, Math.round(L / 4))
+    for (let j = 1; j < n; j++) { const t = j / n, f = t * t * (3 - 2 * t), g = t * (1 - t) ** 2, h = t * t * (t - 1); A.push([0, 1].map((i) => a[i] * (1 - f) + b[i] * f + u[i] * g + v[i] * h)) }
+    A.push(...B); vie.splice(vie.findIndex((q) => q.p === B), 1) // una strada sola: a pezzi il terreno sotto i due capi non si spianava
+  }
   return (TRACCIATI = vie)
 }
 /** Una strada non sale e scende a ogni gobba: se ne liscia il profilo e si porta il terreno (lontano dalle piste) a quel livello. */
