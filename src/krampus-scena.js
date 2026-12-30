@@ -137,7 +137,7 @@ export class KrampusScena {
       try { do { q = this.lavori.next(); if (q.done) break; if (q.value === 'attesa') { Q.attese++; break } Q.passi++; Q.pezzo = q.value } while (performance.now() - t0 < 3) } catch (e) { this.guasto = true; this.lavori = null; console.error('krampus: il villaggio non si monta, fermo a', Q.pezzo, e); return } // se un pezzo è rotto la giornata va avanti lo stesso
       if (!q.done) return; const casa = this.casa = q.value; casa.visible = false; this.lavori = null; this.M.scena.add(casa); compilaPrima(casa).catch(() => {}).then(() => { if (this.casa !== casa) return; casa.visible = true; this.pronto = true; Q.pronto = Math.round(performance.now() - Q.da); this.M.krampus = casa /* da qui i muri e i pavimenti valgono anche a piedi: calpestio.js */ }); return
     }
-    if (this.pronto && ((this.giro = (this.giro ?? 0) + 1) % 10 === 0)) this.casa.userData.distanza(this.camera.position.x, this.camera.position.z)
+    if (this.pronto && ((this.giro = (this.giro ?? 0) + 1) % 10 === 0)) this.casa.userData.distanza(this.camera.position.x, this.camera.position.z, this.camera)
   }
   /** Case e corpi lasciano la memoria. Le persone no: la loro giornata continua. */
   smonta() {
