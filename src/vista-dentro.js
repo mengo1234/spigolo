@@ -34,15 +34,18 @@ export class VistaDentro {
   constructor(G) {
     this.G = G; this.dentro = false; this.k = 0; this.av = [0, 0]; this.t = 0; this.corredo = null; this.fari = new Fari(); const io = this, era = (n) => G[n].bind(G), scena = era('scena'), tasti = era('tasti'), cartello = era('cartello'), mondo = era('mondo')
     G.scena = (sc, dt, p) => { io.prima(sc); scena(sc, dt, p); io.dopo(sc, dt) }
-    G.tasti = (L, giu, premuti, lasciati) => { if (G.q && G.fase === 'guida') { if (premuti.has('cambia')) io.cambia(); for (const S of [premuti, lasciati, giu]) S.delete('cambia') } return tasti(L, giu, premuti, lasciati) }
+    G.tasti = (L, giu, premuti, lasciati) => { const V = io.autobus; if (V) V.scelta = io; if (G.q && G.fase === 'guida' || V?.siede) { if (premuti.has('cambia')) io.cambia(); for (const S of [premuti, lasciati, giu]) S.delete('cambia') } return tasti(L, giu, premuti, lasciati) }
     G.cartello = () => { const r = cartello(); io.pulsante(); return r }
     G.mondo = (dt, S, A) => { mondo(dt, S, A); if (io.corredo && (!G.q || G.q !== io.corredo.q || G.fase !== 'guida')) io.lascia(); if (io.nudo && (!G.q || G.fase !== 'guida')) io.manine(io.sc?.tu, false) }
   }
   get io() { return this.G.A?.io ?? this.G.io ?? (this.solo ??= {}) }
   get vuole() { return !!this.io.vistaDentro }
+  /** Il giocatore sull'autobus (autobus-viaggio.js): da seduti vale la stessa scelta, da dietro o coi propri occhi. */
+  get autobus() { return this.G.M?.paese?.traffico?.viaggio ?? null }
   cambia() { this.io.vistaDentro = !this.vuole; this.G.A?.salva?.(); if (this.G.sc) this.G.sc.libera?.azzera?.() }
   pulsante() {
-    const B = this.G.box, si = !!this.G.q && this.G.fase === 'guida'; if (!B || !si) return; let b = B.querySelector('[data-vista]'); const n = this.vuole ? 'Da fuori' : 'Da dentro'
+    const bus = !this.G.q && !!this.autobus?.siede; if (bus && !this.G.box) this.G.casella?.(); const B = this.G.box, si = !!this.G.q && this.G.fase === 'guida' || bus; if (!B) return; let b = B.querySelector('[data-vista]');
+    if (bus) { if (!this.inBus && !this.G.puo) { B.innerHTML = ''; b = null } this.inBus = true; B.classList.add('su') } else if (this.inBus) { this.inBus = false; if (!this.G.q) { b?.remove(); if (!this.G.puo) B.classList.remove('su') } } if (!si) return; const n = this.vuole ? 'Da fuori' : 'Da dentro'
     if (!b) { b = Object.assign(document.createElement('button'), { type: 'button' }); b.dataset.vista = ''; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.cambia() }); B.append(b); b.dataset.n = '' } if (b.dataset.n !== n) { b.dataset.n = n; b.innerHTML = this.G.segno('cambia') + n }
   }
   /** Prima della scena di sempre: la camera torna com'era, così da dietro nessuno si accorge di niente. */
