@@ -45,3 +45,14 @@ Stesso istante fermo, elenco magro contro elenco vero (`MAGRE=1` nella sonda), i
 
 ## Aperto: la memoria della scheda
 Alla festa, Media: circa 1,6 GB, di cui 1.070 MB di immagini non compresse e 500 di forme. In un giro su cinque del Mac (52664971369) la scheda ha perso il contesto fra Festa e Bosco: stesso difetto già scritto in `diario/fluidita.md` per la festa. Su un telefono vuol dire blocco o pagina chiusa. Le voci più grosse: trame di muri e gente a strati (1024 × 1024 × 12, × 8, × 8: 150 MB), 23 fogli da 1024 (123 MB), un foglio 2048 × 4608 (48 MB), alberi lontani (60 MB). Dimezzarle alla cieca rifà lo sgranato: serve una foto da vicino per ognuna, o trame compresse.
+
+## Prima e dopo (emulato su Linux senza scheda: contano punti, triangoli, memoria; niente tempi)
+| Posto | Punti prima | Punti dopo | Triangoli | di cui ombre | Memoria scheda |
+|---|---|---|---|---|---|
+| Pista, Pixel in piedi, Media | 627 × 1260 | 851 × 1710 | 1,45 → 1,15 M | 0,67 → 0,25 M | 999 → 999 MB |
+| Bosco, Media | 627 × 1260 | 851 × 1710 | 2,50 → 2,31 M | 0,35 → 0,19 M | 1.083 → 1.080 MB |
+| Festa, iPhone, Media | 562 × 1036 | 763 × 1406 | 3,3 → 2,79 M | 1,05 → 0,45 M | 1.147 → 957 MB |
+| Pista di traverso, Leggera | 997 × 400 | 1595 × 640 | 1,15 → 0,99 M | | 861 → 857 MB |
+| Paese (posto corretto, senza un «prima») | | 851 × 1710 | 3,55 M | 0,71 M | 1.216 MB |
+
+Prima apertura: 198,5 → 41,2 MB. Foto del dopo da `main` a ccd26167 (giro 52667657324).
