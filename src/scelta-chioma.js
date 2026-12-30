@@ -13,6 +13,10 @@ const PESI = {
 const pesca = (P, x) => { let s = 0; for (const k in P) s += P[k]; x *= s; for (const k in P) if ((x -= P[k]) < 0) return k === 'rasato' ? null : k; return Object.keys(P)[0] }
 /** Il taglio di una persona. r: il suo dado. Torna null solo per chi ha scelto di radersi. */
 export const taglioDi = (r, { bimbo, donna, vecchio, tipo }) => pesca(PESI[tipo === 'dirndl' || tipo === 'cameriera' ? 'dirndl' : bimbo ? donna ? 'bambina' : 'bambino' : donna ? vecchio ? 'anziana' : 'donna' : vecchio ? 'anziano' : 'uomo'], r())
+/** Le donne adulte tengono anche il viso di prima: niente tratti scolpiti e niente testa vera da vicino, finché la regia non dice sì ai visi nuovi. */
+export const VISO_PRIMA = Object.freeze({ comePrima: true, lentiggini: 0, trucco: 0, rosso: 0 }), VISI_DONNE_PRIMA = true
+/** Donne e bambine tengono i tagli di prima (capelli-donne.js) finché quelli nuovi non piacciono. Per passare a quelli nuovi basta metterlo a false. */
+export const DONNE_PRIMA = true, TAGLI_PRIMA = ['ricci', 'lunghi', 'caschetto', 'coda', 'raccolti', 'trecce']
 /** Sotto un cappuccio i lunghi entrerebbero nella stoffa: restano raccolti o al collo. */
 export const colCappuccio = (chioma, seme, donna) => ['lunghi', 'lisci', 'frangia', 'boccoli', 'coda', 'codabassa', 'treccia'].includes(chioma) ? (donna ? ['caschetto', 'raccolti', 'mediolungo', 'caschetto', 'trecce'][seme % 5] : 'mediolungo') : chioma
 /** I colori delle ciocche: [base, sotto, mèche]. Il castano non è mai uguale a quello del vicino, e chi è grigio ha ancora qualche ciocca scura. */
@@ -27,6 +31,7 @@ export function tinteChioma(r, capello, { donna, vecchio, bimbo }) {
 export const misureChioma = (r, chioma) => ({ vol: .72 + .62 * r(), lungo: ['trecce', 'raccolti'].includes(chioma) ? 1 : .84 + .30 * r() })
 /** Chi scia per conto suo: C è la corporatura di folla.js. Col casco e senza chioma lunga torna null: si vedono solo nuca e basette. */
 export function chiomaPista(C, i) {
+  if (DONNE_PRIMA && (C.donna || C.bimbo && i % 2)) return C.capelli ?? null
   const k = Math.abs(i * 7 + (i >> 3))
   if (C.capelli === 'coda') return ['coda', 'codabassa', 'treccia', 'coda'][k % 4]
   if (C.capelli) return ['lunghi', 'lisci', 'boccoli', 'frangia', 'trecce'][k % 5]
