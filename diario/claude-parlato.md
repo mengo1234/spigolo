@@ -150,3 +150,6 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - **Errore mio, su main da `c64ddec6` e corretto dopo:** i muscoli del viso scrivevano nelle caselle 218-219 della riga delle ossa, già usate dalle molle di `orli.js` (216-219). Con la stoffa in movimento il sorriso si cancellava. Ora la riga ha due caselle in più, 222-223, solo del viso (`VISO` in `muscoli-viso.js`). `prove/facce-gente.mjs` lo controlla: col vecchio posto 0 quadri su 30, ora 30 su 30.
 - Bocca della gente: denti con colore vero (nella foto erano già in ombra), lingua e guance interne scure e calde (prima riflettevano il cielo ed erano viola), denti arretrati di 2,5 mm perché bucavano il labbro.
 - Foto finali: giro Mac 52535003092, studio. Non ancora visto in partita.
+
+## 30 dicembre, Krampus: luce della scena e foglio per il voto
+Tolte dal pelo le due luci proprie; corna di Vigil e Burga fuori dal crine, barba di Vigil dal mento, pelo fin sotto la maschera. Prova nuova: `krampus-corpo.mjs <cartella> <chi> voto|buio` con la luce del gioco; a luci spente zero (giro 52641864226). Visto nello studio, non in partita.
