@@ -3,7 +3,7 @@
 // Tre arrivi con gli sci e tre a piedi nella stessa pagina: si parte lontano, si arriva andando, si resta lì. Se la scheda cade, pagine nuove con un pezzo spento per volta.
 // Rossa se la scheda si perde. Sul PC (LIMITE=200) anche se un fotogramma supera quei millesimi.
 import puppeteer from 'puppeteer-core'
-import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { execFile, execFileSync, spawn } from 'node:child_process'
 import { LIBRO } from './libro-memoria.js'
 import { SPEGNI } from './spigolo-spia-scheda.mjs'
@@ -12,10 +12,16 @@ const U = `${E.USCITE ?? 'prove/uscite/spigolo'}/terrazza`, MAC = process.platfo
 const dice = (...q) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(7), ...q), scrivi = (f, r) => appendFileSync(`${U}/${f}`, `${new Date().toISOString().slice(11, 23)} ${r}\n`), comando = (c, a) => { try { return execFileSync(c, a, { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] }) } catch (e) { return String(e.stdout ?? '') } }
 const figli = []; let server = null, b = null, male = 0; const esiti = []
 if (MAC) { // Metal scrive il motivo nel registro: memoria finita o disegno troppo lungo
-  const g = spawn('log', ['stream', '--style', 'compact', '--predicate', '(eventMessage CONTAINS[c] "command buffer") OR (eventMessage CONTAINS[c] "IOAccel") OR (eventMessage CONTAINS[c] "GPU" AND eventMessage CONTAINS[c] "restart") OR (eventMessage CONTAINS[c] "jetsam") OR (eventMessage CONTAINS[c] "memory pressure")'], { stdio: ['ignore', 'pipe', 'ignore'] }); figli.push(() => g.kill()); let detti = 0
+  const g = spawn('log', ['stream', '--style', 'compact', '--predicate', '(eventMessage CONTAINS[c] "command buffer") OR (eventMessage CONTAINS[c] "IOAccel") OR (eventMessage CONTAINS[c] "GPU" AND eventMessage CONTAINS[c] "restart") OR (eventMessage CONTAINS[c] "jetsam") OR (eventMessage CONTAINS[c] "memory pressure") OR (process CONTAINS "MTLCompiler" AND messageType >= 16) OR (process CONTAINS "Chrome" AND messageType >= 16) OR (process CONTAINS "ReportCrash")'], { stdio: ['ignore', 'pipe', 'ignore'] }); figli.push(() => g.kill()); let detti = 0
   g.stdout.on('data', (d) => { for (const r of String(d).split('\n')) if (r.trim()) { scrivi('sistema.txt', r); if (/command buffer|GPU.*restart/i.test(r) && detti++ < 20) dice('SISTEMA', r.slice(0, 420)) } })
-  const conta = () => { const gpu = comando('ps', ['-axo', 'pid,rss,command']).split('\n').filter((r) => /type=gpu-process/.test(r)).map((r) => r.trim().split(/\s+/)); scrivi('mac.txt', `gpu ${gpu.map((g) => Math.round(g[1] / 1024) + ' MB').join(', ')} · scambio ${comando('sysctl', ['-n', 'vm.swapusage']).trim()}`); if (gpu[0]) execFile('footprint', [gpu[0][0]], { timeout: 20000 }, (e, o) => { if (o) scrivi('impronta.txt', o.split('\n').slice(0, 16).join('\n')) }) }; const t = setInterval(conta, 4000); figli.push(() => clearInterval(t))
+  const conta = () => { rapporti(); scrivi('memoria.txt', comando('vm_stat', []).split('\n').slice(1, 12).map((x) => x.replace(/^Pages /, '').replace(/\s+/g, ' ')).join(' · ')); scrivi('processi.txt', comando('ps', ['-axmo', 'rss,comm']).split('\n').slice(1, 9).map((x) => { const [, k, c] = /^\s*(\d+)\s+(.*)$/.exec(x) ?? [0, 0, '']; return `${Math.round(k / 1024)} ${c.split('/').pop()}` }).join(' · ')); const gpu = comando('ps', ['-axo', 'pid,rss,command']).split('\n').filter((r) => /type=gpu-process/.test(r)).map((r) => r.trim().split(/\s+/)); scrivi('mac.txt', `gpu ${gpu.map((g) => Math.round(g[1] / 1024) + ' MB').join(', ')} · scambio ${comando('sysctl', ['-n', 'vm.swapusage']).trim()}`); if (gpu[0]) execFile('footprint', [gpu[0][0]], { timeout: 20000 }, (e, o) => { if (o) scrivi('impronta.txt', o.split('\n').slice(0, 16).join('\n')) }) }; const t = setInterval(conta, 4000); figli.push(() => clearInterval(t))
 }
+// perché il processo della scheda si è chiuso: i rapporti di macOS col punto esatto, e che cosa hanno detto Chrome, Metal e chi compila i programmi
+const rapporti = () => { if (!MAC) return; for (const c of [`${E.HOME}/Library/Logs/DiagnosticReports`, '/Library/Logs/DiagnosticReports']) for (const f of comando('ls', [c]).split('\n').filter((f) => /\.(ips|crash|diag|panic)$/.test(f) && !visti.has(f))) {
+  visti.add(f); const t = comando('cat', [`${c}/${f}`]); mkdirSync(U + '/rapporti', { recursive: true }); writeFileSync(`${U}/rapporti/${f}`, t)
+  try { const q = JSON.parse(t.slice(t.indexOf('\n') + 1)), n = q.usedImages ?? [], filo = q.threads?.[q.faultingThread]; dice('RAPPORTO', f, JSON.stringify(q.termination ?? {}).slice(0, 300), JSON.stringify(q.asi ?? {}).slice(0, 600)); for (const x of (filo?.frames ?? []).slice(0, 22)) dice('    ', n[x.imageIndex]?.name, x.symbol ?? '+' + x.imageOffset) } catch { dice('RAPPORTO', f, t.slice(0, 700)) } } }, visti = new Set()
+// i programmi che Metal tiene da parte fra un avvio e l'altro: solo sulle macchine di passaggio di GitHub si buttano, così ogni avvio è come il primo di un giocatore
+const daZero = () => { if (!MAC || !E.GITHUB_ACTIONS || E.CALDO) return; const c = comando('getconf', ['DARWIN_USER_CACHE_DIR']).trim(); if (!c.startsWith('/var/folders/')) return; for (const f of comando('find', [c, '-type', 'd', '-name', 'com.apple.metal*', '-prune']).split('\n').filter((f) => f.startsWith(c) && /chrome/i.test(f))) { dice('riparte da zero', f.slice(c.length)); rmSync(f, { recursive: true, force: true }) } }
 const chiudi = async () => { await b?.close().catch(() => {}); for (const f of figli) f(); await server?.close() }
 // dentro la pagina: ogni blocco di memoria, ogni carico e ogni programma col momento e la riga che l'ha voluto
 const CONTA = () => {
@@ -26,7 +32,7 @@ const CONTA = () => {
   addEventListener('webglcontextlost', (e) => { V.persa ??= Math.round(ora()); console.log('SPIA SCHEDA PERSA ' + JSON.stringify(e.statusMessage)) }, true); addEventListener('webglcontextrestored', () => console.log('SPIA SCHEDA TORNATA'), true)
 }
 async function apri(caso) {
-  await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? (MAC ? 'metal' : 'd3d11')), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--enable-logging=stderr'] })
+  await b?.close().catch(() => {}); daZero(); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? (MAC ? 'metal' : 'd3d11')), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--enable-logging=stderr'] })
   b.process().stderr.on('data', (d) => { for (const r of String(d).split('\n')) if (/metal|angle|context|gpu|memory|lost/i.test(r)) scrivi('chrome.txt', r.slice(0, 600)) })
   const p = await b.newPage(); p.setDefaultTimeout(400000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: +(E.LARGO ?? 1920), height: Math.round(+(E.LARGO ?? 1920) * 9 / 16) }); p.on('pageerror', (e) => dice('ERRORE', String(e.stack ?? e).slice(0, 300))); p.on('console', (m) => { const t = m.text(); if (/^SPIA/.test(t)) dice(t) })
   if (!E.LIBERO) { await p.evaluateOnNewDocument(LIBRO); await p.evaluateOnNewDocument(CONTA) } else await p.evaluateOnNewDocument(() => { window.__conta = { nati: [], saliti: [], prog: [], quadri: [], persa: null }; addEventListener('webglcontextlost', () => { __conta.persa ??= Math.round(performance.now()); console.log('SPIA SCHEDA PERSA') }, true) })
@@ -56,13 +62,13 @@ const CASO = { sci: { da: 110, a: 18, v: 10, resta: 14 }, piedi: { da: 50, a: 10
 try {
   if (!await fetch(`http://127.0.0.1:${PORTA}/`).then((r) => r.ok, () => false)) { const { createServer } = await import('vite'); server = await createServer({ server: { port: PORTA, strictPort: true, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server.listen() }
   let persa = false
-  for (const caso of (E.CASI ?? 'intera').split(',')) persa = await gira(caso) || persa
-  if (persa && !E.CASI) for (const caso of ['libera', 'gente', 'ombre', 'programmi', 'festa']) { if (Date.now() - T0 > 100 * 60000) break; if (caso === 'libera') E.LIBERO = '1'; await gira(caso === 'libera' ? 'intera' : caso, 1); delete E.LIBERO } // chi la fa cadere
+  for (const caso of (E.CASI ?? 'intera,intera,intera').split(',')) persa = await gira(caso) || persa
+  if (persa && E.PEZZI) for (const caso of ['libera', 'gente', 'ombre', 'programmi', 'festa']) { if (Date.now() - T0 > 100 * 60000) break; if (caso === 'libera') E.LIBERO = '1'; await gira(caso === 'libera' ? 'intera' : caso, 1); delete E.LIBERO } // chi la fa cadere
   async function gira(caso, volte = VOLTE) {
     let p; try { p = await apri(caso) } catch (e) { dice('NON PARTE', caso, String(e).slice(0, 300)); male++; return false } let via = false
     for (const come of ['sci', 'piedi']) for (let i = 1; i <= volte && !via; i++) { const n = `${caso}${E.LIBERO ? ' senza spia' : ''} ${come} ${i}`; let o; try { o = await p.evaluate((q) => __arriva(q), { x: TX, z: TZ, ...CASO[come] }) } catch (e) { dice('NO', n, String(e).slice(0, 300)); o = { persa: true } } racconta(n, o); esiti.push([n, o.persa ? 'PERSA' : 'regge', o.peggio, o.sopra200]); via = o.persa; await p.screenshot({ path: `${U}/${n.replaceAll(' ', '-')}.jpg`, type: 'jpeg', quality: 80 }).catch(() => {}) }
-    if (via) male++; return via
+    if (via) { male++; await new Promise((f) => setTimeout(f, 25000)); rapporti() } return via
   }
-} catch (e) { male++; dice('INTERROTTA', String(e.stack ?? e).slice(0, 600)) } finally { await chiudi() }
+} catch (e) { male++; dice('INTERROTTA', String(e.stack ?? e).slice(0, 600)) } finally { rapporti(); await chiudi() }
 if (LIMITE) for (const e of esiti) if (e[2] > LIMITE) male++
 writeFileSync(`${U}/esiti.json`, JSON.stringify(esiti)); console.log('ESITI\n' + esiti.map((e) => '  ' + e.join(' · ')).join('\n')); console.log(male ? 'ROSSA' : 'TUTTO BENE'); process.exit(male ? 1 : 0)
