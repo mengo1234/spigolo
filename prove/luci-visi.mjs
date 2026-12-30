@@ -2,9 +2,10 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { createServer } from 'vite'
 const E = process.env, dove = process.argv[2], CHI = (process.argv[3] ?? 'loris,thea').split(','), parti = (process.argv[4] ?? 'foto,numeri').split(','), porta = +(E.PORTA ?? 5439), SEI = ['fronte', 'dietro', 'ombra', 'tramonto', 'notte', 'rifugio']; mkdirSync(dove, { recursive: true }); let male = 0; const T0 = Date.now()
-const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b
+const server = await createServer({ root: process.cwd(), logLevel: 'error', cacheDir: join(tmpdir(), 'vite-luci-visi'), optimizeDeps: { entries: ['prove/luci-visi.html'] } /* node_modules è di tutti i worktree: con la cache in comune vite rifà la lista delle librerie ogni volta */, server: { port: porta, strictPort: true, host: '127.0.0.1', watch: null, hmr: false } }); await server.listen(); let b
 try {
   b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, ...(E.PROFILO ? { userDataDir: E.PROFILO } : {}), protocolTimeout: 900000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', ...(E.ANGOLO === 'swiftshader' ? ['--enable-unsafe-swiftshader', '--no-sandbox'] : [])] }); const p = await b.newPage(); await p.setViewport({ width: 640, height: 360 })
   p.on('pageerror', (e) => { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) }); p.on('console', (m) => { const t = m.text(); if (/^foto|\[testa\]|\[corpo\]|luce: manca/.test(t)) console.log(((Date.now() - T0) / 1000).toFixed(0) + ' s', t); if (/Shader Error|ERROR:/.test(t)) { male = 1; console.log('ERR', t.match(/ERROR:.*/g)?.slice(0, 6).join('\n') ?? t.slice(0, 400)) } })
@@ -22,7 +23,7 @@ try {
   // prova secca sul PC: una persona per tipo, sole sopra e ombra sotto, una riga di quattro alla volta. Ogni chi è tipo#seme=Nome
   // gli occhi da vicino, all'ombra e al sole: puntino di luce, bagnato sull'orlo della palpebra, colore dell'iride
   if (parti.includes('occhi')) await foglio('occhi', ['ombra', 'fronte'].flatMap((l) => CHI.map((id) => [id, l, 'serio', null, .9, 10, .45, .005, 18])), CHI.length, 520, 340, false)
-  if (parti.includes('secco')) { const Q = CHI.map((x) => x.split('=')); for (let k = 0; k < Q.length; k += 4) { const R = Q.slice(k, k + 4); await foglio('secco-' + (k / 4 + 1), [['fronte', 14, 'sole'], ['ombra', 32, 'ombra']].flatMap(([l, az]) => R.map(([id]) => [id, l, 'serio', null, .9, az, .75, .015, 27])), R.length, 620, 720, false, ['sole', 'ombra'].flatMap((l) => R.map(([, n]) => `${n} · ${l}`))) } }
+  if (parti.includes('secco')) { const Q = CHI.map((x) => x.split('=')); for (let k = 0; k < Q.length; k += 4) { const R = Q.slice(k, k + 4); await foglio('secco-' + (k / 4 + 1), [['fronte', 14, 'sole'], ['ombra', 32, 'ombra']].flatMap(([l, az]) => R.map(([id, , lato]) => [id, l, 'serio', null, .9, lato ? +lato : az, .75, .015, 27])), R.length, 620, 720, false, ['sole', 'ombra'].flatMap((l) => R.map(([, n]) => `${n} · ${l}`))) } }
   if (parti.includes('numeri')) for (const id of CHI) { const R = {}; for (const l of SEI) { R[l] = await p.evaluate((...a) => window.numeri(...a), id, l); console.log('numeri', id, l, JSON.stringify(R[l])) }
     const buio = await p.evaluate((...a) => window.numeri(...a), id, 'buio'); console.log('numeri', id, 'buio', JSON.stringify(buio)); if (!(buio.punti > 5000) || buio.massimo > 1e-4) { male = 1; console.log('no: a luci spente', id, 'fa luce', buio.massimo, 'punti', buio.punti) } }
 } catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)

@@ -29,8 +29,10 @@ export function tinteChioma(r, capello, { donna, vecchio, bimbo }) {
 }
 /** Quanto volume (attorno a 1) e quanto lunghi, diversi per ognuno. */
 export const misureChioma = (r, chioma) => ({ vol: .72 + .62 * r(), lungo: ['trecce', 'raccolti'].includes(chioma) ? 1 : .84 + .30 * r() })
+const DI_BAMBINA = { trecce: 'trecce', treccia: 'coda', coda: 'coda', codabassa: 'coda', lunghi: 'lunghi', lisci: 'lunghi', frangia: 'lunghi', caschetto: 'caschetto' }
 /** Chi scia per conto suo: C è la corporatura di folla.js. Col casco e senza chioma lunga torna null: si vedono solo nuca e basette. */
-export function chiomaPista(C, i) {
+export function chiomaPista(C, i, sua) {
+  if (C.bimbo && i % 2 && !C.berretto && !C.capelli) return DI_BAMBINA[sua] ?? null // sotto il casco le trecce e le code delle bambine escono, come nel loro guardaroba
   if (DONNE_PRIMA && (C.donna || C.bimbo && i % 2)) return C.capelli ?? null
   const k = Math.abs(i * 7 + (i >> 3))
   if (C.capelli === 'coda') return ['coda', 'codabassa', 'treccia', 'coda'][k % 4]

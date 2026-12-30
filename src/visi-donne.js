@@ -22,7 +22,7 @@ export function ricetta(r, { donna, vecchio, robusto = 0 }, R) {
   T('labbra', 1.05, vecchio ? -.35 : .05 - e * .4); f.peso = lim(robusto * .9 + g() * .35 + (vecchio ? .05 : 0), -.6, 1.1)
   // gli anni, a pezzi: a chi scende la palpebra, a chi la guancia, chi si asciuga e chi no
   const p = (n, a, b) => { f[n] = e * r.fra(a, b) }
-  f.eta = vecchio ? r.fra(.65, 1.1) : e * .45; if (e > .05) { p('palpebre', .15, .85); p('borse', .15, 1.3); p('solchi', .5, 1.45); p('guance_giu', .1, 1); p('collo_eta', .3, 1.1); p('bocca_eta', .3, 1.2); f.scavato = e * Math.max(0, r.fra(-.4, .9) - Math.max(0, f.peso) * .8) }
+  f.eta = vecchio ? r.fra(.65, 1.1) : e * .45; if (e > .05) { p('palpebre', vecchio ? .55 : .15, vecchio ? 1.25 : .85); p('borse', vecchio ? .55 : .15, vecchio ? 1.5 : 1.3); p('solchi', vecchio ? .85 : .5, vecchio ? 1.6 : 1.45); p('guance_giu', .1, 1); p('collo_eta', .3, 1.1); p('bocca_eta', .3, 1.2); f.scavato = e * Math.max(0, r.fra(-.4, .9) - Math.max(0, f.peso) * .8) }
   f.allegro = vecchio ? r.fra(.2, .9) : r.fra(0, .3) // il sorriso negli occhi
   f.occhi_alti = lim((r.fra(...(vecchio ? [.93, 1.07] : [1.04, 1.18])) - 1.06 - somma(APRE, f)) / .085, -2, 3.4); f.chiusa = lim((somma(STACCA, f) + .15) / .48, -.4, 5)
   R.f = f; R.origine = O ?? null; R.ciglia = vecchio ? .62 : donna ? r.fra(.85, 1.12) : 1; R.pelle = r.uno(O ? CARNAGIONI[O] : NOSTRANA)
@@ -37,5 +37,5 @@ export function pelle(spec, a, seme) {
   a.freddo = scura ? .12 : .14 + (vecchio ? .36 : .46) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .3 + .35 * c(4) : .35 + .45 * c(4)
   a.labbra = scura ? .04 : vecchio ? .08 + .16 * c(5) : .14 + .26 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else a.trucco *= .5
   a.sopracciglia = vecchio ? .16 : .26 + .14 * c(7)
-  a.riposo = { sorriso: vecchio ? .18 + .30 * c(8) : .08 + .26 * c(8), stretta: vecchio ? -.16 : -.08 - .10 * c(9), chiudi: .01 + .05 * c(10), stupore: 0 }
+  a.riposo = { sorriso: vecchio ? .18 + .30 * c(8) : .08 + .26 * c(8), stretta: vecchio ? -.16 : -.08 - .10 * c(9), chiudi: vecchio ? .15 + .09 * c(10) /* le palpebre pesano anche da vicino */ : .01 + .05 * c(10), stupore: 0 }
 }

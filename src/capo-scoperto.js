@@ -14,7 +14,7 @@ export const capoSotto = (spec) => {
 async function cuci(o) {
   const S = o.sciolti
   for (const l of [1, 0]) {
-    const f = cuciFuori([{ ...o.spec, capi: [capoSotto(o.spec)], riga: o.riga }], l); let r, t = performance.now()
+    const f = cuciFuori([{ ...o.spec, capi: [capoSotto(o.spec), ...(o.spec.sottoMaschera ?? [])], riga: o.riga }], l); let r, t = performance.now()
     while (!(r = f.next()).done) if (r.value?.then) { await r.value; t = performance.now() } else if (performance.now() - t > 3) { await new Promise((q) => setTimeout(q, 0)); t = performance.now() }
     if (S.buttati) return r.value.dispose()
     const da = o.maglie[1], m = S.maglie[l] = ombraCorta(new THREE.Mesh(r.value, da.material)); m.customDepthMaterial = da.customDepthMaterial; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.visible = false; m.userData.condivisa = true; o.g.add(m)
