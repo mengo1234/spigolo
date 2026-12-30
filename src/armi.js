@@ -16,6 +16,7 @@ import { disegnabile } from './guardia.js'
 import { Mirino } from './mirino.js'
 import { Fiato, Ottica, Volo, alzo, vietata } from './ottica.js'
 import { STRATI } from './disegni-misure.js'
+import { Punta } from './mira.js'
 import { CHIARORE, FORO, LAMINA, NEBBIA, SCHEGGIA, SCINTILLA, TRACCIA, VAPORE } from './spari.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.PI / 180
@@ -66,7 +67,7 @@ const RICARICA = [.55, .7, -.38, .1, -.13, .3], NEVE_VICINO = [.5, .7, -.6, .0, 
 export class Armi {
   constructor({ mondo, suoni }) {
     try { this.vista = localStorage.getItem('spigolo-mira') === 'occhi' } catch { this.vista = false } // da dietro la spalla o con gli occhi suoi: l'ultima scelta resta
-    Object.assign(this, { M: mondo, suoni, zaino: [], arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma', maneggio: new ArmaInMano(), respiri: new Fiato(), volano: [], ko: 0, ric: null, kr: 0, kg: 0, spinta: 0, spintaV: 0, sale: 0, piega: 0, secca: 0, seccaV: 0, botto: 0, bottoV: 0, pompata: 0, getta: 0 })
+    Object.assign(this, { M: mondo, suoni, zaino: [], arma: null, k: 0, premuto: false, dx: 0, dy: 0, sx: 0, sy: 0, attesa: 0, rinculo: 0, rinculoV: 0, voglia: 0, fiato: 1, mirato: null, t: 0, L: [], modelli: {}, dir: V(0, 0, -1), q: new THREE.Quaternion(), prepara: 0, vicini: [], uso: 'arma', maneggio: new ArmaInMano(), punta: new Punta(), respiri: new Fiato(), volano: [], ko: 0, ric: null, kr: 0, kg: 0, spinta: 0, spintaV: 0, sale: 0, piega: 0, secca: 0, seccaV: 0, botto: 0, bottoV: 0, pompata: 0, getta: 0 })
     this.T = [0, 1].map(() => ({ k: 0, p: V(), asse: V(0, 1, 0), polo: V() })); this.bocca = V(); this.versoLocale = V(0, 0, -1)
   }
   /** La prima volta che serve: mirino, vampa, bossoli. */
@@ -128,8 +129,8 @@ export class Armi {
   }
   via() { this.zaino.length=0;this.riponi();this.mostra?.() }
 
-  comando({ che, giu, dx, dy, svelta }) {
-    if (che === 'mira') { this.premuto = !!giu; this.svelta = !!svelta; // dalle levette il mirino è già dove lo vuoi: niente rincorsa
+  comando({ che, giu, dx, dy, gx, gy, svelta }) {
+    if (che === 'mira') { if (giu) this.punta.comanda(gx, gy); this.premuto = !!giu; this.svelta = !!svelta; // dalle levette il mirino è già dove lo vuoi: niente rincorsa
       if (giu) { if (dx !== undefined) this.dx = limita(dx, -1, 1); if (dy !== undefined) this.dy = limita(dy, -1, 1); this.lascia = false } else this.lascia = true } // lasciata la mira, il punto resta finché il colpo chiesto non è partito
     else if (che === 'spara') { if (giu) { this.grilletto = true; this.voglia = 1.1 } else this.grilletto = false }
     else if (che === 'ricarica') { if (giu) this.carica() }
@@ -355,20 +356,23 @@ export class Armi {
       if (n > 0 && this.calma > (vuota ? .32 : .12) && this.attesa <= .1) this.carica()
     }
     // la direzione: rotta + scostamento, e in verticale segue il pendio davanti (altrimenti in discesa si mira sempre in cielo)
-    const y0 = d.y ?? this.M.altezza(d.x, d.z), yaw = d.rotta + this.sx, fx = Math.sin(yaw), fz = -Math.cos(yaw), lungo = 26, pend = Math.atan2(this.M.altezza(d.x + fx * lungo, d.z + fz * lungo) - y0, lungo) * 0.92; this.pend = (this.pend ?? pend) + (pend - (this.pend ?? pend)) * Math.min(1, dt * 4)
+    const y0 = d.y ?? this.M.altezza(d.x, d.z), libera = this.punta.gira(this, d, dt, mira), yaw = d.rotta + this.sx, fx = Math.sin(yaw), fz = -Math.cos(yaw), lungo = 26, pend = Math.atan2(this.M.altezza(d.x + fx * lungo, d.z + fz * lungo) - y0, lungo) * 0.92; this.pend = (this.pend ?? pend) + (pend - (this.pend ?? pend)) * Math.min(1, dt * 4)
+    if (libera) this.punta.alza(this, d, dt, mira, f)
     const alza = this.pend + this.sy, v = this.dir.set(fx * Math.cos(alza), Math.sin(alza), fz * Math.cos(alza)), o = this.occhio ??= V(), B = this.basso?.occhio ?? [1.42, .3]; o.set(d.x + fx * B[1], y0 + B[0], d.z + fz * B[1]); if (B[0] < 1) o.y = Math.max(o.y, this.M.altezza(o.x, o.z) + .2)
+    let da = o, verso = v // il colpo: dalla linea del mirino, così prende quello che ci sta sotto; la canna e la traccia vanno allo stesso punto
     if (this.k > 0.02) {
-      this.bersagli(S, carabinieri); if (A.ottica || (A.lente && this.vista && (this.ko || Math.abs(d.v ?? 0) < 1))) this.scruta(S, dt, scena, o, v, A, puo && mira); else { if (this.ko) this.dentroOttica(0); this.aiuta(o, v, S, dt)
-      this.respiro = 0.0035 * this.fermezza * (1 + limita(d.v / 14, 0, 1.6)) * (1 - 0.7 * (this.aiutoK ?? 0)) /* a 70 metri il respiro intero sposta di 25 cm: mirando giusto si mancava */; v.x += fz * Math.sin(this.t * 1.7) * this.respiro; v.y += Math.sin(this.t * 2.3 + 1) * this.respiro; v.z -= fx * Math.sin(this.t * 1.7) * this.respiro; v.normalize() }
-      if ((this.pari = !this.pari) || !this.mirato) this.mirato = this.raggio(o, v, A?.lontano ?? 100, false)
+      this.bersagli(S, carabinieri); if (libera) this.punta.converge(this, d, y0, o, v, A?.lontano ?? 100); if (A.ottica || (A.lente && this.vista && (this.ko || Math.abs(d.v ?? 0) < 1))) this.scruta(S, dt, scena, o, v, A, puo && mira); else { if (this.ko) this.dentroOttica(0); this.aiuta(o, v, S, dt, libera)
+      this.respiro = libera ? 0 /* il colpo va dove sta il mirino, e il mirino sta fermo */ : 0.0035 * this.fermezza * (1 + limita(d.v / 14, 0, 1.6)) * (1 - 0.7 * (this.aiutoK ?? 0)) /* a 70 metri il respiro intero sposta di 25 cm: mirando giusto si mancava */; v.x += fz * Math.sin(this.t * 1.7) * this.respiro; v.y += Math.sin(this.t * 2.3 + 1) * this.respiro; v.z -= fx * Math.sin(this.t * 1.7) * this.respiro; v.normalize() }
+      if (libera && !A.ottica && this.ko <= .5) { da = this.punta.da; verso = this.punta.verso }
+      if ((this.pari = !this.pari) || !this.mirato) { this.mirato = this.raggio(da, verso, A?.lontano ?? 100, false); if (da !== o && this.punta.vietato) this.mirato.fermo = true }
     } else { this.mirato = null; if (this.ko) this.dentroOttica(0) }
     // nello spazio dello sciatore (l'inclinazione è quella del quadro prima)
     const inv = (this.inv ??= new THREE.Quaternion()).copy(scena.tu.gruppo.quaternion).invert(), l = this.versoLocale.copy(v).applyQuaternion(inv), su = V(0, 1, 0).applyQuaternion(inv), z = l.clone().negate(), x = V().crossVectors(su, z).normalize()
     this.qLocale = this.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, V().crossVectors(z, x), z)); { const g = this.getta, s = this.t * 41, su = this.rinculo * .2 + this.sale * .2 + this.secca * .05 - .07 * this.pompata * (this.ric ? 0 : 1) + g * (.012 * Math.sin(s) + .008 * Math.sin(s * 1.73)); if (this.pompata && !this.ric) this.q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), .16 * this.pompata)); if (su) this.q.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), su)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -this.sale * this.piega * .1)) } // la canna si alza facendo perno sul polso, e tira un po' di lato
     const m = this.mirino, q = this.mirato, tutto = A?.cadenza ?? 1; m.visible = !!q && this.k > 0.01 && (!(this.ko > .3) || !!q.fermo)
-    if (m.visible) { m.position.set(q.x, q.y, q.z).lerp(o, 0.02); const vivo = q.tipo && !['neve', 'albero', 'muro'].includes(q.tipo); m.metti({ k: liscio(0.45, 0.9, this.k), apre: (A?.pallini > 1 ? 0.26 : A?.ottica ? 0.10 + 5 * this.larga : 0.10) + 0.10 * limita(d.v / 16, 0, 1) + 0.34 * Math.max(0, this.rinculo) + 0.30 * (1 - this.kk) - 0.04 * (this.aiutoK ?? 0), carica: this.ric ? limita(this.maneggio.t / this.ric.S.durata, 0, .999) : this.colpoN && this.attesa > 0 ? limita(1 - this.attesa / tutto, 0, 0.999) : 1, modo: q.fermo ? 2 : A?.pallini > 1 ? 1 : 0, chi: q.fermo ? 'vietato' : vivo ? 'nemico' : 'libero' }, dt) }
+    if (m.visible) { if (!libera) m.position.set(q.x, q.y, q.z).lerp(o, 0.02); else if (q.tipo) m.position.copy(da).addScaledVector(verso, q.t * .98); else m.position.copy(this.punta.dove); const vivo = q.tipo && !['neve', 'albero', 'muro'].includes(q.tipo); m.metti({ k: liscio(0.45, 0.9, this.k), apre: (A?.pallini > 1 ? 0.26 : A?.ottica ? 0.10 + 5 * this.larga : 0.10) + 0.10 * limita(d.v / 16, 0, 1) + 0.34 * Math.max(0, this.rinculo) + 0.30 * (1 - this.kk) - 0.04 * (this.aiutoK ?? 0), carica: this.ric ? limita(this.maneggio.t / this.ric.S.durata, 0, .999) : this.colpoN && this.attesa > 0 ? limita(1 - this.attesa / tutto, 0, 0.999) : 1, modo: q.fermo ? 2 : A?.pallini > 1 ? 1 : 0, chi: q.fermo ? 'vietato' : vivo ? 'nemico' : 'libero' }, dt) }
     if (A.getto) return this.spruzza(S, dt, scena, o, v, A, puo)
-    if (puo && !this.ric && !this.maneggio.S && caricati(this.arma) > 0 && this.voglia > 0 && this.k > 0.86 && this.kr < .15 && this.attesa <= 0) { this.voglia = this.grilletto && (A.palle || A.raffica) ? 0.4 : 0; this.trattieni = 0.8; if (!this.mirato?.fermo && !(A.veloce && this.sullaStrada(o, v, A))) this.spara(S, scena, o, v, A) }
+    if (puo && !this.ric && !this.maneggio.S && caricati(this.arma) > 0 && this.voglia > 0 && this.k > 0.86 && this.kr < .15 && this.attesa <= 0) { this.voglia = this.grilletto && (A.palle || A.raffica) ? 0.4 : 0; this.trattieni = 0.8; if (!this.mirato?.fermo && !(A.veloce && this.sullaStrada(o, v, A))) A.palle ? this.spara(S, scena, o, v, A) : this.spara(S, scena, da, verso, A) }
   }
   /** Dietro l'ottica: ci si entra solo quasi fermi, il fiato muove il reticolo, dopo il colpo si esce per tirare l'otturatore. Sugli sci in corsa si tira dalla spalla, e largo. */
   scruta(S, dt, scena, o, v, A, mira) {
@@ -404,13 +408,13 @@ export class Armi {
     const q = this.spruzzo ??= { bocca: V(), dir: V() }; q.bocca.copy(b); q.dir.copy(v); q.dt = dt; q.quanta = n; q.lontano = A.lontano; q.vx = Math.sin(S.d.rotta) * S.d.v; q.vz = -Math.cos(S.d.rotta) * S.d.v; this.getto?.(q); if (a.colpi <= 0) { this.getto?.(null); this.spruzzo = null; this.scarica = 1.1 }
   }
   /** Aiuto gentile: entro pochi gradi la canna scivola verso chi stai mirando; mai verso un bambino. */
-  aiuta(o, v, S, dt) {
-    let meglio = null, voto = 0.17; const prova = (x, y, z, tipo) => { const ax = x - o.x, ay = y - o.y, az = z - o.z, l = Math.hypot(ax, ay, az); if (l < 2.5 || l > 150) return; const c = (ax * v.x + az * v.z) / Math.hypot(ax, az) / Math.hypot(v.x, v.z), fianco = Math.acos(limita(c, -1, 1)), alto = Math.abs(Math.asin(ay / l) - Math.asin(v.y)); if (c < 0.9 || alto > 0.3) return; const q = Math.hypot(fianco, alto * 0.45) + (tipo === 'pupazzo' || tipo === 'cubo' ? 0.045 : 0); if (q < voto) { voto = q; meglio = [ax / l, ay / l, az / l] } }
+  aiuta(o, v, S, dt, libera = false) { // mira libera: nessuno sposta la canna, il bersaglio sotto il mirino rallenta soltanto le levette (comandi.js)
+    let meglio = null, voto = libera ? 0.075 : 0.17; const prova = (x, y, z, tipo) => { const ax = x - o.x, ay = y - o.y, az = z - o.z, l = Math.hypot(ax, ay, az); if (l < 2.5 || l > 150) return; const c = (ax * v.x + az * v.z) / Math.hypot(ax, az) / Math.hypot(v.x, v.z), fianco = Math.acos(limita(c, -1, 1)), alto = Math.abs(Math.asin(ay / l) - Math.asin(v.y)); if (c < 0.9 || alto > 0.3) return; const q = Math.hypot(fianco, alto * 0.45) + (tipo === 'pupazzo' || tipo === 'cubo' ? 0.045 : 0); if (q < voto) { voto = q; meglio = [ax / l, ay / l, az / l] } }
     for (const q of this.L) if (!q.vietato) prova(q.x, q.y + q.alto * 0.62, q.z, q.tipo)
     for (const q of bestie(this.M, o.x, o.z, 120)) prova(q.x, q.petto, q.z, 'animale')
     this.lista ??= []; this.lista.length = 0; for (const q of this.M.persone?.vicine?.(o.x, o.z, 90, this.lista) ?? []) if (!protetto(q)) prova(q.x, q.y + q.alto * 0.62, q.z, 'festa')
-    const w = meglio ? 0.94 * (1 - liscio(0.075, 0.17, voto)) : 0; this.aiutoK = (this.aiutoK ?? 0) + (w - (this.aiutoK ?? 0)) * Math.min(1, dt * 12); if (meglio) this.versoAiuto = meglio
-    if (this.aiutoK > 0.01 && this.versoAiuto && meglio) { v.x += (meglio[0] - v.x) * this.aiutoK; v.y += (meglio[1] - v.y) * this.aiutoK; v.z += (meglio[2] - v.z) * this.aiutoK; v.normalize() }
+    const w = !meglio ? 0 : libera ? 1 - liscio(0.02, 0.075, voto) : 0.94 * (1 - liscio(0.075, 0.17, voto)); this.aiutoK = (this.aiutoK ?? 0) + (w - (this.aiutoK ?? 0)) * Math.min(1, dt * 12); if (meglio) this.versoAiuto = meglio
+    if (!libera && this.aiutoK > 0.01 && this.versoAiuto && meglio) { v.x += (meglio[0] - v.x) * this.aiutoK; v.y += (meglio[1] - v.y) * this.aiutoK; v.z += (meglio[2] - v.z) * this.aiutoK; v.normalize() }
   }
 
   /** Un colpo parte: la spinta va nell'arma e nella spalla. Con le raffiche ogni colpo dà una botta secca, e quello che spalla e polsi non riprendono in tempo si somma: la canna sale. */
@@ -480,7 +484,7 @@ export class Armi {
       this.suoni.sparo(id)
       this.gruppo.add(this.vampa); this.vampa.position.copy(U.bocca ?? V(0, 0.056, -0.75)); if (U.doppia) this.vampa.position.x = this.gruppo.worldToLocal(bocca.clone()).x; this.vampa.visible = true; this.fiammata(bocca, v, vx, vz, A)
       if (A.bossolo && !A.canne && !C) this.espelli(U, v, vx, vz) // chi ha la leva o la pompa lo butta quando la tira, la doppietta quando si apre
-      for (let i = 0; i < A.pallini; i++) { const w = A.veloce ? this.alza(v, A) : v.clone(); if (A.sparso) { const a = Math.random() * 6.283, r = (A.sparso + (A.ottica ? this.larga ?? 0 : 0)) * (1 + 1.7 * (A.raffica ? this.caldo : 0)) * Math.sqrt(Math.random()), x = V(-v.z, 0, v.x).normalize(), y = V().crossVectors(x, v); w.addScaledVector(x, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r).normalize() } if (A.veloce) { this.volano.push({ volo: new Volo(o, w, A.veloce, A.lontano), A }); this.scia(bocca, w, Math.min(260, this.mirato?.t ?? 260), true) } else this.arriva(S, scena, o, w, A, i, bocca) }
+      for (let i = 0; i < A.pallini; i++) { const w = A.veloce ? this.alza(v, A) : v.clone(); if (A.sparso) { const a = Math.random() * 6.283, r = (A.sparso * (this.punta.libera && A.pallini === 1 ? .22 + .5 * limita(d.v / 14, 0, 1) : 1) + (A.ottica ? this.larga ?? 0 : 0)) * (1 + 1.7 * (A.raffica ? this.caldo : 0)) * Math.sqrt(Math.random()), x = V(-v.z, 0, v.x).normalize(), y = V().crossVectors(x, v); w.addScaledVector(x, Math.cos(a) * r).addScaledVector(y, Math.sin(a) * r).normalize() } if (A.veloce) { this.volano.push({ volo: new Volo(o, w, A.veloce, A.lontano), A }); this.scia(bocca, w, Math.min(260, this.mirato?.t ?? 260), true) } else this.arriva(S, scena, o, w, A, i, bocca) }
       this.chiudi(S, scena, A, v)
     }
     vivo.manda('sparo', { x: bocca.x, y: bocca.y, z: bocca.z, dx: v.x, dy: v.y, dz: v.z, da: 'tu', calcio: A.calcio }); vivo.manda('paura', { x: d.x, z: d.z, r: A.palle ? 14 : id === 'biathlon' ? 55 : 85, perche: 'sparo' }); if (!A.palle) vivo.manda('reato', { tipo: 'sparo', x: d.x, z: d.z, gravita: 1 })
@@ -521,16 +525,22 @@ export class Armi {
     this.resti.passo(dt)
     if (this.scarica && (this.scarica -= dt) <= 0) { this.scarica = 0; if (this.arma && this.arma.colpi <= 0) this.esaurita() } // scarica: la lasci cadere
   }
+  /** Dove sta la camera sopra la spalla destra, guardando lungo v. */
+  spalla(d, v, y0, P) {
+    const l = Math.hypot(v.x, v.z) || 1, fx = v.x / l, fz = v.z / l
+    const lato = limita(0.62 + 0.42 * innerWidth / innerHeight, 0.78, 1.25), px = d.x - fx * 2.5 - fz * lato, pz = d.z - fz * 2.5 + fx * lato, giu = this.basso ? .42 * this.basso.chino + .55 * this.basso.steso : 0, py = Math.max(y0 + 1.72 - giu - v.y * 2.3, this.M.altezza(px, pz) + 0.9 - .5 * Math.min(1, giu))
+    return P.set(px, py, pz)
+  }
   /** La camera sopra la spalla destra mentre miri. */
   regia(d, pos, mira) {
     this.ripresa = this.t; const k = this.kk ?? 0; { const o = this.occ ?? 0, h = Math.min(.05, this.dt ?? 1 / 60) / .16; this.occ = this.gruppo && this.vista && this.miraOra && !this.ric && k > .55 && !(ARMI[this.arma.id].lente && Math.abs(d.v ?? 0) > 1.6) ? Math.min(1, o + h) : Math.max(0, o - h) } this.senzaTesta(this.occ > .55 && this.ko <= .5 && !d.caduta); if (k < 0.01 || !this.gruppo) return
     if (this.ko > .5 && this.dritta) { // l'occhio passa davanti alla bocca, sulla stessa linea: niente canna davanti, e il corpo resta dietro
-      const o = this.occhio, w = this.dritta, l = 1.15; pos.set(o.x + w.x * l, Math.max(o.y + w.y * l, this.M.altezza(o.x + w.x * l, o.z + w.z * l) + .16), o.z + w.z * l); mira.copy(pos).addScaledVector(w, 40)
+      const o = this.occhio, w = this.dritta, l = 1.15; pos.set(o.x + w.x * l, Math.max(o.y + w.y * l, this.M.altezza(o.x + w.x * l, o.z + w.z * l) + .16), o.z + w.z * l); mira.copy(pos).addScaledVector(w, 40); this.punta.vede(this, d, pos)
       const s = this.scenaOra; if (s?.pos && s.mira) { s.pos.copy(pos); s.mira.copy(mira); if (s.libera) s.libera.giro = s.libera.su = 0 } return }
-    const v = this.dir, l = Math.hypot(v.x, v.z) || 1, fx = v.x / l, fz = v.z / l, y0 = d.y ?? this.M.altezza(d.x, d.z)
-    const lato = limita(0.62 + 0.42 * innerWidth / innerHeight, 0.78, 1.25), px = d.x - fx * 2.5 - fz * lato, pz = d.z - fz * 2.5 + fx * lato, giu = this.basso ? .42 * this.basso.chino + .55 * this.basso.steso : 0, py = Math.max(y0 + 1.72 - giu - v.y * 2.3, this.M.altezza(px, pz) + 0.9 - .5 * Math.min(1, giu))
-    pos.x += (px - pos.x) * k; pos.y += (py - pos.y) * k; pos.z += (pz - pos.z) * k; mira.x += (px + v.x * 9 - mira.x) * k; mira.y += (py + v.y * 9 - 0.12 - mira.y) * k; mira.z += (pz + v.z * 9 - mira.z) * k
-    if (this.occ > 0) this.dagliOcchi(pos, mira, v); // nel tunnel di ghiaccio la camera la tiene dentro montagna-mani.js, dopo questa
+    const libera = this.punta.libera && !!this.punta.G, v = libera ? this.punta.verso : this.dir, y0 = d.y ?? this.M.altezza(d.x, d.z), { x: px, y: py, z: pz } = this.spalla(d, v, y0, this.vs2 ??= V())
+    pos.x += (px - pos.x) * k; pos.y += (py - pos.y) * k; pos.z += (pz - pos.z) * k; mira.x += (px + v.x * 9 - mira.x) * k; mira.y += (py + v.y * 9 - (libera ? 0 : 0.12) - mira.y) * k; mira.z += (pz + v.z * 9 - mira.z) * k
+    if (this.occ > 0) this.dagliOcchi(pos, mira, v); if (libera) { const s = this.scenaOra; if (s?.pos && s.mira) { s.pos.lerp(pos, k); s.mira.lerp(mira, k) } this.punta.vede(this, d, pos) } // niente ritardo: il centro dello schermo è dove punti adesso
+    // nel tunnel di ghiaccio la camera la tiene dentro montagna-mani.js, dopo questa
   }
   /** In prima persona: l'occhio dietro le mire (o dov'è davvero, con le armi tenute basse); il rinculo si vede perché l'arma gli si muove davanti. */
   dagliOcchi(pos, mira, v) {
