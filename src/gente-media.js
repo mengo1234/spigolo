@@ -20,6 +20,7 @@ const vela = (n, si) => { if (!!n.velata === si) return; n.velata = si; for (con
 export const MEDIA = { posti: 160, vertici: 4900, indici: 24600, pose: 14, fini: 46, medie: 17, ombra: 45, riserva: 30 }
 /** Triangoli di ogni pezzo ai tre livelli, e quanti millimetri può sbagliare. */
 const QUANTI = { corpo: [2700, 1000, 330], capelli: [420, 170, 60], guscio: [300, 180, 90], sotto: [360, 200, 70], lente: [100, 40, 16], cappuccio: [200, 90, 36], zaino: [300, 130, 50], sci: [210, 110, 44], tavola: [430, 240, 90], asta: [130, 64, 30] }, MM = [5, 16, 60], PRECISI = [3, 6, 24]
+const SUBITO = 25 // metri come li vede l'occhio, contando lo zoom
 const TIPO = { liscio: 0, giacca: 1, calzoni: 2, pelle: 3, lucido: 4, capelli: 5, lente: 6, asta: 7, stoffa: 8 }
 
 // ───── Lo scheletro corto: le ossa che muovono il corpo, più i due aiuti delle spalle e quattro posti per gli attrezzi
@@ -261,7 +262,7 @@ export class GenteMedia {
       // Tre figure, una posa sola. Dalla leggera: si nasce nella posa sua, a dissolvenza finita si prende la propria (cambio-presa.js). Col corpo vero: finché si vedono tutti e due la posa è la sua, osso per osso.
       if (vero && !vero.daMedia) { o.cop = o.mix = 0; o.quando = -1; continue } // è venuto dalla leggera: finisce il suo cambio con lei
       // chi non è inquadrato cambia di colpo
-      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = O.c && !TRONCO.intersectsSphere(PALLA.set(DOVE_C.copy(p).setY(p.y + .9), PALLA.radius)) ? 1 : Math.min(1, o.mix + dt * 3); const nasce = Math.min(1, o.mix / fineDissolvenza)
+      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = O.c && !TRONCO.intersectsSphere(PALLA.set(DOVE_C.copy(p).setY(p.y + .9), PALLA.radius)) ? 1 : o.mix < fineDissolvenza ? Math.min(1, o.mix + dt * 3) : l * 1272 / O.ppm > SUBITO ? Math.min(1, o.mix + dt) : 1; /* le maglie si scambiano in un lampo, a parità di posa; poi le braccia prendono la posa loro in tre quarti di secondo: in un quarto si vedevano saltare. Sotto i 25 metri niente attesa: il corpo vero, che aspetta la fine, deve entrare subito */ const nasce = Math.min(1, o.mix / fineDissolvenza)
       o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; if (n.soloMedia) { vela(n, nasce >= 1); if (suo?.mix > 0) o.cop = suo.mix >= 1 ? 0 : -suo.mix - 2 } else lod.visible = nasce < 1; o.l = l; if (n.sfuma > 0 && !vero) o.cop = Math.min(o.cop, Math.max(0, 1 - n.sfuma)); if (!o.cop) { o.quando = -1; continue }
       if (vero) { this.copia(o, vero); continue }
       PALLA.center.set(p.x, p.y + .9, p.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
