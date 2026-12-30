@@ -90,10 +90,10 @@ const boccone = (da, n = 14, passo = 1 / 15) => async () => {
   await ordina('canederli', da)
   for (let k = 0; k < n; k++) {
     if (k) await p.evaluate((q) => { for (let t = 0; t < q - 1e-6; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, passo)
-    console.log(JSON.stringify(await p.evaluate(() => { const L = F.L, c = L.pezzo('boccone'), P = L.pezzo('canederli'), v = new F.V3(0, 0.004, 0.066); c.updateWorldMatrix(true, false); P.updateWorldMatrix(true, false); c.localToWorld(v); const n = Math.max(0, Math.min(5, Math.floor(L.t - 1.05))), q = P.localToWorld(new F.V3(...P.userData.prese[n].punto)); return { t: +L.t.toFixed(2), boccone: n, cucchiaio_dal_punto_cm: +(v.distanceTo(q) * 100).toFixed(1), sul_cucchiaio: c.userData.boccone.visible, interi: P.userData.tagli.filter((o) => o.visible).length } })))
-    await banco([0.14, 1.16, 0.12], [-0.34, 1.46, -0.3]); await p.screenshot({ path: `${dove}/boccone-${da}-${String(k).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 })
+    console.log(JSON.stringify(await p.evaluate(() => { const L = F.L, c = L.pezzo('boccone'), P = L.pezzo('canederli'), v = new F.V3(0, 0.004, 0.066); c.updateWorldMatrix(true, false); P.updateWorldMatrix(true, false); c.localToWorld(v); const n = Math.max(0, Math.min(5, Math.floor((L.t - 1.05) / 1.2))), q = P.localToWorld(new F.V3(...P.userData.prese[n].punto)); const m = F.sc.tu.gruppo.localToWorld(L.dita.labbra.clone()), d = F.prima ? v.distanceTo(F.prima[0]) / Math.max(1e-3, L.t - F.prima[1]) : 0; F.prima = [v.clone(), L.t]; return { t: +L.t.toFixed(2), al_secondo_m: +d.toFixed(1), dalle_labbra_cm: +(v.distanceTo(m) * 100).toFixed(1), boccone: n, cucchiaio_dal_punto_cm: +(v.distanceTo(q) * 100).toFixed(1), sul_cucchiaio: c.userData.boccone.visible, interi: P.userData.tagli.filter((o) => o.visible).length } })))
+    await banco([0.12, 1.34, 0.3], [-0.72, 1.5, -0.5]); await p.screenshot({ path: `${dove}/boccone-${da}-${String(k).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 })
   }
 }
-Object.assign(SCENE, { boccone1: boccone(1.05), boccone2: boccone(4.05) })
+Object.assign(SCENE, { boccone1: boccone(2.25, 20), boccone2: boccone(7.6, 8, 2 / 15) })
 for (const n of nomi.length ? nomi : Object.keys(SCENE)) { const t = Date.now(); try { await SCENE[n](); await p.screenshot({ path: `${dove}/${n}.jpg`, type: 'jpeg', quality: 92 }); console.log(n, ((Date.now() - t) / 1000).toFixed(0) + ' s'); if (process.env.DIMMI) console.log(JSON.stringify(await p.evaluate(process.env.DIMMI))) } catch (e) { console.log('NO', n, e.message.slice(0, 500)) } }
 await b.close()
