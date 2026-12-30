@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { materiaNeve, pallaPigiata } from './palle-neve.js'
 import { limita } from './corpo.js'
+import { PRESE } from './prese.js'
 import { gela, modello } from './armi-modelli.js'
 import { cadi } from './caduta.js'
 import { bestie } from './armi.js'
@@ -19,7 +20,13 @@ import { vivo } from './vivo.js'
 import { TIRO, lanciaInPista, tempi } from './lancio-pista.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a)
-const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumogena: 'granata', accecante: 'granata', incendiaria: 'granata', appiccicosa: 'granata', granataVernice: 'granata' } // src/prese.js
+const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumogena: 'granata', accecante: 'granata', incendiaria: 'fiasca', appiccicosa: 'disco', granataVernice: 'granata' } // src/prese.js
+// La fiasca si stringe in basso e sporge oltre l'indice con spalla, collo e tappo; il disco si tiene per l'orlo, a palmo pieno: cupola e spie guardano fuori.
+const PANCIA = [[-0.056, 0.017], [-0.046, 0.0262], [-0.033, 0.0322], [-0.017, 0.0352], [0, 0.034], [0.013, 0.0292], [0.024, 0.0222], [0.041, 0.0132], [0.062, 0.0146]]
+Object.assign(PRESE, {
+  fiasca: { forma: (x, y, z) => { let i = 0; while (i < PANCIA.length - 2 && PANCIA[i + 1][0] < y) i++; const [a, r] = PANCIA[i], [b, q] = PANCIA[i + 1], k = Math.min(1, Math.max(0, (y - a) / (b - a))); return Math.max((Math.hypot(x, z) - r - (q - r) * k) * 0.9, -0.056 - y, y - 0.062) }, posto: [-0.0262, 0.032, -0.0235] },
+  disco: { forma: (x, y, z) => { const a = Math.hypot(x, z) - 0.0405, b = Math.abs(y) - 0.0135; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(0, Math.max(a, b)) }, posto: [-0.0315, 0.026, -0.03], assi: [[0, 1, 0], [-0.78, 0, 0.625], [0.625, 0, 0.78]], riposo: [40, 40, 24] },
+})
 export const LANCI = {
   granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
   granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
