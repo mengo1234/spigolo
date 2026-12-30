@@ -34,7 +34,7 @@ class Colpito {
   constructor(L, c, indole) { this.L = L; this.c = c; this.R = new Reazione(c, this, indole); this.N = { x: 0, y: 0, z: 0, testa: {}, petto: {}, pancia: {} }; this.ostacoli = [] }
   mondo(o) { return o }
   /** Dov'è chi lo picchia, nel suo sistema. */
-  nemico() { const N = this.N, P = this.L.P, d = P.d, G = this.L.tu; this.dentro(d.x, P.corpoY ?? P.y ?? 0, d.z, N); N.giu = !!(d.caduta || G.giu); N.schiva = !!this.L.difesa?.via; for (const k in GROSSO) { const h = G.punto(k); this.dentro(h.x, h.y, h.z, N[k]) } return N }
+  nemico() { const N = this.N, P = this.L.P, d = P.d, G = this.L.tu; this.dentro(d.x, P.corpoY ?? P.y ?? 0, d.z, N); N.giu = !!(d.caduta || G.giu); N.schiva = !!this.L.difesa?.via; N.guardia = !!this.L.difesa?.su; for (const k in GROSSO) { const h = G.punto(k); this.dentro(h.x, h.y, h.z, N[k]) } return N }
   /** A terra o quasi: qui il pugno non arriva, il piede sì. */
   basso() { return this.R.giu ? !!this.R.A?.a || this.punto('petto', this.pb ??= {}).y - this.L.P.d.y < 0.75 : !!this.c.leva && this.punto('petto', this.pb ??= {}).y - this.L.P.d.y < 0.75 }
   /** Il punto del corpo che il pugno deve toccare, nel mondo. */
