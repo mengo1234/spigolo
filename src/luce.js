@@ -297,11 +297,12 @@ cambia('lights_fragment_maps', 'radiance += iblRadiance;', `
 
 // Le carte senza versioni rimpicciolite si leggono sempre con textureLod: con texture() dentro un «se», il compilatore di Windows esegue il ramo anche quando è spento.
 // ───── L'ombra filtrata senza sorteggi: quattro letture ai posti giusti fanno una sfumatura liscia. Quelle a caso di three.js lasciavano righe sottili.
+// I quattro posti e i loro pesi vanno insieme: allargati col raggio (era 1,3 in Ultra) l'ombra faceva un salto a ogni punto della carta, e col sole in faccia sulla fronte si vedevano lastre chiare e scure. Il raggio qui non si usa.
 const inizio = C.shadowmap_pars_fragment.indexOf('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;'), fine = C.shadowmap_pars_fragment.indexOf(') * 0.2;', inizio)
 if (inizio < 0 || fine < 0) console.warn('luce: il filtro delle ombre di three.js è cambiato')
 else C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, inizio) + /* glsl */`
 				vec2 insM = shadowMapSize, insU = shadowCoord.xy * insM, insB = floor( insU + .5 ), insS = insU + .5 - insB; insB = ( insB - .5 ) / insM;
-				vec2 w0 = 3. - 2. * insS, w1 = 1. + 2. * insS, p0 = ( ( 2. - insS ) / w0 - 1. ) / insM * shadowRadius, p1 = ( insS / w1 + 1. ) / insM * shadowRadius;
+				vec2 w0 = 3. - 2. * insS, w1 = 1. + 2. * insS, p0 = ( ( 2. - insS ) / w0 - 1. ) / insM, p1 = ( insS / w1 + 1. ) / insM;
 				shadow = ( w0.x * w0.y * textureLod( shadowMap, vec3( insB + p0, shadowCoord.z ), 0.0 ) + w1.x * w0.y * textureLod( shadowMap, vec3( insB + vec2( p1.x, p0.y ), shadowCoord.z ), 0.0 )
 					+ w0.x * w1.y * textureLod( shadowMap, vec3( insB + vec2( p0.x, p1.y ), shadowCoord.z ), 0.0 ) + w1.x * w1.y * textureLod( shadowMap, vec3( insB + p1, shadowCoord.z ), 0.0 ) ) / 16.;` + C.shadowmap_pars_fragment.slice(fine + ') * 0.2;'.length)
 

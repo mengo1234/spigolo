@@ -16,6 +16,8 @@ import { Atterraggio } from './montagna-atterraggio.js'
 import { Mongolfiera } from './montagna-mongolfiera.js'
 import { Nuvole } from './montagna-neve.js'
 import { Vie } from './montagna-vie.js'
+import { Tunnel } from './tunnel-ghiaccio.js'
+import './tunnel-cuccioli.js'
 import { MammutBosco } from './mammut-bosco.js'
 import { YetiPiccoli } from './yeti-piccoli.js'
 import { limita } from './aereo-volo.js'
@@ -70,10 +72,11 @@ export class RegiaMontagna {
     const { M } = this, urto = M.urto.bind(M); M.urto = (x, z) => { const p = this.aereo.E.pacco; return p?.terra && nellaCassa(p, x, z) ? [p.x, p.z] : this.atterraggio.urto(x, z) ?? this.mongolfiera.urto(x, z) ?? urto(x, z) }
     // il mondo va avanti anche mentre sei in seggiovia: il passo lo dà il mondo, non gli sci
     const aggiorna = M.aggiorna?.bind(M); if (aggiorna) M.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); this.passo(Math.min(0.1, Math.max(0, t - (this.t0 ?? t))), camera); this.t0 = t }
+    this.tunnel = new Tunnel(this)
     this.mammut = new MammutBosco(this); this.piccoli = new YetiPiccoli(this)
     M.montagna?.butta(); M.montagna = this // si legge: aereo.E.volo dà posizione e velocità dell'aereo a chi fa il suono
   }
-  butta() { this.regia.azzera(); this.mammut.butta(); this.piccoli.butta(); this.parapendio.butta(); this.S = null; this.morta = true }
+  butta() { this.regia.azzera(); this.tunnel.butta(); this.mammut.butta(); this.piccoli.butta(); this.parapendio.butta(); this.S = null; this.morta = true }
   occupa(x, z, r) { return this.W.occupa(x, z, r) }
   /** L'aria vera del posto (flusso.js); finché il reticolo non c'è, la brezza. Sempre un vettore da leggere subito. */
   soffio(x, z, h) { const c = ARIA_VIVA.campo; if (c) return c.soffio(x, z, h); const w = 6 * VENTO.brezza * limita(0.42 + 0.24 * Math.log(1 + 9 * h), 0, 1.15), o = (this.o ??= [0, 0, 0]); o[0] = VENTO.x * w; o[2] = VENTO.z * w; return o }
@@ -113,7 +116,7 @@ export class RegiaMontagna {
     if (!this.aereo.prepara()) return; const C = this.M.cielo, k = this.k, d = S.d, imp = this.impegnato(S), sale = !!S.giro.salita, mezzo = !!S.giro.mezzo
     k.d = d; k.S = S; k.A = this.A; k.G = this.G; k.ora = C?.h ?? 12; k.tempo = C?.nome ?? 'sereno'; k.notte = C?.notte ?? 0; k.puo = !imp && !sale && !mezzo && !d.caduta && S.tempo > 20 && !this.W.impegnata?.(); k.puoToccare = !imp && !sale && !mezzo; k.interagisce = k.puoToccare && !d.aria && !d.caduta; if (!this.regia.ora && this.aereo.attivo) this.regia.ora = this.aereo // un pacco ripreso dalla partita di prima
     if ((this.occhio = (this.occhio ?? 0) - dt) < 0) { this.occhio = 1; k.zona = this.zona(d) } this.regia.passo(dt, k)
-    for (const e of this.eventi) { e.passo(dt, k); e.disegna?.(dt, camera, k) } this.mani.passo(dt, k); this.mammut.passo(dt, k, camera); this.piccoli.passo(dt, k, camera); this.parapendio.mondo(dt, k); this.neve.passo(dt, camera)
+    for (const e of this.eventi) { e.passo(dt, k); e.disegna?.(dt, camera, k) } this.mani.passo(dt, k); this.tunnel.passo(dt, k, camera); this.mammut.passo(dt, k, camera); this.piccoli.passo(dt, k, camera); this.parapendio.mondo(dt, k); this.neve.passo(dt, camera)
     if (this.scrivi && this.A?.record) { this.scrivi = false; this.A.record.montagna = Object.fromEntries(this.eventi.filter((e) => e.salva).map((e) => [e.id, e.salva()])); this.A.salva?.() }
   }
   /** Per le prove e per chi racconta una storia: fa partire subito un evento, se qui si può. */

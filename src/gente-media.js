@@ -8,6 +8,7 @@ import { Posa } from './persone-ossa.js'
 import { GIACCHE } from './giacche-pista.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { sera } from './lanterne.js'
+import { LEGGE_STOFFA } from './stoffe-strette.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
 
 /** Chi non sta nella lista della pista ma usa le stesse figure: la fila, le seggiole (gente-impianti.js). Ognuno è una scheda come quelle di gente-pista.js. */
@@ -144,6 +145,7 @@ const DOVE = /* glsl */`
 const FRAG = /* glsl */`
 varying vec4 vTinta; varying vec2 vUvp; varying vec3 vRest; flat varying float vTipo; flat varying float vRiga; flat varying float vCop;
 uniform highp sampler2D mediaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray pelli; uniform float seraLume;
+${LEGGE_STOFFA}
 float gStoffa, gRuvido, gOcc, gVello, gAlt; vec3 gLente;
 float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(i), caso(i + vec2(1, 0)), f.x), mix(caso(i + vec2(0, 1)), caso(i + vec2(1, 1)), f.x), f.y); }
@@ -159,13 +161,13 @@ const COLORE = /* glsl */`
   float pmm = length(fwidth(vRest)) * 600.;
   if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
-  else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 2.9, 3.6); col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
+  else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 3.85, 6.1) /* PELLE_K di pelle-nuda.js */; col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
   else if (tipo == 4) gRuvido = .36;
   else if (tipo == 5) { float v = fract(vUvp.y * 16.), a = fract(vUvp.x * 32.); if (v > .62 + .36 * caso(vec2(floor(a * 7.), floor(vUvp.x * 32.)))) discard; col = max(col, vec3(.013, .0105, .009)) * (.74 + .42 * v + .22 * sin(a * 25.)); gRuvido = .5; }
   else if (tipo == 6) { gLente = col; col = vec3(.01); gRuvido = .2; }
   else if (tipo == 7) gRuvido = .4;
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
-  if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
+  if (gStoffa > 0. && strato < 6) { gNorm = stoffa_(vUvp, strato, -.6); float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
   gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
