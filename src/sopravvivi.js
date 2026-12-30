@@ -137,6 +137,8 @@ const V = new THREE.Vector3()
 let vita = null
 /** A ogni quadro nel mondo aperto. */
 export function vivi(S, dt, A, scena, io) { if (!vita) { if (S.demo || S.passi) return; vita = new Vita(S, A, scena, io) } vita.passo(S, dt, A) }
+/** Dietro al sipario del caricamento: il banco vicino a dove si parte e chi ci serve. Torna vero quando si può aprire. */
+export function preparaVivi(S, A, scena, io) { if (S.demo || S.passi || !S.d) return true; try { vita ??= new Vita(S, A, scena, io); return vita.banco.prepara(S.d.x, S.d.z) } catch (e) { console.warn('[banco]', e); return true } }
 /** La guida punta a un rifugio? */
 export const affamato = (S) => !!vita?.meta(S)
 /** Si esce dal mondo aperto: tutto torna com'era. */
