@@ -226,7 +226,7 @@ export function* cuciPiano(persone, livello) {
       if (c.alto && p[1] > .17) { const k = Math.min(1, (p[1] - .17) / .12); p[1] += .085 * k; p[2] += .010 * k; if (c.n === 'scarponi') { const a = Math.sign(p[0]) * .113; p[0] = a + (p[0] - a) * (1 + .26 * k); p[2] = -.004 + (p[2] + .004) * (1 + .20 * k) } }   // a gambe scoperte si vede il gambetto intero, fino a metà polpaccio
       if (c.cala && p[2] < -.088 && p[1] < 1.80) { const k = S(-.088, -.112, p[2]); p[1] -= .055 * k; p[2] += .040 * k }   // sotto il berretto la coda esce più in basso, alla nuca
       if (livello && c.n === 'busto' && p[1] > 1.524) { p[1] += .004 + .020 * livello; p[0] *= .92; p[2] = -.004 + (p[2] + .004) * .92 }   // oltre i pochi metri il collo della testa è tagliato più su: questo gli entra dentro, se no alla nuca resta una fessura
-      if (entra && c.disegno === DISEGNO.testa && p[1] < 1.542) { const k = S(1.542, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k); if (p[2] > 0) p[2] -= .0095 * k * Math.exp(-((p[0] / .017) ** 2)) } // il collo entra nella maglia: finiva un centimetro sopra l'orlo e alla nuca si vedeva il vuoto
+      if (entra && c.disegno === DISEGNO.testa && p[1] < 1.575) { const k = S(1.575, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k); if (p[2] > 0) p[2] -= .0185 * k * Math.exp(-((p[0] / .030) ** 2)) } // il collo entra nella maglia: finiva un centimetro sopra l'orlo e alla nuca si vedeva il vuoto
       let freno = 0
       if (c.lungo) allunga(p, c.lungo)
       if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa && !c.prima) gonfia(p, c.n, c.testa, c.seme ?? 0, c.vol)
@@ -265,7 +265,7 @@ export function* cuciPiano(persone, livello) {
 /** Quanto scende (m) il collo di questa persona rispetto al modello: i bambini quattro o cinque centimetri. */
 export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return p[1] - 1.522 }
 function testaInFondo(I, da, n, pos, chi, f) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
-  const giu = colloGiu(f), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa, entra = f && !f.bambino && (f.donna > .5 || f.vecchio), y = (v) => pos[v * 3 + 1] - giu, tirato = (a, b, c) => entra && chi[a * 4 + 3] % 32 === DISEGNO.testa && Math.max(y(a), y(b), y(c)) > 1.528 && Math.min(y(a), y(b), y(c)) > 1.494; /* il collo che entra nella maglia stira questi triangoli: le punte uscivano dalla testa vera (prove/due-teste.mjs) */ let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (su(a) && su(b) && su(c) || tirato(a, b, c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
+  const giu = colloGiu(f), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
   for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return q - da
 }
 /** Quanti punti ha un capo a un livello. */
