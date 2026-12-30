@@ -52,11 +52,12 @@ const NELLA_PAGINA = async () => {
     valle: () => { const g = [...M.M.piste].sort((a, b) => b.p.length - a.p.length)[0], a = g.p[2], b = g.p[4]; S.giro.vai(a[0], a[1], Math.atan2(b[0] - a[0], -(b[1] - a[1]))); S.d.v = 9; return () => { if (!S.giro.salita && !S.d.caduta) { S.d.v = Math.max(S.d.v, 9); S.d.immune = 1 } } },
   }
   // dentro un rifugio, davanti al banco; e davanti a un animale ferito che resta lì
-  posti.rifugio = () => { const V = S.R.extra.vivi, q = V.posti.find((o) => !o.rotto && M.altezza(o.x, o.z) > 0); S.giro.vai(q.tu[0], q.tu[1], q.rotta); S.pilota = fermo; setTimeout(() => V.locanda.entra({ S, A: V.A, scena: s, io: __s.io, posto: q }), 2500) }
-  posti.ferito = () => { const A = M.animali ?? S.R.extra.animali ?? S.R.extra.vivi?.animali, b = [...(A?.vivi ?? [])].filter((o) => o.vivo && o.nome !== 'cane' && !o.magica).sort((x, y) => y.S.peso - x.S.peso)[0]; if (!b) throw Error('nessun animale'); guarda(b.x, b.z, 4, 0.5); S.pilota = fermo; A.colpito({ rif: b, x: b.x, y: b.y + b.S.raggio, z: b.z, vx: 60, vz: 0, giu: true }) }
+  const { dentro: vita } = await import('/src/sopravvivi.js')
+  posti.rifugio = () => { const V = vita(), q = V.posti.find((o) => !o.rotto && M.altezza(o.x, o.z) > 0); S.giro.vai(q.tu[0], q.tu[1], q.rotta); S.pilota = fermo; setTimeout(() => V.locanda.entra({ S, A: V.A, scena: s, io: __s.io, posto: q }), 2500) }
+  posti.ferito = () => { const A = M.animali ?? S.R.extra.animali ?? S.R.extra.vivi?.animali, b = [...(A?.vivi ?? [])].filter((o) => o.vivo && o.nome !== 'cane' && !o.magica).sort((x, y) => y.S.peso - x.S.peso)[0]; if (!b) throw Error('nessun animale'); window.__ferito = b; guarda(b.x, b.z, 4, 0.5); S.pilota = fermo; A.colpito({ rif: b, x: b.x, y: b.y + b.S.raggio, z: b.z, vx: 60, vz: 0, giu: true }) }
   let ogni = null; { const passo = S.giro.passo.bind(S.giro); S.giro.passo = (m, dt) => { const r = passo(m, dt); ogni?.(dt); return r } }
   F.vai = async (n) => {
-    if (S.R.extra.vivi?.locanda?.attiva) S.R.extra.vivi.locanda.sgombra()
+    if (vita()?.locanda?.attiva) vita().locanda.sgombra()
     S.R.extra.vivi.H.interrompi?.(); S.giro.salita = null; S.giro.riposo = 2; S.d.caduta = null; S.pilota = pilota; S.durata = 1e9; ogni = null; document.body.classList.remove('seggiovia'); if (M.cielo.nome !== 'sereno') { M.cielo.meteo('sereno', 0); M.nevicata.imposta({ posata: 0, addosso: 0, pista: 0, fuori: 0 }) } M.cielo.auto = false; if (Math.abs(M.cielo.h - 11) > 0.01) M.cielo.ora(11, 0)
     s.salta = true; ogni = posti[n]() ?? null; s.trAp?.azzera?.(); M.prepara(S.d.x, S.d.z); await M.pronto; s.salta = true; if (S.fase !== 'scia') S.fase = 'scia'
   }
