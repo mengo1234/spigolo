@@ -1,6 +1,6 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
-import { inAnticipo, piuUrgente, tetto, LONTANO } from './turno-cucito.js'
+import { inAnticipo, piuUrgente, tetto, LONTANO, IN_VOLO } from './turno-cucito.js'
 import { accogli, invita, tornaAlPosto } from './saluto-arrivo.js'
 import { rientroTavola } from './posate-rientro.js'
 import * as Prossimo from './prossimita.js'
@@ -166,7 +166,7 @@ export class Persone {
   constructor(mondo, livello = livelloDi()) {
     sentePericolo() // spari e liti si sentono
     this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
-    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.medio = 1 / 60; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.medio = 1 / 60; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.fette = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
@@ -227,14 +227,28 @@ export class Persone {
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
-  chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
+  chiedi(p, l) { for (const L of [this.coda, this.fette]) for (const q of L) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
+  /** Mette in lavoro il prossimo della coda: un intero alla volta, e fino a IN_VOLO medi. Falso se non c'è altro da cominciare. */
+  prossimo() {
+    while (this.coda.length) {
+      const m = piuUrgente(this.coda, this.t), q = this.coda[m]; let n = 0; for (const f of this.fette) if (f.l === q.l) n++; if (n >= (q.l ? IN_VOLO : 1)) return false
+      this.coda.splice(m, 1); if (q.p.riga < 0 || q.p.dist > (q.p.diPassaggio < Infinity ? LONTANO : this.Q.d1 * 1.4) || q.p.maglie[q.l] || !q.p.gruppo.pronto) continue
+      q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true); this.fette.push(q); return true
+    }
+    return false
+  }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
     // Il corpo medio si cuce in pochi quadri, quello intero in tanti: prima si dà il medio a chi è lì intorno. Prima ognuno aspettava il suo intero con la figura da lontano addosso, e in piazza restava così anche a quindici metri.
     // in auto e con gli sci si comincia da lontano da chi si sta per incontrare: un corpo intero costa mezzo secondo
-    if (this.Q.vicini >= 7) for (const g of this.gruppi) if (g.pronto && g.inOrdine) for (const [p, l] of inAnticipo(g, this.t, this.ordine, this.coda, this.fetta, this.Q)) this.chiedi(p, l)
-    const t0 = performance.now(); let nato = null, q = this.fetta; if (!q && this.coda.length) { const m = piuUrgente(this.coda, this.t); q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > (q.p.diPassaggio < Infinity ? LONTANO : this.Q.d1 * 1.4) || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; nato = q.p; break } }
+    if (this.Q.vicini >= 7) for (const g of this.gruppi) if (g.pronto && g.inOrdine) for (const [p, l] of inAnticipo(g, this.t, this.ordine, this.coda, this.fette, this.Q)) this.chiedi(p, l)
+    // Il sarto lavora su un altro filo e fa una cosa alla volta: chiedendogli un medio solo quando l'altro era tornato, fra andata, ritorno e la sua fila ogni persona aspettava due decimi per una decina di millesimi di lavoro.
+    const t0 = performance.now(), F = this.fette, tempo = () => performance.now() - t0 < (this.fretta ? 200 : this.Q.ms); let nato = null
+    for (let k = 0; !nato && tempo() && (k < F.length || this.prossimo());) {
+      const q = F[k]; let aspetta = false
+      while (tempo()) { if (!q.p.gruppo.pronto) { F.splice(k, 1); break } const r = q.g.next(); if (r.value?.then) { aspetta = true; break } if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); F.splice(k, 1); nato = q.p; break } }
+      if (aspetta) k++ // questo è dal sarto: intanto si porta avanti un altro
+    }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0 || nato) /* anche appena ne nasce uno: fra un controllo e l'altro il tetto si passava anche di una ventina */ for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = tetto(this.Q, l); for (const presto of [false, true]) /* chi si sta per incontrare è l'ultimo a perdere il suo */ for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p !== nato && (p.diPassaggio < Infinity) === presto && p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {

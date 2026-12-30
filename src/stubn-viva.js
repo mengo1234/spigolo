@@ -193,7 +193,7 @@ export class StubnViva {
     }
     return P
   }
-  svuota(P) { for (const g of P.gruppi) { if (g.pronto) g.spegni(); else g.via = true; g.G.removeFromParent() } P.gruppi = P.gruppi.filter((g) => g.monta); P.ordine.length = P.coda.length = 0; P.fetta = null; this.nuovi = null }
+  svuota(P) { for (const g of P.gruppi) { if (g.pronto) g.spegni(); else g.via = true; g.G.removeFromParent() } P.gruppi = P.gruppi.filter((g) => g.monta); P.ordine.length = P.coda.length = 0; P.fette.length = 0; this.nuovi = null }
   disegna(F, r, scena, c, d) {
     this.luci(scena); this.casa.matrix.copy(this.R.matrixWorld); this.casa.matrixWorldNeedsUpdate = true; const P = this.gente(F), ora = performance.now(), dt = Math.min(0.1, Math.max(0.001, (ora - (this.ora ?? ora - 16)) / 1000)); this.ora = ora
     // il riquadro dei vetri sullo schermo, coi bordi arrotondati perché l'immagine non cambi misura a ogni passo
