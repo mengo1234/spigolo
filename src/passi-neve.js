@@ -45,7 +45,7 @@ export class OrmeScarponi {
           float via=(1.-smoothstep(22.,34.,vD))*vK; if(via<.01) discard;
           float e=max(.022,fwidth(vQ.y)), h=alta(vQ), dx=(alta(vQ+vec2(e,0.))-h)/e, dz=(alta(vQ+vec2(0.,e))-h)/e; vec3 n=normalize(vN-(vLa*dx+vF*dz)*.17);
           float piano=max(dot(vN,uSole),.2), sole=clamp(dot(n,uSole)/piano,0.,1.5), cielo=1.-.52*clamp(-h,0.,1.);
-          float k=mix(1.,.18+.82*(.48*cielo+.52*sole*mix(1.,.86,clamp(-h,0.,1.))),via*(1.-smoothstep(1.25,1.5,length(vQ*vec2(1.7,1.))))); float bagn=0.; if(vU>.03){ bagn=vU*max(smoothstep(-.10,.05,dentro(vQ)+(nn(vQ*9.+vC.x*13.)-.5)*.12),.8*buchi(vQ))*via; k*=1.-.26*bagn; } k=clamp(k,.34,1.15); // neve inzuppata: più scura e più azzurra
+          float k=mix(1.,.18+.82*(.48*cielo+.52*sole*mix(1.,.86,clamp(-h,0.,1.))),via*(1.-smoothstep(1.25,1.5,length(vQ*vec2(1.7,1.))))); float bagn=0.; if(vU>.03){ bagn=vU*max(smoothstep(-.10,.05,dentro(vQ)+(nn(vQ*9.+vC.x*13.)-.5)*.12),.8*buchi(vQ))*via; k*=1.-.42*bagn; } k=clamp(k,.28,1.15); // neve inzuppata: più scura e più azzurra
           gl_FragColor=vec4(mix(vec3(k),vec3(k*.92,k*.965,k*1.05),max(smoothstep(1.,.55,k),bagn))*.5,1.);
         }`,
     })), u = m.uniforms

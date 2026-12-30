@@ -48,7 +48,7 @@ export class Gelo {
   }
   /** Sulla stoffa: la brina è la stessa neve di neve-addosso.js, il bagnato scurisce le tinte della tuta e gocciola. */
   addosso(sc, d, dt) {
-    const tu = sc.tu, N = tu.neve, b = this.brina, q = liscio(0, 0.4, b); if (N && b > 0.02) { // si vede presto e dappertutto: anche giacca, maniche e guanti, non solo i pantaloni
+    const tu = sc.tu, N = tu.neve, b = this.brina, q = liscio(0.04, 0.8, b); if (N && b > 0.02) { // si vede presto e dappertutto: anche giacca, maniche e guanti, non solo i pantaloni
       N.testa = Math.max(N.testa, 0.3 * q); N.mani = Math.max(N.mani, 0.3 * q) } if (N) N.brina = q /* sulla stoffa è un velo suo (atleta.js), non grumi di neve: sfuma, non fa macchie */; if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
     if (N && this.sua !== N) { this.sua = N; const passo = N.passo; N.passo = (...o) => { const r = passo.apply(N, o); if (this.brina > 0.02 && N.persa < 0.004) N.persa = 0; return r } } // la brina è incollata: non cade a grumi come la neve, se non cadendo o scrollandosi
     this.colora(this.bagno, sc); if (!this.L.nuoto) this.gocciola(tu, d, dt, sc)
