@@ -21,7 +21,7 @@ import { bilancieri, cisterna, coltre, ghiaccioli, gronda, ipe, liscio, montaGus
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { folla, gruppoDiGente, materialeGente } from './folla.js'
-import { aspetta } from './gente-scena.js'
+import { aspetta } from './chi-aspetta.js'
 import { staccionata, fusto, berretto, filoDiNeve } from './legno-tondo.js'
 import { vele } from './striscione.js'
 import { gomiti, asta, griglia, vetrata, cabina, materialiVeicoli, sgrossata, morsa, vetroCabina } from './veicoli.js'

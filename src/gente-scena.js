@@ -3,6 +3,7 @@
 //   new Aspettano(mondo).passo(x, z)
 //   new InScena(mondo, 'pubblico' | 'ballerino', lista).passo(d, dt)       lista: [{ x, z, rotta, n, colpito }] nel mondo; chi ha il corpo vero ha p.vera
 import * as THREE from 'three'
+import { LISTA } from './chi-aspetta.js'
 import { ADESSO } from './edifici-livelli.js'
 import { GentePaese } from './gente-paese.js'
 import { AZIONI, B, liscio } from './movimenti.js'
@@ -14,8 +15,7 @@ const guardaTe = (p, k = 0.9) => { const e = p.gruppo.eroe; p.corpo.guarda(e.x, 
 const mani = (c, L) => L.forEach(([i, x, y, z, dita, palmo]) => { c.mano(i, x * (i ? -1 : 1), y, z); if (palmo) c.palmo(i, palmo[0] * (i ? -1 : 1), palmo[1], palmo[2], palmo[3] * (i ? -1 : 1), palmo[4], palmo[5]); c.dita(i, dita, dita * 0.7) })
 
 // ───────── Chi aspetta
-const LISTA = [], TIPI = ['sciatore', 'sciatrice', 'anni80', 'sciatore', 'sciatrice', 'montanaro']
-export const aspetta = (q) => { LISTA.push(q); return q }
+const TIPI = ['sciatore', 'sciatrice', 'anni80', 'sciatore', 'sciatrice', 'montanaro']
 export class Aspettano {
   constructor(mondo) { this.M = mondo }
   passo(x, z) {
