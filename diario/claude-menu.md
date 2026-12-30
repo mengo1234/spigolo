@@ -97,3 +97,12 @@ Fabio: «io arretrerei la telecamera così si vedono meno difetti, in tutte». V
 - Prove: `braccio-dentro`, `inquadrature`, `inquadrature-dialoghi`, `inquadrature-vicini`, `cabina-giocatore`; foto con `prove/spigolo-scene-camera.mjs` (un browser nuovo ogni poche scene, se no la scheda dei Mac cade e le foto escono nere).
 - **Ritocchi visti in partita sui Mac** (giro 52673396839, 76 foto): Cardamone parla verso Bomba e non si vede di profilo; sul telefono i visi restano grandi, anche in cabinovia. Una foto (Gatta, Bomba al rifugio) è uscita nera due volte: stessa distanza e stesso viso dei tre giri in cui era giusta, quindi non è la camera; probabile scheda dei Mac persa, non misurato.
 - Aperto: nel negozio di sci il terreno sta sopra il pavimento, da 0,2 m alla porta a 2 m in fondo, e si vede neve nella stanza. Misurato in partita, c'era anche prima.
+
+## Le parole della gente
+Via la nuvoletta bianca: testo chiaro con ombra e alone scuro, vicino alla testa vera di chi parla, tre insieme al massimo, più piccolo e trasparente con la distanza. Lo fa `src/fumetto.js` con pezzi di pagina, non più con un'immagine per frase. Due stili in prova: `a` sopra la testa, `b` di fianco; quello che perde il voto si toglie, con `dataset.detti`.
+- **File d'altri toccati, il minimo:** cubi, festa, gente-pista, impostazioni, main, parlata, scena, sfide, sfide-disegno, voci-intorno.
+- **Dietro una casa non si legge.** Il mondo lo dà la camera (`userData.parole`): chi parla non lo conosce. Il segno non può chiamarsi `occhio`, che vuol dire specchio e spegne riflessi e interni.
+- **Visto in partita sui Mac**, PC e telefono: neve, bosco, notte, rifugio a 2, 8 e 20 metri; dietro la casa sparisce, davanti si legge (giro 52700505591). Dopo un minuto di frasi restano 0 scritte vive.
+- **Scheda ferma al rifugio, sui Mac:** non dipende dalle scritte. A ordine rovesciato è caduto main (giro 52714719931) e le scritte hanno retto otto volte su otto. Causa ignota, dati alla regia.
+- **Aperto:** cielo nero in tre foto vicino a un dirupo, viste una volta sola, causa ignota. `sfide.mjs` e `voci-partita.mjs` non sono mai arrivate in fondo.
+- **Rosse trovate per strada:** `voci-tutte` (la frase di `palle-corpo` manca dall'elenco: viene da main, ma su main non l'ho rifatta), `mondo-corpi` (anche su main), `palle-corpo` a seconda del caso (su main una volta su sei).
