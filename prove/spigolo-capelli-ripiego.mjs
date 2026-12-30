@@ -9,7 +9,7 @@ let male = 0; try {
   await p.setViewport({ width: 1920, height: 1080 }); let n = 0; p.on('pageerror', (e) => { male++; if (n++ < 8) console.log('ERR', (e.stack ?? e.message).split('\n').slice(0, 4).join(' | ')) })
   await p.exposeFunction('salva', (nome, foto) => { writeFileSync(`${dir}/capelli-${nome}.jpg`, Buffer.from(foto.split(',')[1], 'base64')); console.log('foto', nome) })
   if (E.SUBITO) { await p.setRequestInterception(true); p.on('request', (q) => q.url().includes('/src/ultimo-in-fila.js') ? q.respond({ contentType: 'text/javascript', body: 'export const ultimo = async () => true' }) : q.continue()) }
-  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 600000 })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`, { timeout: 300000 }); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 600000 })
   await p.evaluate((l) => { __s.scena.scegli?.(l); __s.scena.bloccaQualita = true; document.getElementById('giretto').click() }, E.LIVELLO ?? 'ultra')
   await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario') && __s.scena.modo === 'libero'", { timeout: 900000 })
   const r = await p.evaluate(async (aspetta) => { // prima il gioco gira da sé: quando arrivano i programmi
