@@ -12,6 +12,7 @@ import { scosta, congeda, coperto } from './krampus-distanza.js'
 import { Corpo } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
 import { protetti } from './bambini-salvi.js'
+import { InMano, Armeria } from './krampus-inmano.js'
 import { compilaPrima } from './ombre.js'
 import { vivo } from './vivo.js'
 
@@ -23,7 +24,10 @@ const PRONTI = new Set(['murl', 'vroni', 'zottel', 'zack', 'perchta', 'ploff', '
 /** Quanta luce c'è a quell'ora: la giornata la sente così, non guarda l'orologio. */
 const luceDi = (h) => { const q = (a, b) => { const t = lim((h - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }; return q(6.6, 8.2) * (1 - q(16.4, 17.9)) }
 /** I colpi con le armi li farà krampus-mosse.js: finché non ci sono si vede lo spintone, chi va giù si siede e chi si arrende alza le mani. */
-const LITE_GESTI = { carica: (d) => (d.arma === 'fucile' || d.arma === 'fionda' ? 'fissa' : 'spintone'), aTerra: () => 'resa', arma: () => 'vanto', colpo: () => null, rabbia: () => null, chiama: () => 'vanto', finita: () => null }
+const LITE_GESTI = {
+  arma: (d) => (d.arma === 'mani' ? null : ['impugna', { arma: d.arma }]), carica: (d) => (d.arma === 'mani' ? ['spintone'] : ['colpo', { arma: d.arma, tempo: d.tempo }]), para: () => ['para'], posa: () => ['ripone'],
+  chiama: (d) => (d.con === 'corno' ? ['suonaCorno', { tempo: d.tempo }] : ['vanto']), aTerra: () => ['resa'], stordito: () => ['resa'], colpo: () => null, rabbia: () => null, finita: () => null,
+}
 const GESTO = { ride: 'ride', petto: 'vanto', accusa: 'fissa', saluta: 'rispetto', applaude: 'ride' }
 
 let legno, ferro
@@ -40,7 +44,7 @@ function sci(k) {
 class Vivo {
   constructor(S, k, corpo) {
     this.S = S; this.k = k; this.corpo = corpo; this.vero = true; const c = this.c = new Corpo(corpo.P, k.i * 7 + 3, .6); c.suolo = (x, z) => S.suolo(x + OX, z + OZ); this.M = new Mosse(c, { seme: k.i * 7 + 3, evento: (n, d) => this.succede(n, d), indole: { coraggio: k.chi.reazione === 'timido' ? .3 : .75, robusto: lim((k.chi.statura ?? 1) - .4, .3, 1), nervi: .5 } }); this.M.riga = -1; this.guida = new Guida(this.M, k, { banda: S.K.banda, origine: { x: OX, z: OZ }, vede: (x, z) => S.vede(x, z) })
-    this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) }
+    this.arma = new InMano(corpo.gruppo, k.i); this.sci = [sci(corpo.P.scala), sci(corpo.P.scala)]; for (const s of this.sci) { s.visible = false; corpo.gruppo.add(s) }
     // la camera dei dialoghi lo cerca fra gli attori (inquadrature.js)
     this.attore = { chi: k.chi, pronto: true, s: { gruppo: { get visible() { return corpo.gruppo.visible }, set visible(_) {}, position: new THREE.Vector3() }, dettaglio() {} }, occhio: (v = V()) => this.osso(v, 'Head', .07, .10), petto: (v = V()) => { const a = this.osso(V(), 'Spine2', .05, 0); this.osso(v, 'Spine2', .05, .3).sub(a).y = 0; return v.normalize() } /* un verso, come fronte: la camera sceglie su dove è girato il corpo */, fronte: (v = V()) => { const a = this.osso(V(), 'Head', .07, 0); return this.osso(v, 'Head', .07, .3).sub(a).normalize() }, volto: null, g: null }
   }
@@ -55,7 +59,7 @@ class Vivo {
       if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
       if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
     }
-    this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo()
+    this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(); this.arma.passo(M, dt, lontano, c.y)
   }
 }
 
@@ -83,7 +87,7 @@ export class KrampusScena {
   }
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
-    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (!v?.vero) return; if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d); if (g) v.M.chiedi(g, { tu }); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu }); if (che === 'stordito') v.M.chiedi('resa', { tu })
+    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d); if (g) v.M.chiedi(g[0], { tu, ...g[1] }); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
   }
   succede(v, n, d) {
     vivo.manda('krampus:corpo', { chi: v.k.id, che: n, x: v.k.x, z: v.k.z, ...d }); const S = this.H.S, q = S?.d; if (!q) return
@@ -116,6 +120,7 @@ export class KrampusScena {
     vivo.manda('krampus:campo', { x: F.x, z: F.z, fuoco: 1 - .4 * luce, musica: b && luce < .5 && !this.K.lite.accesa ? (qui.length > 4 ? 'ballo' : 'sera') : null, burga: b ? { x: b.x, z: b.z } : null })
   }
   corpi(dt, camera) {
+    if (this.vivi.size) (this.armeria ??= new Armeria(compilaPrima)).passo() // mazze e catene pronte prima che servano
     const p = camera.position; for (const k of this.K.L) {
       const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), vicino = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
       // dietro un dosso non si disegna. Si riguarda ogni otto quadri, uno diverso per ciascuno

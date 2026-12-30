@@ -1,3 +1,3 @@
-b7beb000a06cd9b68b8fc8bc65e8b30e4dd0aacf krampus node
-b7beb000a06cd9b68b8fc8bc65e8b30e4dd0aacf 1798608565
-krampus-compila krampus-vicoli krampus-distanza krampus-dosso
+b3e68cf528bd4caeb0e748e15b049d7deb69fd91 krampus node
+b3e68cf528bd4caeb0e748e15b049d7deb69fd91 1798611274
+krampus krampus-mosse krampus-impugna krampus-inmano krampus-guida krampus-lite krampus-lite-corpi krampus-sfida krampus-guardie krampus-attacco krampus-incontro krampus-armi braccia-dritte gambe-dritte krampus-offline
