@@ -122,7 +122,7 @@ export class Conducenti {
     P.x = q.lx; P.y = 0; P.z = q.lz; P.giro = q.lg; P.piega = P.lato = 0; nelGruppo(P, nel); const C = p.corpo; C.x = P.x; C.y = P.y; C.z = P.z; C.giro = P.giro
     if (p.dist < CINTURE && p.davanti) {
       // il nastro si stende sulla maglia che si vede: la giacca intera sta fino a qualche centimetro più in fuori di quella leggera
-      const o = p.liv < 2 && p.maglie[p.liv] || this.gruppo.maglia[2], k = p.posto + Math.min(p.liv, 2), F = p.nastro[k] === undefined && o ? (p.nastro[k] = misuraCintura(o.geometry, p.riga, P, guida ? 1 : -1)) : p.nastro[k]
+      const o = p.liv < 2 && p.maglie[p.liv] || this.gruppo.maglia[2], k = p.posto + Math.min(p.liv, 2), F = p.nastro[k] === undefined && o && q.t > 0.4 /* prima si assesta sul sedile */ ? (p.nastro[k] = misuraCintura(o.geometry, p.riga, P, guida ? 1 : -1)) : p.nastro[k]
       if (F) { const l = guida ? 1 : -1; this.cinture.metti(P, F, this.palco.matrixWorld, A.set(l * (MONTANTE[M.nome] ?? M.X - 0.28), M.siede.y + 0.58, M.z0 - 0.02).applyMatrix4(posa.m), B.set(l * (M.siede.o - 0.25), M.siede.y - 0.03, M.siede.z + 0.06).applyMatrix4(posa.m)); this.cinture.chiudi() }
     }
   }
