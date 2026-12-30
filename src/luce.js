@@ -355,6 +355,8 @@ export function aggancia(m, s) {
 }
 const nudo = (m) => { const v = m.userData?.insieme; return !!v && !v[0] && !v[1] }
 const mosso = (m) => { const v = m.userData?.insieme; return !!v && v[0] > 0 && !v[1] }
+/** Da aggiungere al nome proprio di un programma (customProgramCacheKey) di cose che stanno in vetrina e anche addosso a qualcuno. Senza, three.js riusava quello della copertina: casco, testa e sci in montagna restavano senza la neve addosso e senza la luce dell'autobus. */
+export const seMosso = (m) => (nudo(m) ? ':manto' : mosso(m) ? ':mosso' : '')
 const numeri = new WeakMap()
 const sopra = (m) => (m.map || m.alphaMap || m.polygonOffset ? -1 : 1) // trasparenti: −1 un disegno appoggiato su qualcosa, che la neve nasconde; 1 un vetro, una fune, un telo
 /** Quanto un materiale segue i colori comuni, quanto si sporca di neve al piede e quanta neve ci si posa quando nevica (terzo numero, 1 se manca). Il quarto è per chi si muove: le plafoniere del mezzo in cui sta (0 all'aperto). */
