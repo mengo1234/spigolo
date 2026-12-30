@@ -1,11 +1,15 @@
 export const esceDiPista = (dist, soglia) => dist > soglia + 5
 
+// Con la figura media già al suo posto le braccia le muove stile(), come nel
+// corpo vero: la protesta della sagoma si sommerebbe al gesto.
+export const conMani = n => n.corpoVero ? !!n.corpoVero.daMedia : n.media?.mix >= 1
+
 // La sagoma lontana alza il braccio con le due mosse di protesta di folla.
 // Durante il cambio conserva il gesto anche quando esiste già il corpo vero.
 // Scia() gira prima di veste(), quindi include il primo quadro in uscita.
 export function gestoLontano(n, dist, soglia, tempo, altro) {
   const G = n.gesto, o = n.corpoVero
-  if (!G || G.nome === 'afferra' || o && (n.salto || o.mix >= 1 && !esceDiPista(dist,soglia))) return
+  if (!G || G.nome === 'afferra' || conMani(n) || o && (n.salto || o.mix >= 1 && !esceDiPista(dist,soglia))) return
   const a = .5 + .5*Math.sin(tempo*9)
   const g = .7*Math.min(1,G.t*5,Math.max(0,G.dura-G.t)*4)
   altro.protesta = g*a
@@ -41,3 +45,10 @@ export function raccordaCambio(o) {
   for (let j=41; j<45; j++) X[j] += (base[j]-X[j])*w
   for (let j=59; j<74; j++) X[j] += (base[j]-X[j])*w
 }
+
+// Chi scia porta con sé slancio, passo, stile e gesti a metà. Passando dalla
+// figura media al corpo vero, e ritorno, quel ricordo va con lui: altrimenti
+// la nuova figura riparte da capo e si vede uno scatto (gente-media.js).
+const STATO = ['forma', 'fatta', 'da', 'leva', 'scioglie', 'stile', 'peso', 'passo', 'tecnica', 'pianta', 'prese',
+  'presaTavola', 'guidaTavola', 'anticipoTavola', 'rientroTavola', 'palmiTavola', 'molli', 'tempo', 'quotaSuola']
+export function passaStato(da, a) { for (const k of STATO) a[k] = da[k] }

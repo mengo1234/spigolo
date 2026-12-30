@@ -13,3 +13,5 @@ Per il gioco: `leggere.mjs <lavoro>/fatti <nome>` (versioni leggere, basta la pr
 Controlli: `node prove/testa-nuova-conti.mjs` (senza browser), `prove/volto-nuovo.mjs` e `prove/testa-attore.mjs` (col turno del PC).
 
 Per la gente comune: `combacia.py tu` e `combacia.py maestro`, poi `forme.py <public/gente/teste>` scrive `gente.bin/.json` (sedici forme e i tratti, punto per punto, per la testa da vicino) e `campo.bin/.json` (gli stessi spostamenti per angolo e altezza, per la testa cucita nel corpo). `vedi_forme.py` le disegna nude con Blender, senza il gioco. Conti: `node prove/visi-passanti-conti.mjs`.
+
+Per bambini e ragazzi: `bambini.py <public/gente/teste>` (dopo `forme.py`, nella stessa cartella di lavoro) scrive `gente-bimbi.*` e `campo-bimbi.*`: le proporzioni a cinque e a dodici anni e quattordici facce. `pelle_bimbi.py <public/gente/teste>` fa la pelle `b001_c.jpg` e `b001_n.jpg` dalla foto f001. `vedi_forme.py … "piccolo,b_tondo;ragazzo,b_medit" 0,45 480` le disegna nude.

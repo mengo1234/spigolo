@@ -182,7 +182,7 @@ class Testa {
 }
 let proposte = [], tempo = 0
 /** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, dist }, sempre lo stesso oggetto. Chi non ha la ricetta (file mancanti) resta com'è. */
-export function propone(q) { if (q.spec.forma?.tratti?.ricetta && q.maglia) proposte.push(q) }
+export function propone(q) { if (q.spec?.forma?.tratti?.ricetta && q.maglia) proposte.push(q) }
 const vicino = (a, b) => a.dist - b.dist
 /** Una volta per quadro, dopo che tutti si sono proposti. */
 export function passoVisi(dt, livello = 'alta', ms = .8) {

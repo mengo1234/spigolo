@@ -34,5 +34,16 @@ ok(min > 0.7 && !giu && !cadi, `tu addosso, ${n} corse fino a 119 km/h, anche ce
     if (!si) controllo += colpi; else { n++; urti += colpi; min = Math.min(min, vicino); if (come === 'sci' && d.v < 0.5) fermi++ } }
   ok(min > 0.7 && !urti && !cade, `in gara, ${n} corse fino a 97 km/h puntando addosso: curva o frena`, `al minimo ${m(min)} m, urti ${urti}, cadute ${cade}, fermi lì ${fermi}, frenata più forte ${freno.toFixed(0)} m/s²`); ok(controllo > 50, 'gli altri in gara si urtano come prima', `${controllo} volte`)
 }
+{ // lo sparaneve: le palle gli passano attraverso, in pista e ai rifugi; una palla tirata a mano li fa solo ridere, senza neve addosso
+  const { PalleCorpo } = await import('../src/palle-corpo.js'), THREE = await import('three'); let presi = 0, altri = 0, sporchi = 0, giu = 0, risate = 0
+  for (const chi of [...PICCOLI, { ruolo: 'scia' }]) for (const vc of [0, 4, 12]) for (const parte of [0.5, 1.1, 1.5]) {
+    const k = persona({ ...chi, vc, vero: vc, g: new THREE.Group() }), si = protetto(k), spara = () => ({ x: 0.02, y: parte, z: -1.2, vx: 0, vy: 0.4, vz: 30 }), G = { pronto: true, palle: [spara()] }
+    const cubi = { scena: new THREE.Scene(), altezza: () => 0, gente: () => [k], palle: [], mondo: {}, corsa: () => [0, vc], dico() {} }, B = new PalleCorpo(cubi); B.S = { d: { x: 5, z: 5, v: 0, rotta: 0 }, gente: { lista: [k] }, R: { extra: { azione: { granate: G } } } }; B.panicoProva = { haForma: () => false }
+    B.nevePistola(1 / 20); if (si) { presi += 1 - G.palle.length; sporchi += B.neve.lista.length + (k.addosso ? 1 : 0) } else altri += 1 - G.palle.length
+    if (si) { const h = B.trova([0.02, 1.1, -1], [0.02, 1.1, 1], 0.045); if (h) { if (B.prendi(k, h.h, [0, 0, 24]) === 'ride') risate++; sporchi += B.neve.lista.length } if (k.azione || k.giu) giu++ }
+  }
+  ok(!presi && altri === 9, 'sparaneve: chi è protetto non lo tocca, gli altri sì', `${presi} protetti, ${altri}/9 altri`); ok(!sporchi && !giu && risate === 27, 'palla tirata a mano: ride e basta, niente neve addosso e mai giù', `${risate} risate`)
+  let botti = 0; const B = Object.assign(Object.create(PalleCorpo.prototype), { S: { d: { x: 0, z: 0 } }, cubi: { mondo: { persone: { gruppi: [], mira: () => ({ t: 0.5, rif: { bambino: true } }) } } }, suono() { botti++ } }); ok(B.festa([0, 1, 0], [0, 1, 1], [0, 0, 30]) === null && !botti, 'sparaneve: bambini ai rifugi mai colpiti')
+}
 ok(PICCOLI.every(protetto), 'chi è protetto: bambini, allievi, maestro')
 console.log(male ? `${male} da sistemare` : 'tutto giusto'); process.exit(male ? 1 : 0)
