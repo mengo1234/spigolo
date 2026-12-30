@@ -36,7 +36,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool giacca = strato < 2.5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.), calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (!giacca && !calzone) return;
-  vec3 p = position, d = vec3(0.), g = vec3(0.); float is = p.x < 0. ? 1. : 0.;
+  vec3 p = position, d = vec3(0.), g = vec3(0.), cO, cN, oT, oN, oM; float is = p.x < 0. ? 1. : 0., cS = 0., cW = 0., oF = 0., oW = 0.; bool curva = false, orlo = false; // la curva dell'anca, che è il conto più lungo, si scrive una volta sola in fondo: giacca (orlo) e calzoni le passano i loro numeri. Scritta due volte, Windows ci metteva il doppio
   if (giacca) {
     if (p.y > 1.02 || abs(p.x) > .30) return;
     float g0 = cella(212).w, g1 = cella(213).w, anca = smoothstep(.35, 1.45, mix(.5 * (g0 + g1), max(g0, g1), .6)), tanto = smoothstep(1.0, 1.55, .5 * (g0 + g1)), fondo = smoothstep(.93, .79, p.y);
@@ -52,8 +52,8 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
       float solo = max(smoothstep(.4, 1.1, p.x > 0. ? g1 - g0 : g0 - g1), .7 * smoothstep(.8, 1.4, .5 * (g0 + g1))) * smoothstep(1.06, .86, p.y) * smoothstep(.05, .13, abs(p.x)); // una gamba al petto e l'altra distesa: dal lato della distesa il fianco sporgeva oltre la coscia e pendeva a punta, qui si accosta e sale. Con tutte e due piegate (uovo) lo stesso, un po' meno
       float entra = sign(p.x) * max(abs(p.x) - .10, 0.) * .50 * solo * smoothstep(-.12, -.04, p.z); q.x -= entra; q.y += .045 * solo * smoothstep(.93, .80, p.y);
       vec3 qo = dalBacino(q), nr = normalize(normal.xyz), nq = vec3(dot(bA.xyz, nr), dot(bB.xyz, nr), dot(bC.xyz, nr)), mo = cella(216).xyz * .4;
-      if (fr < .999) { vec3 mc, qc = curvaAnca(vec3(p.x - entra, alto + .045 * solo * smoothstep(.93, .80, p.y) * smoothstep(-.10, -.01, p.z), p.z), normalize(normal.xyz), .007 * tanto * fondo + 2e-4, mc); qo = mix(qc, qo, fr); nq = mix(mc, normalize(nq), fr); } // dietro e di fianco l'orlo segue la stessa curva dei calzoni: a riposo li copre senza toccarli, quindi li copre anche piegati
-      t = mix(t, qo + mo * min(1., .012 / max(length(mo), 1e-5)) * ramo, tiene); nn = normalize(mix(normalize(nn), nq, tiene)); return;
+      if (fr < .999) { curva = true; cO = vec3(p.x - entra, alto + .045 * solo * smoothstep(.93, .80, p.y) * smoothstep(-.10, -.01, p.z), p.z); cN = nr; cS = .007 * tanto * fondo + 2e-4; } // dietro e di fianco l'orlo segue la stessa curva dei calzoni: a riposo li copre senza toccarli, quindi li copre anche piegati
+      orlo = true; oT = qo; oN = nq; oF = fr; oW = tiene; oM = mo * min(1., .012 / max(length(mo), 1e-5)) * ramo;
     }
   } else {
     vec4 gi = cella(is > .5 ? 195 : 194); float anca = smoothstep(.35, 1.45, cella(is > .5 ? 213 : 212).w), k = smoothstep(.40, 1.45, gi.w);
@@ -70,6 +70,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     d.z += anca * dietro * es * (.004 * solco - .006 * el); g.x += anca * dietro * es * sign(p.x) * (.004 * solco * 2. * ax / .0011 - .005 * el * 2. * lobo / .052);
     d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
   }
+  if (!orlo) {
   t += vec3(dot(a.xyz, d), dot(b.xyz, d), dot(c.xyz, d));
   if (calzone && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
     float su = smoothstep(.75, 1.25, max(cella(212).w, cella(213).w)) * smoothstep(.86, .93, p.y); if (su > .001) { vec3 q = p; q.xz *= .84 - .22 * smoothstep(.90, 1., p.y); q.y -= .85 * max(p.y - .91, 0.); q.z -= .035 * smoothstep(.90, .98, p.y); t = mix(t, dalBacino(q), su); }
@@ -87,7 +88,10 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (abs(g.y) + abs(g.x) > 1e-4) nn = normalize(normalize(nn) - normalize(vec3(a.y, b.y, c.y)) * g.y * .8 - normalize(vec3(a.x, b.x, c.x)) * g.x * .8);
   if (calzone && p.y > .46) { // il sedere: una curva vera attorno all'anca, non la media fra bacino e coscia, che lo schiacciava e faceva punte
     float th = max(cella(212).w, cella(213).w), w = smoothstep(.30, .85, th) * smoothstep(.46, .58, p.y) * smoothstep(.055, -.015, p.z);
-    if (w > .001) { vec3 m, q = curvaAnca(p + d, normalize(normalize(normal.xyz) - vec3(g.x, g.y, 0.) * .8), 0., m); t = mix(t, q, w); nn = normalize(mix(normalize(nn), m, w)); }
+    if (w > .001) { curva = true; cO = p + d; cN = normalize(normalize(normal.xyz) - vec3(g.x, g.y, 0.) * .8); cW = w; }
   }
+  }
+  if (curva) { vec3 m, q = curvaAnca(cO, cN, cS, m); if (orlo) { oT = mix(q, oT, oF); oN = mix(m, normalize(oN), oF); } else { t = mix(t, q, cW); nn = normalize(mix(normalize(nn), m, cW)); } }
+  if (orlo) { t = mix(t, oT + oM, oW); nn = normalize(mix(normalize(nn), oN, oW)); }
 }
 `
