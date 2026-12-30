@@ -3,6 +3,7 @@
 // Restano dentro lo schermo e non coprono mai la faccia di chi parla: sopra la testa, se no di fianco, se no sotto il mento. Il conto è `posto`, senza grafica: prove/fumetti.mjs.
 import * as THREE from 'three'
 import { parlata } from './parlata.js'
+import { urtoMuri } from './appoggio.js'
 
 export const DETTI = { insieme: 3, piena: 5, piccola: 0.76, sfuma: 21, via: 32 } // scritte insieme, metri entro cui sono grandi, quanto rimpiccioliscono, metri da cui svaniscono e a cui non ci sono più
 /** I sottotitoli della gente, da Impostazioni. Spenti: si scrive solo quello che non ha la voce. */
@@ -32,10 +33,11 @@ export const lontano = (m) => { const D = DETTI, u = Math.max(0, Math.min(1, (m 
 /** Quante lettere sono già uscite. voce: { da, dura } in millisecondi quando la registrazione è partita; senza voce le parole escono svelte. */
 export const uscite = (quante, ora, da, voce) => (voce ? Math.ceil(quante * Math.min(1, (ora - voce.da + 120) / Math.max(200, voce.dura * 0.94))) : Math.ceil(quante * Math.min(1, (ora - da + 60) / Math.min(1100, 180 + quante * 22))))
 
-/** C'è una casa o un dosso fra a e b ({ x, y, z })? Un tronco o un palo non bastano. */
+/** C'è una casa o un dosso fra a e b ({ x, y, z })? Un tronco o un palo non bastano, e da sopra i tetti si vede. */
+const casa = (M, x, z) => { for (const c of M.case ?? []) if (urtoMuri(c, x, z, true)) return true; return !!M.paese?.muro?.(x, z) } // `urto` a piedi non conta le case, ma non ci si vede attraverso
 export function dietro(mondo, a, b) {
   if (!mondo?.urto) return false; const l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.floor(l / 0.8); let fila = 0
-  try { for (let i = 2; i < n - 1; i++) { const k = i / n, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k; if (mondo.altezza && mondo.altezza(x, z) > a.y + (b.y - a.y) * k + 0.25) return true; fila = mondo.urto(x, z) ? fila + 1 : 0; if (fila > 2) return true } } catch { return false } return false
+  try { for (let i = 2; i < n - 1; i++) { const k = i / n, x = a.x + (b.x - a.x) * k, y = a.y + (b.y - a.y) * k, z = a.z + (b.z - a.z) * k, suolo = mondo.altezza?.(x, z) ?? 0; if (mondo.altezza && suolo > y + 0.25) return true; fila = y - suolo < 6 && (mondo.urto(x, z) || casa(mondo, x, z)) ? fila + 1 : 0; if (fila > 2) return true } } catch { return false } return false
 }
 
 // ── quello che il gioco ha già sullo schermo, guardato di rado e solo se qualcuno parla
@@ -76,7 +78,7 @@ function passa(ora) {
 function metti(render, scena, camera) {
   this.matrixWorld.makeScale(0, 0, 0); const U = this.userData; if (!U.testo || !camera.userData.occhio || typeof document === 'undefined') return // specchi e riflessi non contano
   const P = camera.projectionMatrix.elements, w = globalThis.innerWidth, h = globalThis.innerHeight, ora = performance.now()
-  A.copy(this.position); A.y -= U.bocca ?? 0.7; if (this.parent) A.applyMatrix4(this.parent.matrixWorld) // il gioco mette il punto sopra la testa, di solito 70 centimetri sopra la bocca
+  A.copy(this.position); A.y -= U.bocca ?? 0.7; const io = U.di, o = io?.ossuto ?? io?.corpoVero; if (o?.P?.punto && o.g?.parent && o.mix > 0.5) o.P.punto(A, 'Head', 0, 0.08, 0), A.applyMatrix4(o.g.matrixWorld) /* da vicino c'è la testa vera: china, seduta, girata */; else { A.y -= 0.3 * Math.min(1, io?.basso ?? 0); if (this.parent) A.applyMatrix4(this.parent.matrixWorld) } // il gioco mette il punto sopra la testa, di solito 70 centimetri sopra la bocca
   B.copy(A).applyMatrix4(camera.matrixWorldInverse); const z = -B.z; if (z < 0.3) return
   const px = (P[5] * h) / 2, t = { x: w / 2 + (B.x * P[0] * w) / 2 / z, y: h / 2 - (B.y * px) / z, r: Math.max(5, (0.17 * px) / z) }
   if (t.x < -t.r || t.x > w + t.r || t.y < -t.r || t.y > h + t.r) return // chi parla non si vede: parole senza padrone non si capiscono

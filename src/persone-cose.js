@@ -1,5 +1,6 @@
 // Gli oggetti che la gente tiene in mano o posa sul tavolo: boccali col livello che scende, bombardini, bicchierini, posate, telefoni…
 // Una maglia a istanze per tipo, un materiale opaco e uno di vetro per tutti. Schizzi e fumo stanno qui: sono due vasche sole.
+import { disegnabile } from './guardia.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { soloPiene } from './istanze-piene.js'
@@ -112,7 +113,7 @@ export const FORME = {
 }
 /** Gli zaini di src/zaini.js, cuciti sulla giacca della gente e portati con l'origine sull'osso della schiena. */
 let giacca = null
-function schiena() {
+export function schiena() {
   if (giacca) return giacca; let capo = null; for (let i = 1; !capo; i++) capo = vesti('sciatore', i).capi.find((c) => c.n === 'giacca')
   const g = cuci([{ capi: [capo], forma: {}, riga: 0 }], 0), n = g.attributes.position.count, w = g.attributes.pesi4, p = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) p[i] = w.array[i] / 255
   giacca = new THREE.BufferGeometry(); for (const [k, a] of [['position', g.attributes.position], ['normal', g.attributes.normal], ['skinWeight', new THREE.BufferAttribute(p, 4)], ['skinIndex', new THREE.BufferAttribute(new Uint16Array(g.attributes.ossa4.array), 4)]]) giacca.setAttribute(k, a); return giacca
@@ -167,6 +168,8 @@ function sottoCappuccio(m) {
 }
 // Si disegnano solo i posti pieni, e solo se uno almeno sta nel campo visivo. La coperta no: la sua piega è legata al numero del posto.
 const vascaDi = (o, tipo) => { if (tipo !== 'coperta') soloPiene(serieNelCampo([o], { largo: 1.4, piu: 0.3 })[0]); return o }
+/** Tutti i pezzi di quel livello si possono già disegnare? Li mette in fila tutti insieme. */
+const pronto = (v, banda) => { let si = true; for (const q of v.maglie) if (q.banda === banda && !disegnabile(q.o)) si = false; return si }
 export class Cose {
   constructor(scena, posti = 96) { this.scena = scena; this.posti = posti; this.vasche = new Map(); this.fini = [1, 2]; this.fermi = []; this.calzate = new Calzate() }
   // Scelta identica all'apertura e quando si riapparecchia dopo un urto.
@@ -200,8 +203,15 @@ export class Cose {
       o.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       vascaDi(o, v.tipo).userData.presi = v.n
       this.scena.add(o)
-      v.maglie.push({o, banda: 0})
-      v.inAttesa = false
+      // Finché la scheda non sa disegnarlo resta la forma leggera: se no la persona vicina restava con le mani a mezz'aria e niente sci.
+      const entra = (n = 0) => {
+        if (this.vasche.get(v.tipo) !== v) return
+        if (n < 600 && !disegnabile(o)) return void setTimeout(entra, 100, n + 1)
+        o.userData.presi = v.n
+        v.maglie.push({o, banda: 0})
+        v.inAttesa = false
+      }
+      entra()
     }).catch(e => console.warn(v.tipo + ' in versione leggera', e.message))
   }
   vasca(tipo) { const pronta = this.vasche.get(tipo); if (pronta) return pronta; const g = this.vascaPiano(tipo); let q = g.next(); while (!q.done) q = g.next(); return q.value }
@@ -224,7 +234,7 @@ export class Cose {
     for (const { o } of maglie) this.sposta(o)
     if (tipo.startsWith('berretto')) for (const { o } of maglie) o.material = sottoCappuccio(o.material)
     if (tipo === 'coperta') preparaCoperta(maglie[0].o)
-    v = { maglie, calza: T?.calza, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
+    v = { maglie, calza: T?.calza, addosso: !!T, fine: !!vicina, liberi: [], n: 0, posti: maglie[0].o.instanceMatrix.count, bande: [0, 0] }; this.vasche.set(tipo, v)
     if (calici[tipo]) v.calice = tipo
     if (carica) Object.assign(v, { tipo, carica, inAttesa: true })
     return v
@@ -243,14 +253,15 @@ export class Cose {
   prendi(tipo) { const v = this.vasca(tipo), i = v.liberi.pop() ?? (v.n < v.posti ? v.n++ : -1); if (i < 0) return null; const h = { v, i, visto: false }; if (v.accesi === undefined) { v.accesi = 0; for (const { o } of v.maglie) o.visible = false } for (const { o } of v.maglie) { if ('presi' in o.userData) o.userData.presi = v.n; else o.count = v.n; o.setMatrixAt(i, ZERO); o.instanceMatrix.needsUpdate = true } return h }
   /** pieno 0..1: quanto liquido resta (il livello scende, l'oggetto no). lontano: per le cose addosso, la versione leggera. */
   metti(h, m, pieno = 1, lontano = false) {
-    const v = h.v, banda = v.inAttesa ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
+    const v = h.v; if (v.tarda) this.accendi(v); const banda = v.inAttesa || !lontano && v.addosso && !pronto(v, 0) ? 1 : +lontano; if (!h.visto) { h.visto = true; h.banda = banda; v.bande[banda]++; v.accesi++; this.accendi(v) } else if (h.banda !== banda) { v.bande[h.banda]--; v.bande[banda]++; h.banda = banda; for (const q of v.maglie) if (q.banda !== undefined && q.banda !== banda) { q.o.setMatrixAt(h.i, ZERO); q.o.instanceMatrix.needsUpdate = true } this.accendi(v) }
     for (const { o, pieno: p, banda: b } of v.maglie) {
       if (b !== undefined && b !== banda) continue
       o.setMatrixAt(h.i, p && pieno < .98 ? abbassa(M.copy(m), v.calice, pieno, banda) : m)
       o.instanceMatrix.needsUpdate = true
     }
   }
-  accendi(v) { for (const { o, banda } of v.maglie) o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0 }
+  /** Un cappello compare tutto insieme: finché manca un pezzo alla scheda grafica non se ne vede nessuno, se no il pennacchio galleggia sopra la testa. */
+  accendi(v) { v.tarda = false; for (const { o, banda } of v.maglie) { o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0; if (o.visible && v.addosso && !pronto(v, banda)) { o.visible = false; v.tarda = true } } }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
   lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); this.sfila(h); h.v.liberi.push(h.i) }
   togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear(); this.fermi.length = 0 }
