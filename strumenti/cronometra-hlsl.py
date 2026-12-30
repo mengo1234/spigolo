@@ -1,5 +1,6 @@
 """python strumenti/cronometra-hlsl.py file.hlsl [altri]   Quanto ci mette Windows a compilare un programma della scheda, senza browser.
-Usa la d3dcompiler_47.dll di Chrome con le stesse scelte di ANGLE. I file li scrive prove/prima-persona.mjs. TEMPO=120 è il massimo in secondi."""
+Usa la d3dcompiler_47.dll di Chrome con le stesse scelte di ANGLE. I file li scrive prove/prima-persona.mjs. TEMPO=120 è il massimo in secondi. UNO=1: uno per volta.
+I tempi valgono solo a computer scarico: col PC pieno di altri lavori lo stesso programma ci mette otto volte di più."""
 import ctypes, glob, os, re, subprocess, sys, time
 
 def pronto(s, vs):
@@ -19,20 +20,23 @@ def pronto(s, vs):
 
 def compila(f):
     d = ctypes.WinDLL(sorted(glob.glob(r'C:\Program Files\Google\Chrome\Application\*\d3dcompiler_47.dll'))[-1])
-    vs = '-vs' in os.path.basename(f); b = pronto(open(f, encoding='utf8').read(), vs).replace('\r', '').encode(); out, err = ctypes.c_void_p(), ctypes.c_void_p()
+    vs = '-vs' in os.path.basename(f); b = pronto(open(f, encoding='utf8').read(), vs).replace('\r', ''); b = ('#define ANGLE_ENABLE_LOOP_FLATTEN 1\n' + b).encode() if os.environ.get('PIATTI', '1') == '1' else b.encode(); out, err = ctypes.c_void_p(), ctypes.c_void_p()
     prof = b'vs_5_0' if vs else b'ps_5_0'
-    t = time.perf_counter()
+    t, c = time.perf_counter(), time.process_time()
     r = d.D3DCompile(b, ctypes.c_size_t(len(b)), b'p', None, None, b'main', prof, int(os.environ.get('SCELTE', str(1 << 14 | 1 << 15))), 0, ctypes.byref(out), ctypes.byref(err))
-    dt = time.perf_counter() - t
+    dt, dc = time.perf_counter() - t, time.process_time() - c
     def testo(p, i):
         v = ctypes.cast(ctypes.cast(p, ctypes.POINTER(ctypes.c_void_p))[0], ctypes.POINTER(ctypes.c_void_p)); return ctypes.WINFUNCTYPE(ctypes.c_size_t, ctypes.c_void_p)(v[i])(p)
     if r < 0:
         m = ctypes.string_at(testo(err, 3), testo(err, 4)).decode('latin1') if err else ''
         e = [q for q in m.splitlines() if 'error' in q][:4]; return f'NON COMPILA {r & 0xffffffff:x} in {dt:.1f} s ' + ' | '.join(e)[:600]
-    return f'{dt:.2f} s, {testo(out, 4)} byte'
+    return f'{dt:.2f} s (processore {dc:.2f}), {testo(out, 4)} byte'
 
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == '--uno': print(compila(sys.argv[2])); sys.exit()
+    if os.environ.get('UNO'): # uno per volta: tempi puliti
+        for f in sys.argv[1:]: print(os.path.basename(f), subprocess.run([sys.executable, __file__, '--uno', f], stdout=subprocess.PIPE, text=True).stdout.strip(), flush=True)
+        sys.exit()
     P = [(f, subprocess.Popen([sys.executable, __file__, '--uno', f], stdout=subprocess.PIPE, text=True), time.time()) for f in sys.argv[1:]]
     for f, p, t in P:
         try: print(os.path.basename(f), p.communicate(timeout=max(1, float(os.environ.get('TEMPO', 120)) - (time.time() - t)))[0].strip(), flush=True)

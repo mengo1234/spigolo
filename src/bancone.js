@@ -3,7 +3,8 @@
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
-import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, LAMPADE, SPINA, STILI } from './chiosco.js'
+import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, chiarori, SPINA, STILI } from './chiosco.js'
+import { arredoDi } from './gazebi.js'
 import { qualita, calma } from './qualita.js'
 import { Oste } from './oste.js'
 import { neveVista } from './festa.js'
@@ -29,6 +30,8 @@ export function ciSta(mondo, { x, z, rot }) {
   for (const [a, b] of [...PIANTA, ...OCCHIO]) if (mondo.paese?.urto(x + a * k + b * s, z - a * s + b * k)) return false
   return true
 }
+/** Davanti al banco si arriva e si ordina: niente sci in rastrelliera, cestini o motoslitte fra chi compra e l'oste. Punti fitti: a due metri l'uno dall'altro una rastrelliera ci passava in mezzo. */
+export function davantiLibero(mondo, { x, z, rot }) { const s = Math.sin(rot), k = Math.cos(rot); for (let b = 0.7; b <= 4.2; b += 0.7) for (let a = -2.1; a <= 2.11; a += 0.7) if (mondo.urto(x + a * k + b * s, z - a * s + b * k)) return false; return true }
 export function cercaPosto(mondo, c, { feste = [], sgombro = () => true } = {}) {
     const [mezza, da, a] = c.piazzale ?? [10.5, -5, 11], s = Math.sin(c.rot), k = Math.cos(c.rot), P = {}
     let meglio = null
@@ -43,7 +46,7 @@ export function cercaPosto(mondo, c, { feste = [], sgombro = () => true } = {}) 
       if (alto - basso > 1.5) return
       if (c.terra && !ciSta(mondo, { x, z, rot: Math.atan2(x - c.p[0], z - c.p[1]) })) return
       const voto = (alto - basso) * 9 + Math.max(0, -m - 9) * 0.6 + fatica
-      if (!meglio || voto < meglio.voto) meglio = { voto, x, z, margine: m }
+      if ((!meglio || voto < meglio.voto) && davantiLibero(mondo, { x, z, rot: Math.atan2(x - c.p[0], z - c.p[1]) })) meglio = { voto, x, z, margine: m }
     }
     for (let v = a + 2.2; v <= a + 26; v += 1.6) for (let u = -mezza - 10; u <= mezza + 10; u += 1.7) prova(u, v, (v - a) * 0.12 + Math.abs(u) * 0.08)
     for (let v = da; v <= a + 2; v += 1.8) for (const l of [-1, 1]) for (let u = mezza + 3.5; u <= mezza + 22; u += 1.7) prova(l * u, v, 2 + (u - mezza) * 0.12)
@@ -80,7 +83,7 @@ export class Bancone {
     this.mondo = mondo; this.posti = posti; this.qui = null; this.t = 0
     const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
     // casa si vede da lontano; dentro, vetri, carte e vapore solo da vicino; fuoco è quello che brucia
-    const ric = ricco({ lampade: [...LAMPADE.map((l) => [...l, 0.13]), [0, 2.1, -0.55, 0.16]] }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
+    const ric = ricco({ lampade: chiarori() }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
     this.casa = fai(ric); this.dentro = fai(ric); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
     this.segno = segnale(); this.segno.visible = false; mondo.scena.add(this.segno); this.rovina = mondo.chiosco = new Rovina(this)
     // chi scende addosso al banco si ferma, come con i gatti delle nevi
@@ -100,7 +103,7 @@ export class Bancone {
   sposta(p) {
     if (this.qui === p) return; this.rovina.rimetti(); this.qui = p; const M = this.mondo, G = this.G
     if (p.visto === undefined) { const y = M.altezza(p.x, p.z), h = neveVista(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2); p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12) }
-    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = this.posti.indexOf(p) % STILI.length, nome = nomeRifugio(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
+    G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = arredoDi(p.nome, this.posti.indexOf(p)), nome = nomeRifugio(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
   }
 
   /** Costruisce il chiosco di questo rifugio, a fettine: finché non c'è resta quello di prima. */
@@ -127,7 +130,7 @@ export class Bancone {
     this.t += dt; const [p, D] = this.vicino(x, z); if (!p && !this.qui) return [null, 1e9]
     if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) this.sposta(p)
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
-    if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
+    if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26 && STILI[this.pronta].paiolo !== false; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5
     if (S.visible) { const q = 0.5 + 0.5 * Math.sin(this.t * 3.2); U.a.scale.setScalar(1 + 0.07 * q); U.m.opacity = (0.55 + 0.35 * q) * Math.min(1, (300 - l) / 60); const g = Math.max(0.62, l * 0.04) * (1 + 0.2 * stanco * q); U.s.scale.set(g, g, 1); U.s.position.set(0, 3.7 + l * 0.022, 0); U.s.material.opacity = Math.min(1, (l - 5) / 6, (300 - l) / 60) }
     if (this.qui && !this.qui.rotto && l < 160) this.oste.cambia(this.mondo.persone, this.posti.indexOf(this.qui) % 5, () => (this.qui?.visto ?? 0) - this.G.position.y)
