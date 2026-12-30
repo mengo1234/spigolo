@@ -129,6 +129,6 @@ export class Vetro {
 /** I fiocchi e i cristalli vicini all'occhio stanno fuori: finché si è in cabina quelli entro qualche passo non si disegnano. */
 export function fuoriDallaCabina(sc) {
   const M = sc?.meteoAp; for (const [m, era, ora] of [[M?.fiocchi?.m?.material, 'a=smoothstep(.25,.8,d)', 'a=smoothstep(.25+uCabina,.8+uCabina,d)'], [M?.m?.material, 'a=smoothstep(.8,3.,d)', 'a=smoothstep(.8+uCabina*.6,3.,d)']]) {
-    if (!m || m.uniforms.uCabina || !m.vertexShader.includes(era)) continue; m.uniforms.uCabina = fuoriDallaCabina.metri; m.vertexShader = 'uniform float uCabina;\n' + m.vertexShader.replace(era, ora); m.needsUpdate = true }
+    if (!m || m.uniforms.uCabina || !m.vertexShader.includes(era)) continue; m.uniforms.uCabina = fuoriDallaCabina.metri; m.vertexShader = 'uniform float uCabina;\n' + m.vertexShader.replace(era, ora); m.customProgramCacheKey = () => 'cabina' /* lo dice alla guardia: senza, credeva pronto il programma di prima e lo cuoceva a metà disegno */; m.needsUpdate = true }
 }
 fuoriDallaCabina.metri = { value: 0 }

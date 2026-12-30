@@ -12,10 +12,12 @@ import { Fari } from './fari-mezzi.js'
 import { luceCabina } from './materie-dentro.js'
 import { volanteVero } from './volante-vero.js'
 import { interniVeri, RICCO } from './interni-veri.js'
+import { disegnabile } from './guardia.js'
 import { GIRO_GATTO, LEVA, VOLANTE } from './cabina-gatto.js'
 /** I vetri della cabina del gatto, come li vuole la luce (src/abitacolo.js): z e y sotto e sopra davanti, lo stesso dietro. */
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
 
+const ATTESA = 25 // secondi senza più nessuno accanto, poi il corredo si butta
 export const VISTA = { campo: 58, campoAlto: 74, giu: 0.10, vicino: 0.12, lato: 1.9 }
 const V = new THREE.Vector3(), O = new THREE.Vector3(), Q = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), GIRA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), INV = new THREE.Matrix4()
 const tende = (dt, k) => 1 - Math.exp(-dt * k)
@@ -32,7 +34,7 @@ export class VistaDentro {
     G.scena = (sc, dt, p) => { io.prima(sc); scena(sc, dt, p); io.dopo(sc, dt) }
     G.tasti = (L, giu, premuti, lasciati) => { if (G.q && G.fase === 'guida') { if (premuti.has('cambia')) io.cambia(); for (const S of [premuti, lasciati, giu]) S.delete('cambia') } return tasti(L, giu, premuti, lasciati) }
     G.cartello = () => { const r = cartello(); io.pulsante(); return r }
-    G.mondo = (dt, S, A) => { mondo(dt, S, A); if (io.corredo && (!G.q || G.q !== io.corredo.q || G.fase !== 'guida')) io.lascia(); if (io.nudo && (!G.q || G.fase !== 'guida')) io.manine(io.sc?.tu, false) }
+    G.mondo = (dt, S, A) => { mondo(dt, S, A); if (io.corredo) { if ((G.q ?? io.quello) === io.corredo.q) io.solo_ = 0; else if (G.q || (io.solo_ = (io.solo_ ?? 0) + dt) > ATTESA) io.lascia(); else if (io.dentro) io.esci() } /* chi gli gira attorno non lo fa rifare ogni volta */ if (io.nudo && (!G.q || G.fase !== 'guida')) io.manine(io.sc?.tu, false) }
   }
   get io() { return this.G.A?.io ?? this.G.io ?? (this.solo ??= {}) }
   get vuole() { return !!this.io.vistaDentro }
@@ -65,10 +67,15 @@ export class VistaDentro {
   asciutto(sc, si) { if (si) { this.neve = []; { const p = this.corredo?.q.T?.di === 'gatto' && this.corredo.q.visto.pelle; if (p) { const u = materia(p); this.neve.push([u, u.value.z]); u.value.z = 0 } } sc.tu.gruppo.traverse((o) => { for (const m of o.material ? [o.material].flat() : []) { const u = materia(m); if (u.value.z && !this.neve.some((q) => q[0] === u)) { this.neve.push([u, u.value.z]); u.value.z = 0 } } }) } else { for (const [u, z] of this.neve ?? []) u.value.z = z; this.neve = null } }
   esci() { if (!this.dentro) return; this.dentro = false; this.asciutto(this.sc, false); const sc = this.sc; sc.c.near = this.vicino; sc.c.updateProjectionMatrix(); this.capo(sc.tu, true); sc.salta = true; fuoriDallaCabina.metri.value = 0; if (this.corredo) { this.corredo.g.visible = false; this.scambia(this.corredo, false) } }
 
+  /** Il mezzo che si sta per prendere: accanto, o mentre si sale. Le auto arrivano già pronte solo quando ci si siede. */
+  get quello() { const G = this.G, q = G.q ?? G.puo; return q && !q.auto && q.visto?.telaio && !q.perso ? q : null }
+  /** Tutto quello che si vede da dentro si prepara senza mostrarlo: entrando, i programmi nuovi tenevano ferma la scheda anche venti secondi. Vero quando si può accendere. */
+  pronta(sc, q) { const C = this.prendi(q); if (!C) return false; if (C.nuovo) this.arreda(C); if (C.pronto) return true; let si = disegnabile(C.g); const G = this.G; if (G.q === q && G.fase === 'guida') { /* e chi guida: senza le sue braccia il volante gira da solo. Più di venti secondi non si aspetta nessuno */ C.da ??= performance.now(); if (performance.now() - C.da < 20000) sc.tu.gruppo.traverseVisible((o) => { if (o.material && !disegnabile(o)) si = false }) } return (C.pronto = si) }
   dopo(sc, dt) {
-    const G = this.G, q = G.q; if (!q || G.fase !== 'guida') return void this.lascia(); this.t += dt; const C = this.prendi(q); if (!C) return; this.manine(sc.tu, !!q.auto || q.T.di === 'gatto'); const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
+    if (!this.G.q || this.G.fase !== 'guida') { const v = this.vuole && this.quello; if (v) { if (this.dentro) this.esci(); this.pronta(sc, v); return } }
+    const G = this.G, q = G.q; if (!q || G.fase !== 'guida') { this.esci(); this.fari.spegni(); return } this.t += dt; const C = this.prendi(q); if (!C) return; this.manine(sc.tu, !!q.auto || q.T.di === 'gatto'); const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
     const luci = q.auto ? !!q.luci : !!q.motore; if (C.luce) { C.luce.segui(C.casa.matrixWorld); C.luce.u.uAcceso.value = luci ? 1 : 0 } if (C.perno) { C.giro.g.matrix.copy(C.perno).multiply(INV.makeRotationZ(-f.sterzo * GIRO_GATTO)); C.giro.g.matrixWorldNeedsUpdate = true; C.giro.muovi(q.guida?.leva) } this.fari.passo(q, luci); C.tergi?.passo(dt, cade, q.motore !== false, Math.hypot(f.vx, f.vz))
-    if (!this.vuole || sc.fissa || sc.film || document.body.classList.contains('dialogo') /* mentre si parla la camera è di chi racconta */) return void this.esci(); if (C.nuovo) this.arreda(C); if (!this.dentro) { this.dentro = true; this.vicino = sc.c.near; this.testa = null; C.vetro?.entra(q, cade); if (C.m) this.asciutto(sc, true) } C.g.visible = true; this.scambia(C, true); this.capo(sc.tu, false)
+    if (!this.vuole || sc.fissa || sc.film || document.body.classList.contains('dialogo') /* mentre si parla la camera è di chi racconta */) return void this.esci(); if (!this.dentro && !this.pronta(sc, q)) return /* finché manca un programma si guarda da fuori */; if (!this.dentro) { this.dentro = true; this.vicino = sc.c.near; this.testa = null; C.vetro?.entra(q, cade); if (C.m) this.asciutto(sc, true) } C.g.visible = true; this.scambia(C, true); this.capo(sc.tu, false)
     // l'occhio: fermo col mezzo, con la testa che per inerzia resta un filo indietro
     const c = sc.c, T = C.casa, e = occhioDi(q); T.updateWorldMatrix(true, false); if (!q.auto) { const gatto = q.T.di === 'gatto'; /* dove sta davvero la testa di chi guida */ V.copy(sc.tu.testa.getWorldPosition(V)).applyMatrix4(INV.copy(T.matrixWorld).invert()); V.x *= 0.5; V.y -= 0.02; V.z += gatto ? 0.09 : 0.04 /* da qui si vedono le mani sui comandi */; if (this.testa) this.testa.lerp(V, tende(dt, 12)); else this.testa = V.clone(); e[0] = this.testa.x; e[1] = this.testa.y; e[2] = this.testa.z }
     const v = Math.hypot(f.vx, f.vz), lat = f.lat ?? (f.sterzo ?? 0) * v * 0.5, acc = f.acc ?? (v - (this.v0 ?? v)) / Math.max(dt, 1e-3); this.v0 = v; this.av[0] += (limita(lat, -9, 9) - this.av[0]) * tende(dt, 6); this.av[1] += (limita(acc, -9, 9) - this.av[1]) * tende(dt, 6)
