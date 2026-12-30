@@ -121,7 +121,7 @@ function schiene(compagnia, id, fa, fb, meta = 0) { // senza fb: quelli dentro i
 /** Quanto quadro si prendono i terzi più vicini all'obiettivo di chi si guarda, col pelo addosso: fino a un dodicesimo ciascuno non disturba, poi costa (Zottel che riempiva mezzo schermo mentre parlava Bomba). */
 function muri(compagnia, id, altro, fa, fb, meta) {
   const mx = M.x - P.x, mz = M.z - P.z, lontano = Math.max(Math.hypot(fa.x - P.x, fa.z - P.z), fb ? Math.hypot(fb.x - P.x, fb.z - P.z) : 0); let n = 0
-  for (const a of compagnia.attori.values()) { if (!a.pronto || !a.s.gruppo.visible || a.chi.id === id || a.chi.id === altro) continue; a.occhio(O); const x = O.x - P.x, z = O.z - P.z, d = Math.hypot(x, z); if (d > lontano - 0.3) continue
+  for (const a of compagnia.attori.values()) { if (!a.pronto || !a.s.gruppo.visible || a.chi.id === id || a.chi.id === altro) continue; a.occhio(O); const x = O.x - P.x, z = O.z - P.z, d = Math.hypot(x, z), v = a.petto?.(E_), schiena = v && v.lengthSq() < 2 && v.x * x + v.z * z > 0.3 * d /* di schiena ruba il quadro anche stando accanto a chi parla */; if (d > lontano + (schiena ? 0.8 : -0.3)) continue
     const g = Math.atan2(mx * z - mz * x, mx * x + mz * z), w = Math.asin(Math.min(1, 0.55 / Math.max(d, 0.56))); n += Math.max(0, (Math.min(meta, g + w) - Math.max(-meta, g - w)) / (2 * meta) - 0.08) }
   return n
 }
