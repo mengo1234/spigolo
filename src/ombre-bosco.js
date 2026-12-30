@@ -10,11 +10,13 @@ export class OmbreBosco {
   /** maglie: gli stampi che fanno ombra, prima che alberi-divisi.js ne cambi il materiale. */
   constructor(scena, sole, maglie) {
     this.sole = sole; this.spento = false; this.dentro = this.tutte = 0
+    // Il materiale sta in un elenco di uno: così la guardia (src/guardia.js) prepara solo il programma dell'ombra e non anche quello della foto, che qui non serve mai.
+    // Il colore è quello dello stampo solo perché il programma dell'ombra resti lo stesso di prima.
     this.gemelli = maglie.map((o) => {
       const g = new THREE.BufferGeometry(), da = o.geometry.userData.ombra ?? 0, n = o.instanceMatrix.count
-      const m = new THREE.InstancedMesh(g, o.material, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.visible = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'ombra del bosco'
+      const m = new THREE.InstancedMesh(g, [o.material], n); m.instanceColor = o.instanceColor; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.visible = true; m.frustumCulled = false; m.matrixAutoUpdate = false; m.name = 'ombra del bosco'
       m.castShadow = true; m.layers.set(STRATO_BOSCO); if (o.customDepthMaterial) m.customDepthMaterial = o.customDepthMaterial
-      g.setIndex(o.geometry.index); g.setDrawRange(da, Infinity); for (const k of ['position', 'normal', 'uv', 'perno']) if (o.geometry.attributes[k]) g.setAttribute(k, o.geometry.attributes[k])
+      g.setIndex(o.geometry.index); g.addGroup(da, o.geometry.index ? o.geometry.index.count - da : Infinity, 0); for (const k of ['position', 'normal', 'uv', 'perno']) if (o.geometry.attributes[k]) g.setAttribute(k, o.geometry.attributes[k])
       if (o.customDepthMaterial) g.setAttribute('pendio', new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage)) // la latifoglia ci legge il suo scheletro
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); g.boundingSphere = o.geometry.boundingSphere
       const { center: c, radius: r } = o.geometry.boundingSphere; o.castShadow = false; scena.add(m)

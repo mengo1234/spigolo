@@ -23,4 +23,5 @@ for (let giro = 0; giro < 40; giro++) {
 const q = O.gemelli[0]; const v = q.m.instanceMatrix.version; sole.shadow.updateMatrices(sole); if (q.m.instanceMatrix.version !== v) male('ricopia anche se non è cambiato niente')
 O.spegni(true); sole.shadow.updateMatrices(sole); if (q.m.count !== stampi[0].count) male('spento non li mette tutti')
 if (!sole.shadow.camera.layers.test(q.m.layers) || new THREE.PerspectiveCamera().layers.test(q.m.layers)) male('strati')
+for (const [i, { m }] of O.gemelli.entries()) { const [q] = m.geometry.groups, g = stampi[i].geometry; if (!Array.isArray(m.material) || m.material[0] !== stampi[i].material) male('materiale'); if (m.geometry.groups.length !== 1 || q.start !== g.userData.ombra || q.start + q.count !== g.index.count) male('triangoli dell\'ombra diversi') }
 if (!process.exitCode) console.log(`VERDE ombre del bosco: ${presi} su ${tutti} nella carta, nessuno mancante`)
