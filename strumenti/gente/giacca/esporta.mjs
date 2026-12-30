@@ -53,6 +53,7 @@ export function vertici(g) {
   for (let i = 0; i < P.count; i++) {
     p.fromBufferAttribute(P, i); const o = O.array.slice(i * 4, i * 4 + 4), w = Array.from(W.array.slice(i * 4, i * 4 + 4), (x) => x / 255), is = p.x < 0 ? 1 : 0
     let m = M12(); for (let k = 0; k < 4; k++) if (w[k] > .003) { const b = riga(o[k]); for (let j = 0; j < 12; j++) m[j] += b[j] * w[k] }
+    if (globalThis.MATRICI) globalThis.MATRICI.set(m, i * 12)
     let t = ap(m, p); const peso = (b) => o.reduce((s, x, k) => s + (x === b ? w[k] : 0), 0); let A = 15 + 19 * is, B = A + 1, br = true, wa = peso(A), wb = peso(B)
     if (!PRIMA && !g.gambe && wb < .002) { const q = giraSpalla([p.x, p.y, p.z], [0, 1, 0], m, riga(A), wa, cella(196 + is), cella(192 + is)); if (q) t = V(...q.t) }
     if (wa + wb < .5) { br = false; A = 2 + 4 * is; B = A + 1; wa = peso(A); wb = peso(B) }
@@ -99,7 +100,7 @@ const G={seduta:[[.18,-.12,.98],[.02,-.99,.05],14],curva:[[.23,-.67,.70],[0,-.87
 const posa=new Posa({petto:.4},1), g=capo('giacca',()=>K.cuci([{capi:[{n:'giacca',posto:K.POSTO.sopra,disegno:K.DISEGNO.liscio}],riga:0,forma:{petto:.4}}],0)), idx=g.index.array
 { posa.azzera(); posa.avanti(); posa.scrivi(0); const v=vertici(g); let o=''; for(let k=0;k<v.length;k+=3) o+='v '+v[k].toFixed(5)+' '+(-v[k+2]).toFixed(5)+' '+v[k+1].toFixed(5)+'\n'; for(let k=0;k<idx.length;k+=3) o+='f '+(idx[k]+1)+' '+(idx[k+1]+1)+' '+(idx[k+2]+1)+'\n'; writeFileSync('prove/uscite/sarto/gioco/riposo.obj',o) }
 for(const n in POS){ const b=(G[n]?.[2]??0)*Math.PI/180, giu=([x,y,z])=>[x,y*Math.cos(b)+z*Math.sin(b),-y*Math.sin(b)+z*Math.cos(b)], S=POS[n].map(giu), D=n==='conserte'?[[.04,-.74,.90],[-.93,.10,.36]]:S
-  POSE[n]={D,S,busto:b*180/Math.PI||undefined,gambe:G[n]?.slice(0,2)}; inPosa(posa,n); posa.scrivi(0); const v=vertici(g); let o=''
+  POSE[n]={D,S,busto:b*180/Math.PI||undefined,gambe:G[n]?.slice(0,2)}; inPosa(posa,n); posa.scrivi(0); globalThis.MATRICI=new Float32Array(g.attributes.position.count*12); const v=vertici(g); { const b=(n)=>Array.from(K.datiOssa.subarray(I[n]*12,I[n]*12+12)); writeFileSync('prove/uscite/sarto/gioco/'+n+'.m32',Buffer.from(globalThis.MATRICI.buffer)); writeFileSync('prove/uscite/sarto/gioco/'+n+'.json',JSON.stringify({petto:b('Spine2'),R:[b('R_UpperArm'),b('R_Forearm')],L:[b('L_UpperArm'),b('L_Forearm')],riposo:Object.fromEntries(['R_UpperArm','R_Forearm','R_Hand','L_UpperArm','L_Forearm','L_Hand'].map((k)=>[k,K.RIPOSO[I[k]]])),celle:[192,193,196,197].map((c)=>Array.from(cella(c)))})) } let o=''
   for(let k=0;k<v.length;k+=3) o+='v '+v[k].toFixed(5)+' '+(-v[k+2]).toFixed(5)+' '+v[k+1].toFixed(5)+'\n'
   for(let k=0;k<idx.length;k+=3) o+='f '+(idx[k]+1)+' '+(idx[k+1]+1)+' '+(idx[k+2]+1)+'\n'
   writeFileSync('prove/uscite/sarto/gioco/'+n+'.obj',o); console.log(n,v.length/3,'punti',idx.length/3,'triangoli') }
