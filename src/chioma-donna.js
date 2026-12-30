@@ -22,16 +22,16 @@ const MANI = [
 /** I tagli. lungo: metri dalla radice; strati: quanto sono più corte le ciocche alte; viso: lunghezza di quelle che incorniciano il viso; onda, passo: quanto e ogni quanto fanno l'onda; volume: in cima e ai lati.
  *  fino: si fermano a questa altezza sotto il centro della testa (m), con le punte che rientrano di `rientra`; frangia: lunghezza della frangia a tendina.
  *  lega: dove si raccolgono (forma di base), quanti si lasciano fuori, `due` se per parte, `sopra` se si lega solo la metà alta; `poi`: coda, treccia o crocchia, lunga `cala`. */
-const BASE = { lungo: .45, strati: .42, viso: .30, riga: .018, onda: .0125, passo: .125, volume: [.0080, .0125], raduna: .72, mani: MANI }, dà = (o) => ({ ...BASE, ...o }), fitte = (k, nodi) => MANI.map((m) => (m.peluria ? m : { ...m, n: Math.round(m.n * k), nodi, largo: m.largo.map((x) => x * (nodi > 21 ? .72 : 1)) }))
+const BASE = { lungo: .45, strati: .42, viso: .30, riga: .018, onda: .0125, passo: .125, volume: [.0045, .0125], raduna: .55, mani: MANI }, dà = (o) => ({ ...BASE, ...o }), fitte = (k, nodi) => MANI.map((m) => (m.peluria ? m : { ...m, n: Math.round(m.n * k), nodi, largo: m.largo.map((x) => x * (nodi > 21 ? .72 : 1)) }))
 const legati = { viso: .20, onda: .006, strati: 0, volume: [.0045, .0050], mani: MANI.map((m) => (m.peluria ? m : { ...m, n: Math.round(m.n * .62), nodi: 15, alto: m.alto.map((x) => x * .45), largo: m.largo.map((x) => x * .9) })) }
 export const DONNE = {
   lungomosso: dà({}),
   lisci: dà({ onda: .0035, passo: .20, strati: .20, lungo: .43, viso: .36, raduna: .5 }),
   tendina: dà({ frangia: .125, strati: .55, lungo: .40, onda: .0100 }),
-  boccoli: dà({ lungo: .43, strati: .5, onda: .0180, passo: .072, volume: [.012, .019], raduna: .86, mani: fitte(.92, 27) }),
-  ricci: dà({ lungo: .27, strati: .45, viso: .22, onda: .0135, passo: .045, volume: [.012, .026], raduna: .82, mani: fitte(1.05, 29), riccio: 1 }),
+  boccoli: dà({ lungo: .43, strati: .5, onda: .0180, passo: .072, volume: [.0065, .019], raduna: .76, mani: fitte(.92, 27) }),
+  ricci: dà({ lungo: .27, strati: .45, viso: .22, onda: .0135, passo: .045, volume: [.0070, .026], raduna: .70, mani: fitte(1.05, 29), riccio: 1 }),
   mediolungo: dà({ lungo: .36, fino: .215, rientra: .1, strati: .25, onda: .0085, passo: .11, viso: .26 }),
-  caschetto: dà({ lungo: .33, fino: .135, rientra: .55, strati: .12, onda: .0045, passo: .13, viso: .30, volume: [.008, .019] }),
+  caschetto: dà({ lungo: .33, fino: .135, rientra: .55, strati: .12, onda: .0045, passo: .13, viso: .30, volume: [.0045, .019] }),
   corto: dà({ lungo: .125, strati: .30, viso: .115, onda: .0060, passo: .075, volume: [.013, .013], fino: .115, rientra: .35, frangia: .085 }),
   codaalta: dà({ ...legati, riga: null, lega: { p: [0, 1.782, -.082], fuori: .07 }, poi: 'coda', cala: .36, dietro: .030 }),
   codabassa: dà({ ...legati, lega: { p: [0, 1.655, -.098], fuori: .16 }, poi: 'coda', cala: .27, dietro: .010 }),
@@ -122,11 +122,11 @@ export function* cresce({ testa, vestito, forma, taglio: T, seme = 0 }) {
       const P = [], N = [], r0 = M.pelle(w) - .001; let X = [C[0] + w[0] * r0, C[1] + w[1] * r0, C[2] + w[2] * r0]; P.push(X); N.push(n0)
       let D = [s * (.95 * alto + .16) * (1 - .25 * fronte) * mis(1, .34, S(.020, .003, dr) * S(.040, .012, d) * fronte) /* all'inizio della riga prima vanno indietro e poi cadono di lato: subito di lato lasciavano un triangolo di pelle */ * (frangia ? 1.5 : 1), -.42 * (1 - alto) - .18 + (frangia ? .55 : 1.25) * fronte * S(58, 26, an) * (m.peluria ? 1 : an > 22 && r() < .4 ? .3 : .85), -.50 - .42 * fronte + .25 * (1 - dietro) * alto]; if (dietro > .3) D = [lim(pv[0] / .07, -1, 1) * .9 * alto, -.7 * (1 - alto) - .2, -.75 * alto - .1] // dal cocuzzolo si apre a ventaglio
       if (LG && !LG.sopra && m.peluria && dietro > .15) { const G_ = nodi_.length > 1 ? nodi_[s > 0 ? 0 : 1] : nodi_[0]; D = uni([0, 1, 2].map((j) => G_.u[j] - w[j])) } // chi lega tira su anche la peluria della nuca
-      { const g = pun(D, n0); D = uni([0, 1, 2].map((i) => D[i] - n0[i] * g + n0[i] * (m.peluria ? .05 : mis(.05, .16, S(.004, .03, dr))))) }
+      { const g = pun(D, n0); D = uni([0, 1, 2].map((i) => D[i] - n0[i] * g + n0[i] * (m.peluria ? .05 : mis(.02, .09, S(.004, .05, dr))))) }
       const passo = lungo / (Q - 1), fase = onda(pv[0], pv[1], pv[2] + seme) // la stessa per ciocche vicine
       for (let i = 1; i < Q; i++) { const t = i / (Q - 1), fatto = t * lungo; X = [0, 1, 2].map((j) => X[j] + D[j] * passo)
         const v = [X[0] - C[0], X[1] - C[1], X[2] - C[2]], q = Math.hypot(...v), u = v.map((x) => x / q), n = nPelle(u, M.liscia), su = S(collo - .01, collo + .05, X[1])
-        const al = m.peluria ? st * (.4 + t) + .002 * t : st * mis(.22, 1, S(0, .060, Math.abs(X[0] - rigaA(X[2] - C[2] + C0[2])))) * S(0, .02, fatto) + gonfio(X) * S(0, .02, fatto) * mis(.6, 1, su), R = M.liscia(u) + al, vero = mis(M.pelle(u) + al * .6, R, S(0, .02, fatto))
+        const al = m.peluria ? st * (.4 + t) + .002 * t : st * mis(.30, 1, S(0, .105, Math.abs(X[0] - rigaA(X[2] - C[2] + C0[2])))) * S(0, .02, fatto) + gonfio(X) * S(0, .02, fatto) * mis(.6, 1, su), R = M.liscia(u) + al, vero = mis(M.pelle(u) + al * .6, R, S(0, .02, fatto))
         if (q < vero || (su > 0 && q > vero)) { const k = q < vero ? 1 : su * .9; for (let j = 0; j < 3; j++) X[j] += u[j] * (vero - q) * k }
         if (!m.peluria) { // sotto la mascella la massa resta raccolta attorno al collo e poi si apre
           if (X[1] < C[1] - .045) { const zc = C[2] - .022, dx = X[0], dz = X[2] - zc, l = Math.hypot(dx, dz) || 1e-3, y = C[1] - .10 - X[1], tetto = .088 + st * 1.1 + .10 * lim(y / .25); if (l > tetto) { const k = (tetto - l) * .32 / l; X[0] += dx * k; X[2] += dz * k } }
