@@ -82,7 +82,7 @@ const COLORE = /* glsl */`
     diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .72, mix(diffuseColor.rgb * .55, a2.rgb * 1.1, smoothstep(.15, .9, bar))), min(.9, bar * .95)); // sotto le ciocche la pelle è già scura
     diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .78, mix(a2.rgb, diffuseColor.rgb * .5, .45)), vE.y * step(-.01, q.y) * a7.z); // l'ombra dei peli delle sopracciglia. È un'ombra: coi peli bianchi non schiarisce mai la pelle
     float capp = step(1.5, a2.w), cute = smoothstep(.45, 1., mix(vB.x, vB.y, a7.w)), sotto = capp * smoothstep(.045, .020, vR.z) * smoothstep(.018, .030, q.y + .9 * max(0., .010 - vR.z)); // col cappello la tempia e la nuca fra bordo e ciocche sono capelli, mai pelle nuda
-    gFronte = step(.01, a2.w) * (1. - capp) * smoothstep(.016, .050, q.y + .016 * smoothstep(.030, .062, q.x)) * smoothstep(-.02, .03, vR.z); // l'ombra morbida dei capelli sulla fronte
+    gFronte = step(.01, a2.w) * (1. - capp) * smoothstep(.034, .062, q.y + .016 * smoothstep(.030, .062, q.x)) * smoothstep(-.02, .03, vR.z); // l'ombra morbida dei capelli sulla fronte
     gRad = cute * max((a2.w - 2. * capp) * smoothstep(.030, .075, q.y + .5 * max(0., .02 - vR.z)), sotto * .95); // sulle tempie i tagli sono tanti: lì il bordo dipinto non c'è
      diffuseColor.rgb = mix(diffuseColor.rgb, a2.rgb * mix(.8, .50 + .50 * mix(.5, cs(vec2(floor(atan(vR.x, vR.z - .012) * 110.), 3.)), fine), sotto), gRad);
     diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.92, .62, .56), vE.z * .42); { float rad = gRad; ${sua(PEZZI.colore)} } // l'orlo umido della palpebra, non arrossato
@@ -108,7 +108,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
 #define RE_Direct Mia`)
       .replace('#include <aomap_fragment>', `{ float rad = gRad; if (vCh < .5) { ${PEZZI.passa} } }
 float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= smoothstep(.2, .7, gAO) * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
-if (vCh < .5) { vec3 om = mix(vec3(1.), vec3(.66, .59, .56), gFronte); reflectedLight.directDiffuse *= om; reflectedLight.indirectDiffuse *= om; reflectedLight.directSpecular *= 1. - .6 * gFronte; }
+if (vCh < .5) { vec3 om = mix(vec3(1.), vec3(.80, .75, .73), gFronte); reflectedLight.directDiffuse *= om; reflectedLight.indirectDiffuse *= om; reflectedLight.directSpecular *= 1. - .6 * gFronte; }
 if (vCh > 1.5) { reflectedLight.indirectDiffuse *= vec3(1., .84, .73); reflectedLight.indirectSpecular *= .10; }
 if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= .38 * smoothstep(.35, .8, gAO); // il cielo intero riflesso rendeva grigi anche gli occhi marroni; neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
   }
