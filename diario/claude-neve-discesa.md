@@ -42,3 +42,17 @@ Misura sul PC, Ultra a 1080p, `classifica5`. Avvertenza: mentre girava ho unito 
 - La leva «gemella» va corretta: −12,9 perché la neve non veniva disegnata (93 disegni in meno), non perché costi meno.
 
 **Avviso «17 immagini su 16».** Dal codice: il materiale della gente (`src/persone-corpo.js:641`) ne aggancia 18: 6 sue, 6 di `luce.js`, 2 ombre, riflesso, tabella di three.js, più `cappT` e `cappR` dei cappucci (`src/cappuccio-giacca.js:54`, entrate con d15530d6). Da confermare in partita con `prove/spigolo-immagini.mjs`, giro Mac 52689712582. La correzione spetta a chi ha i cappucci.
+
+## 30 dicembre: entrare nel gatto in Ultra, sul PC
+
+Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impiegato 175 secondi ad aprirsi e il tempo è finito subito dopo l'ingresso: niente foto e niente verdetto completo.
+- La scheda non è caduta, ma la pagina è rimasta ferma **18,3 secondi** aspettando la scheda, mentre cuocevano due programmi nuovi (19 secondi): uno piccolo da 192 righe, con gli uniform di `ariaNeve` (forse il quadro strumenti), e `insieme:mosso` da 2368. Quale dei due non si sa ancora. L'attesa la chiedeva la prova stessa (readPixels): quanto si ferma chi gioca va misurato col caso «dal vero» di `prove/spigolo-cabina.mjs`.
+- Memoria stabile, 3,3 + 0,7 GB. 
+
+### Secondo passaggio, versione costruita, come chi gioca
+
+- Gatto in Ultra: **la scheda regge**. Fermate entrando: 0,29, 0,40 e 0,31 secondi, invece dei 18,3 di prima. Foto da dentro fatta (`prove/uscite/cabina-pc2`), ma nella foto **mancano braccia e mani di chi guida**. La prova ha scritto «CADE» per sbaglio: il contesto era vivo, l'errore 0x501 è arrivato solo dopo che la prova aveva cotto programmi per conto suo, e la foto nera finale leggeva una tela già svuotata.
+- I due passaggi non sono uguali (sviluppo e costruita, 75 fotogrammi e 4, attese chieste dalla prova): non si può dire quanto del miglioramento venga dalla versione costruita.
+- I cinque programmi della cabina, da soli: vetro 320 ms, gli altri 94, 82, 43, 21. Quello lungo era un altro, 2733 righe, il vestito con gomiti e ginocchia (`src/atleta.js:135`): 13,7 secondi.
+- Apertura: 119 secondi (175 in sviluppo, col computer occupato in tutt'e due). Rete 1,2; pagina al lavoro 102,8, di cui circa 10 in `pixel()` di `src/gente-media.js` che rilegge le tele; attese WebGL circa 9.
+- Rimedio scritto in `src/vista-dentro.js`, non ancora visto in partita: la cabina si prepara stando accanto al mezzo e la vista si accende quando programmi e chi guida sono pronti, al massimo dopo venti secondi per chi guida.

@@ -66,8 +66,9 @@ export function elenco(quanti = 24) {
   return { tela: [A.w, A.h], errore: A.errore, coloratiInTutto: tutti, gruppi: L.map((g) => ({ ...g, tinta: tinta(id.get(g.k) ?? 255).join(), ogg: [...g.ogg.values()].sort((a, b) => b.tr - a.tr).slice(0, 14).map((o) => ({ ...o, mat: o.mat.size })) })), foto: [vera, c.toDataURL('image/png')] }
 }
 /** Le leve: un gruppo non viene disegnato sullo schermo (ombre, guardia e tutto il resto restano), oppure se ne colora un punto solo e resta il costo dei vertici. `saltati` serve a controllare che manchi solo lui. */
-export function leveDi(nomi) {
+export function leveDi(nomi, insieme = []) {
   const r = {}, G = s().r.getContext(); globalThis.__saltati45 = 0
+  r['salta insieme'] = () => { let n = 0; const via = spia((o, m, disegna) => { if (insieme.includes(gruppo(o, m))) { n++; return } return disegna() }); return () => { via(); globalThis.__saltati45 = n } }
   for (const k of nomi) {
     r['salta ' + k] = () => { let n = 0; const via = spia((o, m, disegna) => { if (gruppo(o, m) === k) { n++; return } return disegna() }); return () => { via(); globalThis.__saltati45 = n } }
     r['vertici ' + k] = () => { let n = 0; const via = spia((o, m, disegna) => { if (gruppo(o, m) !== k) return disegna(); n++; G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { return disegna() } finally { G.disable(G.SCISSOR_TEST) } }); return () => { via(); globalThis.__saltati45 = n } }
