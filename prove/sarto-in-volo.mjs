@@ -34,5 +34,7 @@ if (Persone.prototype.prossimo) { // a tu per tu con uno che ha già il medio: i
   const P = Object.assign(Object.create(Persone.prototype), { Q: { d0: 24, d1: 60, vicini: 26, medi: 60, ms: 3, ombre: 0 }, gruppi: [G], ordine: G.gente, coda: [], fette: [], t: 0, mat: { m: new THREE.MeshBasicMaterial(), d: null }, mondo: null })
   for (const p of G.gente) P.chiedi(p, p.maglie[1] ? 0 : 1); let insieme = 0, interi = 0; for (let k = 0; k < 3; k++) { P.costruisci(); insieme = Math.max(insieme, P.fette.filter((f) => f.l === 1).length); interi = Math.max(interi, P.fette.filter((f) => f.l === 0).length) }
   ok('un intero in cima alla coda non ferma i medi', insieme === 4 && interi === 1, `${insieme} medi e ${interi} intero insieme dal sarto`)
+  for (const p of G.gente) if (p.maglie[1]) p.dist = 30; else p.dist = 15; P.coda.length = P.fette.length = 0; P.t += 5; for (const p of G.gente) P.chiedi(p, p.maglie[1] ? 0 : 1); let rubati = 0; for (let k = 0; k < 3; k++) { P.costruisci(); rubati = Math.max(rubati, P.fette.filter((f) => f.l === 0).length) }
+  ok('coi medi ancora in coda non parte un intero lontano', rubati === 0 && P.fette.length === 4, `${rubati} interi, ${P.fette.length} dal sarto`)
 }
 process.exit(no ? 1 : 0)
