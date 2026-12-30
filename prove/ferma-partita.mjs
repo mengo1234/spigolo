@@ -53,9 +53,9 @@ try {
       }
       if (n === 'auto') {
         await T.inPaese(); const C = () => M.paese.conducenti, pronte = () => T.persone().filter((q) => q.posto === 's' && q.liv < 4)
-        { const e = T.sei(); if (e) return { errore: e } } ESCE.passi = await T.muto(700, () => pronte().length >= 3 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 5); ESCE.persone = T.persone().length; ESCE.carrozzerie = [...C().viste ?? []]
-        for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { const L = pronte().filter((q) => Math.abs(q.auto.v ?? 0) > 0.5).sort((a, b) => a.dist - b.dist), q = L[giro % Math.max(1, L.length)] ?? pronte()[0]; if (!q) { ESCE.manca = 'nessuno al volante'; continue } const c = q.auto, S_ = q.S.M.siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7
-          foto[`auto-${giro}-${D}`] = await T.segue(() => (q.auto === c ? c.posa.m : null), [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40); (ESCE.visti ??= []).push([giro, D, q.d.tipo + q.seme, 'liv ' + q.liv, +(c.v ?? 0).toFixed(1)]) }
+        { const e = T.sei(); if (e) return { errore: e } } ESCE.passi = await T.muto(700, () => pronte().length >= 3 && T.persone().every((q) => q.liv > 1 || q.maglie[q.liv]), 12, 5); ESCE.persone = T.persone().length; ESCE.carrozzerie = [...C().viste?.values() ?? []]
+        for (const giro of [0, 1, 2]) for (const D of [2, 5, 15]) { await T.muto(300, () => pronte().length >= 3, 12, 5); const L = pronte().filter((q) => Math.abs(q.auto.v ?? 0) > 0.5).sort((a, b) => a.dist - b.dist), q = L[giro % Math.max(1, L.length)] ?? pronte()[0]; if (!q) { ESCE.manca = 'nessuno al volante'; continue } const c = q.auto, S_ = q.S.M.siede; d.x = c.posa.x + 7; d.z = c.posa.z + 7
+          foto[`auto-${giro}-${D}`] = await T.segue(() => c.posa.m, [S_.o, S_.y + 0.45, S_.z], [0.75, 0.16, 0.66], D, D > 9 ? 22 : 40); (ESCE.visti ??= []).push([giro, D, q.d.tipo + q.seme, q.auto === c ? 'liv ' + q.liv : 'sceso', 'carrozzeria ' + C().viste?.get(M.paese.macchine.maglie[c.posa.k][M.paese.macchine.livello(Math.hypot(c.posa.x - d.x, c.posa.z - d.z))]), +(c.v ?? 0).toFixed(1)]) }
         ESCE.conti = { ...C().conti }; T.libera(); return ESCE
       }
       if (n === 'gatto' || n === 'slitta') {
