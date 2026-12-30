@@ -1,1 +1,2 @@
 collo tirolese#5=Anziano 5,nonno#41739=Nonno,montanaro#4=Montanaro anziano,nonno#3=Nonno 3
+lastre tirolese#5=Com e,tirolese#5~nudo=Senza ciocche,tirolese#5~senzaombra=Il corpo non fa ombra,tirolese#5*=Viso cucito
