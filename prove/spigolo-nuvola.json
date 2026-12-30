@@ -1,1 +1,1 @@
-[{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"windows","nome":"tele","fai":"node prove/tele-lette.mjs"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove tele-lette"}]
+[{"dove":"ubuntu","nome":"tele","fai":"node prove/tele-lette.mjs"},{"dove":"windows","nome":"tele","fai":"node prove/tele-lette.mjs"}]
