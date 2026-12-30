@@ -171,7 +171,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   }
   tu.gruppo.updateMatrixWorld(); scena.posaPrima = scena.d?.attrezzo === 'tavola' ? null : tu.posa // la tavola raccorda da sé (tavola-posa.js)
   // le inquadrature
-  if (S.scene && S.quadro !== quadro && (quadro === 'fianco' || quadro === 'alto') && chiusa(S, ap, lx, lz, quadro === 'alto' ? [15, 4, -11] : [8.3, -1.5, 2])) return guarda(scena, S, 0, posaIdeale)
+  if (S.scene && S.quadro !== quadro && (quadro === 'fianco' || quadro === 'alto') && chiusa(S, ap, lx, lz, quadro === 'alto' ? [15, 4, -11] : [9.4, -1.4, 2.3])) return guarda(scena, S, 0, posaIdeale)
   const F = (l, su, av) => V(px + lx * (DIST + l) + i.ux * av, y + su, pz + lz * (DIST + l) + i.uz * av), sopra = (p, h) => { p.y = Math.max(p.y, ap.altezza(p.x, p.z) + h); return p }
   if (S.quadro !== quadro) { if (S.quadro && !S.scene) scena.salta = true; S.quadro = quadro; S.tq = 0; S.fisso = null } S.tq = (S.tq ?? 0) + dt; const e = S.scene ? Math.min(1, S.tq / (S.scene[S.k].dura ?? 3)) : Math.min(1, S.tq / 16)
   let pos, mira, fov = scena.verticale ? 60 : 48, svelta = 60, rolla = 0
@@ -179,7 +179,7 @@ export function guarda(scena, S, dt, posaIdeale) {
     const giro = S.scene ? (S.k % 2 ? 1 : -1) * (0.62 - 0.95 * smooth(0, 1, e)) : 0.34 * Math.sin(S.tq * 0.32) * smooth(0, 3, S.tq), su = S.scene ? -0.78 + 0.76 * smooth(0.08, 0.72, e) /* prima gli sci nel vuoto, poi le cime */ : -0.14 + 0.05 * Math.sin(S.tq * 0.21) - 0.5 * (1 - smooth(1.2, 3.6, S.tq))
     pos = nel(POSTO, K ? -2.62 : -2.45, K ? -0.3 : 0.26); mira = pos.clone().add(V(Math.sin(yaw + giro) * 8, su * 8 + 8 * limita((i.quota(Math.min(L - 4, s + 24)) - y) / 24, -0.2, 0.5) * 0.8, Math.cos(yaw + giro) * 8)); fov = scena.verticale ? 72 : 60; svelta = 90; rolla = mia.rolla * 0.5
   } else if (quadro === 'faccia') { // attaccata al veicolo, di fronte: il viso, gli sci che dondolano, la valle che scende dietro
-    pos = K ? nel(POSTO - 0.62 + 0.16 * e, -2.5, 0.62) : nel(POSTO + 2.35 - 0.8 * e, -2.3 + 0.1 * e, scena.verticale ? 3.9 : 3.5); mira = nel(POSTO, K ? -2.78 : -2.62, K ? INDIETRO_CABINA : 0.12); fov = K ? 62 : scena.verticale ? 58 : 44; svelta = 90; rolla = mia.rolla * 0.7
+    pos = K ? nel(POSTO - 0.70 + 0.16 * e, -2.24, 0.66) /* alla sua altezza: più in basso il quadro gli tagliava la testa */ : scena.verticale ? nel(POSTO + 2.35 - 0.8 * e, -2.3 + 0.1 * e, 3.9) : nel(POSTO + 2.75 - 0.9 * e, -2.25 + 0.1 * e, 4.15); mira = nel(POSTO, K ? -2.30 : -2.62, K ? INDIETRO_CABINA : 0.12); fov = K ? 62 : scena.verticale ? 58 : 44; svelta = 90; rolla = mia.rolla * 0.7
   } else if (quadro === 'dietro') { // da dietro e di fianco: la linea che sale e la cima che arriva
     pos = sopra(F(4.6 - e * 1.2, 0.5 + e * 0.9, -6.4 - e * 1.4), 1.6); mira = F(-0.4, -1.9, 5)
   } else if (quadro === 'pilone') { // la testa del pilone ti sfila accanto
@@ -189,7 +189,7 @@ export function guarda(scena, S, dt, posaIdeale) {
     S.fisso ??= dalBasso(S, ap, lx, lz); pos = V(...S.fisso); mira = F(-0.3, -3.4 - 1.2 * (1 - e), 0); fov += 6
   } else if (quadro === 'valle') { // davanti e sopra, con la valle dietro le spalle di chi sale
     pos = sopra(F(2.9 - e * 1.6, 0.4 + e * 0.5, 7.4), 2); mira = F(-0.5, -2.5, -4); fov += 6
-  } else if (quadro === 'fianco') { pos = sopra(F(5.8 - e * 0.5, -1.5 + e * 0.4, 5.4 - e * 5), 2); mira = F(0, -2.3, 0.3)
+  } else if (quadro === 'fianco') { pos = sopra(F(6.9 - e * 0.5, -1.4 + e * 0.4, 6.2 - e * 5.8), 2); mira = F(0, -2.3, 0.3)
   } else if (quadro === 'alto') { pos = sopra(F(9 - e * 2.6, 2.6 + e * 1.4, -7.6 + e * 2.4), 3); mira = F(-0.5, -1.9, 1.6)
   } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più
     ;({ pos, mira } = inseguitore(scena, S, dt, yaw, posto)); fov = scena.verticale ? 60 : 46; svelta = 14
