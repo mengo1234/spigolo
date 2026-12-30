@@ -13,14 +13,17 @@
 - Triangoli: 7862 da vicino (erano 7616), 536 a media distanza (504).
 
 - Chi ha gli sci in spalla se lo tira su con la mano libera. Visto in partita sotto la neve: 8 persone coperte dopo un minuto e mezzo, nessun bambino.
-- Difetto visto in partita: macchie scure sul cappuccio alzato. Al vento fodera e fuori ondeggiavano in versi opposti e la fodera passava attraverso: ora si muovono insieme (`src/orli.js`).
+- Difetto visto in partita: macchie scure sul cappuccio alzato. Al vento fodera e fuori ondeggiavano in versi opposti e la fodera passava attraverso: ora si muovono insieme (`src/orli.js`). Rivisto in partita sotto la neve (Linux, alta, 77fa25f9): macchie sparite.
 
-## Giacca simulata (30 dicembre)
-- `src/giacca-piega.js` + `public/gente/giacca-pose.bin` (276 KB): cinque pose di Blender come differenza sulla giacca di sempre. Triangoli uguali, niente da lontano. Le mappe le fa `strumenti/gente/giacca/mappe.py`.
-- Vale per busto e braccio fino al gomito. Sotto il gomito resta la manica di prima: piegata, quella simulata faceva punte.
-- Non ce l'hanno: bambini, piumini, chi ha lo zaino, la gente sulle piste e i passeggeri.
+## Millisecondi (30 dicembre, PC di Fabio, studio 1920×1080, otto persone vicine col cappuccio, senza MISURA=1: valgono solo le differenze)
+- Rispetto a nessun cappuccio, due passaggi: giù +4,4 e +3,2 ms, su +1,3 e +2,0 ms in tutto. Il cappuccio di prima non è stato misurato: i triangoli in più sono il 3%.
+- Giacca simulata, oltre al cappuccio giù: +3,7 e +4,4 ms per otto persone, mezzo millisecondo a testa. Troppo.
+
+## Giacca simulata: non è qui
+- Sta sul ramo `claude/spigolo-giacca-simulata` (38c8ed35), vista in partita. Torna quando costa meno: per esempio solo ai più vicini, sfumando con la distanza, e meno letture per vertice.
 
 ## Resta
+- Difetto piccolo, visto in partita: col cappuccio su, a qualcuno spunta qualche punta di capelli alla nuca, sotto la cucitura.
 - Felpa e giaccone sono pronti ma nessun vestito li usa ancora.
 - Gli escursionisti dei sentieri possono avere insieme cappuccio e zaino: da guardare. Tutti gli altri mai.
 - Millisecondi sul PC: `node prove/cappucci-studio.mjs costo dopo uomo donna piumino` (senza cappuccio, giù, su).

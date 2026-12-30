@@ -95,7 +95,6 @@ export class Persona {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
-    this.simulata = !this.spec.bambino && this.spec.capi.some((q) => q.n === 'giacca' && q.posto === K.POSTO.sopra) && !this.spec.capi.some((q) => q.n === 'cappuccio' && q.disegno === K.DISEGNO.trapunta) && !orpelliDi(this).some(([t]) => t.startsWith('zaino')) // la giacca simulata: giacca-piega.js
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...SCHEDA, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
     this.t = (seme * 37 % 100); this.mente = this.cerchio = this.duetto = this.vicini_ = null; this.strada_ = this.vuole_ = this.con_ = this.ultimo_ = this.dove_ = null; this.giri_ = undefined; this.va_ = 0; this.vero = this.piegato = this.fila = 0; this.benvenuto = null; /* le usa versoPunto: dichiarate qui, le schede restano tutte della stessa forma */ this.fa_ = d.fa; this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
@@ -243,7 +242,6 @@ export class Persone {
     if (D[o] !== p.liv || D[o + 1] !== p.prima || D[o + 2] !== Math.fround(p.mix) || D[o + 3] !== 1) {
       D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     }
-    c.posa.giacca = p.simulata && (p.liv < 2 || p.mix < 1 && p.prima < 2) // da lontano le pose della giacca non si pesano; tornando vicina si rifà nello stesso quadro (p.nuovo)
     for (const l of [0, 1]) if (p.maglie[l]) { p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l); p.maglie[l].userData.veste = p.veste }
     for (const o of p.maglie) if (o?.visible) fascia(o.geometry, this.punti / Math.max(.3, p.dist - .6))
     p.t += dt
