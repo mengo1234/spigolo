@@ -3,7 +3,7 @@
 // La maglia resta com'è (crolli, breccia e urti leggono i triangoli veri): si scambia l'elenco solo mentre si disegna, come in ombre-magre.js.
 import { GLBufferAttribute, Vector3 } from 'three'
 
-export const MAGRI = { accesi: false, punto: 0.5, usati: 0 } // spenti finché non si sa se fanno cadere la scheda in terrazza (visto sui Mac). punto: quanto si può sbagliare, in punti dello schermo. usati: disegni magri, per le prove
+export const MAGRI = { accesi: true, punto: 0.5, usati: 0 } // la scheda che cadeva in terrazza sui Mac non dipende da loro: sei arrivi su sei reggono, accesi e spenti (giro 52743014603). Spenti solo nelle prove. punto: quanto si può sbagliare, in punti dello schermo. usati: disegni magri, per le prove
 const LISTE = new WeakMap(), C = new Vector3(), E = new Vector3()
 /** liste: [[errore in metri, indici], …] dal più preciso al più corto; quelle che manda l'operaio (magrezza.js). */
 export function conMagri(g, liste) { if (liste?.length && g.index) LISTE.set(g, { liste: liste.map(([errore, i]) => ({ errore, i, b: null, vita: -1 })), indice: g.index, versione: g.index.version }); return g }
