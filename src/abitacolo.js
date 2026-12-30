@@ -118,7 +118,7 @@ export function materiaDentro(d, alto, riflessi, uniRiflessi) {
           vec3 Lv=directionalLights[0].direction; sole_=passaSole(vPd,vec3(dot(Lv,vAx),dot(Lv,asseY),dot(Lv,vAz)))*smoothstep(.015,.1,vLu)*.78;
         #endif
         float fuori=vLu>.995?1.:0.; /* specchietti e maniglie di fuori: strumenti/abitacoli.mjs */ sole_=mix(sole_,1.,fuori); reflectedLight.directDiffuse*=sole_; reflectedLight.directSpecular*=sole_;
-        float am=mix(min(1.18,vLu*2.5+.15),1.,fuori); reflectedLight.indirectDiffuse*=am; reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.6+.10); }`)
+        float am=mix(min(1.18,vLu*2.3+.26),1.,fuori); reflectedLight.indirectDiffuse*=am*mix(vec3(1.22,1.10,.94),vec3(1.),fuori); /* la luce che rimbalza dentro non è azzurra come il cielo */ reflectedLight.indirectSpecular*=chi==5.?1.:min(1.,vLu*1.6+.10); }`)
   }
   m.customProgramCacheKey = () => 'abitacolo-2'; return m
 }

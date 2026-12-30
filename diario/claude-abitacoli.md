@@ -60,3 +60,13 @@ Ruote viste nello studio (otto modelli) e nel gioco sulle auto parcheggiate (suv
 - `src/passatempi-autobus.js`: chi è seduto guarda il telefono (dalla tasca alla mano e ritorno), fuori dal finestrino, chiacchiera col vicino a turno, dorme. Cambia ogni 34 s; i bambini non hanno il telefono. Stesso codice in partita e nello studio (`autobus:passeggero50+telefono`, `+finestrino`, `+parla`, `+dorme`).
 - Gli sci restano nella gerla dietro: chi sale li lascia lì, a bordo nessuno li tiene in mano.
 - La prova in partita ora disegna ogni tanto mentre l'autobus arriva: prima la foto alla fermata poteva partire coi programmi ancora da preparare.
+
+## Interni vissuti (30 dicembre)
+
+Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro macchine ecc». Gli interni erano puliti come appena usciti di fabbrica.
+
+- `src/vissuto.js`: un pezzo di programma solo, in metri. Polvere sui piani con le strisciate dello straccio, ditate sul nero lucido, graffi e segni di scarponi in basso, pelle lucidata con pieghe e crepe, macchie e pelucchi sulla stoffa, sul pavimento acqua, sale, ghiaia e neve. Sfuma da lontano con la grana.
+- Lo usano `abitacolo.js`, `materie-dentro.js` (il volante si consuma dove si tiene, e il segno gira con lui) e `sostanze.js` solo per i mezzi con la neve addosso, dentro la cabina del gatto. Lì dentro la neve non si posa più e il cielo entra solo in parte.
+- `cabina-gatto.js`: il foglio del turno con la molletta, lo straccio, il raschietto, l'appunto sullo schermo.
+- L'autobus ha i suoi segni in `autobus-dentro.js`.
+- Viste nuove nello studio: `plancia50`, `sedili50`, `tappeto50`, e `schermo50` per il gatto.

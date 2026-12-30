@@ -179,9 +179,12 @@ C.metti('buio',scatola((0,.465,coda(0,.46)+.05),(.56,.15,.01),0)); C.metti('crom
 C.metti('stop',lungo([(x,2.35,coda(x,2.35)-.004,.010,.008,.5) for x in np.linspace(-.30,.30,7)],14,8))
 C.metti('buio',scatola((0,.31,0),(2.0,.05,8.0),.01)); C.metti('ferro',scatola((0,.26,-.2),(.7,.10,5.6),.02)); C.metti('ferro',scatola((.62,.27,.0),(.42,.16,1.0),.03))
 # il tetto: condizionatore con le sue griglie, botole, antenna, neve rimasta
-C.metti('chiara',corpo([(-3.05,0,2.86,.40,.02,.6),(-2.98,0,2.88,.66,.075,.6),(-2.7,0,2.885,.74,.125,.6),(-1.3,0,2.885,.74,.125,.6),(-1.0,0,2.88,.66,.08,.6),(-.90,0,2.86,.40,.02,.6)],50,48),spigolo=.8)
+def sopra(o,y=2.862): # quello che sta sul tetto non sbuca nel soffitto di sotto
+    for v in o.data.vertices: v.co.z=max(v.co.z,y)
+    return o
+C.metti('chiara',sopra(corpo([(-3.05,0,2.86,.40,.02,.6),(-2.98,0,2.88,.66,.075,.6),(-2.7,0,2.885,.74,.125,.6),(-1.3,0,2.885,.74,.125,.6),(-1.0,0,2.88,.66,.08,.6),(-.90,0,2.86,.40,.02,.6)],50,48)),spigolo=.8)
 for z in (-2.35,-1.65): C.metti('buio',cilindro((0,2.99,z),(0,3.006,z),.23,40,0)); [C.metti('nero',anello((0,3.010,z),q,.006,'y',40,6)) for q in (.235,.175,.115,.055)]; C.metti('nero',scatola((0,3.010,z),(.46,.008,.014),.002)); C.metti('nero',scatola((0,3.010,z),(.014,.008,.46),.002))
-for z in (.9,2.45): C.metti('chiara',corpo([(z-.36,0,2.885,.30,.01,.75),(z-.345,0,2.885,.34,.035,.75),(z,0,2.885,.345,.050,.75),(z+.345,0,2.885,.34,.035,.75),(z+.36,0,2.885,.30,.01,.75)],16,40),spigolo=.8)
+for z in (.9,2.45): C.metti('chiara',sopra(corpo([(z-.36,0,2.885,.30,.01,.75),(z-.345,0,2.885,.34,.035,.75),(z,0,2.885,.345,.050,.75),(z+.345,0,2.885,.34,.035,.75),(z+.36,0,2.885,.30,.01,.75)],16,40)),spigolo=.8)
 C.metti('nero',lungo([(.35,2.87,3.0,.016,.03,.2),(.35,2.94,2.94,.010,.018,.2),(.35,3.05,2.84,.004,.006,0)],14,10))
 def neve(z0,z1,x0,x1,seme,alto):
     rng=np.random.default_rng(seme); f=[(rng.uniform(1,7),rng.uniform(1,7),rng.uniform(0,6.3),rng.uniform(.4,1)) for _ in range(9)]; nx,nz=44,int(44*(z1-z0)/(x1-x0)); H=np.zeros((nz+1,nx+1))

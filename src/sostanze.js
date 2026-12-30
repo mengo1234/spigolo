@@ -256,7 +256,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         if(vGr.z>.5){ float det=dot(q0,a1); normal=normalize(abs(det)*normal-sign(det)*(incisa.x*a1+incisa.y*a0)*.010); } }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       #ifdef ADDOSSO
-        if(cab_>.5){ float giu_=smoothstep(1.15,2.05,vLoc.y); reflectedLight.indirectDiffuse*=mix(vec3(.50,.47,.43),vec3(.98,.92,.84),giu_); reflectedLight.indirectSpecular*=mix(.35,.85,giu_); } // il cielo entra solo dai vetri: in basso è più scuro, e non è azzurro
+        if(cab_>.5){ float giu_=smoothstep(1.15,2.05,vLoc.y); reflectedLight.indirectDiffuse*=mix(vec3(.92,.80,.66),vec3(1.12,.98,.80),giu_); reflectedLight.indirectSpecular*=mix(.35,.85,giu_); } // il cielo entra solo dai vetri: in basso è più scuro, e non è azzurro
       #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 V=normalize(cameraPosition-vPm), nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float sole=dot(nm,uSoleM);
