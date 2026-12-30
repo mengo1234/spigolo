@@ -9,6 +9,8 @@ Ramo `claude/spigolo-festa-lenta`. Prima = `dcfd323de` (la mattina). I ms dei Ma
 4. **La neve sotto il banco del rifugio** (`bancone.js`, `neveVista`): 0,5 s in un colpo, online.
 5. Domande alla scheda che aspettano la coda (`getParameter` a ogni immagine mandata a pezzi, e a ogni elenco di `magri.js`).
 
+6. **Le fotografie per i riflessi**: quella per i vetri (`fabbrica.js`, sei volte tutto il paese) e quella del negozio (`negozio-stanza.js`, sei facce in un colpo). La coda della scheda si riempiva e il primo che le chiedeva qualcosa restava fermo: da 9 a 17 s per arrivo, sulla mattina e su questo ramo (giro 52781617944).
+
 ## Che cosa pesa
 Fra la mattina e main la differenza che pesa sono edifici magri e gazebi leggeri, spenti su main. In discesa gli edifici lontani scendono da 912 a 90 mila triangoli. Alla festa contano poco: lì pesano corpi e vestiti (56% dei ms sulla 890M, misura vecchia), e su quelli questo ramo non toglie nulla.
 
