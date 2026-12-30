@@ -26,7 +26,7 @@ try {
   await new Promise((v, no) => { const o = setInterval(() => { if (/pronta in/.test(fuori)) { clearInterval(o); v() } else if (g.exitCode !== null || Date.now() - inizio > 240000) { clearInterval(o); no(Error('il gioco non si è aperto')) } }, 500) })
   await new Promise((r) => setTimeout(r, 6000))
   esito = 0
-  for (const q of (process.env.PASSI ?? 'pesi,ombre,vista').split(',')) esito ||= await fai(q)
+  for (const q of (process.env.PASSI ?? 'pesi,ombre,vista').split(',')) { const L = q === 'pesi' ? [(env.SOLO ?? '').split(',').filter((k) => k !== 'rami').join(','), ...(env.SOLO?.includes('rami') ? ['rami'] : [])] : [env.SOLO ?? '']; for (const SOLO of L) esito = Math.max(esito, await fai(q, SOLO ? { SOLO } : {}) ?? 1) } // i pezzi degli alberi a parte: se una prova si rompe le altre restano
   await fai('chiudi')
 } catch (e) { scrivi('■ ' + e.message + '\n') } finally { chiudi() }
 process.exit(esito)
