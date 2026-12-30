@@ -19,7 +19,7 @@ const PENNE = { aquila: [[0.20, 0.13, 0.08], [0.42, 0.32, 0.20]], gracchio: [[0.
 export const nuove = () => ({ D: new Float32Array(CASELLE * 4), n: 0, L: [], apre: null, t: 0, su: null })
 
 // ───────── Dove passa il colpo
-function punti(X, C, lod) {
+export function punti(X, C, lod) {
   const F = X.F, A = F.attributi, n = A.position.count, I = F.indici[Math.min(lod, F.indici.length - 1)].array, q = Pm.get(F) ?? {}; if (!Pm.has(F)) { Pm.set(F, q); q.usati = Uint32Array.from(new Set(I)); q.P = new Float32Array(n * 3) }
   C.scrivi(M, 0, 0, 0, 0); const p = A.position.array, o = A.osso.array, w = A.peso.array, P = q.P, s = F.scala / 65535, [a, b, c] = F.da
   for (const i of q.usati) { const x = p[i * 3] * s + a, y = p[i * 3 + 1] * s + b, z = p[i * 3 + 2] * s + c; let X = 0, Y = 0, Z = 0; for (let j = 0; j < 4; j++) { const u = w[i * 4 + j] / 255; if (!u) continue; const m = o[i * 4 + j] * 12; X += u * (M[m] * x + M[m + 1] * y + M[m + 2] * z + M[m + 3]); Y += u * (M[m + 4] * x + M[m + 5] * y + M[m + 6] * z + M[m + 7]); Z += u * (M[m + 8] * x + M[m + 9] * y + M[m + 10] * z + M[m + 11]) } P[i * 3] = X; P[i * 3 + 1] = Y; P[i * 3 + 2] = Z }

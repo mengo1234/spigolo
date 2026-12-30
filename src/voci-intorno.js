@@ -42,7 +42,7 @@ export class VociIntorno {
     if (!taglio) { this.mute.push([voce, testo]); if (this.mute.length > 50) this.mute.shift(); return null }
     for (const v of [...this.vive]) if (v.n === n) this.ferma(v); this.attesa = this.attesa.filter((q) => q.n !== n)
     if (!this.sentiti.includes(p)) { this.sentiti.push(p); if (this.sentiti.length > 12) this.sentiti.shift() }
-    const q = { n, p, testo, motivo, voce, taglio, da: c.currentTime, scade: c.currentTime + VOCI.attesa }; this.attesa.push(q); this.banca.carica(taglio[0]); return q
+    const q = { n, p, testo, motivo, voce, taglio, da: c.currentTime, scade: c.currentTime + VOCI.attesa }; this.attesa.push(q); if (n.fum) n.fum.userData.voce = { attesa: performance.now() + VOCI.attesa * 1000 } /* le parole escono con la voce */; this.banca.carica(taglio[0]); return q
   }
   /** Chi parla con lui, o gli sta accanto, non ha ancora finito: aspetta il suo turno, al massimo tre secondi e mezzo. Un urto o un avviso non aspettano. */
   copre(q) {
@@ -69,6 +69,7 @@ export class VociIntorno {
   }
   /** Il fumetto resta finché la persona ha finito di parlare. */
   aTempo(n, dura) {
+    if (n.fum) n.fum.userData.voce = { da: performance.now(), dura: dura * 1000 }
     const a = parlata.attivi.find((q) => q.n === n), manca = a ? a.fino - parlata.t : n.parla ?? 0, piu = dura + .2 - manca; if (piu <= 0) return
     if (a) a.fino += piu; if (n.parla > 0) n.parla += piu; if (Number.isFinite(n.fino)) n.fino += piu; if (n.auto && n.t > 0) n.t += piu; const f = n.fum?.userData; if (f?.fino > 0) f.fino += piu
   }
@@ -93,7 +94,7 @@ export class VociIntorno {
   /** scena: si sta parlando in un dialogo, attorno si tace. voce: il maestro o la radio parlano, attorno si parla più piano. */
   passo(S, camera, dt, { scena = false, voce = false } = {}) {
     this.S = S; const c = this.suono?.c; if (!c || !S?.d) return; if (!this.indice) return void this.prepara(); if (scena) return this.zittisci()
-    const t = c.currentTime, basso = voce ? .55 : 1; this.attesa = this.attesa.filter((q) => { if (t > q.scade || q.n.vivo === false) return false; if (!this.banca.pronte.has(q.taglio[0])) return true; if (this.copre(q)) { q.scade = q.da + VOCI.turno + VOCI.attesa; return true } this.suona(q, S, camera, basso); return false })
+    const t = c.currentTime, basso = voce ? .55 : 1; this.attesa = this.attesa.filter((q) => { if (t > q.scade || q.n.vivo === false) return false; if (!this.banca.pronte.has(q.taglio[0])) return true; if (this.copre(q)) { q.scade = q.da + VOCI.turno + VOCI.attesa; const V = q.n.fum?.userData.voce; if (V?.attesa) V.attesa = performance.now() + 300 /* aspetta il suo turno: niente parole prima della voce */; return true } this.suona(q, S, camera, basso); return false })
     for (const v of [...this.vive]) {
       if (!v.p) continue; const { n, p } = v, u = proiezione(p, S.d, camera), giu = n.giu > 0, muta = n.fum && n.parla === 0 && t < v.fine - .15 // il suo fumetto è stato tolto: qualcun altro ha di più da dire
       if (u.r > VOCI.lontano + 2 || p.vivo === false || (giu && !v.giu) || muta) { this.ferma(v); continue } // urtata: la frase si spezza lì

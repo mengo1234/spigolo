@@ -12,6 +12,7 @@ import { velo, filo } from './scultura.js'
 import { DISEGNI, fulmini } from './locanda.js'
 import { modelloRoba, fila } from './refurtiva.js'
 import { tacche } from './carattere.js'
+import { SELVAGGINA, stato } from './selvaggina.js'
 
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, L = 0.46, H = 0.4, PASSO = 0.104, ALTO = 0.095
@@ -68,14 +69,14 @@ export class Sacca {
   }
   /** Ogni posto dello zaino col suo modello, ritto nel taschino. */
   riempi() {
-    const lista = Object.entries(this.fiato.v.zaino).flatMap(([id, n]) => Array(n).fill(id)).slice(0, POSTI)
+    const lista = Object.entries(this.fiato.v.zaino).flatMap(([id, n]) => Array(n).fill(id)).slice(0, POSTI), carne = (this.fiato.v.carne ?? []).slice(0, POSTI - lista.length), merende = lista.length; for (const _ of carne) lista.push('pacco')
     this.pezzi.forEach((p, i) => {
       const id = lista[i] ?? null; p.k = 0; if (p.id === id) return; p.id = id; p.G.clear(); if (!id) return
       const m = modello(id), B = new THREE.Box3().setFromObject(m), q = B.getSize(new THREE.Vector3()), c = B.getCenter(new THREE.Vector3()), asse = q.x > q.y && q.x > q.z ? 'x' : q.z > q.y ? 'z' : 'y', D = new THREE.Group(); m.position.sub(c); D.add(m)
       if (asse === 'x') D.rotation.z = Math.PI / 2; else if (asse === 'z') D.rotation.set(Math.PI / 2, 0, 0) // in piedi: il lato lungo verso l'alto, il bello davanti
       const lungo = Math.max(q.x, q.y, q.z), largo = [q.x, q.y, q.z].sort((a, b) => b - a)[1]; p.lungo = lungo; p.sta = Math.min(1.15, PASSO * 0.72 / largo, 0.27 / lungo); p.mostra = 0.29 / Math.max(lungo, largo * 1.5); p.G.add(D)
     })
-    const V = []; for (const id of new Set(lista)) V.push({ id, n: lista.filter((q) => q === id).length, da: lista.indexOf(id) }); return [...V, ...this.stiva(), ...elencoArmi(this.S?.R?.extra?.azione?.armi), { id: 'esci' }]
+    const V = carne.map((p, i) => ({ id: 'pacco', carne: p, n: 1, da: merende + i, nome: `Carne ${SELVAGGINA[p.s].di}` })); for (const id of new Set(lista.slice(0, merende))) V.push({ id, n: lista.filter((q) => q === id).length, da: lista.indexOf(id) }); return [...V, ...this.stiva(), ...elencoArmi(this.S?.R?.extra?.azione?.armi), { id: 'esci' }]
   }
 
   /** La roba: ogni cosa al suo posto. Le mascherine davanti, i caschi sopra, sci e tavole in piedi dietro lo schienale. */
@@ -99,13 +100,13 @@ export class Sacca {
   }
   scrivi() {
     if (mostraArma(this, this.voci[this.i], ARMI)) { this.bGiu.hidden = true; return }
-    const v = this.voci[this.i], C = CIBI[v.id]; this.bGiu.hidden = !v.o; if (v.o) this.bGiu.innerHTML = `<span>Lascia</span>${this.segno?.('cambia') ?? ''}`; this.box.querySelector('.che b').textContent = C?.nome ?? v.nome ?? 'Si riparte'; this.box.querySelector('.che .r').innerHTML = v.modello ? Object.entries(tacche(v.modello)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `<span class="t">${ico('q-' + k)}${n}</span>`).join('') : C ? `${v.n > 1 ? `<span>×${v.n}</span>` : ''}<span class="f">${fulmini(C.forza)}</span>` : ''
-    this.bSi.firstElementChild.textContent = v.roba ? 'Metto' : !C ? 'Vado' : v.id === 'thermos' ? 'Bevo' : 'Mangio'
+    const v = this.voci[this.i], C = CIBI[v.id]; this.bGiu.hidden = !v.o && !v.carne; if (v.o || v.carne) this.bGiu.innerHTML = `<span>Lascia</span>${this.segno?.('cambia') ?? ''}`; this.box.querySelector('.che b').textContent = C?.nome ?? v.nome ?? 'Si riparte'; this.box.querySelector('.che .r').innerHTML = v.carne ? `<span class="t">${String(v.carne.kg).replace('.', ',')} kg</span><span class="t">${stato(v.carne)}</span>` : v.modello ? Object.entries(tacche(v.modello)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => `<span class="t">${ico('q-' + k)}${n}</span>`).join('') : C ? `${v.n > 1 ? `<span>×${v.n}</span>` : ''}<span class="f">${fulmini(C.forza)}</span>` : ''
+    this.bSi.firstElementChild.textContent = v.roba ? 'Metto' : v.carne ? 'Tengo' : !C ? 'Vado' : v.id === 'thermos' ? 'Bevo' : 'Mangio'
   }
   gira(v) { this.i = (this.i + v + this.voci.length) % this.voci.length; this.quieto = 0; this.scrivi(); this.A.suono.nota(620, 0.06, 0.07) }
   comando({ che, giu }) {
     if (!this.attiva || !giu || this.t < 0.3) return; const ora = performance.now(); if (che === this.ultimo && ora - this.quando < 160) return; this.ultimo = che; this.quando = ora
-    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'cambia') { const v = this.voci[this.i]; if (!v.o) return; this.roba().butta(v.o); this.voci = this.riempi(); this.i = Math.min(this.i, this.voci.length - 1); this.scrivi() } else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if (v.arma) { const a = this.S.R.extra.azione; a.posaArmi(); a.armi.equipaggia(v.arma) } else if (v.roba) this.roba().chiedi(v); else if (CIBI[v.id]) this.mangia(v.id) }
+    if (che === 'no') this.gira(1); else if (che === 'usa' || che === 'zaino') this.chiudi(); else if (che === 'cambia') { const v = this.voci[this.i]; if (!v.o && !v.carne) return; if (v.carne) { const L = this.fiato.v.carne, k = L.indexOf(v.carne); if (k >= 0) L.splice(k, 1); this.fiato.salva() } else this.roba().butta(v.o); this.voci = this.riempi(); this.i = Math.min(this.i, this.voci.length - 1); this.scrivi() } else if (che === 'si') { const v = this.voci[this.i]; this.chiudi(); if (v.arma) { const a = this.S.R.extra.azione; a.posaArmi(); a.armi.equipaggia(v.arma) } else if (v.roba) this.roba().chiedi(v); else if (CIBI[v.id]) this.mangia(v.id) }
   }
   passo(dt, m) {
     this.t += dt; if ((this.quieto += dt) > 25) return this.chiudi() // dimenticato aperto
