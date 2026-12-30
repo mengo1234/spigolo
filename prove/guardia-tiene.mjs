@@ -1,5 +1,5 @@
 // Chi gioca non perde un pezzo quando gli si cambia un materiale (src/guardia.js, `tiene`), a tavolino con un disegnatore finto: node prove/guardia-tiene.mjs
-import { BufferAttribute, BufferGeometry, Group, Mesh, MeshStandardMaterial } from 'three'
+import { BufferAttribute, BufferGeometry, Camera, Group, Mesh, MeshStandardMaterial } from 'three'
 import { Guardia } from '../src/guardia.js'
 let no = 0; const ok = (n, v) => { console.log(v ? 'ok' : 'NO', n); if (!v) no++ }
 // un disegnatore che fa come three.js: un programma per chiave, tenuto da parte; se la versione è cambiata lo cerca di nuovo, e se manca lo compila lì (bloccando: `fermi`)
@@ -8,7 +8,7 @@ const prog = (chiave) => ({ chiave, pronto: !lenti, isReady() { return this.pron
 const cerca = (m, blocca) => { const p = props.get(m); p.programs ??= new Map(); const k = m.customProgramCacheKey(); let q = p.programs.get(k); if (!q) { p.programs.set(k, (q = prog(k))); p.uniforms = { di: k }; if (blocca) fermi++ } p.currentProgram = q; return q }
 const r = { properties: props, getRenderTarget: () => null, setRenderTarget() {}, initTexture() {}, getContext: () => ({ fenceSync: () => 1, getSyncParameter: () => 1, SIGNALED: 1, deleteSync() {} }), compile: (o) => o.traverse((q) => cerca(q.material, false)),
   renderBufferDirect(c, s, g, m, o) { const p = props.get(m); if (p.__version !== m.version) { p.__version = m.version; cerca(m, true) } if (!p.currentProgram.isReady()) fermi++; fatti.push({ o, g, m, sua: o.geometry, k: p.currentProgram.chiave, u: p.uniforms.di }) } }
-const G = new Guardia(r), scena = {}, cam = {}, tu = new Group(), forma = (n = 3) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3)); return g }, mat = (k) => { const m = new MeshStandardMaterial(); m.customProgramCacheKey = () => k; return m }
+const G = new Guardia(r), scena = {}, cam = new Camera(), tu = new Group(), forma = (n = 3) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(n * 3), 3)); return g }, mat = (k) => { const m = new MeshStandardMaterial(); m.customProgramCacheKey = () => k; return m }
 const testa = new Mesh(forma(), mat('testa')), altro = new Mesh(forma(), mat('altro')); tu.add(testa); G.mio = tu
 const quadro = () => { fatti = []; G.finisci(9); G.ora = scena; G.viva = true; for (const o of [testa, altro]) r.renderBufferDirect(cam, scena, o.geometry, o.material, o, null); G.viva = false; G.passo(9) }, visto = (o) => fatti.find((q) => q.o === o), finisce = () => { for (const m of [testa.material, altro.material]) for (const q of props.get(m).programs?.values() ?? []) q.pronto = true }
 const ritocca = (o, k) => { o.material.customProgramCacheKey = () => k; o.material.needsUpdate = true }
@@ -24,4 +24,8 @@ const g0 = testa.geometry, g1 = forma(); g1.setAttribute('color', new BufferAttr
 fermi = 0 // sopra il programma «nuovo» si è segnato non pronto a mano, mentre lo si usava già
 { lenti = true; const a0 = altro.material; altro.material = mat('altro-nuovo'); let mai = true; for (let i = 0; i < 4; i++) { quadro(); mai &&= !visto(altro) } ok('un altro col materiale nuovo salta finché non è pronto, senza fermi', mai && fermi === 0); for (const q of props.get(altro.material).programs.values()) q.pronto = true; quadro(); quadro(); ok('e poi compare', visto(altro)?.k === 'altro-nuovo') }
 { const serie = new Mesh(altro.geometry, altro.material); serie.receiveShadow = true; const due = () => { quadro(); G.viva = true; r.renderBufferDirect(cam, scena, serie.geometry, serie.material, serie, null); G.viva = false; G.passo(9) }; lenti = false; due(); due(); due(); lenti = true; ritocca(altro, 'altro-due'); let mai = true; for (let i = 0; i < 4; i++) { due(); mai &&= !visto(altro) && !visto(serie) } ok('lo stesso materiale su due specie di maglie: salta, senza fermi', mai && fermi === 0) }
+{ // l'ombra lontana: la sua camera guarda solo lo strato 3, ma il programma va preparato con tutte le luci, che stanno nello strato 0
+  const nuovo = new Mesh(forma(), mat('fa ombra')), buio = mat('buio'), lontana = new Camera(), usate = [], era = r.compile; lontana.layers.set(3); lenti = false; r.compile = (o, c, s) => { usate.push(c); era(o, c, s) }
+  for (let i = 0; i < 6; i++) { G.finisci(9); G.ora = scena; G.viva = true; r.renderBufferDirect(cam, scena, nuovo.geometry, nuovo.material, nuovo, null); r.renderBufferDirect(lontana, null, nuovo.geometry, buio, nuovo, null); G.viva = false; G.passo(9) }
+  r.compile = era; ok('anche le ombre lontane si preparano vedendo le luci', usate.length === 2 && usate.every((c) => c.layers.isEnabled(0))) }
 console.log(no ? `${no} NO` : 'TUTTO BENE'); process.exit(no ? 1 : 0)
