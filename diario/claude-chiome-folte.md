@@ -23,3 +23,10 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - `prove/chioma-donna.mjs` fa il foglio sul PC, una striscia per donna, salvata subito.
 - Scartato: ciocche che partono verso il basso sulla fronte (una V di ciuffi appiccicati), volume per singola ciocca (corna ai lati della riga), onda fatta prima di lisciare (spariva).
 - Manca: accenderla in partita con i visi vicini, e misurarla.
+
+### 30 dicembre: i capelli tirati non sono più una spazzola
+- La regia, sulle foto dei bambini: capelli tirati indietro come fili corti e dritti in piedi, a puntini. Vero: `raccolta` in `capelli-donne.js` seminava 3400 fili corti e staccati.
+- Ora le ciocche nascono tutte sull'attaccatura (o sulla riga, con le trecce) e scorrono piatte fino all'elastico: larghe, medie, fili sciolti e bordo fine sulla fronte. Ciuffetti liberi alle tempie. Nate a metà testa facevano le tegole.
+- `strumenti/vedi-cucita.mjs` fa vedere una chioma cucita sulla testa vera col solo processore.
+- `VISI_DONNE_PRIMA` nel gioco resta acceso (facce di prima); le mie prove lo spengono con `globalThis.DONNE_NUOVE`.
+- Visto finora solo nell'anteprima: le foto sul PC sono in fila.
