@@ -18,6 +18,6 @@ Pugni e palle di neve di chi gioca passano dalla porta `krampus:colpisci` (`alKr
 
 Il pugno va dove guardi (`scelta` in `src/difesa.js`): in alto la testa, in basso il corpo, ai piedi un calcio alla gamba; la levetta di lato sceglie il gancio da quella mano. Guardando dritto varia da solo. Visto in partita sul Mac, coi tasti del pad. Prove: `difesa`, `difesa-comandi` (i comandi veri a confronto con main).
 
-Guardia, parata e schivata sono scritte ma spente (`DIFESA.accesa`): nella foto la testa di chi mena entrava in quella di chi si copre, e per parata e schivata lui non ha mai tirato un pugno, quindi non sono state provate in partita.
+Guardia, parata e schivata sono accese, solo in una lite: «mira» senza arma alza la guardia, il salto con la guardia su schiva. Contro la guardia chi mena sta 17 cm più indietro e il pugno si ferma sulle braccia (prima, in foto, le teste si toccavano). Guardia vista in partita prima di questa correzione; parata e schivata provate solo a calcolo: nella partita la prova teneva l'altro bloccato e non tirava mai.
 
 Nella partita del 30 dicembre `pugni.mjs` ha un giro senza corpo e un piede che scivola di 5 cm in un fotogramma, al limite della prova. Da capire. Quella prova guarda dritto e senza levetta, dove i colpi si scelgono come prima.

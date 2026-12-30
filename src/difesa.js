@@ -4,7 +4,7 @@ import { limita } from './corpo.js'
 
 const giro = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 /** giusta: quanto prima del colpo va alzata la guardia per scoprirlo; riposo: quanto deve essere rimasta giù perché valga; rotta: quanto resta giù quando le braccia cedono. */
-export const DIFESA = { accesa: false /* finché la guardia non è pulita da vedere, in gioco c'è solo la mira */, giusta: 0.24, riposo: 0.45, rotta: 1.4, schiva: 0.42, vuota: 0.34, lungo: 0.72, pausa: 0.6 }
+export const DIFESA = { accesa: true, giusta: 0.24, riposo: 0.45, rotta: 1.4, schiva: 0.42, vuota: 0.34, lungo: 0.72, pausa: 0.6 }
 /** Quanto stanca le braccia ogni colpo, su 1. */
 const COSTO = { jab: 0.12, diretto: 0.2, gancio: 0.25, corpo: 0.22, spinta: 0.3, calcio: 0.3, palla: 0.08, verghe: 0.2, fionda: 0.12, catena: 0.34, forcone: 0.42, slittino: 0.4, pala: 0.48, mazza: 0.55 }
 
@@ -47,7 +47,7 @@ export class Difesa {
   sopra(F) {
     const k = this.k = (this.k ?? 0) + ((this.su ? 1 : 0) - (this.k ?? 0)) * (1 - Math.exp(-(this.dt ?? 0.016) * 22)), V = this.via, w = V ? Math.sin(Math.PI * limita(V.t / DIFESA.schiva, 0, 1)) : 0, u = this.urto
     if (k > 0.01) for (const i of [0, 1]) { const s = i ? 1 : -1, y = F.a[1] + 0.55 - 0.05 * this.stanca, q = [s * 0.085, y, -0.25 + 0.09 * u]; for (let j = 0; j < 3; j++) F.m[i][j] += (q[j] - F.m[i][j]) * k; const g = [s * 0.42, -0.95, -0.12]; for (let j = 0; j < 3; j++) F.g[i][j] += (g[j] - F.g[i][j]) * k }
-    if (k > 0.01) { F.a[1] -= 0.045 * k; F.su[2] -= 0.09 * k - 0.1 * u * k; F.te[0] -= 9 * k }
+    if (k > 0.01) { F.a[1] -= 0.045 * k; F.su[2] -= 0.02 * k - 0.1 * u * k; F.te[0] -= 7 * k }
     if (w > 0.01) { const di = V.lato, avanti = Math.cos(V.a - (this.G.P.mira ?? V.a)); F.a[1] -= 0.10 * w; F.a[0] += 0.05 * di * w; F.su[0] += 0.30 * di * w; F.su[2] += 0.16 * -avanti * w - 0.08 * Math.abs(di) * w }
   }
 }
