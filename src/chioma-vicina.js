@@ -38,7 +38,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(material.diffuseColor) * mix(s_, 1., .3) * avvolto * gO_;
   // due bande morbide che seguono la curva della testa: una stretta e chiara, una larga del colore del capello, un poco più in basso
   float a1 = dot(normalize(T + geometryNormal * .10), H), a2 = dot(normalize(T - geometryNormal * .16), H), p1 = pow(max(0., 1. - a1 * a1), 48.), p2 = pow(max(0., 1. - a2 * a2), 12.);
-  reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.034) * p1 + (gC_ * .34 + .005) * p2);
+  reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.050) * p1 + (gC_ * .34 + .005) * p2);
   reflectedLight.directDiffuse += directLight.color * gC_ * .12 * pow(saturate(dot(-V, L)), 5.) * gO_; } // il bordo si accende solo dove il sole arriva davvero da dietro
 #undef RE_Direct
 #define RE_Direct Mia`)
@@ -49,7 +49,7 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
   buio.onBeforeCompile = (s) => { vert(s, false); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', 'if (vU.x > .5 || copre(texture2D(ciocche, vU)) < .5) discard; // i pochi fili di sopra non fanno ombra: sul viso sembravano graffi') }
 }
 /** I colori della persona: scuro alla radice e in fondo, chiaro sulle punte e sulle mèches. */
-export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], a = lineare(T(0) ?? 0x4a3322), m = lineare(T(2) ?? T(0) ?? 0x6a4a30); return { scuro: a.map((x) => x * .42), chiaro: a.map((x, i) => Math.min(.75, (x * 1.5 + m[i] * .6))) } }
+export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], calda = (v) => { const [r, g, b] = v, k = Math.max(1, .030 / Math.max(r, 1e-4)), c = [r * k, Math.min(g * k, r * k * .68), b * k]; return [c[0], Math.max(c[1], c[0] * .40), Math.min(Math.max(c[2], c[0] * .20), c[1] * .75)] } /* un biondo non è mai verde, un moro non è mai nero pieno */, a = calda(lineare(T(0) ?? 0x4a3322)), m = calda(lineare(T(2) ?? T(0) ?? 0x6a4a30)); return { scuro: a.map((x) => x * .42), chiaro: a.map((x, i) => Math.min(.75, (x * 1.5 + m[i] * .6))) } }
 export class ChiomaVicina {
   static async nasce({ spec, riga, testa, vestito, taglio = 'lungomosso', seme = 0, tinte = tinteDi(spec) }) {
     const t = await caricaTrama(); if (!mat) materiale(t); const g = cresce({ testa, vestito, forma: spec.forma, taglio: taglioDonna(taglio), seme }); let r; do { r = g.next() } while (!r.done); return new ChiomaVicina(r.value, riga, tinte)
