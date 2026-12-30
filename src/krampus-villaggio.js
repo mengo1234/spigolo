@@ -8,6 +8,10 @@ import { pezzi, suLaGriglia, campiona } from './krampus-officina.js'
 import { fascio } from './krampus-fascio.js'
 import { LUCE } from './luce.js'
 import { coperto } from './krampus-distanza.js'
+import { tenda } from './krampus-tenda.js'
+import { ombraLieve, siVede } from './krampus-villone-ombra.js'
+import { vesti } from './krampus-lusso.js'
+import { ritratto } from './krampus-ritratto.js'
 import { POSTI, CENTRO, quotaPark, nelMondo, versoLocale, nelVillaggio, pavimento } from './krampus-posti.js'
 export { POSTI, CENTRO, quotaPark, nelMondo, versoLocale, nelVillaggio, pavimento }
 
@@ -23,9 +27,17 @@ export function* villaggio(alt, solo = null) {
   const resta = [...L], mano = []; let fermo = false, dove = null, ultimo = null, fuori = null, premura = false, fine, vista; const tutto = new Promise((ok) => { fine = ok }), copia = new Promise((ok) => { vista = ok }); Object.defineProperties(G.userData, { finito: { get: () => { premura = true; return tutto } }, fuori: { get: () => { premura = true; return copia } } }); G.userData.mancano = () => resta.length + mano.length
   function* monta(p) {
     const g = edificio({ tipo: 'krampus', id: p.id, h }); let q = g.next(); while (!q.done) { yield q.value === 'attesa' ? 'attesa' : p.id; q = g.next() }
-    const R = q.value; R.position.set(p.x, p.y, p.z); R.rotation.y = p.giro; R.name = p.id; R.userData.quota = alt; R.updateMatrixWorld(true); const m = snellisci(R); let k = m.next(); while (!k.done) { yield 'magre'; k = m.next() }
-    R.userData.magre = k.value; R.userData.aria = R.children.filter((o) => o.geometry?.attributes.pennac || o.geometry?.attributes.vampa); if (fermo) { R.userData.butta?.(); return } G.add(R); P.push(R); fatti.set(p.id, R); if (ultimo) G.userData.distanza(...ultimo); fuori?.togli(p.id)
+    const R = q.value; R.position.set(p.x, p.y, p.z); R.rotation.y = p.giro; R.name = p.id; R.userData.quota = alt; R.updateMatrixWorld(true); if (p.id === 'villone') vesti(R) /* oro, marmi, specchio e stanze dietro i vetri: prima di snellisci */; const m = snellisci(R); let k = m.next(); while (!k.done) { yield 'magre'; k = m.next() }
+    R.userData.magre = k.value; if (p.id === 'villone') yield* reggia(R)
+    R.userData.aria = R.children.filter((o) => o.geometry?.attributes.pennac || o.geometry?.attributes.vampa); if (fermo) { R.userData.butta?.(); return } G.add(R); P.push(R); fatti.set(p.id, R); if (ultimo) G.userData.distanza(...ultimo); fuori?.togli(p.id)
   }
+  function* reggia(R) { // l'ombra in una copia sola, la tenda del balcone, la tela dipinta solo da vicino; oltre FINE il villone vero non costa niente (da lontano c'è già nella copia)
+    ombraLieve(R, R.userData.magre); yield 'ombra'; const T = (R.userData.tenda = tenda(R, () => import('./krampus-re.js'))); yield 'tenda'; const quadro = yield* ritratto(R); let acceso = true; R.userData.siVede = (d) => { acceso = siVede(d, acceso); if (acceso) quadro?.(d - 5); T.prepara(d, G.userData.mondo); return acceso }
+  }
+  /** Chi ospita il villaggio ci mette il mondo (`persone`): senza, dietro la tenda passa solo l'ombra del re. */
+  G.userData.mondo = null
+  /** Scosta la tenda del balcone. Se il villone vero non è ancora montato, o da qui non si vede, non succede niente. */
+  G.userData.tenda = (fermo) => fatti.get('villone')?.userData.tenda?.(fermo)
   function* apri() { // la copia vista da fuori: nemmeno un byte finché chi gioca è lontano
     let B = null, aperto = false; chiedi().then((b) => { B = b }, (e) => console.warn(String(e.message ?? e))).finally(() => { aperto = true }); while (!aperto) yield 'attesa'
     if (B) try { const f = yield* lontano(B, L); if (fermo) { for (const o of [f.G, ...f.copie]) o.traverse((q) => q.geometry?.dispose()); return } fuori = f; G.add(f.G, ...f.copie); f.G.updateMatrixWorld(true); if (ultimo) G.userData.distanza(...ultimo) } catch (e) { console.warn('krampus: il villaggio da lontano non si apre', e) }
@@ -51,8 +63,8 @@ export function* villaggio(alt, solo = null) {
     const d = Math.hypot(x - CENTRO.x, z - CENTRO.z), notte = !!F && LUCE.uGiorno.value.w > 0.03, vicino = d < 900 && !(occhio && d > 90 && nascosto(occhio.position)); if (F) F.visible = notte; G.visible = vicino || notte
     const spenti = fuori?.passo(x, z, vicino, rotto, vero) ?? NESSUNO, via = spenti.size >= L.length && !!fuori?.via
     for (const R of P) {
-      R.visible = vicino && !via; if (!R.visible) continue; const spento = spenti.has(R.name); if (spento !== !!R.userData.spento) { R.userData.spento = spento; for (const o of R.userData.aria) spento ? o.layers.disableAll() : o.layers.set(0) } // `visible` dei fumi lo comanda fabbrica.js
-      R.userData.distanza(Math.hypot(x - R.position.x, z - R.position.z), x, z); if (spento) { R.userData.magre.nascondi(); continue } const [a, b] = versoLocale({ x: R.position.x, z: R.position.z, giro: R.rotation.y }, x, z); R.userData.magre.passo(a, b, !!casa?.letti && R.name !== casa.id)
+      const lungi = Math.hypot(x - R.position.x, z - R.position.z); R.visible = vicino && !via && (!R.userData.siVede || R.userData.siVede(lungi)); if (!R.visible) continue; const spento = spenti.has(R.name); if (spento !== !!R.userData.spento) { R.userData.spento = spento; for (const o of R.userData.aria) spento ? o.layers.disableAll() : o.layers.set(0) } // `visible` dei fumi lo comanda fabbrica.js
+      R.userData.distanza(lungi, x, z); if (spento) { R.userData.magre.nascondi(); continue } const [a, b] = versoLocale({ x: R.position.x, z: R.position.z, giro: R.rotation.y }, x, z); R.userData.magre.passo(a, b, !!casa?.letti && R.name !== casa.id)
     }
   }
   setTimeout(lavora, 0)

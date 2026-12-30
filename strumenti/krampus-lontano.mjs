@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { cotti } from '../prove/krampus-cotto.mjs'
 import { pezzi, suLaGriglia } from '../src/krampus-officina.js'
+import { senzaSegno } from '../src/krampus-lusso.js'
 const DIR = 'prove/uscite/cotti', DOVE = 'public/krampus/lontano.dat', T = { Float32Array, Int8Array, Uint8Array, Uint8ClampedArray, Uint16Array, Int16Array, Uint32Array, Int32Array }, k = cotti()
 if (!k) { console.log('mancano i pezzi pronti: node prove/krampus-cotto.mjs 0/4 … 3/4'); process.exit(1) }
 const apri = (id) => { const F = readFileSync(`${DIR}/${k}L-${id}.bin`), B = F.buffer.slice(F.byteOffset, F.byteOffset + F.length), n = new DataView(B).getUint32(4, true); return JSON.parse(new TextDecoder().decode(new Uint8Array(B, 8, n)), (q, v) => (v && v.$ ? new T[v.$](B, 8 + n + v.da, v.n) : v)) }
@@ -20,7 +21,7 @@ for (const [n, p] of L.entries()) {
     const base = q.v.length, c = Math.cos(p.giro), s = Math.sin(p.giro)
     for (const v of O) { // già girati come sta il pezzo; la quota la mette il gioco
       const x = m.p[v * 3], z = m.p[v * 3 + 2], a = m.n[v * 4], b = m.n[v * 4 + 1], e = m.n[v * 4 + 2], l = Math.hypot(a, b, e) || 1
-      q.v.push([c * x + s * z, m.p[v * 3 + 1], c * z - s * x, (c * a + s * e) / l, b / l, (c * e - s * a) / l, m.u[v * 2], m.u[v * 2 + 1], m.c[v * 4], m.c[v * 4 + 1], m.c[v * 4 + 2], m.c[v * 4 + 3], m.s[v * 4], m.s[v * 4 + 1], n])
+      q.v.push([c * x + s * z, m.p[v * 3 + 1], c * z - s * x, (c * a + s * e) / l, b / l, (c * e - s * a) / l, ...(p.id === 'villone' ? senzaSegno(m.u[v * 2], m.u[v * 2 + 1]) : [m.u[v * 2], m.u[v * 2 + 1]]) /* qui il villone ha il materiale di tutti */, m.c[v * 4], m.c[v * 4 + 1], m.c[v * 4 + 2], m.c[v * 4 + 3], m.s[v * 4], m.s[v * 4 + 1], n])
     }
     const P = (q.pezzi[n] ??= { g: [q.guscio.length, 0], r: [q.remota.length, 0] }); for (const i of G) q.guscio.push(base + i); for (const i of R) q.remota.push(base + i); P.g[1] = q.guscio.length - P.g[0]; P.r[1] = q.remota.length - P.r[0]
   }

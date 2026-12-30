@@ -1,3 +1,3 @@
-66140dc897f325884407edc5d409a2ac4509d4d1 krampus node
-66140dc897f325884407edc5d409a2ac4509d4d1 1798627903
-krampus krampus-compila krampus-maschere krampus-magre krampus-corpo-conti krampus-sobrio krampus-lite krampus-lite-corpi krampus-botte krampus-mani krampus-addosso krampus-inmano krampus-armi-fuori krampus-distanza krampus-smonta krampus-offline krampus-scarica krampus-incontro krampus-sfida krampus-attacco krampus-guardie guardia-stadio guardia-chiave protetti-urti
+4833c6a3601c037fb8b05d2ea24c8a2273df6e12 krampus node
+4833c6a3601c037fb8b05d2ea24c8a2273df6e12 1798628548
+krampus-villone krampus-villone-peso krampus-re krampus-rotolo krampus-lusso krampus-posti krampus-lontano krampus-magre krampus-scarica krampus-offline krampus-smonta krampus-botte krampus-maschere krampus-vicoli krampus-compila krampus protetti-urti
