@@ -8,7 +8,7 @@ Il modello e i preset distribuiti insieme hanno [licenza BigScience Open RAIL-M 
 
 In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigolo a 24 kHz mono, filtro sulle frequenze basse, attenuazione dinamica delle sibilanti, tagli con dissolvenza, livellamento, codifica Opus a 40 kb/s e AAC a 64 kb/s. Il [registro delle battute](prove/testi-voce.json) riporta i singoli testi e i timbri. Gli intervalli in secondi sono nell'[indice](src/battute-incise.json).
 
-I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinieri, dei venditori e di Bomba per strada: testi originali, Supertonic 3, timbri miscelati fra i dieci preset (`strumenti/cast-timbri.json`), Open RAIL-M. Nessuna voce di persone reali.
+I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinieri, dei venditori e dei Krampus e di Bomba per strada: testi originali, Supertonic 3, timbri miscelati fra i dieci preset (`strumenti/cast-timbri.json`), Open RAIL-M. Nessuna voce di persone reali.
 
 | File in public/voci | Autore e fonte dei timbri | Licenza del modello e dei timbri | Uso |
 |---|---|---|---|

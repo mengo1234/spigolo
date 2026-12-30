@@ -262,6 +262,8 @@ export class Cose {
   }
   /** Un cappello compare tutto insieme: finché manca un pezzo alla scheda grafica non se ne vede nessuno, se no il pennacchio galleggia sopra la testa. */
   accendi(v) { v.tarda = false; for (const { o, banda } of v.maglie) { o.visible = banda === undefined ? v.accesi > 0 : v.bande[banda] > 0; if (o.visible && v.addosso && !pronto(v, banda)) { o.visible = false; v.tarda = true } } }
+  /** La scheda lo sa disegnare, da vicino o nella forma leggera? */
+  siDisegna(h) { return [0, 1, undefined].some((b) => h.v.maglie.some((q) => q.banda === b) && pronto(h.v, b)) }
   nascondi(h) { if (!h.visto) return; h.visto = false; h.v.accesi--; h.v.bande[h.banda]--; this.accendi(h.v); for (const { o } of h.v.maglie) { o.setMatrixAt(h.i, ZERO); o.instanceMatrix.needsUpdate = true } }
   lascia(h) { for (let i = this.fermi.length; i--;) if (this.fermi[i].h === h) this.fermi.splice(i, 1); this.nascondi(h); this.sfila(h); h.v.liberi.push(h.i) }
   togli() { for (const v of this.vasche.values()) for (const { o } of v.maglie) { this.scena.remove(o); o.geometry.dispose(); o.dispose() } this.vasche.clear(); this.fermi.length = 0 }

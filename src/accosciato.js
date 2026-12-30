@@ -6,6 +6,9 @@ export const ACCOSCIATO = /* glsl */`
 // Il punto o del calzone attorno all'anca J: sopra sta col bacino, sotto con la coscia (osso), in mezzo ruota un po' alla volta restando alla stessa distanza dall'anca.
 // sopra: 0 il calzone; se no quanto sta staccato chi lo copre (la giacca). n: la normale a riposo; m: quella girata, tenendo conto di quanto la tela si tende.
 vec3 girAnca(int coscia, vec3 J, vec3 o, vec3 n, float sopra, out vec3 m){
+  // a riposo fra le due metà c'è una valle di 2-5 cm: piegati la tela si tende e la scavalca. Resta un avvallamento dolce, che si apre solo verso il cavallo
+  if (sopra <= 0.) { float ponte = smoothstep(.3, 1.2, max(cella(212).w, cella(213).w)) * smoothstep(.095, .070, abs(o.x)) * smoothstep(.600, .720, o.y) * smoothstep(.90, .84, o.y) * smoothstep(-.005, -.035, o.z);
+    float fuori = -.099 + .006 * exp(-o.x * o.x / .0016); n = normalize(mix(n, vec3(o.x * 2., 0., -1.), ponte)); o.z = mix(o.z, min(o.z, fuori), ponte); }
   int y = int(chi.y + .5); int k3 = coscia * 3; vec4 c0 = texelFetch(ossaT, ivec2(k3, y), 0), c1 = texelFetch(ossaT, ivec2(k3 + 1, y), 0), c2 = texelFetch(ossaT, ivec2(k3 + 2, y), 0);
   mat3 B = transpose(mat3(bA.xyz, bB.xyz, bC.xyz)), C = transpose(mat3(c0.xyz, c1.xyz, c2.xyz));
   mat3 R = transpose(B) * C / max(length(B[1]) * length(C[1]), 1e-6); // la coscia vista dal bacino
@@ -30,12 +33,14 @@ vec3 curvaAnca(vec3 o, vec3 n, float sopra, out vec3 m){
   if (lato <= .001) { m = n2; return q2; } if (lato >= .999) { m = n1; return q1; }
   m = normalize(mix(n2, n1, lato)); return mix(q2, q1, lato);
 }
+bool daBagno(); // definita in persone-corpo.js, dopo la tabella delle tinte
 void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return;
   float z8 = floor(chi.z + .5), strato = z8 > 254.5 ? 9. : capoBase(mod(z8, 16.));
   if (strato == 13. && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.)) strato = 0.;
   bool giacca = strato < 2.5 && ((chi.x >= 15. && chi.x < 20.) || chi.x >= 64.), calzone = strato == 3. && chi.x >= 25. && chi.x < 30.;
   if (!giacca && !calzone) return;
+  bool bagno = calzone && daBagno(); // i pantaloncini da bagno: sopra c'è la pelle, non la giacca, quindi la cintola non rientra
   vec3 p = position, d = vec3(0.), g = vec3(0.), cO, cN, oT, oN, oM; float is = p.x < 0. ? 1. : 0., cS = 0., cW = 0., oF = 0., oW = 0.; bool curva = false, orlo = false; // la curva dell'anca, che è il conto più lungo, si scrive una volta sola in fondo: giacca (orlo) e calzoni le passano i loro numeri. Scritta due volte, Windows ci metteva il doppio
   if (giacca) {
     if (p.y > 1.02 || abs(p.x) > .30) return;
@@ -56,7 +61,7 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
       orlo = true; oT = qo; oN = nq; oF = fr; oW = tiene; oM = mo * min(1., .012 / max(length(mo), 1e-5)) * ramo;
     }
   } else {
-    vec4 gi = cella(is > .5 ? 195 : 194); float anca = smoothstep(.35, 1.45, cella(is > .5 ? 213 : 212).w), k = smoothstep(.40, 1.45, gi.w);
+    vec4 gi = cella(is > .5 ? 195 : 194); float anca = smoothstep(.35, 1.45, cella(is > .5 ? 213 : 212).w), k = bagno ? 0. : smoothstep(.40, 1.45, gi.w);
     if (max(anca, k) < .01) return;
     vec3 n0 = normalize(vec3(p.x - (p.x < 0. ? -.109 : .109), 0., p.z - .006) + 1e-6); /* a raggio dal centro della gamba, non dalla normale: tela, filetti, tasche e toppe si spostano insieme */ float l = p.y - gi.y, av = smoothstep(-.15, .65, n0.z), di = smoothstep(.15, -.65, n0.z);
     // rotula: la sporgenza si spiana e sotto la tela resta piena, se no il ginocchio è una palla infilata su un tubo
@@ -68,11 +73,11 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
     // sedere: due glutei tondi col solco in mezzo, e il cavallo che sale fra le cosce invece di fare un ponte piatto
     float ax = abs(p.x), s = (p.y - .775) / .095, es = exp(-s * s), dietro = smoothstep(.0, -.06, p.z), lobo = (ax - .090) / .052, el = exp(-lobo * lobo), solco = exp(-ax * ax / .0011);
     d.z += anca * dietro * es * (.004 * solco - .006 * el); g.x += anca * dietro * es * sign(p.x) * (.004 * solco * 2. * ax / .0011 - .005 * el * 2. * lobo / .052);
-    d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
+    if (!bagno) d.z += anca * smoothstep(.04, -.04, p.z) * (.022 * smoothstep(.855, .90, p.y) + .026 * smoothstep(.785, .855, p.y)); // la cintola sotto la giacca rientra: non deve toccarla da dentro
   }
   if (!orlo) {
   t += vec3(dot(a.xyz, d), dot(b.xyz, d), dot(c.xyz, d));
-  if (calzone && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
+  if (calzone && !bagno && p.y > .84) { // la cintola resta tutta sul bacino e rientra: a coscia alzata una parte la seguiva e sbucava a scheggia fra giacca e gamba
     float su = smoothstep(.75, 1.25, max(cella(212).w, cella(213).w)) * smoothstep(.86, .93, p.y); if (su > .001) { vec3 q = p; q.xz *= .84 - .22 * smoothstep(.90, 1., p.y); q.y -= .85 * max(p.y - .91, 0.); q.z -= .035 * smoothstep(.90, .98, p.y); t = mix(t, dalBacino(q), su); }
   }
   if (calzone && p.y > .46) { // coscia al petto: la piega viva all'interno, davanti, si arrotonda
@@ -94,4 +99,8 @@ void accoscia(vec4 a, vec4 b, vec4 c, inout vec3 nn, inout vec3 t){
   if (curva) { vec3 m, q = curvaAnca(cO, cN, cS, m); if (orlo) { oT = mix(q, oT, oF); oN = mix(m, normalize(oN), oF); } else { t = mix(t, q, cW); nn = normalize(mix(normalize(nn), m, cW)); } }
   if (orlo) { t = mix(t, oT + oM, oW); nn = normalize(mix(normalize(nn), oN, oW)); }
 }
+`
+/** Nel disegno, dopo normal_fragment_begin: dietro, nel cavallo, la tela tesa rovescia qualche triangolo e la luce lo prendeva dal lato sbagliato (macchie scure). La stoffa lì guarda sempre in fuori. */
+export const DRITTA = /* glsl */`
+  if (vChi.x > 24.5 && vChi.x < 29.5 && vRest.z < .01 && vRest.y > .60 && vRest.y < .90 && abs(vRest.x) < .12) normal *= faceDirection;
 `
