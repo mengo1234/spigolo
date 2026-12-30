@@ -21,8 +21,14 @@ const ANNI = AD.FOTO_PRONTE ? { nomi: AD.FOTO_ANNI, medie: AD.MEDIE_ANNI } : { n
 export const VISI = { ultra: { quante: 6, fino: 4.4, presto: 11, foto: 2048, subito: true }, alta: { quante: 4, fino: 4, presto: 9, foto: 1024, subito: true }, media: { quante: 2, fino: 3.4, presto: 6, foto: 512 }, leggera: { quante: 1, fino: 2.6, presto: 4, foto: 512 } }
 /** Per le prove: spenti = tutti col viso cucito; subito = niente sfumatura. */
 export const PROVA = { spenti: false, subito: false }
-/** Il programma della testa vera si prepara per ultimo, dopo quello di tutta la gente (scena.js): finché aspetta, ognuno tiene il viso cucito. */
+/** Il programma della testa vera si prepara fra lo svelto e l'intero della gente (scena.js): è corto, mentre l'intero su Windows ci mette decine di secondi. Finché aspetta, ognuno tiene il viso cucito. */
 export const CODA = { aspetta: false }
+/** Tocca alla testa: la lascia partire e torna quando la scheda sa disegnarla. Dopo `tetto` ms torna comunque, e subito ai livelli che la preparano solo quando c'è qualcuno vicino. */
+export async function primaLaTesta(livello = 'alta', { tetto = 12000, ogni = 100 } = {}) {
+  CODA.aspetta = false; if (!(VISI[livello] ?? VISI.alta).subito || PROVA.spenti) return calda
+  for (const t0 = performance.now(); !calda && performance.now() - t0 < tetto;) await new Promise((f) => setTimeout(f, ogni))
+  return calda
+}
 /** Quanto deve scendere la palpebra della testa vera per aprire l'occhio come il viso cucito (prove/due-teste.mjs). Vale dove si passa dall'uno all'altra: venendo vicino l'occhio si apre piano. */
 export const PARI = .38
 let soglia = 4.4 // da quanti metri si vede la testa vera, al livello di adesso
@@ -212,7 +218,7 @@ export const sulSuo = (T, tutte = TESTE) => { const q = T.q, k = q?.maglia?.geom
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta; soglia = Q.fino
   if (!F) { if (!PROVA.spenti && (Q.subito || L.some((q) => q.dist < Q.presto * 2))) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
-  if (CODA.aspetta) return // prima tutti gli altri programmi
+  if (CODA.aspetta) return // prima lo svelto di tutta la gente
   if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara appena tocca a lui, non quando la prima testa è già cucita: è l'attesa più lunga
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o); T.q = q } } else q.vuole = true }
