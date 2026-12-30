@@ -133,3 +133,13 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - Turno PC finale, misura sporca (memoria fino a 0,2 GB liberi): dopo essersi seduti quadro più lungo 0,31 s, main 0,34. Tempo finito prima delle foto.
 - Non ancora visti: specchio guidando, foto coi campioni di prima, edifici da Rinner e terrazza sul PC. Chiesto un turno di 10 minuti.
 - Non provata in partita la combinazione consegnata: specchi a fette senza cabina preparata.
+
+## Terrazza sul Mac: chi fa cadere la scheda? (30 dicembre, 13:25)
+
+- Cadute: 52738456427 (c52b6727 più il mio ramo) e 52740825132 (6bedf37d), arrivando in terrazza dopo Rinner. Prima la prova era salita sul gatto (nel secondo) e aveva fatto le foto.
+- Magri accesi e spenti su dcfd323de (52744885551): reggono tutti, due e due, cento secondi. c52b6727 da solo (52745309636): regge tre volte. I magri non risultano colpevoli: in terrazza fanno 4 disegni.
+- Nella consegna la regia li ha spenti (`accesi: false` in `src/magri.js`).
+- Arrivando in terrazza il Mac resta fermo 17-25 s in tutte le versioni provate: causa da cercare.
+- In corso: cabina con e senza specchi, poi terrazza, sulla punta 36ac51a0 (52748987712).
+- Corretto e consegnato: `cimaDi` cercava una scatola buttata via (`src/fuori-dal-campo.js`, prova `scatola-mancante`).
+- Da fare: turno PC delle foto (specchio guidando, Rinner, terrazza), ms degli edifici pieni.
