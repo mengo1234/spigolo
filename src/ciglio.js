@@ -70,7 +70,7 @@ export class Grumi {
   passo(a, b) { const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, k = Math.floor(x / 16) * 8192 + Math.floor(z / 16); let c = this.celle.get(k); if (!c) this.celle.set(k, (c = [])); c.push([a, b, this.n++]) }
   monta() {
     this.maglie = [1, 2, 3].map((s) => { const g = zolla(s * 5.3); const n = g.attributes.position.count, u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { u[i * 2] = 0.86; u[i * 2 + 1] = 0.3 } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3))
-      const m = new THREE.InstancedMesh(g, this.materiale, QUANTI / 3); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(QUANTI), 3); m.count = 0; m.receiveShadow = m.castShadow = true; this.gruppo.add(serieNelCampo([m], { ordina: true })[0]); return m })
+      const m = new THREE.InstancedMesh(g, this.materiale, QUANTI / 3); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(QUANTI), 3); m.count = 0; m.receiveShadow = m.castShadow = m.userData.paese = true; this.gruppo.add(serieNelCampo([m], { ordina: true })[0]); return m })
   }
   aggiorna(x, z) {
     this.argini.aggiorna(x, z, this.celle)

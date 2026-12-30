@@ -131,6 +131,11 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           vLuci=vec4(position.yz-fatto.zw,moto.z,moto.w-2.*step(1.5,moto.w));`).replace('#include <color_vertex>', '')
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
           uniform sampler2D tinte, dati, targhe; uniform vec4 assi; uniform vec3 tergi; uniform float fascia; varying float vBanda; varying vec3 vTin, vPos, vNd; varying vec4 vIn; varying vec4 vChe, vLuci; varying vec2 vFog; float stoffaD=0.; float fugaA=0.; float faroQ=-1.; float fanaleQ=1.; uniform vec3 lenti[2];
+          #ifdef TUTTO
+            #define SERVE(q) true
+          #else
+            #define SERVE(q) (q) /* dove il risultato andrebbe moltiplicato per zero il disturbo non si calcola: l'immagine è la stessa (TUTTO: per le prove) */
+          #endif
           float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
           float nA(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
           /* schizzi di fango: goccioline tonde sparse, ognuna della sua misura */
@@ -144,7 +149,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           if(che<-.5){ vernice=0.; tA=vec3(.013,.0135,.014); dA=vec4(.58,0.,0.,1.); } // la gomma attorno ai vetri: guarnizioni.js
           { float vicA=vernice*(1.-smoothstep(5.,14.,length(vViewPosition))); if(vicA>0.){ vec2 fX=dFdx(vFog)*vec2(1536.,1024.), fY=dFdy(vFog)*vec2(1536.,1024.); float lodA=max(.9,.5*log2(max(dot(fX,fX),dot(fY,fY))+1e-6)), qui=dot(textureLod(tinte,vFog,lodA).rgb,vec3(.33)), giro=dot(textureLod(tinte,vFog,lodA+2.2).rgb,vec3(.33)); fugaA=vicA*smoothstep(.07,.24,(giro-qui)/max(giro,.05))*(fascia>1.5&&vPos.z<-2.44?0.:1.); tA*=1.-.86*fugaA; } } // le fughe di porte e cofani: nel foglio sono righe appena più scure
           tA=mix(tA,tA*vTin*1.18,vernice); if(che==0.) tA*=mix(.75,1.,vernice); if(che==0.&&vPos.y>scatola_.x+.03&&vPos.z<parabrezza.x+(dentroA>.5?.25:vIn.w>.5?.06:0.)&&vPos.z>min(lunotto.x,lunotto.z)-.05){ vec3 nO=cross(dFdx(vPos),dFdy(vPos)); if(dentroA>.5||(vIn.w>.5&&abs(vPos.x)<scatola_.z+.03)||dot(nO,vec3(vPos.x*1.6,vPos.y-scatola_.x,0.))<0.){ vec3 cE=normalize(vec3(vPos.x*1.3,(vPos.y-scatola_.x)*1.1,(vPos.z-(parabrezza.x+lunotto.x)*.5)*.22)); stoffaD=1.; float suA=smoothstep(.50,.78,cE.y), lA=length(fwidth(vPos)); mat3 storta=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6); vec3 pF=storta*vPos; /* feltro: tre grane girate fra loro, ognuna sparisce prima di sfarfallare */
-            float feltro=(nA(pF*140.)-.5)*.035*smoothstep(.008,.002,lA)+(nA(pF.zxy*430.)-.5)*.10*smoothstep(.0026,.0008,lA)+(nA(pF.yzx*1100.)-.5)*.24*smoothstep(.0011,.0004,lA);
+            float feltro=0.; if(SERVE(lA<.008)) feltro+=(nA(pF*140.)-.5)*.035*smoothstep(.008,.002,lA); if(SERVE(lA<.0026)) feltro+=(nA(pF.zxy*430.)-.5)*.10*smoothstep(.0026,.0008,lA); if(SERVE(lA<.0011)) feltro+=(nA(pF.yzx*1100.)-.5)*.24*smoothstep(.0011,.0004,lA);
             tA=mix(vec3(.30,.297,.29),vec3(.43,.425,.41),suA)*(1.+feltro)*mix(.62+.38*smoothstep(scatola_.x+.02,scatola_.x+.26,vPos.y),.72+.28*smoothstep(scatola_.z,scatola_.z-.22,abs(vPos.x)),suA); vernice=0.; dA=vec4(.95,0.,0.,1.); dentroA=0.; } } // il cielo di stoffa e i montanti, dalla parte di chi sta dentro
          
           // Livrea in coordinate della scocca, prima di sale, neve e riflessi.
@@ -177,11 +182,11 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
           float dF=vPos.z-assi.x, dR=vPos.z-assi.y, ven=max(exp(-pow((dF+.42)/.34,2.)),exp(-pow((dR+.40)/.32,2.))*.8)*step(.55,abs(vPos.x)), coda=smoothstep(assi.y-.55,assi.y-1.,vPos.z);
           float sale=(1.-bianco)*clamp(smoothstep(.62,.16,vPos.y+(n1-.5)*.35-ven*.34-coda*.28)+coda*.18*n1,0.,1.)*(che==2.?.55:1.)*(.3+.6*vChe.z);
           // asciutto è un velo che sfuma in alto; da vicino si vedono le gocce seccate e le colature, non una macchia
-          float lA=length(vViewPosition), finoA=1.-smoothstep(3.,14.,lA), gr=finoA>0.?.62*nA(mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*qA*230.)+.38*nA(mat3(.8,0.,.6,.36,.8,-.48,-.48,.6,.64)*qA*610.):.5 /* girato: allineato agli assi si vedevano i quadretti */, co=nA(vec3(qA.x*46.,qA.y*3.5,qA.z*46.));
+          float lA=length(vViewPosition), finoA=1.-smoothstep(3.,14.,lA), gr=SERVE(finoA>0.&&sale>0.)?.62*nA(mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*qA*230.)+.38*nA(mat3(.8,0.,.6,.36,.8,-.48,-.48,.6,.64)*qA*610.):.5 /* girato: allineato agli assi si vedevano i quadretti */, co=SERVE(sale>0.)?nA(vec3(qA.x*46.,qA.y*3.5,qA.z*46.)):.5;
           sale*=.66+.2*n1+.16*co+finoA*(.17*smoothstep(.34,.76,gr)-.08);
           // nessuna è appena lavata, e nessuna è sporca come quella accanto: un velo dappertutto, di più sui piani e in coda, con le righe dell'acqua che cola
-          float sporca=.35+.65*fract(vChe.z*7.31+.17), alto_=smoothstep(.35,.95,abs(vNormal.y)), righe=smoothstep(.45,.8,nA(vec3(qA.x*31.,qA.y*1.6,qA.z*31.)))*(1.-alto_);
-          float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.055+.07*n1+.08*righe)+basso_*.05*alto_), schizzi=(1.-bianco)*sporca*finoA*max(spruzzi(qA*vec3(92.,78.,92.)),max(spruzzi(qA*vec3(170.,150.,170.)+7.3),.7*spruzzi(qA*310.+3.7)))*smoothstep(.30,.62,n1)*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
+          float sporca=.35+.65*fract(vChe.z*7.31+.17), alto_=smoothstep(.35,.95,abs(vNormal.y)), righe=SERVE(che==1.||(vPos.y<1.27&&alto_<1.&&bianco<.5))?smoothstep(.45,.8,nA(vec3(qA.x*31.,qA.y*1.6,qA.z*31.)))*(1.-alto_):0.;
+          float basso_=smoothstep(.92,.34,vPos.y+(n1-.5)*.22-ven*.22), velo_=(1.-bianco)*sporca*(.010+.014*n1+(basso_*.62+coda*.36*smoothstep(1.15,.7,vPos.y))*(.055+.07*n1+.08*righe)+basso_*.05*alto_), schizzi=0.; if(SERVE(finoA>0.&&bianco<.5&&n1>.30&&vPos.y<1.05)) schizzi=(1.-bianco)*sporca*finoA*max(spruzzi(qA*vec3(92.,78.,92.)),max(spruzzi(qA*vec3(170.,150.,170.)+7.3),.7*spruzzi(qA*310.+3.7)))*smoothstep(.30,.62,n1)*smoothstep(1.05,.3,vPos.y)*(.12+.5*n2*n2);
           sale=clamp(max(sale,velo_)+.2*velo_+schizzi*(.12+.88*basso_),0.,.95);
           float metallo=step(.42,fract(vChe.z*3.77+.31))*vernice; // sei su dieci sono metallizzate: più lucide sotto il trasparente, e il riflesso prende il colore
           if(che==1.){ tA=vec3(.012,.016,.018); float arco=1.;
