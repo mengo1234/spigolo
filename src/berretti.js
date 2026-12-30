@@ -12,7 +12,7 @@ import { apriFili, sagomaPompon } from './pompon-rifugi.js'
 import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
-import { colbacco, corna, tirolese } from './cappelli-festa.js'
+import { colbacco, colbaccoPiano, corna, cornaPiano, tirolese } from './cappelli-festa.js'
 import { Pelle, ciuffo, fibra, pelo, pezzo, filato } from './copricapi.js'
 
 const PI = Math.PI, PI2 = PI * 2, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -503,8 +503,11 @@ export function abbinaCappello(n, { tipo = null } = {}) {
 }
 /** Quelli da festa stanno in src/cappelli-festa.js: non si pescano a caso, li mette solo il guardaroba. */
 const FESTA = { tirolese: [tirolese, '#2c4030', '#8c1d1a', '#d9b45a'], colbacco: [colbacco, '#5a3f2a', '#5c2a22', '#3a2718'], corna: [corna, '#eeeae2', '#1a1714', '#d9a0a0'] }
+/** Lo stesso di cappello(), a passi: i cappelli di pelo costano troppo per un quadro solo. */
+export function* cappelloPiano(tipo, colori = {}, dettaglio = 0) { const f = { colbacco: colbaccoPiano, corna: cornaPiano }[tipo]; if (!f) return cappello(tipo, colori, dettaglio); const [, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); yield* f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); return chiudi(G, tipo, dettaglio) }
+const chiudi = (G, tipo, dettaglio) => { G.traverse((o) => { o.userData.finito = true }); return Object.assign(G, { userData: Object.assign(G.userData, { tipo, dettaglio, libera: () => G.traverse((o) => o.geometry?.dispose()) }) }) }
 export function cappello(tipo = 'pompon', colori = {}, dettaglio = 0) {
-  if (FESTA[tipo]) { const [f, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { tipo, dettaglio, libera: () => G.traverse((o) => o.geometry?.dispose()) }); return G }
+  if (FESTA[tipo]) { const [f, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); return chiudi(G, tipo, dettaglio) }
   const k = CAPPELLI[tipo] ? tipo : 'pompon', T = CAPPELLI[k], D = DI_CASA[k], C = { base: D[0], secondo: D[1], terzo: D[2], ...colori }, G = new THREE.Group(), seme = colori.seme ?? 1
   if (k === 'cappellino') cappellino(G, T, C, dettaglio); else if (k === 'cappuccio') cappuccio(G, T, C, dettaglio); else (k === 'fascia' ? fascia : berretto)(G, T, C, dettaglio, seme)
   G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { tipo: k, dettaglio })

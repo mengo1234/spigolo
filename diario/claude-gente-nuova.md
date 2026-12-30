@@ -36,3 +36,12 @@ testa-nuova-conti, facce-gente, barbe-bocca, barbe-luce, spigolo-chiome-conti, s
 - **Ombre nere dei ciuffi:** erano dello studio, 1 mm per punto d'ombra contro i 2,7 cm del gioco in Ultra. `luci-visi.html` ora usa la finezza del gioco (`?ombre=fini` per quella di prima).
 - **Foglio secco sul PC:** `node prove/luci-visi.mjs <cartella> 'tipo#seme=Nome,…' secco`, con `ANGOLO=gl` e `PROFILO=<cartella>`: due minuti. Con D3D11 tre minuti non bastano per la prima persona.
 - **Restano:** il collo del nonno sfuma a puntini nel maglione; la macchia rossa sulla guancia delle donne c'è anche su main. In partita non è ancora stato visto niente.
+
+## 30 dicembre, ramo unico `claude/spigolo-gente-tutta`
+- **Dentro:** primo gruppo, passanti, dodici, viso di Bomba, donne e anziani, corpi e giacca. Fuori: la chioma da vicino delle donne.
+- **Collo:** dove c'è una maglia (`colloEntra`) il collo della testa vera scende tre centimetri di più, e il corpo perde i triangoli che la testa copre (`testaInFondo`). La regola va per punti, come negli elenchi corti di `fasce-lontane.js`: per triangoli ne restavano quattro in più. Prove: `collo-testa`, `collo-anziane`.
+- **`suo(7).x` si legge solo con `colloG()`:** un metro in meno vuol dire «infilato nella maglia».
+- **`pari.json` e `pari.bin`** vanno rifatti (`strumenti/volti-nuovi/pari.mjs`) ogni volta che si aggiungono teste: se no il viso da lontano è un altro.
+- **Aperto: D3D11.** `gente-compila` è verde su Linux ma sul PC «vero» e «con ferite» non si collegano, con messaggio vuoto. Succede anche su main delle 12:19. Si vede in 10 s su Windows di GitHub: `giro-nuvola.sh <tema> windows:compila='node prove/gente-compila.mjs'`. Linux da solo non basta.
+- **Aperto:** labbra-chiuse 0,36 mm contro 0,35; teste degli uomini fino a 15,1 centesimi della statura (figure-misure); ciuffo davanti all'orecchio di anni80 235.
+- **Visto** nello studio sui Mac, a mezzo busto. Non visti insieme: figura intera e partita.

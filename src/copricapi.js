@@ -32,9 +32,12 @@ export class Pelle {
   forma() { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', this.P, 3], ['normal', this.N, 3], ['uv', this.U, 2], ['color', this.C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(this.I); return g }
 }
 /** Pelo: fili piatti che si assottigliano, piegati; più scuri alla radice (si fanno ombra) e chiari in punta. peli: [{ p, d, l, w, c, giu }] */
-export function pelo(peli) {
+export function pelo(peli) { const g = peloPiano(peli); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+/** Lo stesso a passi, per chi veste la gente mentre si gioca. */
+export function* peloPiano(peli) {
   const P = [], N = [], C = [], I = [], d = V(), l = V(), n = V(), q = V()
   for (const [i, k] of peli.entries()) {
+    if (i && i % 2500 === 0) yield
     d.set(...k.d).normalize(); l.set(caso(i, 1) - 0.5, caso(i, 2) - 0.5, caso(i, 3) - 0.5).cross(d).normalize(); const da = P.length / 3, giu = k.giu ?? [0, 0, 0]
     for (let j = 0; j < 4; j++) { const t = j / 3, w = k.w * (1 - t) ** 0.7 * 0.5; q.set(...k.p).addScaledVector(d, k.l * t); q.x += giu[0] * t * t; q.y += giu[1] * t * t; q.z += giu[2] * t * t; n.copy(d).multiplyScalar(0.8).addScaledVector(l, 0.35 * (caso(i, 5) - 0.5)).normalize(); const o = 0.34 + 0.66 * t ** 0.7
       if (j < 3) { P.push(q.x - l.x * w, q.y - l.y * w, q.z - l.z * w, q.x + l.x * w, q.y + l.y * w, q.z + l.z * w); N.push(n.x, n.y, n.z, n.x, n.y, n.z); C.push(k.c[0] * o, k.c[1] * o, k.c[2] * o, k.c[0] * o, k.c[1] * o, k.c[2] * o) } else { P.push(q.x, q.y, q.z); N.push(n.x, n.y, n.z); C.push(...k.c) } }
@@ -68,10 +71,11 @@ export function trameDa(W, H, disegna, { fondo, cima, ruvido = [0.7, 0.2], macch
     A = x.getImageData(0, 0, W, H).data
   } finally { tela.width = tela.height = 0 }
   // L'array del disegno diventa il colore. Si conserva l'arrotondamento di ImageData.
-  const superficie = new Uint8ClampedArray(W * H * 2)
+  const superficie = new Uint8ClampedArray(W * H * 2), chiazze = [] // la chiazza è la stessa per un riquadro di 37 × 31 punti: si estrae una volta sola
+  if (macchie) for (let b = 0; b * 31 < H; b++) for (let a = 0; a * 37 < W; a++) (chiazze[b] ??= [])[a] = macchie * (caso(a, b) - 0.5)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, o = i * 4, h = A[o] / 255
-    const m = macchie ? macchie * (caso(Math.floor(x / 37), Math.floor(y / 31)) - 0.5) : 0
+    const m = macchie ? chiazze[y / 31 | 0][x / 37 | 0] : 0
     const t = lim(h * 1.15 - 0.08 + m, 0, 1)
     superficie[i * 2] = A[o]
     superficie[i * 2 + 1] = 255 * (ruvido[0] + (ruvido[1] - ruvido[0]) * t)

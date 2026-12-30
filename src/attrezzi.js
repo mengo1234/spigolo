@@ -45,7 +45,7 @@ export function materiali(tipo) {
     attacco: lucido(tu ? 0x1c222a : 0xe9edf2, { roughness: 0.42 }), acceso: lucido(tu ? 0xf2601d : 0xd9201c),
   }
   // neve addosso: una quantità per testa e mani, una per gli scarponi
-  M.neve = { value: 0 }; M.neveGiu = { value: 0 }; M.neveMani = { value: 0 }
+  M.neve = { value: 0 }; M.neveGiu = { value: 0 }; M.neveMani = { value: 0, brina: { value: 0 } }
   for (const k of ['scafo', 'gambale', 'nero']) innevabile(M[k], M.neveGiu)
   return M
 }
@@ -61,11 +61,12 @@ export function tinto(g, colore) {
 /** Neve che si attacca a casco, guanti e scarponi: a chiazze, di più dove guarda in su. quanta: uniforme 0..1 condivisa. */
 export function innevabile(mat, quanta, prima = null) {
   mat.userData.alleggeribile = true; mat.userData.neveQ = quanta
+  const B = mat.userData.nuda ? null : quanta.brina // solo i guanti: la brina di chi è uscito dall'acqua
   mat.onBeforeCompile = (q) => {
-    q.uniforms.uNeveQ = quanta
+    q.uniforms.uNeveQ = quanta; if (B) q.uniforms.uBrinaQ = B
     q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPz=position;')
     q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vPz; uniform float uNeveQ;
+varying vec3 vPz; uniform float uNeveQ;${B ? ' uniform float uBrinaQ;' : ''}
 float casoN(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.72)))*43758.5); }
 float nubeN(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0.,1.);
   return mix(mix(mix(casoN(i),casoN(i+e.yxx),f.x),mix(casoN(i+e.xyx),casoN(i+e.yyx),f.x),f.y),mix(mix(casoN(i+e.xxy),casoN(i+e.yxy),f.x),mix(casoN(i+e.xyy),casoN(i+e.yyy),f.x),f.y),f.z); }`)
@@ -78,7 +79,9 @@ if(uNeveQ>.003){ float su=dot(normal,vec3(viewMatrix[1].x,viewMatrix[1].y,viewMa
   float n=.42*nubeN(o*26.)+.33*nubeN(o*75.)+.25*nubeN(o*210.);
   #endif
   neveQ=smoothstep(-.02,.1,n-(.86-.5*uNeveQ*(.82+.3*su)))*smoothstep(0.,.08,uNeveQ);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.96)*(.88+.2*(n-.3)),neveQ*.94); roughnessFactor=mix(roughnessFactor,.95,neveQ); }`)
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.9,.96)*(.88+.2*(n-.3)),neveQ*.94); roughnessFactor=mix(roughnessFactor,.95,neveQ); }${B ? `
+if(uBrinaQ>.003){ vec3 o=vPz; float larga=.6*nubeN(o*9.)+.4*nubeN(o*26.), fine=.5*nubeN(o*190.)+.5*nubeN(o*430.), velo=clamp(uBrinaQ*(.05+.55*smoothstep(.40,.72,larga+.22*(fine-.5)))*(.72+.56*fine),0.,.62)*(1.-neveQ);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.78,.86)*(.92+.16*fine),velo); roughnessFactor=mix(roughnessFactor,.9,velo); }` : ''}`)
       
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
@@ -86,7 +89,7 @@ material.clearcoat*=1.-neveQ;
 #endif`)
     prima?.(q)
   }
-  const chiave = prima ? 'neve-' + prima.name : 'neve'; mat.customProgramCacheKey = () => chiave; return mat
+  const chiave = (prima ? 'neve-' + prima.name : 'neve') + (B ? '-brina' : ''); mat.customProgramCacheKey = () => chiave; return mat
 }
 
 /** Casco da sci con mascherina. Origine al centro della testa, il viso guarda −z.
