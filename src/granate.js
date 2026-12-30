@@ -68,6 +68,7 @@ export class Granate {
   passo(S, dt, scena, az, manoLibera) {
     this.t += dt; this.braccio += dt; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || this.braccio < 0.45 ? dt : -dt) / 0.24, 0, 1); // la racchetta di quella mano
     const d = this.chi = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
+    if (h?.id === 'fumogena') this.cortina?.scalda(scena?.guardia, scena?.scenaAp)
     const mira = !!h && this.premuto && !d.caduta && !d.trick; this.k = limita(this.k + (mira ? dt / 0.2 : -dt / 0.25), 0, 1)
     if (h && mano) {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))

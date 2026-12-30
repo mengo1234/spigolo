@@ -88,6 +88,11 @@ export class Cortina extends Fumo {
     for (let i = 0; i < n; i++) { const a = P[i * 4] - x0, b = P[i * 4 + 1] - y0, c = P[i * 4 + 2] - z0, u = limita((a * dx + b * dy + c * dz) / l2, 0, 1), r = P[i * 4 + 3], q = ((a - u * dx) ** 2 + (b - u * dy) ** 2 + (c - u * dz) ** 2) / (r * r * 0.5); if (q < 4) t += C[i * 4 + 3] * Math.exp(-q) }
     return t / 1.6
   }
+  /** Appena la fumogena arriva in mano si preparano i disegni della nube, anche quelli del foglio piccolo: al lancio non si ferma niente. G: la guardia della scena. */
+  scalda(G, scena) {
+    if (this.caldo || !G?.camera) return; this.caldo = true; const F = this.foglio, prima = G.dove; G.prepara([this.m, ...F.quadri], scena, G.camera)
+    F.rt ??= F.tela(16, 16); F.uF.value = F.rt.texture; G.dove = F.rt; G.prepara(F.scena.children, F.scena, G.camera); G.dove = prima
+  }
   copre(...p) { return this.spessore(...p) > 1 }
   /** Spegne tutto subito (cambio di posto). */
   spegni() { this.s.fill(0); this.vivi = 0; this.quante = 0; this.g.instanceCount = 0; this.m.visible = false }
@@ -126,10 +131,11 @@ class Foglio {
     }
   }
   sceglie(strati) { const si = this.permesso && strati > (this.acceso ? FOGLIO.spegni : FOGLIO.accendi); if (si !== this.acceso) { this.acceso = si; for (const q of this.quadri) q.visible = si } this.c.g.instanceCount = si ? 0 : this.c.quante ?? 0 }
+  tela(w, h) { return new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }) }
   /** Dipinge le fette e dice a ognuna quale rettangolo dello schermo le serve. */
   stende(r, c, vista) {
     if (!r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) { this.permesso = false; return }
-    const w = Math.max(16, Math.ceil(vista.z * this.scala)), h = Math.max(16, Math.ceil(vista.w * this.scala)); if (!this.rt) { this.rt = new THREE.WebGLRenderTarget(w * 2, h * 2, { type: THREE.HalfFloatType, depthBuffer: false }); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h * 2) this.rt.setSize(w * 2, h * 2)
+    const w = Math.max(16, Math.ceil(vista.z * this.scala)), h = Math.max(16, Math.ceil(vista.w * this.scala)); if (!this.rt) { this.rt = this.tela(w, h); this.uF.value = this.rt.texture } else if (this.rt.width !== w * 2 || this.rt.height !== h * 2) this.rt.setSize(w * 2, h * 2)
     const Q = this.c.occhi, n = this.c.quante ?? 0, e = c.projectionMatrix.elements; let m = 1e3, M = 0; for (let i = 0; i < n; i++) { const a = i * 5, d = Q[a + 2]; if (Q[a + 4] < 0.05 || d < 0.1) continue; m = Math.min(m, d); M = Math.max(M, d) }
     m = Math.max(0.8, m); M = Math.max(m * 1.8, M); const D = this.uDa.value, dopo = [Math.log(m), Math.log(M / m) / (FETTE - 1)], q = this.steso ? 0.12 : 1; this.steso = true; D.x += (dopo[0] - D.x) * q; D.y += (dopo[1] - D.y) * q // le fette seguono la nube senza scatti
     for (let j = 0; j < this.quadri.length; j += 2) { const f = this.quadri[j].userData.fetta, R = this.quadri[j].material.uniforms.uRett.value.set(1, 1, -1, -1)
