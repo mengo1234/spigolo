@@ -1,0 +1,21 @@
+name: Programmi su Windows
+# Quanto ci mette il compilatore di Windows per ogni programma della scheda: si spinge un ramo claude/spigolo-windows-<tema>
+on:
+  push:
+    branches: ['claude/spigolo-windows-*']
+permissions:
+  contents: read
+jobs:
+  classifica:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - run: node prove/programmi-windows.mjs
+        env: { USCITE: uscite-windows, GIRI: '3', SOLO: '^gente' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: programmi-windows, path: uscite-windows, retention-days: 5 }
