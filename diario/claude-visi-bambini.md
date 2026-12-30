@@ -17,3 +17,6 @@
 - Casco: trecce, code e capelli lunghi delle bambine escono da sotto; i lunghi passano dietro i cuscini. Chi li ha non porta il cappuccio della giacca.
 - Le spalle fino a nove anni stanno al minimo vero, 18,4% della statura: più strette (15,8%) `figure-misure` le boccia. Quella prova resta rossa per 115 teste di adulti, uguali anche prima di queste modifiche.
 - Ritocchi dopo il voto: il colletto dei piccoli si stringe sul collo (`stringiColletto`), i capelli tirati nascono fitti e sfalsati sulla fronte (vale per code, trecce e raccolti di tutte), sotto la maschera i bambini non hanno i peli delle sopracciglia, che bucavano la lente; tornano se il casco vola via.
+- `bambino#4` (6 anni) aveva la fronte corrugata: la testa `b_jonas` ha un solco da adulto fra le sopracciglia. Ora pesa meno della metà e tiene i suoi occhi; sotto i dieci anni niente menti di `b_ida`, `b_finn`, `b_pablo`; i piccoli infreddoliti o concentrati aggrottano poco o niente.
+- Sorrisi dei bambini a circa metà: gli angoli salgono e la bocca non si allarga. `a.sorrisi` (solo bambini) mette un tetto anche quando ridono in gioco. Labbra più piccole nei piccoli.
+- `spiana` in `visi-cuce.js`: il bordo del lobo correva sulla mandibola come una lama; nei bambini la pelle lì si distende. Il viso cucito da lontano non cambia.

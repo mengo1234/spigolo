@@ -4,3 +4,4 @@ vecchi-altri nonno#3,nonno#8,montanaro#35 cambio
 occhi sciatore#42,sciatore#30,montanaro#35,loris occhi
 tanti piumino#1,sciatore#3,piumino#4,sciatore#6,sciatore#9,loris,piumino#10,sciatore#12,montanaro#14,sciatore#15,piumino#16,sciatore#18,piumino#19,montanaro#20,sciatore#21,montanaro#23,sciatore#24,montanaro#26,sciatore#27,piumino#28,rudi,montanaro#29,sciatore#30,sciatore#33,montanaro#35,sciatore#36,sciatore#39,piumino#40,montanaro#41,sciatore#42,piumino#43,montanaro#44 tanti
 anziani nonno#41739,montanaro#4,nonno#3,nonno#8 accanto
+donne sciatrice#12,piumino#31,dirndl#44,nonna#5 accanto
