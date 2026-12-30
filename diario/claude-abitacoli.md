@@ -95,3 +95,4 @@ Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro mac
 - Visto in partita (Mac, Ultra): compatta senza schegge e col montante coperto, furgoncino, fuoristrada e pickup coi quadri nuovi; autobus alleggerito identico a prima e gente illuminata di sera.
 - Autobus, da seduti: si parte con la camera alle spalle come alla guida, e con G (LB/L1, o il pulsante «Da dentro») si passa ai propri occhi. La scelta è la stessa delle auto e resta salvata. Chiesto da Fabio.
 - Autobus, vista da dietro da seduti: la camera si sposta di lato quando avrebbe una maniglia o un palo davanti (`largo` in `autobus-viaggio.js`).
+- Specchi tutti arancioni: era lo spazzaneve in coda, con la lama un metro dentro l'auto. In `traffico.js` chi sta in coda conta ora dal muso vero (`muso` in `mezzi-strada.js`); gli specchi guardano dall'abitacolo e non dal baule. Prova in `strade.mjs`; da rivedere in foto.

@@ -16,7 +16,7 @@ if (!E.GRUPPO && !chiesti.length && existsSync('prove/abitacoli-studio.txt')) { 
 if (!E.GRUPPO) {
   const T = { versione, misure: {}, manca: [], errori: [] }; let restano = nomi
   for (const livello of [E.LIVELLO ?? 'ultra', 'alta']) { const da = restano; restano = []; for (const n of da) {
-    if (Date.now() - t0 > (+E.MINUTI || (versione === 'prima' ? 6 : 36)) * 60e3) { restano.push(n); continue } const f = `${cartella}/${n}.json`; spawnSync(process.execPath, [process.argv[1], versione, n], { stdio: 'inherit', timeout: 480000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
+    if (Date.now() - t0 > (+E.MINUTI || (versione === 'prima' ? 6 : 36)) * 60e3) { restano.push(n); continue } const f = `${cartella}/${n}.json`; spawnSync(process.execPath, [process.argv[1], versione, n], { stdio: 'inherit', timeout: (+E.SECONDI || 480) * 1000, env: { ...E, GRUPPO: f, LIVELLO: livello } })
     const q = existsSync(f) ? JSON.parse(readFileSync(f)) : { misure: {}, manca: [], errori: ['nessun esito'], rifai: true }; rmSync(f, { force: true }); Object.assign(T.misure, q.misure); T.manca.push(...q.manca); T.errori.push(...q.errori.map((e) => `[${n} ${livello}] ${e}`)); if (q.rifai) restano.push(n) }
     if (!restano.length) break }
   T.manca.push(...restano.map((n) => n + ': non riuscita')); T.secondi = Math.round((Date.now() - t0) / 1000); writeFileSync(`${cartella}/misure.json`, JSON.stringify(T, null, 1)); console.log(JSON.stringify(T.misure)); console.log(`${T.secondi} s · mancano: ${T.manca.join(', ') || 'niente'}`)
