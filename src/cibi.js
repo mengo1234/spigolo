@@ -2,7 +2,6 @@
 // Misure vere, forme tornite e scolpite (scultura.js), una maglia sola più il vetro quando c'è. Nessuna etichetta, nessun marchio.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { boccaleAlBanco, borracciaDaZaino } from './bevute.js'
 import { caso, rumore, nuvole, velo, tornio, pallina, pezzo, filo, materia as materiaPiena, fondiMaterie, poni, ricco, cristallo } from './scultura.js'
 /** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
@@ -99,26 +98,40 @@ const FATTI = {
       foglia(0.026, 0.0045, '#48692c', [0.02, 0.079, -0.012], [0.1, 0.9, 0]), foglia(0.022, 0.004, '#5b7c36', [0.018, 0.08, -0.01], [0.05, 2.0, 0])],
   }),
   /** Il pacco della macelleria: carta spessa piegata, spago in croce e fiocco. Largo ventisei centimetri: chi pesa meno si rimpicciolisce. */
-  pacco: () => {
+  pacco: function* () {
     const H = [0.13, 0.05, 0.086], R = 0.009, Y = H[1], lim = (x, a, b) => Math.min(b, Math.max(a, x))
     // la carta stropicciata è fatta di faccette piane con le pieghe nette: un reticolo storto di altezze a caso, unite da piani
-    const faccette = (x, y, z, f, k) => { const a = (x * 0.86 + y * 0.37 - z * 0.35) * f + k, b = (-x * 0.21 + y * 0.88 + z * 0.43) * f + 40, c = (x * 0.47 - y * 0.3 + z * 0.83) * f + 80, i = Math.floor(a), j = Math.floor(b), l = Math.floor(c), D = [[a - i, 1, 0, 0], [b - j, 0, 1, 0], [c - l, 0, 0, 1]].sort((p, q) => q[0] - p[0]), alto = (i, j, l) => caso(i * 12.7 + j * 31.3 + l * 7.9 + k); let P = [i, j, l], v = alto(...P) * (1 - D[0][0]); D.forEach((q, n) => { P = [P[0] + q[1], P[1] + q[2], P[2] + q[3]]; v += alto(...P) * (q[0] - (D[n + 1]?.[0] ?? 0)) }); return v - 0.5 }
+    const alto = (i, j, l, k) => caso(i * 12.7 + j * 31.3 + l * 7.9 + k), faccette = (x, y, z, f, k) => {
+      const a = (x * 0.86 + y * 0.37 - z * 0.35) * f + k, b = (-x * 0.21 + y * 0.88 + z * 0.43) * f + 40, c = (x * 0.47 - y * 0.3 + z * 0.83) * f + 80, i = Math.floor(a), j = Math.floor(b), l = Math.floor(c), A = a - i, B = b - j, C = c - l
+      // dal più grande al più piccolo; a pari merito prima a, poi b, poi c
+      const p = A >= B ? (A >= C ? 0 : 2) : B >= C ? 1 : 2, u = p === 0 ? (B >= C ? 2 : 1) : p === 1 ? (A >= C ? 2 : 0) : A >= B ? 1 : 0, m = 3 - p - u, P = p === 0 ? A : p === 1 ? B : C, M = m === 0 ? A : m === 1 ? B : C, U = u === 0 ? A : u === 1 ? B : C
+      return alto(i, j, l, k) * (1 - P) + alto(i + (p === 0), j + (p === 1), l + (p === 2), k) * (P - M) + alto(i + (u !== 0), j + (u !== 1), l + (u !== 2), k) * (M - U) + alto(i + 1, j + 1, l + 1, k) * U - 0.5
+    }
     const piega = (x, y, z) => faccette(x, y, z, 24, 3) * 0.0075 + faccette(x, y, z, 62, 9) * 0.0034
     /** Il punto della carta sopra p (un cubo di lato 2), staccato di su metri: tutto quello che ci sta sopra lo segue. */
     const pelle = (px, py, pz, su = 0) => { const q = [px * H[0], py * H[1], pz * H[2]], b = q.map((v, n) => lim(v, R - H[n], H[n] - R)), n = q.map((v, k) => v - b[k]), l = Math.hypot(...n) || 1, morbido = 0.005 * (1 - px * px) * (1 - pz * pz) * Math.max(0, py), stringe = 0.0028 * (Math.exp(-((q[0] / 0.007) ** 2)) + Math.exp(-((q[2] / 0.007) ** 2))), e = R + su + morbido - stringe + piega(...q); return [b[0] + n[0] / l * e, Y + b[1] + n[1] / l * e, b[2] + n[2] / l * e] }
     const tinta = (x, y, z) => mescola(lin('#8f6a3b'), lin('#cda571'), 0.5 + 62 * piega(x, y - Y, z) + 0.3 * (caso(x * 5e4 + z * 3e4 + y * 7e4) - 0.5))
     // sotto i lembi la carta è in ombra, il lembo è un filo più chiaro e il taglio più chiaro ancora
     const ombra = (x, y, z) => { const k = y > Y * 1.7 ? (z / H[2] - 0.35) / 0.16 : Math.abs(x) > H[0] * 0.97 ? (Math.abs(z) / H[2] - 0.95 * (1 - 0.86 * lim((0.93 - (y - Y) / Y) / 1.18, 0, 1))) / 0.22 : 9; return k > -0.6 && k < 1 ? 0.52 + 0.48 * Math.max(0, k) : 1 }
-    const foglio = (g, sopra) => materia(g, (x, y, z) => { const k = sopra ? 1.1 : ombra(x, y, z); return tinta(x, y, z).map((v) => v * k) }, { ruvido: 0.88, doppio: !!sopra })
-    let g = new THREE.BoxGeometry(2, 2, 2, 72, 28, 48); g.deleteAttribute('normal'); g.deleteAttribute('uv'); g = mergeVertices(g); { const q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setXYZ(i, ...pelle(q.getX(i), q.getY(i), q.getZ(i))) } g.computeVertexNormals()
+    const lembo = (g) => materia(g, (x, y, z) => tinta(x, y, z).map((v) => v * 1.1), { ruvido: 0.88, doppio: true })
+    // la scatola coi vertici saldati, la pelle, le normali e le tinte: tutto a fettine, perché si fa mentre si gioca
+    const S = new THREE.BoxGeometry(2, 2, 2, 72, 28, 48), sp = S.attributes.position.array, si = S.index.array, I = [], X = [], visti = new Map(); yield
+    for (let i = 0; i < si.length; i++) { const o = si[i] * 3, k = (Math.round(sp[o] * 1e4) + 3e4) * 1e10 + (Math.round(sp[o + 1] * 1e4) + 3e4) * 1e5 + Math.round(sp[o + 2] * 1e4) + 3e4; let v = visti.get(k); if (v === undefined) { visti.set(k, (v = X.length / 3)); X.push(sp[o], sp[o + 1], sp[o + 2]) } I.push(v); if (i % 6000 === 5999) yield }
+    const N = X.length / 3, po = new Float32Array(N * 3), no = new Float32Array(N * 3), tinte = []; for (let i = 0; i < N; i++) { po.set(pelle(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]), i * 3); if (i % 600 === 599) yield } yield
+    for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, x = po[c] - po[b], y = po[c + 1] - po[b + 1], z = po[c + 2] - po[b + 2], u = po[a] - po[b], v = po[a + 1] - po[b + 1], w = po[a + 2] - po[b + 2], n = [y * w - z * v, z * u - x * w, x * v - y * u]; for (const o of [a, b, c]) for (let k = 0; k < 3; k++) no[o + k] += n[k]; if (i % 9000 === 8997) yield }
+    for (let i = 0; i < N; i++) { const o = i * 3, l = Math.hypot(no[o], no[o + 1], no[o + 2]) || 1; no[o] /= l; no[o + 1] /= l; no[o + 2] /= l } yield
+    for (let i = 0; i < N; i++) { const x = po[i * 3], y = po[i * 3 + 1], z = po[i * 3 + 2], k = ombra(x, y, z); tinte.push(tinta(x, y, z).map((v) => v * k)); if (i % 700 === 699) yield } yield
+    const g = new THREE.BufferGeometry(); g.setIndex(I); g.setAttribute('position', new THREE.BufferAttribute(po, 3)); g.setAttribute('normal', new THREE.BufferAttribute(no, 3)); let quale = 0; const L = [materia(g, () => tinte[quale++], { ruvido: 0.88 })]; yield
     // il lembo lungo che chiude sopra, e sulle due testate le punte ripiegate: una scende, una sale
-    const lungo = foglio(velo((u, v) => { const z = -0.97 + 1.32 * v; return pelle((u * 2 - 1) * 0.985, 1, z, 0.0012 + 0.0032 * v ** 6 * (0.6 + 0.8 * caso(Math.floor(u * 9)))) }, 60, 26, false), true)
-    const punte = [-1, 1].flatMap((s) => [-1, 1].map((w) => foglio(velo((u, v) => { const l = (u * 2 - 1) * 0.95 * (1 - 0.86 * v); return pelle(s, w * (0.93 - 1.18 * v), l, w > 0 ? 0.0024 + 0.002 * v : 0.0011) }, 24, 18, false), true)))
+    const carta = new Map(), chiave = (u, v) => Math.round(u * 1e4) * 1e5 + Math.round(v * 1e4), lunga = (u, v) => { const k = chiave(u, v); let q = carta.get(k); if (!q) carta.set(k, (q = pelle((u * 2 - 1) * 0.985, 1, -0.97 + 1.32 * v, 0.0012 + 0.0032 * v ** 6 * (0.6 + 0.8 * caso(Math.floor(u * 9)))))); return q }
+    for (let v = 0; v <= 26; v++) { for (let u = 0; u <= 60; u++) lunga(u / 60, v / 26); if (v % 7 === 6) yield } const stesa = velo((u, v) => lunga(u, v).slice(), 60, 26, false); yield; L.push(lembo(stesa)); yield
+    for (const s of [-1, 1]) for (const w of [-1, 1]) { L.push(lembo(velo((u, v) => { const l = (u * 2 - 1) * 0.95 * (1 - 0.86 * v); return pelle(s, w * (0.93 - 1.18 * v), l, w > 0 ? 0.0024 + 0.002 * v : 0.0011) }, 24, 18, false))); yield }
     /** Lo spago: due capi attorcigliati. */
-    const spago = (L, r = 0.0021) => { const c = new THREE.CatmullRomCurve3(L.map((q) => new THREE.Vector3(...q))), lungo = c.getLength(), N = Math.ceil(lungo / 0.0026), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), rif = new THREE.Vector3(0.31, 0.2, 0.93); return [0, PI].map((f) => materia(filo(Array.from({ length: N + 1 }, (_, i) => { const p = c.getPointAt(i / N); c.getTangentAt(i / N, t); a.crossVectors(t, rif).normalize(); b.crossVectors(t, a); const k = f + i / N * lungo / 0.0115 * TAU; return p.addScaledVector(a, Math.cos(k) * r * 0.5).addScaledVector(b, Math.sin(k) * r * 0.5).toArray() }), r * 0.62, 5, N), (x, y, z) => mescola(lin('#b9955f'), lin('#ead3a4'), nuvole(x * 900, y * 900, z * 900, 2)), { ruvido: 0.95 })) }
+    const spago = (L, r = 0.0021) => { const c = new THREE.CatmullRomCurve3(L.map((q) => new THREE.Vector3(...q))), lungo = c.getLength(), N = Math.ceil(lungo / 0.0026), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), rif = new THREE.Vector3(0.31, 0.2, 0.93); const capo = (f) => materia(filo(Array.from({ length: N + 1 }, (_, i) => { const p = c.getPointAt(i / N); c.getTangentAt(i / N, t); a.crossVectors(t, rif).normalize(); b.crossVectors(t, a); const k = f + i / N * lungo / 0.0115 * TAU; return p.addScaledVector(a, Math.cos(k) * r * 0.5).addScaledVector(b, Math.sin(k) * r * 0.5).toArray() }), r * 0.62, 5, N), (x, y, z) => mescola(lin('#b9955f'), lin('#ead3a4'), nuvole(x * 900, y * 900, z * 900, 2)), { ruvido: 0.95 }); return (function* () { yield capo(0); yield capo(PI) })() }
     const giro = (f) => Array.from({ length: 73 }, (_, i) => { const a = i / 72 * TAU, c = Math.cos(a), s = Math.sin(a), m = Math.max(Math.abs(c), Math.abs(s)); return f(c / m, s / m) }), su = pelle(0, 1, 0)[1] + 0.005, posa = (x, z, h) => [x, pelle(x / H[0], 1, z / H[2])[1] + h, z]
-    return { p: [foglio(g), lungo, ...punte, ...spago(giro((c, s) => pelle(c, s, 0, 0.0036))), ...spago(giro((c, s) => pelle(0, s, c, 0.0036))), ...spago([[-0.005, su, -0.003], [0.001, su + 0.004, -0.005], [0.005, su + 0.002, 0.002], [-0.001, su + 0.005, 0.005], [-0.005, su + 0.001, 0.001]], 0.0024),
-      ...[-1, 1].flatMap((s) => spago([[0, su + 0.001, 0], posa(s * 0.02, 0.012, 0.009), posa(s * 0.046, 0.024, 0.007), posa(s * 0.06, 0.018, 0.004), posa(s * 0.052, 0.007, 0.004), posa(s * 0.025, 0.003, 0.007), [0, su + 0.001, 0]])), ...[-1, 1].flatMap((s) => spago([[0, su, 0], posa(s * 0.008, -0.016, 0.005), posa(s * 0.02, -0.034, 0.0035), posa(s * 0.024, -0.052, 0.0035)]))] }
+    for (const [c, r] of [[giro((c, s) => pelle(c, s, 0, 0.0036))], [giro((c, s) => pelle(0, s, c, 0.0036))], [[[-0.005, su, -0.003], [0.001, su + 0.004, -0.005], [0.005, su + 0.002, 0.002], [-0.001, su + 0.005, 0.005], [-0.005, su + 0.001, 0.001]], 0.0024],
+      ...[-1, 1].map((s) => [[[0, su + 0.001, 0], posa(s * 0.02, 0.012, 0.009), posa(s * 0.046, 0.024, 0.007), posa(s * 0.06, 0.018, 0.004), posa(s * 0.052, 0.007, 0.004), posa(s * 0.025, 0.003, 0.007), [0, su + 0.001, 0]]]), ...[-1, 1].map((s) => [[[0, su, 0], posa(s * 0.008, -0.016, 0.005), posa(s * 0.02, -0.034, 0.0035), posa(s * 0.024, -0.052, 0.0035)]])]) { for (const q of spago(c, r)) { L.push(q); yield } }
+    return { p: L }
   },
   tagliere: () => ({
     f: Array.from({ length: 7 }, (_, i) => speck([-0.068 + (i % 2) * 0.012 + 0.004 * caso(i), 0.018 + 0.0025 * i, -0.05 + i * 0.0152], [0.24, 0.12 * Math.sin(i * 2), 0], i * 1.7)),
@@ -167,10 +180,14 @@ function cucchiaio() { return materia(velo((u, v) => { const a = u * TAU, z = -0
 
 const forme = new Map(), INTERI = { birra: boccaleAlBanco, thermos: borracciaDaZaino } // fatti in bevute.js, gli stessi dei personaggi
 const soloForma = (g) => { for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a); return g }
+/** Chi si costruisce a passi (function*) si può preparare prima, un passo per fotogramma: prepara(id).next(). Chi lo vuole subito finisce quello che manca. */
+const inCorso = new Map(), pronti = new Map(), avanza = (id) => { if (!inCorso.has(id)) inCorso.set(id, FATTI[id]()); const r = inCorso.get(id).next(); if (r.done) { inCorso.delete(id); pronti.set(id, r.value) } return r.done }
+const fatto = (id) => { if (pronti.has(id)) { const q = pronti.get(id); pronti.delete(id); return q } const q = inCorso.has(id) ? null : FATTI[id](); if (q && !q.next) return q; if (q) inCorso.set(id, q); while (!avanza(id)); return fatto(id) }
+export function* prepara(id) { if (forme.has(id)) return; while (!forme.has(id) && !pronti.has(id) && !avanza(id)) yield; yield; if (!forme.has(id)) modello(id) }
 /** Un modello pronto da mettere in scena; la geometria è condivisa. Base a y = 0, misure vere in metri. */
 export function modello(id) {
   if (INTERI[id]) { const G = INTERI[id](); G.userData.id = id; return G }
-  let f = forme.get(id); if (!f) { const q = FATTI[id](), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(id, (f = { p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
+  let f = forme.get(id); if (!f) { const q = fatto(id), una = (L) => (L?.length ? fondiMaterie(L) : null), tutto = q.t && !q.t[0].g; forme.set(id, (f = { p: tutto ? null : una(q.p), v: q.v ? fondiMaterie(q.v.map(soloForma)) : null, l: una(q.l), g: una(q.g), a: una(q.a), b: una(q.b), f: q.f, liquido: q.liquido, t: q.t?.map((k) => ({ ...k, g: k.g ? fondiMaterie([k.g]) : una(q.p) })) })) }
   const G = new THREE.Group(), U = G.userData, metti = (g, m = pieno(), dove = G) => { if (!g) return null; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (m.userData.occhio) o.onBeforeRender = occhio; dove.add(o); return o }
   U.id = id; U.corpo = metti(f.p); U.boccone = metti(f.b); U.accanto = metti(f.a); U.fette = f.f?.map((g) => metti(g)); U.tagli = f.t?.map((k) => { const o = metti(k.g, consumabile(k)); o.userData.taglio = k; return o })
   if (f.l) { U.liquido = metti(f.l, consumabile({ che: 0, dentro: f.liquido.sopra, r: f.liquido.r })); U.liquido.userData.liquido = { ...f.liquido, h: f.liquido.y1 }; if (f.g) { U.galla = new THREE.Group(); G.add(U.galla); metti(f.g, pieno(), U.galla) } riempi(G, 1) }
