@@ -54,7 +54,7 @@ export async function nasceRe(mondo, dove, lume) {
     const X = guarda * ty + 9 * viene * (1 - guarda), Y = guarda * tx + cerca * 26 * sin((s - .5) * 5.2) * -lato, piega = 9 * liscio(2.7, 3.1, s) * (1 - liscio(3.9, 4.4, s)) * lato
     P.azzera(); P.by = -.02 * viene - .006 * fiato; P.gira('Spine', 5 * viene, Y * .10); P.gira('Spine1', 5 * viene + 1.1 * fiato, Y * .14); P.gira('Neck', X * .30, Y * .24); P.gira('Head', X * .58 - 4 * viene + 1.2 * sin(k.ora * .83), Y * .52 + 1.5 * sin(k.ora * .61), piega + 1.4 * sin(k.ora * .47)); P.avanti()
     P.piede('L', .17, 0, .06, 14); P.piede('R', -.17, 0, -.05, -14); const su = a * viene, sta = (l) => l * lato > 0 // una zampa tiene la tenda, l'altra pende
-    for (const [n, l] of [['L', 1], ['R', -1]]) { const h = sta(l) ? su : 0; P.mano(n, l * (.40 + .22 * h), 1.02 + (.40 + .015 * fiato) * h, .14 + .24 * h); P.dita(n, .42 + .30 * h, .3 + .2 * h, .2) } P.avanti()
+    for (const [n, l] of [['L', 1], ['R', -1]]) { const h = sta(l) ? su : 0; P.mano(n, l * (.40 + .22 * h), 1.02 + (.40 + .015 * fiato) * h, .14 + .15 * h); P.dita(n, .42 + .30 * h, .3 + .2 * h, .2) } P.avanti()
     k.passo(dt, max(3.6, lontano), { apri: .55 * liscio(3.35, 3.5, s) * (1 - liscio(3.62, 3.95, s)) + .05 * liscio(2, 3, s) * (1 - liscio(4.8, 5.4, s)) }); c.matrix.multiplyMatrices(inv.copy(G.matrixWorld).invert(), M.multiplyMatrices(k.capo.matrixWorld, STORTA)); c.updateMatrixWorld(true)
   }
   posa(1 / 60, 0, 0, 1, null, 12); await compilaPrima(G).catch(() => {}); return { k, gruppo: G, corona: c, posa, libera() { for (const [m, q] of nuovi) if (q !== m) q.dispose(); k.libera() } }
