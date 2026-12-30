@@ -155,6 +155,7 @@ try {
       return { mb: C.medie?.mb, cuciUna: cuci / 150, prove: out }
     }, parti.includes('entra')).catch((e) => { male++; return { errore: e.stack } }); console.log(JSON.stringify(r)); tutto.costo = r
   }
+  if (await p.evaluate(() => !!__q.sc.guardia.persa)) { male++; tutto.persa = true; console.log('NO la scheda grafica è caduta: foto nere e numeri a zero non valgono') }
   writeFileSync(`${dir}/distanza-${versione}.json`, JSON.stringify(tutto, null, 1))
 } catch (e) { male++; console.error(e) } finally { await b.close() }
 process.exit(male ? 1 : 0)
