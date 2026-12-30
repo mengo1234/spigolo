@@ -389,7 +389,7 @@ function vista(d) {
   S.m = m
   if (S.lezione.tipo === 'gara') return
   if (prof) { S.stato = S.maestro.passo(m, dt); controlli(S.stato) } else {
-    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !(S.fianco ? S.d.trav > 0.4 : frenando(S.d))) {
+    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !S.giro?.mezzo && !(S.fianco ? S.d.trav > 0.4 : frenando(S.d))) {
       const M = S.maestro, n = M.curve.length, X = S.R?.extra
       if (X) M.muto = !!(S.passi || X.gare.attiva || X.gare.griglia || X.giochi.percorsi.attiva || ora < turno.scade || S.tempo < 12)
       M.passo(m, S.d.spigolo, dt)
@@ -542,7 +542,7 @@ function ciclo(t) {
   scena.corpoMs = S && !S.demo && posa.attiva ? posa.ms : 0
   if (S?.fase === 'scia') {
     S.tempo += dt; S.passato = dt
-    if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (S.leva) { S.m = comandi.leggi(S.giro.salita ? null : S.d, dt); S.ultimaPosa = performance.now() } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
+    if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); if (!S.giro?.mezzo) S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (S.leva) { S.m = comandi.leggi(S.giro.salita ? null : S.d, dt); S.ultimaPosa = performance.now() } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
     if (S.leva) S.fluida = S.m; else if (S.m) { const ora = performance.now(); S.fluida = morbida(S.fluida, (!S.demo && (S.fianco ? S.fianco.adesso(ora, S.d) : S.corpo.adesso(ora, S.lezione.tipo === 'profilo'))) || S.m, quanto(dt)); if (!S.demo) prova.disegnato(ora - S.m.t, dt) }
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
