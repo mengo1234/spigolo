@@ -27,7 +27,7 @@ export const ARMI = {
   pistola: { nome:'Pistola',colpi:14,dentro:7,peso:0,cadenza:.38,pallini:1,sparso:.009,forza:.56,calcio:.49,lontano:68,bossolo:'bossolo',zoom:5,fumo:.45 },
   caccia: { nome: 'Fucile da caccia', colpi: 8, dentro: 4, peso: 0.022, cadenza: 1.25, pallini: 1, sparso: 0.0015, forza: 1.25, calcio: 1, lontano: 320, bossolo: 'bossolo', zoom: 13, fumo: 1, lente: 14 },
   doppietta: { nome: 'Doppietta', colpi: 6, dentro: 2, peso: 0.022, cadenza: 0.42, canne: 2, pallini: 9, sparso: 0.04, forza: 1.5, calcio: 1.35, lontano: 60, bossolo: 'cartuccia', zoom: 7, fumo: 1.7 },
-  biathlon: { nome: 'Carabina da biathlon', colpi: 10, dentro: 5, peso: 0.022, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
+  biathlon: { nome: 'Carabina da biathlon', colpi: 10, dentro: 5, peso: 0.018, cadenza: 0.55, pallini: 1, sparso: 0.0006, forza: 0.6, calcio: 0.32, lontano: 260, bossolo: 'bossolo', zoom: 17, fumo: 0.35 },
   neve: { nome: 'Sparaneve', colpi: 14, dentro: 7, peso: 0.03, cadenza: 0.3, palle: true, forza: 1, calcio: 0.5, lontano: 60, zoom: 6, fumo: 0 },
   pompa: { nome: 'Fucile a pompa', colpi: 10, dentro: 5, peso: 0.018, cadenza: 0.78, pallini: 8, sparso: 0.034, forza: 1.35, calcio: 1.2, lontano: 55, bossolo: 'cartuccia', zoom: 7, fumo: 1.4 },
   mitraglietta: { nome: 'Mitraglietta', colpi: 40, dentro: 20, peso: 0.01, cadenza: 0.085, raffica: true, fiamma: .2, pallini: 1, sparso: 0.011, forza: 0.42, calcio: 0.2, lontano: 80, bossolo: 'bossolo', zoom: 5, fumo: 0.25 },
@@ -233,8 +233,8 @@ export class Armi {
     this.quantoAperto = this.maneggio.S && this.maneggio.K.pezzi.canne ? quanto(this.maneggio.K.pezzi.canne, this.maneggio.t) : 0
     // sulla schiena: di traverso, la canna oltre la spalla sinistra, di piatto contro la giacca
     const canna = su.clone().multiplyScalar(0.9).addScaledVector(assS, -0.43).normalize(), dietro = fronte.clone().negate(), z = canna.clone().negate(), x = dietro.clone().addScaledVector(z, -dietro.dot(z)).normalize(), y = V().crossVectors(z, x)
-    if (!grossa) { const c = Math.cos(1.05), k = Math.sin(1.05), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
-    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (grossa ? 0.055 : 0))
+    if (!grossa) { const gira = 1.05 * (1 - (this.basso?.steso ?? 0)) /* da sdraiati si corica di piatto sullo zaino */, c = Math.cos(gira), k = Math.sin(gira), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
+    const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, -this.fondo(tu, petto, fronte) - (grossa ? 0.055 : 0) + .03 * (this.basso?.steso ?? 0))
     const nuovo = this.cambio && tu.zaino?.visible ? this.sopraZaino(U, petto, assS, su, fronte, 1 - liscio(.42, .66, this.cambio.t)) : null; if (nuovo) { qS.copy(nuovo.q); pS.copy(nuovo.p) }
     // alla spalla: il calcio nell'incavo, la canna dove guardi
     let qM = this.qLocale; const indietro = V(0, 0, 1).applyQuaternion(qM), spalla = grossa ? petto.clone().addScaledVector(assS, 0.15).addScaledVector(su, 0.02).addScaledVector(fronte, 0.1) : petto.clone().addScaledVector(assS, 0.252).addScaledVector(su, 0.172).addScaledVector(indietro, this.arma.id === 'biathlon' ? -.15 /* il suo calcio ha il gancio sotto l'ascella */ : -.052) // il calcio si ferma sulla giacca, davanti alla spalla vera; preso dal petto, che è fermo: la spalla sale col braccio e i due si inseguirebbero
@@ -523,7 +523,7 @@ export class Armi {
     const v = this.dir, l = Math.hypot(v.x, v.z) || 1, fx = v.x / l, fz = v.z / l, y0 = d.y ?? this.M.altezza(d.x, d.z)
     const lato = limita(0.62 + 0.42 * innerWidth / innerHeight, 0.78, 1.25), px = d.x - fx * 2.5 - fz * lato, pz = d.z - fz * 2.5 + fx * lato, giu = this.basso ? .42 * this.basso.chino + .55 * this.basso.steso : 0, py = Math.max(y0 + 1.72 - giu - v.y * 2.3, this.M.altezza(px, pz) + 0.9 - .5 * Math.min(1, giu))
     pos.x += (px - pos.x) * k; pos.y += (py - pos.y) * k; pos.z += (pz - pos.z) * k; mira.x += (px + v.x * 9 - mira.x) * k; mira.y += (py + v.y * 9 - 0.12 - mira.y) * k; mira.z += (pz + v.z * 9 - mira.z) * k
-    if (this.occ > 0) this.dagliOcchi(pos, mira, v); this.M.tunnel?.sguardo?.(pos, mira) // dentro il ghiaccio la camera non esce dalla parete
+    if (this.occ > 0) this.dagliOcchi(pos, mira, v); // nel tunnel di ghiaccio la camera la tiene dentro montagna-mani.js, dopo questa
   }
   /** In prima persona: l'occhio dietro le mire (o dov'è davvero, con le armi tenute basse); il rinculo si vede perché l'arma gli si muove davanti. */
   dagliOcchi(pos, mira, v) {
