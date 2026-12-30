@@ -21,4 +21,4 @@ P.updateMatrixWorld = function (force) {
   }
 }
 /** Esegue una foto saltando i rami invisibili e fermi. */
-export function inFoto(f) { RAMI.foto = true; RAMI.giro++; try { return f() } finally { RAMI.foto = false } }
+export function inFoto(f) { RAMI.foto = true; if (RAMI.salta) RAMI.giro++; try { return f() } finally { RAMI.foto = false } }
