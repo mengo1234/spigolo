@@ -34,7 +34,7 @@ for n in POSE:
         o=[np.array(J['riposo'][l+'_'+k]) for k in ('UpperArm','Forearm','Hand')]
         for q in (0,1): M4=np.array(J[l][q]).reshape(3,4); S4.append((*arco(m3(J['petto']),M4[:,:3],o[q+1]-o[q]),M4[:,:3]@o[q]+M4[:,3],o[q]))
     su_=lambda q: np.where(R[:,None,None],S4[q][0],S4[2+q][0]); A=su_(0)*(1-gomito)+su_(1)*gomito
-    oggi=gioco(obj(n)[0])[pr]; po=gioco(np.load(f'{DA}/{n}.npz')['PO']); po=oggi+(po-oggi)*ferma[:,None]; d=po-oggi; dn=normali(po)-normali(oggi); _,v=cKDTree(P).query(P,k=40); me=np.median(d[v],1); fuori=li(.012,.03,np.linalg.norm(d-me,axis=1))[:,None]; d=d*(1-fuori)+me*fuori; dn=dn*(1-fuori) # i lembi rimasti impigliati sotto l'ascella seguono i vicini
+    oggi=gioco(obj(n)[0])[pr]; po=gioco(np.load(f'{DA}/{n}.npz')['PO']); po=oggi+(po-oggi)*ferma[:,None]; d=po-oggi; dn=normali(po)-normali(oggi); _,v=cKDTree(P).query(P,k=40); me=np.median(d[v],1); fuori=li(.012,.03,np.linalg.norm(d-me,axis=1))[:,None]; d=d*(1-fuori)+me*fuori; dn=dn*(1-fuori); giunta=(.75*np.clip(5*man*(1-man),0,1))[:,None]; d=d*(1-giunta)+d[v].mean(1)*giunta; dn=dn*(1-giunta)+dn[v].mean(1)*giunta # i lembi rimasti impigliati sotto l'ascella seguono i vicini
     avam=np.stack([m3(J[l][1])@(np.array(J['riposo'][l+'_Hand'])-np.array(J['riposo'][l+'_Forearm'])) for l in 'LR']); avam/=np.linalg.norm(avam,axis=1)[:,None]; ax=avam[R.astype(int)]; d=d-ax*((d*ax).sum(1)*li(.42,.56,vm)*(man>.5))[:,None] # sull'avambraccio la stoffa non scorre oltre il polsino: si allarga e basta
     if n=='giu': fianchi=(d.copy(),dn.copy())
     if n in('curva','seduta'): # l'orlo della simulazione lì si straccia, e nel gioco da seduti lo muovono già orli.js e accosciato.js: in fondo valgono i fianchi dritti di chi sta in piedi
