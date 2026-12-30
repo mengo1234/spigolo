@@ -8,6 +8,7 @@ import { caricaPezze, foderaAtleta } from './tute-dettagli.js'
 // Lo sciatore è una persona vera (modelli Microsoft Rocketbox, licenza MIT) vestita da sci.
 // Si muove sulle articolazioni calcolate dal tuo corpo: caviglie e mani arrivano esattamente lì.
 import * as THREE from 'three'
+import { seMosso } from './luce.js'
 import { LUCE_STOFFA, TUTA_RUVIDA } from './luce-stoffa.js'
 import { IMPUNTURE } from './tute-tessuto.js'
 import { infittisci } from './infittisci.js'
@@ -373,7 +374,7 @@ float altezza_(vec3 d,float tipo){
           #include <opaque_fragment>`)
     }
     const dopo = m.onBeforeCompile, ferite = m.userData.sangue = nuoveFerite(); m.userData.viso = m.name === 'testa'; m.onBeforeCompile = (q) => { dopo(q); insanguinabile(q, ferite, 'vB') } // il naso che sanguina: src/male-scena.js
-    m.customProgramCacheKey = () => 'testa'
+    m.customProgramCacheKey = () => 'testa' + seMosso(m)
   }
 
   /** Fin dove arriva la manica lungo il braccio: 0,457 dentro il guanto, 0,528 al polso nudo. */
