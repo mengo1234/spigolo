@@ -23,6 +23,6 @@ export function cadute(nv, fx, dove, vx, vz, suolo, quanta = 1) {
   A[0] = Math.min(A[0], 12); A[1] = Math.min(A[1], 24); return fatte
 }
 /** Dove sta una zona: `oggetto` ha la punta a −z (sci e scarponi di chi gioca). */
-export const zonaNelMondo = (oggetto, zona, p, tavola = false) => oggetto.localToWorld(p.set(tra(-0.03, 0.03), (tavola ? ALTO_T : ALTO)[zona], -(tavola ? LUNGO_T : LUNGO)[zona] + tra(-0.07, 0.07)))
+export const zonaNelMondo = (oggetto, zona, p, tavola = false, lungo = 0) => oggetto.localToWorld(p.set(tra(-0.03, 0.03), (tavola ? ALTO_T : ALTO)[zona], lungo - (tavola ? LUNGO_T : LUNGO)[zona] + tra(-0.07, 0.07)))
 /** Con la punta a +z (gente). */
 export const zonaGente = (m, zona, p, tavola = false) => p.set(tra(-0.03, 0.03), (tavola ? ALTO_T : ALTO)[zona], (tavola ? LUNGO_T : LUNGO)[zona] + tra(-0.07, 0.07)).applyMatrix4(m)
