@@ -95,6 +95,21 @@ for (const attrezzo of ['sci', 'tavola']) for (const dt of [1 / 60, 1 / 30]) {
     d.caduta = null; d.v = 6; for (let i = 0; i < 300; i++) passa()
     dico('a terra, masso', nome + ': camera a', q.toArray().map((v) => v.toFixed(1)).join(' '), '· si muove al massimo a', max.toFixed(1), 'm/s'); assert(!coperto && (Math.abs(q.x) > 1) === gira && max < 14); assert(Math.abs(p.x) < 0.05 && !d.vistaCaduta, 'poi torna dietro')
   }
+  // massi di ogni misura, da ogni lato, uno o due, in piano e in pendio: si vedono almeno tre punti del corpo su cinque
+  {
+    let male = [], n = 0
+    const PT = [[0.8,0],[0.35,0],[0.5,0.55],[0.5,-0.55],[0.2,0.3]]
+    for (const pend of [0, 0.35, 0.7]) for (const R of [1.2, 1.7, 2.5]) for (const alt of [1.2, 2, 3.5]) for (let g = 0; g < 12; g++) for (const due of [false, true]) {
+      const a = g * Math.PI / 6, C = [[Math.sin(a) * (R + 0.6), Math.cos(a) * (R + 0.6)]]; if (due) C.push([Math.sin(a + 1.9) * (R + 0.8), Math.cos(a + 1.9) * (R + 0.8)])
+      const altezza = (x, z) => z * pend, cima = (x, z) => { let h = -Infinity; for (const c of C) if (Math.hypot(x - c[0], z - c[1]) < R) h = Math.max(h, c[1] * pend + alt); return h }
+      const M = { altezza, paesaggio: { sagome: { cima } } }, d = { caduta: {}, v: 0 }, p = new THREE.Vector3(), m = new THREE.Vector3()
+      for (let i = 0; i < 180; i++) { p.set(0, 1.9, 4.9); p.y = Math.max(p.y, altezza(0, 4.9) + 1.3, cima(0, 4.9) + 1.3); m.set(0, 1, -5); vediChiCade(d, M, 0, 0, 0, 0, p, m, 1 / 60) }
+      let v = 0; for (const [su, lato] of PT) { const D = Math.hypot(p.x, p.z), x0 = -p.z / D * lato, z0 = p.x / D * lato; let ok = 1; for (let i = 1; i < 60; i++) { const t = i / 60, X = x0 + (p.x - x0) * t, Z = z0 + (p.z - z0) * t; if (Math.max(altezza(X, Z), cima(X, Z)) > su + (p.y - su) * t) ok = 0 } v += ok }
+      const dentro = Math.max(altezza(p.x, p.z), cima(p.x, p.z)) > p.y; n++
+      if (v < 3 || dentro) male.push({ pend, R, alt, g, due, v, dentro, p: p.toArray().map(q => +q.toFixed(1)) })
+    }
+    dico('a terra fra i massi:', n, 'casi, coperti', male.length); assert(n > 600 && !male.length, JSON.stringify(male[0]))
+  }
   // la camera del resto del volo
   const pos = new THREE.Vector3(), mira = new THREE.Vector3(); let P = null, salto = 0; for (const f of r.F) { pos.set(0, 1.9, 4.9); mira.set(0, 1, -5); if (!f.T) continue; inquadraTuffo({ tuffo: f.T, vy: f.vy }, 0, 0, 0, 0, pos, mira); if (P) salto = Math.max(salto, pos.distanceTo(P) * 60); P = pos.clone(); assert(pos.z > 3) } dico('la camera rispetto a chi cade si sposta al massimo di', salto.toFixed(1), 'm/s'); assert(salto < 9)
 }
