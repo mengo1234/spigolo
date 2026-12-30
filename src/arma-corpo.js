@@ -60,7 +60,7 @@ export function gomito(spalla, polso, vuole, g, P, B, memo, dt, mano = null, [om
   let meglio = 1e9, th = 0; const prima = memo.th ?? 0
   for (let k = memo.th === undefined ? -8 : -9; k < 8; k++) { const t = k < -8 ? prima : k * Math.PI / 8; /* prima dov'era: se va ancora bene ci resta, e non trema */ E.copy(spalla).addScaledVector(A1, a).addScaledVector(U1, Math.cos(t) * h).addScaledVector(U2, Math.sin(t) * h)
     const b = braccioNelBusto(spalla, E, polso, B); T.copy(E).sub(B.petto); const dietro = T.dot(B.fronte) < -.32 ? .03 : 0
-    const resta = Math.max(0, b - .004) * 8 + dietro + .035 * (1 - Math.cos(t)) + .02 * (1 - Math.cos(t - prima)) + (mano && !memo.libera ? .07 * (1 - T.copy(E).sub(polso).normalize().dot(mano)) : 0) + (memo.giu ? Math.max(0, T.copy(E).sub(spalla).dot(B.su) - .06) * 1.4 : 0); // l'avambraccio segue la mano: il polso non si spezza
+    const resta = Math.max(0, b - .004) * 8 + dietro + .035 * (1 - Math.cos(t)) + .02 * (1 - Math.cos(t - prima)) + (mano && !memo.libera ? .07 * (1 - T.copy(E).sub(polso).normalize().dot(mano)) : 0) + (memo.giu ? Math.max(0, T.copy(E).sub(spalla).dot(B.su) - .06) * 1.4 : 0) + (memo.terra ? memo.terra * Math.max(0, E.y - .13) * 1.5 : 0) /* sdraiati: il gomito sta sulla neve, non per aria */; // l'avambraccio segue la mano: il polso non si spezza
     const tetto = Math.min(meglio, memo.tetto ?? 1e9) - (k > -8 && th === prima ? .012 : 0); if (resta >= tetto) continue; const basta = (tetto - resta) / 6 + .006; let m = 0 // appena un angolo perde, si smette di contarlo: i punti sono tanti
     for (let i = 0; i < n && m < basta; i++) m = Math.max(m, .06 - lontano(Q[i], spalla, E), .06 - lontano(Q[i], E, polso))
     const v = Math.max(0, m - .006) * 6 + resta

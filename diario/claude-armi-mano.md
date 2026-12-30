@@ -45,3 +45,20 @@ Resta: la piega del pollice destro sta dentro il legno di pompa (15 mm) e fucile
 - **Visto nella prima partita vera e corretto:** sdraiati il corpo restava in piedi. `in-giro.js` usava il corpo semplice ogni volta che si ha un'arma (condizione del 26/12, di prima che le armi avessero la posa a piedi): tolta. Vale per tutte le armi: a piedi, in gioco, ora girano davvero busto e testa. **A chi tiene `in-giro.js`:** una condizione in meno in `P.semplice`.
 - Il fucile da caccia con gli occhi suoi guardava la parte chiusa del cannocchiale: ora ci si guarda dentro, con meno ingrandimento di quello di precisione, e camminando torna alla spalla.
 - Lo sparo della prima partita è stato fermato dal segno di divieto: nell'ottica c'era qualcuno di protetto. La prova ora aspetta che passi.
+
+## 30 dicembre, pomeriggio: il corpo a piedi con ogni arma, nel gioco vero (ramo `claude/spigolo-armi-partita`)
+- Main `9fd5c85d4` contiene già cecchino, sdraiarsi e ottica (`a6b42c278`). `prove/difesa-comandi.mjs` su main è già corretta: tutta verde.
+- Prova nuova: tappe `posa-<arma>` in `prove/spigolo-unito.mjs`, lanciate da `prove/spigolo-armi-partita.mjs`. Un foglio per arma (`posa-<arma>-foglio.jpg`, 12 riquadri): fermo, mira, cammina, ginocchio, steso; di fianco, da dietro, davanti. `ARMI=cecchino,pompa` ne sceglie alcune.
+- Primo giro Mac: 52764534541 (`gh run download`), foto **ancora da guardare**. Per rifarlo: `bash strumenti/giro-mac.sh armi-partita` dopo aver spinto il ramo.
+- Che cosa cercare: busto, braccia o testa dentro l'arma; mani staccate o polsi storti; gambe sotto la neve o sollevate da sdraiati; arma sulla schiena ritta quando si è stesi; testa girata male in cammino (il giro di busto e testa a piedi con l'arma prima di `a6b42c278` nel gioco non si vedeva).
+- Contatti piccoli già noti: mitraglietta e lanciavernice in ginocchio per un fotogramma; pompa in tavola non provata.
+- Si corregge solo in `armi.js`, `prese.js`, `arma-in-mano.js`, `arma-corpo.js`, `zaino-armi.js`, `ricarica-armi.js`, `ottica.js`, `a-terra.js`. Protetti verdi (`prove/protetti-urti.mjs`), poi `a-terra`, `ottica`, `mira-occhi`, `arma-in-mano`, `arma-corpo:<arma>`.
+
+### Passaggio alla chat online (30 dicembre, pomeriggio)
+Foto del giro Mac 52764534541 guardate per otto armi (manca `caccia`). Attenzione: in quel giro le foto «fianco», «dietro» e «davanti» sono **tutte** dalla camera di gioco, quindi di lato non si è ancora visto niente. La tappa è corretta in `aeeb880c5`, mai rilanciata.
+- **Bene in partita:** il corpo sdraiato, in ginocchio e in piedi segue la posa.
+- **Difetto 1:** l'arma appesa resta sospesa sopra lo zaino da sdraiati. Si misurava sullo zaino pieno (`fondo()` usa il punto `legati`), ma il ripieno lo toglie la scheda grafica (`vuotoP`, `uPieno`) e a inizio partita è quasi vuoto. Correzione scritta: classe `Appoggio` in `src/zaino-armi.js`, usata in `Armi.tieni`.
+- **Difetto 2:** da sdraiati il gomito destro sta per aria con pistola, mitraglietta, vernice e neve; con neve salta fra un fotogramma e l'altro. Correzione scritta: `memo.terra` in `gomito()` (`arma-corpo.js`) e `polo` verso la neve in `armi.js`. La causa del salto non è dimostrata.
+- **Non provato:** le due correzioni sono passate solo dal controllo di sintassi. Prova nuova `prove/armi-steso.mjs` (appoggio, gomiti, salti, disegni con `USCITE=cartella`), mai vista girare: anche le sue soglie sono da verificare. Primo giro Linux: 52767398590 (artefatti `nuvola-ubuntu-a` … `-d`).
+- **Da guardare:** la canna contro casco e spalla da sdraiati (ora è più di traverso); la cinghia del biathlon, che da stesi stava ritta e può alzare l'arma perché conta nella sua sagoma; il costo di `Appoggio.scegli` quando si prende un'arma e quello di ogni fotogramma (limite 2 ms).
+- **Poi:** leggere il giro Linux e correggere; `bash strumenti/giro-mac.sh armi-partita` e guardare le nove armi di fianco, da dietro e davanti; `protetti-urti`, `a-terra`, `ottica`, `mira-occhi`, `arma-in-mano`, `arma-corpo:<arma>` e costruzione su Linux; ultimo commit «PRONTO: …». Niente main.
