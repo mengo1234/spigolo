@@ -12,7 +12,16 @@
 - Visto nello studio: giù, su, gesto. Visto in partita (Linux, qualità alta): giù col sole, su con la neve posata sopra. Prova: `bash prove/spigolo-cappucci.sh gioco`.
 - Triangoli: 7862 da vicino (erano 7616), 536 a media distanza (504).
 
+- Chi ha gli sci in spalla se lo tira su con la mano libera. Visto in partita sotto la neve: 8 persone coperte dopo un minuto e mezzo, nessun bambino.
+- Difetto visto in partita: macchie scure sul cappuccio alzato. Al vento fodera e fuori ondeggiavano in versi opposti e la fodera passava attraverso: ora si muovono insieme (`src/orli.js`).
+
+## Giacca simulata (30 dicembre)
+- `src/giacca-piega.js` + `public/gente/giacca-pose.bin` (276 KB): cinque pose di Blender come differenza sulla giacca di sempre. Triangoli uguali, niente da lontano. Le mappe le fa `strumenti/gente/giacca/mappe.py`.
+- Vale per busto e braccio fino al gomito. Sotto il gomito resta la manica di prima: piegata, quella simulata faceva punte.
+- Non ce l'hanno: bambini, piumini, chi ha lo zaino, la gente sulle piste e i passeggeri.
+
 ## Resta
 - Felpa e giaccone sono pronti ma nessun vestito li usa ancora.
 - Gli escursionisti dei sentieri possono avere insieme cappuccio e zaino: da guardare. Tutti gli altri mai.
 - Millisecondi sul PC: `node prove/cappucci-studio.mjs costo dopo uomo donna piumino` (senza cappuccio, giù, su).
+- Prove già rosse su main, non di questo pezzo: `mondo-abiti-moto`, `mondo-dorso-43`, `mondo-fianchi-guscio`, `mondo-fodera-vicina`, `mondo-maniche-famiglia`, `mondo-orlo-giacche-vicine`, `mondo-vestiti-personale`; `gente-viva paese` con SEC=40 segna «strappi» (lì il riparo è finto).

@@ -95,7 +95,7 @@ export class Persona {
     this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
-    c.posa.giacca = !this.spec.bambino && this.spec.capi.some((q) => q.n === 'giacca' && q.posto === K.POSTO.sopra) && !this.spec.capi.some((q) => q.n === 'cappuccio' && q.disegno === K.DISEGNO.trapunta) && !orpelliDi(this).some(([t]) => t.startsWith('zaino')) // la giacca simulata: giacca-piega.js
+    this.simulata = !this.spec.bambino && this.spec.capi.some((q) => q.n === 'giacca' && q.posto === K.POSTO.sopra) && !this.spec.capi.some((q) => q.n === 'cappuccio' && q.disegno === K.DISEGNO.trapunta) && !orpelliDi(this).some(([t]) => t.startsWith('zaino')) // la giacca simulata: giacca-piega.js
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...SCHEDA, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
     this.t = (seme * 37 % 100); this.mente = this.cerchio = this.duetto = this.vicini_ = null; this.strada_ = this.vuole_ = this.con_ = this.ultimo_ = this.dove_ = null; this.giri_ = undefined; this.va_ = 0; this.vero = this.piegato = this.fila = 0; this.benvenuto = null; /* le usa versoPunto: dichiarate qui, le schede restano tutte della stessa forma */ this.fa_ = d.fa; this.saluta = 0; this.riposoSaluto = 0; this.allarme = null; this.pieno = .55 + .45 * ((seme * 31 % 17) / 17); this.cose = []; this.s = d.s ?? 0; this.fermo = 0; this.vista = false; this.rientra = 0; if (d.via) { d.via.a(this.s, QUI); c.x = QUI.x; c.z = QUI.z; c.giro = QUI.g; c.y = c.suolo(c.x, c.z) }
   }
@@ -178,7 +178,7 @@ export class Persone {
     const m = this.mat.m; for (const q of [{}, { CON_FERITE: '' }]) {
       if ('CON_FERITE' in m.defines || !('RIPIEGO' in m.defines) && !('CON_FERITE' in q)) continue
       const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q)
+      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero, e quando le ferite: lo legge prove/spigolo-capelli-ripiego.mjs
     }
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
@@ -220,7 +220,7 @@ export class Persone {
     for (const p of O) {
       const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
-      if (vuole < 2 && !p.maglie[vuole]) { this.chiedi(p, vuole); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
+      if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
@@ -232,7 +232,8 @@ export class Persone {
   chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
-    const t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (this.coda[i].p.dist < this.coda[m].p.dist) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l) }
+    // Il corpo medio si cuce in pochi quadri, quello intero in tanti: prima si dà il medio a chi è lì intorno. Prima ognuno aspettava il suo intero con la figura da lontano addosso, e in piazza restava così anche a quindici metri.
+    const turno = (q) => q.p.dist * (q.l ? 1 : 2.5), t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (turno(this.coda[i]) < turno(this.coda[m])) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true) }
     if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
@@ -242,8 +243,9 @@ export class Persone {
     if (D[o] !== p.liv || D[o + 1] !== p.prima || D[o + 2] !== Math.fround(p.mix) || D[o + 3] !== 1) {
       D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     }
-    for (const l of [0, 1]) if (p.maglie[l]) p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l)
-    if (p.maglie[0]?.visible) fascia(p.maglie[0].geometry, this.punti / Math.max(.3, p.dist - .6))
+    c.posa.giacca = p.simulata && (p.liv < 2 || p.mix < 1 && p.prima < 2) // da lontano le pose della giacca non si pesano; tornando vicina si rifà nello stesso quadro (p.nuovo)
+    for (const l of [0, 1]) if (p.maglie[l]) { p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l); p.maglie[l].userData.veste = p.veste }
+    for (const o of p.maglie) if (o?.visible) fascia(o.geometry, this.punti / Math.max(.3, p.dist - .6))
     p.t += dt
     if (p.liv === 4 && p.mix >= 1) {
       if (p.vista) { p.vista = false; for (const q of p.cose) this.cose.nascondi(q.h) }
