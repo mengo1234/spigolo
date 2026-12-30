@@ -76,5 +76,9 @@ Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro mac
 - Di sera le strisce facevano grigi i sedili neri: oltre 0,35 la luce cresce solo di un terzo.
 - Chi dorme si appoggia allo schienale: chinato in avanti metteva il viso nella maniglia del posto davanti.
 - Visto in partita (Mac, ultra): autobus di giorno e di sera, prima dei due ritocchi qui sopra.
+- Visto in partita (Mac, ultra, sei mezzi, giorno, sera e neve): auto e gatto. Nello studio la luce di fondo era giusta, in partita le plastiche scure venivano chiare il doppio: `abitacolo.js` è regolato sulla partita.
+- Gatto delle nevi: volantino da lavoro a tre razze col pomello, tenuto dalla sinistra, e leva della lama sul bracciolo destro, tenuta dalla destra. La leva segue la lama (`muoviLeva` in `guida-posa.js`). Niente volante d'auto coi tasti del telefono.
+- Finestrini: fiocchi più piccoli; la loro profondità è spostata 14 cm in fuori, così la manica gonfia della compatta non se li prende addosso.
+- Cielo delle auto: maglia fine, cucitura doppia lungo il parabrezza e i montanti, maniglia sopra la porta del passeggero (posa `maniglia` in `abitacoli.json`).
 - Difetti piccoli: di sera la gente a bordo è più scura dei sedili (aspetta il valore «interno» nel materiale delle persone); bordo della neve sul tetto un po' seghettato.
 - `MS=1` con `prove/spigolo-autobus.mjs` misura il costo dell'autobus a bordo e da 40 m; `ATTESA=1` con `prove/mezzi-studio.mjs` elenca i programmi ancora in preparazione.
