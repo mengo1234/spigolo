@@ -78,7 +78,7 @@ function* trama() {
     D[o] = 255 * min(1, exp(-e1 * 26) * (0.35 + 0.65 * viva) + 0.6 * exp(-e2 * 30) * viva2); D[o + 1] = 255 * min(1, (liscio(0.17, 0.02, b1) * val(x * 38, y * 38, 38, 21) + 0.6 * liscio(0.2, 0.04, b2) * val(x * 71, y * 71, 71, 22)) * bolle)
     D[o + 2] = 255 * (0.5 * val(x * 32, y * 32, 32, 9) + 0.3 * val(x * 64, y * 64, 64, 10) + 0.2 * val(x * 128, y * 128, 128, 12)); D[o + 3] = 255 * (0.55 * val(x * 4, y * 4, 4, 13) + 0.3 * val(x * 8, y * 8, 8, 14) + 0.15 * val(x * 16, y * 16, 16, 15))
   } }
-  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return (_trama = t)
+  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return (_trama = t)
 }
 let _conche
 /** Le conche che l'aria scava nel ghiaccio: pendenza (r, g), altezza (b), crepe che si aprono in superficie (a). */
@@ -88,9 +88,8 @@ function* conche() {
   for (let j = 0; j < N; j++) { if (j % 4 === 0) yield; for (let i = 0; i < N; i++) { const x0 = i / N * C, y0 = j / N * C, x = x0 + 0.16 * sin(y0 * PI * 2 / 3 + 1), y = y0 + 0.16 * sin(x0 * PI * 2 / 3), a = floor(x), b = floor(y); let d1 = 9, d2 = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const u = giro(a + p, C), v = giro(b + q, C), d = hypot(a + p + 0.15 + 0.7 * caso(u, v) - x, (b + q + 0.15 + 0.7 * caso(v + 13, u) - y) * 0.8) + 0.42 * caso(u + 5, v + 31); if (d < d1) { d2 = d1; d1 = d } else if (d < d2) d2 = d } H[j * N + i] = min(1, d1 * d1 * 1.1) * (1 - 0.42 * exp(-(d2 - d1) * 8)); K[j * N + i] = exp(-(d2 - d1) * 42) * liscio(0.45, 0.7, 0.5 + 0.5 * sin(x0 * PI * 2 / 3 + 2) * sin(y0 * PI * 2 / 3)) } }
   const h = (i, j) => { const o = giro(j, N) * N + giro(i, N); return H[o] - 0.55 * K[o] }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, k = N / C / 4; D[o] = 127.5 + 127.5 * max(-1, min(1, (h(i + 1, j) - h(i - 1, j)) * k)); D[o + 1] = 127.5 + 127.5 * max(-1, min(1, (h(i, j + 1) - h(i, j - 1)) * k)); D[o + 2] = 255 * H[j * N + i]; D[o + 3] = 255 * K[j * N + i] }
-  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return (_conche = t)
+  const t = new THREE.DataTexture(D, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; return (_conche = t)
 }
-const SAGOMA = 'invariant gl_Position; void main(){ vec4 w=modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*viewMatrix*w; }'
 /** dati: giorno che arriva fin lì, lume delle lanterne, spessore del ghiaccio (metri), brina. asse: verso della via, per i riflessi delle bocche. */
 export function materialeGhiaccio(note, carta) {
   return new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uTr: { value: carta }, uCon: { value: _conche }, uGiorno: LUCE.uGiorno, uGrigio: LUCE.uGrigio, uSoleV: LUCE.uSoleV, uT: note.uT, uNote: note.uNote, uTu: note.uTu },
@@ -144,6 +143,15 @@ export const griglia = (nu, nv, P, verso = 1) => { const p = new Float32Array((n
 /** Un campo di quote guarda in su: la neve ha una faccia sola, al rovescio da fuori non si vede. */
 const insu = (g) => { const N = g.attributes.normal; let y = 0; for (let i = 0; i < N.count; i++) y += N.getY(i); if (y < 0) { const I = g.index.array; for (let t = 0; t < I.length; t += 3) { const a = I[t]; I[t] = I[t + 1]; I[t + 1] = a } g.computeVertexNormals() } g.userData.insu = true; return g }
 
+/** Il ghiaccio a fette lungo la via, con gli stessi vertici: quelle dietro le spalle non si disegnano, e le vicine vanno per prime così coprono le altre. */
+function fette(H, material, G, passo = 6) {
+  const g = new THREE.Group(), P = H.attributes.position, I = H.index.array, A = G.posto(G.da), B = G.posto(G.a), L = hypot(B.x - A.x, B.z - A.z), dx = (B.x - A.x) / L, dz = (B.z - A.z) / L, n = max(1, round(L / passo)), F = Array.from({ length: n }, () => []); g.material = material; g.matrixAutoUpdate = false
+  for (let t = 0; t < I.length; t += 3) { let u = 0; for (let k = 0; k < 3; k++) u += (P.getX(I[t + k]) - A.x) * dx + (P.getZ(I[t + k]) - A.z) * dz; F[lim(floor(u / 3 / L * n), 0, n - 1)].push(I[t], I[t + 1], I[t + 2]) }
+  for (const f of F) { if (!f.length) continue; const h = new THREE.BufferGeometry(), b = new THREE.Box3(), v = new THREE.Vector3(); for (const [k, a] of Object.entries(H.attributes)) h.setAttribute(k, a); h.setIndex(f); for (const i of f) b.expandByPoint(v.fromBufferAttribute(P, i)); h.boundingBox = b; h.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(h, material); m.matrixAutoUpdate = false; g.add(m) }
+  g.ordina = (c) => { for (const m of g.children) m.renderOrder = min(0.9, 0.001 * m.geometry.boundingSphere.center.distanceTo(c)) }
+  return g
+}
+
 /** Tutto un tunnel da costruire: guscio di neve, bocche, volta, fondo. */
 export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // quota: la neve com'è senza tunnel
   const g = new THREE.Group(), pezzi = [], { da, a } = G, o = {}; g.name = 'tunnel-' + G.id
@@ -191,9 +199,8 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
   yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
   // un pezzo solo per tutto il ghiaccio
   const tot = pezzi.reduce((q, h) => q + h.attributes.position.count, 0), H = new THREE.BufferGeometry(), I = []; let base = 0; for (const [n, k] of [['position', 3], ['normal', 3], ['dati', 4], ['asse', 3]]) { const A = new Float32Array(tot * k); let i = 0; for (const h of pezzi) { A.set(h.attributes[n].array, i); i += h.attributes[n].array.length } H.setAttribute(n, new THREE.BufferAttribute(A, k)) }
-  for (const h of pezzi) { const n = h.attributes.position.count; if (h.index) for (const i of h.index.array) I.push(i + base); else for (let i = 0; i < n; i++) I.push(i + base); base += n; h.dispose() } H.setIndex(I); H.computeBoundingSphere()
-  yield* conche(); const m = new THREE.Mesh(H, materialeGhiaccio(note, yield* trama())); m.matrixAutoUpdate = false; g.add(m)
-  { const v = new THREE.Mesh(H, new THREE.ShaderMaterial({ side: THREE.DoubleSide, colorWrite: false, vertexShader: SAGOMA, fragmentShader: 'void main(){}' })); v.matrixAutoUpdate = false; v.renderOrder = -1; m.renderOrder = 0; g.add(v); g.userData.sagoma = v } // prima la sola profondità: il ghiaccio coperto da altro ghiaccio non si calcola
+  for (const h of pezzi) { const n = h.attributes.position.count; if (h.index) for (const i of h.index.array) I.push(i + base); else for (let i = 0; i < n; i++) I.push(i + base); base += n; h.dispose() } H.setIndex(I)
+  yield* conche(); const m = fette(H, materialeGhiaccio(note, yield* trama()), G); g.add(m)
   g.userData.ghiaccio = m; for (const e of S.geodi) e.m.material = m.material; return Object.assign(S, { g })
 }
 let neveFinta = null
@@ -225,7 +232,7 @@ export class Tunnel {
       if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note, this.prima); T.stato = 'nasce' } continue }
       if (T.stato === 'nasce') { const da = performance.now(); let q; do q = T.lavoro.next(); while (!q.done && performance.now() - da < 2); if (q.done) { T.S = q.value; T.stato = 'pronto'; T.lavoro = null; R.scena.add(T.S.g); T.S.g.updateMatrixWorld(true) } continue }
       const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; OSPITI[T.G.id]?.passo(dt, this, T, k); continue }
-      if (S.g.userData.ghiaccio) S.g.userData.ghiaccio.visible = l < 240
+      const I = S.g.userData.ghiaccio; if (I) { I.visible = l < 240; if (camera && l < 60) I.ordina(camera.position) }
       T.note.uTu.value.set(d.x, d.y ?? R.M.altezza(d.x, d.z), d.z); this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera); this.occhio = camera?.position; OSPITI[T.G.id]?.passo(dt, this, T, k)
     }
   }
