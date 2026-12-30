@@ -5,20 +5,23 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync
 import { freemem } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-const A = process.argv.slice(2), k = A.indexOf('--'), chi = A[0], m = A.indexOf('--minuti'), minuti = m > 0 && m < k ? +A[m + 1] : 10, comando = A.slice(k + 1), SERVE = +(process.env.GB_LIBERI ?? 6) * 2 ** 30
+const A = process.argv.slice(2), k = A.indexOf('--'), chi = A[0], m = A.indexOf('--minuti'), minuti = m > 0 && m < k ? +A[m + 1] : 10, comando = A.slice(k + 1), SECCA = !!process.env.SECCA, SERVE = +(process.env.GB_LIBERI ?? (SECCA ? 2 : 6)) * 2 ** 30
+if (SECCA && minuti > 3) { console.error('Prova secca: al massimo --minuti 3, e solo studio o una cosa sola. Il gioco intero va nella fila normale.'); process.exit(2) }
 if (k < 1 || !comando.length || !(minuti > 0)) { console.error('Uso: turno-pc.mjs <chi> [--minuti 10] -- <comando>'); process.exit(2) }
-const qui = fileURLToPath(new URL('..', import.meta.url)), comune = resolve(qui, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: qui, encoding: 'utf8' }).trim()), T = join(comune, 'turno-pc'), dorme = (s) => new Promise((r) => setTimeout(r, s * 1000))
+const qui = fileURLToPath(new URL('..', import.meta.url)), comune = resolve(qui, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: qui, encoding: 'utf8' }).trim()), GIOCO = join(comune, 'turno-pc'), T = SECCA ? join(comune, 'turno-pc-secca') : GIOCO, dorme = (s) => new Promise((r) => setTimeout(r, s * 1000))
 const vivo = (p) => { try { process.kill(p, 0); return true } catch (e) { return e.code === 'EPERM' } }, padrone = () => { try { return JSON.parse(readFileSync(join(T, 'chi.json'), 'utf8')) } catch { return null } }
+// SECCA=1: corsia a parte per foto dello studio e prove corte (3 minuti al massimo, 2 GB liberi), insieme a una partita. Se chi gioca misura i ms (MISURA=1) la corsia veloce aspetta che finisca.
 // Fila: passa chi è arrivato prima; ogni minuto chiesto vale tre minuti d'attesa, così le prove corte non restano dietro a quelle lunghe. PRIMA=1 passa davanti.
-const FILA = join(comune, 'coda-pc'), posto = join(FILA, `${process.pid}.json`), via = () => rmSync(posto, { force: true })
+const FILA = join(comune, SECCA ? 'coda-pc-secca' : 'coda-pc'), posto = join(FILA, `${process.pid}.json`), via = () => rmSync(posto, { force: true })
 mkdirSync(FILA, { recursive: true }); writeFileSync(posto, JSON.stringify({ chi, pid: process.pid, peso: process.env.PRIMA ? 0 : Date.now() + minuti * 180e3 })); process.on('exit', via)
 const davanti = () => { const f = []; for (const n of readdirSync(FILA)) try { const p = JSON.parse(readFileSync(join(FILA, n), 'utf8')); if (vivo(p.pid)) f.push(p); else rmSync(join(FILA, n), { force: true }) } catch {} f.sort((a, b) => a.peso - b.peso || a.pid - b.pid); return f.slice(0, Math.max(0, f.findIndex((p) => p.pid === process.pid))) }
+const misurano = () => { try { const q = JSON.parse(readFileSync(join(GIOCO, 'chi.json'), 'utf8')); return q.misura && vivo(q.pid) ? q.chi : null } catch { return null } }
 let mio = false; const lascia = () => { if (mio) { mio = false; rmSync(T, { recursive: true, force: true }) } }; process.on('exit', lascia)
 const fine = Date.now() + (+process.env.ORE_ATTESA || Infinity) * 3600e3; let detto = 0
 for (;;) {
-  const f = davanti(); if (!f.length) try { mkdirSync(T); mio = true; writeFileSync(join(T, 'chi.json'), JSON.stringify({ chi, pid: process.pid })) } catch (e) { if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e } // Windows dà EPERM se chi lo aveva lo sta lasciando proprio ora
+  const f = davanti(), M = SECCA && misurano(); if (!f.length && !M) try { mkdirSync(T); mio = true; writeFileSync(join(T, 'chi.json'), JSON.stringify({ chi, pid: process.pid, misura: !!process.env.MISURA })) } catch (e) { if (!['EEXIST', 'EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e } // Windows dà EPERM se chi lo aveva lo sta lasciando proprio ora
   if (mio && freemem() >= SERVE) break
-  const p = mio ? null : padrone(); let perche = mio ? `memoria libera ${(freemem() / 2 ** 30).toFixed(1)} GB, ne servono ${SERVE / 2 ** 30}` : `lo sta usando ${p?.chi ?? 'nessuno'}, davanti a me ${f.map((x) => x.chi).join(', ') || 'nessuno'}`
+  const p = mio ? null : padrone(); let perche = M ? `${M} sta misurando i ms` : mio ? `memoria libera ${(freemem() / 2 ** 30).toFixed(1)} GB, ne servono ${SERVE / 2 ** 30}` : `lo sta usando ${p?.chi ?? 'nessuno'}, davanti a me ${f.map((x) => x.chi).join(', ') || 'nessuno'}`
   if (p && !vivo(p.pid)) { const via = `${T}-vecchio-${process.pid}`; try { renameSync(T, via); rmSync(via, { recursive: true, force: true }) } catch {} continue } // chi l'aveva è morto senza lasciarlo
   lascia(); if (Date.now() > fine) { console.error('Turno non arrivato:', perche); process.exit(75) }
   if (Date.now() - detto > 60e3) { detto = Date.now(); console.log('Aspetto il turno:', perche) } await dorme(f.length ? 3 : .4) // PRIMA=1: la prova che serve per pubblicare, solo la regia
