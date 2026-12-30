@@ -247,6 +247,10 @@ export class Persone {
   chiedi(p, l, rifai = false) { for (const q of this.coda) if (q.p === p && q.l === l) { q.rifai ||= rifai; return } if (!rifai) for (const q of this.fette) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null, rifai }) }
   /** Il cappello è volato (o è tornato in testa): sotto ci sono i capelli, non il cranio dipinto. Si ricuce chi è vicino; finché non è pronto resta com'era. */
   scopre(p, via) { p.spec = via ? scoperta(p.spec) : p.spec.coperta; const q = p.spec.num.find(([s]) => s === K.POSTO.viso + 1); if (q) K.numeri(p.riga, q[0], q[1], q[2], q[3], via ? 0 : q[4]); for (const l of [0, 1]) if (p.maglie[l]) this.chiedi(p, l, true) }
+  /** Vero se qualcuno a pochi passi, davanti, aspetta ancora il corpo. */
+  senzaCorpo(entro = 25) { for (const L of [this.coda, this.fette]) for (const { p, l } of L) if (l && p.davanti && p.dist < entro && !p.maglie[0] && !p.maglie[1]) return true; return false }
+  /** Il sipario (main.js) resta giù un altro momento finché manca qualche corpo, mai più di due secondi in tutto. attesi: quanti ne ha aspettati l'ultima volta, in millesimi. */
+  aspettaCorpi(ora, massimo = 2000) { if (!(ora - this.chiesto < 1000)) { this.daQuando = ora; this.attesi = 0 } this.chiesto = ora; this.attesi = ora - this.daQuando; return this.attesi < massimo && this.senzaCorpo() }
   /** Mette in lavoro il prossimo della coda: un intero alla volta, e fino a IN_VOLO medi. Falso se non c'è altro da cominciare. */
   prossimo() {
     while (this.coda.length) {
