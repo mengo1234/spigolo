@@ -39,3 +39,9 @@ Tagliare e cucire i vestiti della gente sono 10,7 secondi di conti sul PC di Fab
 - **«Prova di Fabio» sui Mac di GitHub prima del giro 52662538049**: la sonda si presentava solo col nome da Android, il gioco si credeva su un computer e disegnava 358 × 720. Le quattro scene della sonda invece erano giuste (`telefono true`). Ora la pagina scrive «Telefono» o «Computer».
 - I fps dei Mac virtuali ballano molto da un giro all'altro (in Pista il processore è passato da 29 a 53 ms con codice quasi uguale): servono a capire chi pesa, non quanto va un telefono.
 - Fino a qui **nessuna misura su un telefono vero**.
+
+## Ombre magre: viste uguali
+Stesso istante fermo, elenco magro contro elenco vero (`MAGRE=1` nella sonda), in Pista, Bosco, Festa e Paese. In Pista 1,14 milioni di triangoli contro 1,25; la differenza, ingrandita otto volte, è un filo sul bordo dell'ombra. Negli altri tre posti cambia quanto cambia l'immagine da sola fra due foto. La preparazione prende al massimo un millesimo per fotogramma mentre si gioca (prima 6: alla festa si sentiva).
+
+## Aperto: la memoria della scheda
+Alla festa, Media: circa 1,6 GB, di cui 1.070 MB di immagini non compresse e 500 di forme. In un giro su cinque del Mac (52664971369) la scheda ha perso il contesto fra Festa e Bosco: stesso difetto già scritto in `diario/fluidita.md` per la festa. Su un telefono vuol dire blocco o pagina chiusa. Le voci più grosse: trame di muri e gente a strati (1024 × 1024 × 12, × 8, × 8: 150 MB), 23 fogli da 1024 (123 MB), un foglio 2048 × 4608 (48 MB), alberi lontani (60 MB). Dimezzarle alla cieca rifà lo sgranato: serve una foto da vicino per ognuna, o trame compresse.
