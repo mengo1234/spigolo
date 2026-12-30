@@ -7,8 +7,9 @@ import { LUCE } from './luce.js'
 import { DENTRO } from './lumi.js'
 import { POSTO, STANZA, DENTRO_NEGOZIO } from './negozio-misure.js'
 import { urtoNegozio } from './negozio-urti.js'
+import { TELEFONO } from './edifici-livelli.js'
 
-const GENTE = 30, CARICA = 85, SPARISCE = 100, LONTANO = 150, CENTRO = [0, 1.55, -1.95]
+const GENTE = 30, [CARICA, SPARISCE, LONTANO] = TELEFONO ? [40, 48, 75] : [85, 100, 150] /* sul telefono da lontano basta la scatola di negozio-casa.js: la stanza pesa 95 MB sulla scheda */, CENTRO = [0, 1.55, -1.95]
 /** Quanto è chiara la stanza rispetto alla luce del cielo: da fuori un po' meno, che è giorno. */
 export const NEGOZIO_LUCE = { fuori: 0.52, dentro: 0.7 }
 
@@ -80,7 +81,7 @@ export class NegozioStanza {
   async prepara() {
     const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/negozio.bin`); if (!r.ok) throw new Error('manca la stanza del negozio'); let b = await r.arrayBuffer(); const t = new Uint8Array(b, 0, 2)
     if (t[0] === 0x1f && t[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() // chi serve i file a volte li apre da solo
-    const q = leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
+    const q = await leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
     o.userData.senzaUrto = o.userData.fatto = true; o.castShadow = o.receiveShadow = false
     o.onBeforeRender = (R, s, c) => {
       const U = m[0].uniforms; if (!this.comuni.fotoSi.value && !this.scatta) this.fotografa(R); U.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert())
