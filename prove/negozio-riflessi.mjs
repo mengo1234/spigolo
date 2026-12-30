@@ -3,7 +3,7 @@ import puppeteer from 'puppeteer-core'
 import { createServer } from 'vite'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
-const E = process.env, U = `${E.USCITE ?? 'prove/uscite'}/negozio-riflessi`, vecchio = execFileSync('git', ['show', `${E.PRIMA ?? 'origin/main'}:src/negozio-stanza.js`], { encoding: 'utf8', maxBuffer: 1 << 26 }); mkdirSync(U, { recursive: true })
+const E = process.env, U = `${E.USCITE ?? 'prove/uscite'}/negozio-riflessi`, PRIMA = E.PRIMA ?? '9fd5c85d48c78d0572137b35dd3f62535f01d6c2' /* main del 30 dicembre */, vecchio = (() => { try { execFileSync('git', ['cat-file', '-e', PRIMA + '^{commit}'], { stdio: 'ignore' }) } catch { execFileSync('git', ['fetch', '-q', '--depth=1', 'origin', PRIMA]) } /* online la copia è senza storia */ return true })() && execFileSync('git', ['show', `${PRIMA}:src/negozio-stanza.js`], { encoding: 'utf8', maxBuffer: 1 << 26 }); mkdirSync(U, { recursive: true })
 const plugins = [{ name: 'prima', enforce: 'pre', resolveId: (id) => (id.endsWith('/negozio-stanza-prima.js') ? process.cwd().replaceAll('\\', '/') + '/src/negozio-stanza-prima.js' : null), load: (id) => (id.endsWith('/negozio-stanza-prima.js') ? vecchio : null),
   configureServer(s) { s.middlewares.use('/riflessi.html', (q, r) => { r.setHeader('content-type', 'text/html'); s.transformIndexHtml('/riflessi.html', `<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="module">import * as THREE from 'three'; import * as A from '/src/negozio-stanza-prima.js'; import * as B from '/src/negozio-stanza.js'; import { LUCE } from '/src/luce.js'; window.P = { THREE, A, B, LUCE }</script>`).then((h) => r.end(h)) }) } }]
 let male = 0, b, v; try {

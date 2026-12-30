@@ -18,6 +18,7 @@ import { Macchine } from './auto.js'
 import { fianco } from './passeggio.js'
 import { vivo } from './vivo.js'
 import { pezzi, lampioni, segniATerra, rampa } from './marciapiedi.js'
+import { Conducenti } from './gente-ferma.js'
 import { GentePaese } from './gente-paese.js'
 import { GenteSentieri } from './gente-sentieri.js'
 import { Traffico } from './traffico.js'
@@ -602,7 +603,7 @@ export class Paese {
   /** Le case vicine si montano strada facendo. */
   aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); this.steccati?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
   /** A ogni fotogramma: il traffico. */
-  passa(t, x, z) { this.gente ??= new GentePaese(this); (this.sentieri ??= new GenteSentieri(this)).passa(t, x, z); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
+  passa(t, x, z) { this.gente ??= new GentePaese(this); (this.sentieri ??= new GenteSentieri(this)).passa(t, x, z); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)); (this.conducenti ??= new Conducenti(this.mondo)).passo(this.traffico, this.macchine, x, z, t) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
   /** Qui c'è una casa, una strada, un parcheggio o il villaggio dei Krampus: niente alberi. */
   occupato(x, z) { return nelVillaggio(x, z) || this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }

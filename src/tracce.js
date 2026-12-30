@@ -47,12 +47,19 @@ export class Tracce {
 
   /** La quota della neve com'è disegnata (la maglia vicina ha un punto ogni 1,25 m), così il solco non affonda e non galleggia. */
   quota(x, z) { return this.pendio(x, z) + (this.mondo.mossa?.quanto(x, z) ?? 0) }
+  /** Lo stesso in un punto della maglia: ne basta uno, non i quattro attorno (il vento ne chiede 1.681 per volta). */
+  quotaNodo(x, z) { const M = this.mondo; if (!M.piste) return M.altezza(x, z); return this.nodo(Math.round((x - M.min[0]) / 1.25), Math.round((z - M.min[1]) / 1.25)) + (M.gobbe?.alza(x + 1e-3, z + 1e-3) ?? 0) + (M.mossa?.quanto(x, z) ?? 0) }
+  /** La neve nel nodo I, J. A memoria piena se ne va metà, quella che non serve da più tempo: svuotandola tutta si rifaceva da capo anche il terreno sotto i piedi. */
+  nodo(I, J) {
+    const k = I * 65536 + J; let q = this.quote.get(k); if (q !== undefined) return q
+    q = this.vecchie?.get(k); if (q === undefined) { const M = this.mondo, X = M.min[0] + I * 1.25, Z = M.min[1] + J * 1.25; q = M.grezza(X, Z) + M.cunette(X, Z, M.piste.vicina(X, Z, this._p ??= {}).margine) }
+    if (this.quote.size > 4000) { this.vecchie = this.quote; this.quote = new Map() } this.quote.set(k, q); return q
+  }
   /** Lo stesso, senza la neve spostata (neve-mossa.js). */
   pendio(x, z) {
     const M = this.mondo; if (!M.piste) return M.altezza(x, z)
     const L = 1.25, u = (x - M.min[0]) / L, v = (z - M.min[1]) / L, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j
-    const h = (I, J) => { const k = I * 65536 + J; let q = this.quote.get(k); if (q === undefined) { if (this.quote.size > 4000) this.quote.clear(); const X = M.min[0] + I * L, Z = M.min[1] + J * L; q = M.grezza(X, Z) + M.cunette(X, Z, M.piste.vicina(X, Z, this._p ??= {}).margine); this.quote.set(k, q) } return q }
-    const K = this.casella ??= [NaN, 0, 0, 0, 0, 0]; if (K[0] !== i || K[1] !== j) { K[2] = h(i, j); K[3] = h(i + 1, j); K[4] = h(i, j + 1); K[5] = h(i + 1, j + 1); K[0] = i; K[1] = j } // quasi sempre si chiede ancora lo stesso quadretto
+    const K = this.casella ??= [NaN, 0, 0, 0, 0, 0]; if (K[0] !== i || K[1] !== j) { K[2] = this.nodo(i, j); K[3] = this.nodo(i + 1, j); K[4] = this.nodo(i, j + 1); K[5] = this.nodo(i + 1, j + 1); K[0] = i; K[1] = j } // quasi sempre si chiede ancora lo stesso quadretto
     const su = M.gobbe?.alza(x, z) ?? 0; return su + (a + b < 1 ? K[2] * (1 - a - b) + K[3] * a + K[4] * b : K[5] * (a + b - 1) + K[4] * (1 - a) + K[3] * (1 - b))
   }
 
@@ -70,7 +77,7 @@ export class Tracce {
     M.riempi = (q, A, resta) => { if (q === 1) for (let i = 3; i < A.length; i += 4) A[i] *= resta }
   }
   /** Neve di nuovo intatta. */
-  svuota() { if (this.memoria) { this.memoria.scorda(); this.P.array.fill(0) } this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.casella = null }
+  svuota() { if (this.memoria) { this.memoria.scorda(); this.P.array.fill(0) } this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.vecchie = null; this.casella = null }
 
   /** Dove si è già passati il segno nuovo pesa meno: un solco sopra l'altro confonde la neve, non la fa sempre più blu. */
   gia(x, z, chi) {
