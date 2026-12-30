@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+// Quanto costa la prima scrittura in una pila grande: vedi prove/prima-posa.mjs
+const gl = document.createElement('canvas').getContext('webgl2'), X = gl.getExtension('EXT_texture_compression_rgtc'), BC5 = 0x8DBD, L = 2048, px = new Uint8Array(4), livelli = Math.log2(L) + 1
+const aspetta = () => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.deleteTexture(t) }
+const O = [], misura = (nome, f) => { aspetta(); const t = performance.now(); f(); const c = performance.now(); aspetta(); O.push([nome, +(c - t).toFixed(1), +(performance.now() - t).toFixed(1)]) }
+const lati = Array.from({ length: livelli }, (_, i) => L >> i), peso = (l) => Math.max(1, Math.ceil(l / 4)) ** 2 * 16, foglio = lati.reduce((a, l) => a + peso(l), 0)
+const pila = (n, formato = BC5) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, livelli, formato, L, L, n); return t }
+const bufer = (n) => { const b = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, b); gl.bufferData(gl.PIXEL_UNPACK_BUFFER, n, gl.STREAM_COPY); return b }
+const strato = (z) => { let da = 0; lati.forEach((l, i) => { gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, i, 0, 0, z, l, l, 1, BC5, peso(l), da); da += peso(l) }) }
+for (let giro = 0; giro < 2; giro++) if (X) {
+  let b, t, b2, t2; misura('nasce il buffer di un foglio', () => { b = bufer(foglio) }); misura('nasce la pila di 18', () => { t = pila(18) }); misura('primo foglio', () => strato(0)); misura('secondo foglio', () => strato(1)); misura('terzo foglio', () => strato(2)); gl.deleteTexture(t); gl.deleteBuffer(b)
+  misura('nasce il buffer di 18 fogli', () => { b2 = bufer(foglio * 18) }); misura('nasce un\'altra pila', () => { t2 = pila(18) }); misura('tutti i 18 fogli insieme, un livello per volta', () => { let da = 0; lati.forEach((l, i) => { gl.compressedTexSubImage3D(gl.TEXTURE_2D_ARRAY, i, 0, 0, 0, l, l, 18, BC5, peso(l) * 18, da); da += peso(l) * 18 }) }); misura('di nuovo un foglio', () => strato(0)); gl.deleteTexture(t2); gl.deleteBuffer(b2)
+  gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null); const d = new Uint8Array(L * L * 4); let t3; misura('nasce la pila intera di 12', () => { t3 = pila(12, gl.RGBA8) }); for (const k of [1, 2]) misura(`intera, foglio ${k}`, () => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k - 1, L, L, 1, gl.RGBA, gl.UNSIGNED_BYTE, d)); gl.deleteTexture(t3)
+}
+window.esito = { O, bc5: !!X, errore: gl.getError(), scheda: gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER) }
+</script>
