@@ -28,7 +28,7 @@ export class DiscesaLibera extends Discesa {
   }
   get gradi() { return this.ripido }
 
-  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, tuffo: null, vistaTuffo: null, vistaCaduta: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
+  metti(x, z, rotta) { Object.assign(this, { x, z, s: -z, rotta, v: 3, y: null, vy: 0, aria: 0, spigolo: 0, sbando: 0, giro: 0, spinta: 0, daAtterrare: 0, piega: 0, derapata: 0, spazza: 0, rincorsa: 0, fresca: 0, affondo: 0, sprofonda: 0, tonfo: null, tuffo: null, vistaTuffo: null, vistaCaduta: null, gelo: 0, lastra: 0, barcolla: 0, fuga: 0, frenaLento: 0, colpoFreno: 0, corsa: undefined, via: null, moto: undefined, sotto: undefined, sasso: null, trav: 0, spinge: 0, piedeFuori: 0, fakie: false, gira: 0 }) }
 
   passo(m, dt) {
     if (this.mondo.lago?.passo(this, m, dt)) return // sul ghiaccio e sull'acqua del lago: src/sull-acqua.js
@@ -91,7 +91,7 @@ export class DiscesaLibera extends Discesa {
     this.x += Math.sin(this.rotta) * this.v * dt; this.z -= Math.cos(this.rotta) * this.v * dt; if (via) { this.x += via[0]; this.z += via[1] } if (tuffo) { const q = spostaTuffo(this, dt); this.x += q[0]; this.z += q[1] }
     // Ti giri di lato: gli sci si mettono di traverso a dove stai andando, tanto più quanto ti giri.
     if (!this.aria && Math.abs(this.derapata) > 0.05) { this.corsa = this.rotta; this.rotta += this.derapata * 1.52 }
-    const u = M.urti ? M.urti.sciatore(this, x0, z0) : !this.aria && M.urto(this.x, this.z) // src/urti.js
+    const u = M.urti ? M.urti.sciatore(this, x0, z0, dt) : !this.aria && M.urto(this.x, this.z) // src/urti.js
     if (u) {
       const dx = this.x - u[0], dz = this.z - u[1], L = Math.hypot(dx, dz) || 1, R = Math.hypot(u[0] - this.x, u[1] - this.z) < 3 ? 1.9 : 7.7
       this.x = u[0] + dx / L * R; this.z = u[1] + dz / L * R; this.rotta += (Math.sign(giro(massima - this.rotta)) || 1) * 0.5
@@ -109,7 +109,7 @@ DiscesaLibera.prototype.scivola = function (dt) {
   aTerra(this, dt)
   const direzione = this.caduta?.direzione ?? this.rotta
   const x0 = this.x, z0 = this.z, x = x0 + Math.sin(direzione) * this.v * dt, z = z0 - Math.cos(direzione) * this.v * dt
-  if (this.mondo.urti) { this.x = x; this.z = z; if (this.mondo.urti.sciatore(this, x0, z0)) { this.v = 0; this.x = x0; this.z = z0 } }
+  if (this.mondo.urti) { this.x = x; this.z = z; if (this.mondo.urti.sciatore(this, x0, z0, dt)) { this.v = 0; this.x = x0; this.z = z0 } }
   else if (this.mondo.urto(x, z)) this.v = 0; else { this.x = x; this.z = z }
   this.mondo.barriere?.ferma(this, x0, z0, dt)
   this.s = -this.z; this.piega = 0; this.verticale(dt, 60)

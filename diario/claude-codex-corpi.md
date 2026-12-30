@@ -110,3 +110,9 @@ Rosse anche senza le mie modifiche: cappucci-giacca, panca-calzoni (i calzoni en
 - Nonno: la pancia è appena più leggera in basso.
 - Giacca piegata: il fondo davanti scende sulla coscia e i calzoni sotto rientrano, di più in mezzo, davanti al cavallo.
 - Il ramo della giacca è unito in quello dei corpi: si prova e si porta su main tutto insieme.
+
+## Corpi di profilo: pancia degli uomini, petto e sedere delle donne
+
+- La pancia parte dallo sterno, è più piena in basso e sfuma sui fianchi; giacca e maglione le cadono sopra dritti fino all'orlo. Tre corporature diverse: robusto, pancia solo davanti, massiccio. Chi è già grosso non allarga anche le spalle oltre misura.
+- Le donne adulte hanno petto e sedere con volume vero, diversi da una persona all'altra, e la schiena rientra appena sopra il bacino. Bambini e ragazzi: tutto a zero, lo controlla `prove/figure-misure.mjs` su 600 minori.
+- Foto: `prove/corpi-foto.mjs`, su Linux. `prove/gente-insieme.mjs` da sola è verde; con altre prove pesanti insieme a volte uno scontro non avviene.

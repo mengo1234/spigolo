@@ -97,6 +97,7 @@ export function vesti(tipo, seme, senza = {}) {
   if (cappello) for (const x of capi) if (CHIOME.includes(x.n) || lana && x.n.startsWith('testa')) x.lana = cappello === 'berretto' ? LANE[lana][0] : cappello // i capelli restano sotto la maglia
   { const m = tipo === 'maestro' ? 'maestro' : marcaPer(capi.some((c) => c.n === 'piumino') ? 'piumino' : 'giacca', seme * 7 + TIPI.indexOf(tipo)); num.push([P.viso + 4, (POSTI_ATLANTE.indexOf(m) + 1) / 255, (tipo === 'maestro' ? 3 : seme % 3 ? 0 : capi.some((c) => c.n === 'cappuccio') ? 2 : 1) / 255, seme * .618 % 1, 0]) } // la marca sul giaccone
   rifinisciVestito({ tipo, seme, capi, num, tinte }, P, D)
+  if (senza.abito) for (const q of capi) { if (q.n === 'maglione') q.da = 9; if (q.n === 'dirndl') q.taglia = 1.018 } // chi serve al banco ha l'abito cucito a parte (abito-oste.js), a ogni distanza: sotto, da qualche metro, spuntava questo
   return { lana, tipo, seme, capi, forma, scala, tinte, num, bambino: bimbo, donna, eta, cappello, casco, chioma, nudo }
 }
 export function tinteggia(spec, riga) { copri(riga, 0, 1); for (const [s, h, a] of spec.tinte) tingi(riga, s, h, a); for (const [s, a, b, c, d] of spec.num) numeri(riga, s, a, b, c, d) }
