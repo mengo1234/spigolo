@@ -56,3 +56,22 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Chat online aperte: fluidità, telefono e stoffe, voci mute, Krampus, tunnel e armi, paese mezzi e interni, gente capelli e cappelli. Consegnano coi commit «PRONTO: …», anche su un ramo col nome dato dall'ambiente online: guardare i rami recenti.
 - `claude/spigolo-festa-lenta` riaccende gli edifici magri: prima di portarlo guardare le foto di Rinner e della terrazza, e tenere un modo per spegnerli.
 - Da togliere sul PC quando si può: copie di lavoro pv-gente, pv-senza-gente, pv-tre; tag `consegna-senza-gente`; `.git/pv-*`, `.git/da-provare*`; ramo online `claude/spigolo-bagno-win`.
+
+## 30 dicembre, 22:40: pubblicato e prossimo aggiornamento
+- **Online `spigolo-04b947946f4d`, main 99139967.** Partita di controllo Mac 52773256923 verde, giro 52767927701 verde. Cappelli senza corpo 7 prima, 0 dopo. Controllo del sito vero: `spigolo-sito-online.mjs` sui Mac (dal contenitore online il gioco non si apre in 3 minuti: niente scheda).
+- Da online si pubblica con `CHROME=<chromium> ANGOLO=swiftshader bash strumenti/pubblica.sh`; l'ultima riga (online.mjs) lì fallisce, si rifà sui Mac.
+- Le note `::notice::` di un giro si leggono con `gh api repos/mengo1234/spigolo/check-runs/<lavoro>/annotations`, anche dove l'archivio delle foto è bloccato.
+- **Prossimo aggiornamento, uniti:** berretti-sospesi, chiome-donne, sci-in-spalla, conducenti-consegna, festa-lenta, cellulare. Partita Mac 52840544658 verde. Giro 52840512259: costruzione, protetti-urti, bambini-salvi e Windows verdi; i rossi vengono da prove che vogliono il gioco aperto o la scheda del PC (sci-in-spalla, stoffe-ms), chieste per sbaglio; una-copia e festa-passi rifatte a mano, verdi.
+- **Prima di pubblicarlo:** capire se la berlina con le ruote staccate dalla strada (foto dei conducenti) c'è già su main. Chiesto alla chat della gente.
+- Voti: conducenti 5 (auto per aria), spalla 7,5, trecce e coda 7,5, nonne 6,5.
+- Liberi: coda-quattro (giro 52766037647 rosso, da leggere), mollica, specchi-vernice, stubn-viva, paese-capi, krampus, ghiaccio-duro, armi-partita: mancano i PRONTO.
+
+## 30 dicembre, 23:15: secondo aggiornamento, tutto unito
+- In più: stubn-viva, paese-capi, ghiaccio-duro, mollica, specchi-vernice (gioco a dddb834a). Voti: mollica 9, negozio e strade 8,5, vernice 7 (getto a quadretti, da rifare). Tunnel: foto viste solo dalla sua chat.
+- Giro 52848856037 verde, tranne negozio-riflessi: confrontava con la stanza di prima dei gradini. Contro stubn-viva è identica punto per punto; confronto di partenza corretto.
+- Unione a mano in `negozio-stanza.js`: stanza a gradini e foto dei riflessi una faccia per volta.
+- Berlina «per aria»: secondo la chat della gente le ruote toccano (metà a +6 mm, uguale su main); manca lo scuro sotto le gomme, in correzione in conducenti-consegna.
+- Sito 04b947946f4d aperto su un Mac: verde, 29,5 s; fotocamera non provata lì (manca attore.y4m).
+- **Rifugi spariti, trovato prima di pubblicare** (chat della gente): con l'unione di cellulare `m.ombra` voleva dire due cose e sul PC l'operaio non mandava gli edifici. Corretto con 6bbe9734, `prove/edifici-arrivano.mjs` 15 su 15 anche su Windows. La partita di controllo era verde lo stesso: ora è rossa se un edificio non arriva. Da provare sul telefono emulato (chiesto).
+- Dentro anche le 426 voci (ramo `claude/magical-lamport-swaibs`). Giro 52852583513 su 282a0a4a tutto verde; partita Mac 52852565377 da leggere.
+- La versione online 04b947946f4d ha perso la scheda una volta su un Mac, a «veloce» (giro 52848886103); in altri due giri no.
