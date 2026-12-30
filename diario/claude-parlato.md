@@ -153,3 +153,5 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 
 ## 30 dicembre, Krampus: luce della scena e foglio per il voto
 Tolte dal pelo le due luci proprie; corna di Vigil e Burga fuori dal crine, barba di Vigil dal mento, pelo fin sotto la maschera. Prova nuova: `krampus-corpo.mjs <cartella> <chi> voto|buio` con la luce del gioco; a luci spente zero (giro 52641864226). Visto nello studio, non in partita.
+
+Pelo della tuta rifatto (c79e8340): immagine nuova a ciuffetti, radici distribuite uguali, niente chiazze nude. Camera dei dialoghi da vicino: ramo claude/spigolo-inquadrature, ddfe3990, prova `inquadrature-vicini`. Studio e numeri, non partita.
