@@ -10,7 +10,7 @@ const PROFILI = {
   lungo: { r: 0.0060, l: 0.051, parti: [['ottone', [[-0.0255, 0.0001], [-0.0255, 0.0055], [-0.0250, 0.0060], [-0.0242, 0.0060], [-0.0238, 0.0052], [-0.0226, 0.0052], [-0.0218, 0.0060], [0.0140, 0.0057], [0.0190, 0.0041], [0.0255, 0.0040], [0.0255, 0.0036], [0.0185, 0.0036], [-0.0200, 0.0050], [-0.0205, 0.0001]]]] },
   cartuccia: { r: 0.0104, l: 0.068, parti: [['ottone', [[-0.0340, 0.0001], [-0.0344, 0.0040], [-0.0344, 0.0108], [-0.0338, 0.0112], [-0.0324, 0.0112], [-0.0320, 0.0104], [-0.0165, 0.0104], [-0.0162, 0.0100]]], ['plastica', [[-0.0164, 0.0100], [0.0230, 0.0101], [0.0290, 0.0104], [0.0335, 0.0113], [0.0345, 0.0117], [0.0342, 0.0112], [0.0280, 0.0098], [-0.0150, 0.0093], [-0.0155, 0.0001]]]] },
 }
-export const BOSSOLO = { pistola: 'corto', mitraglietta: 'corto', biathlon: 'piccolo', caccia: 'lungo', doppietta: 'cartuccia', pompa: 'cartuccia' } // le altre non ne lasciano
+export const BOSSOLO = { pistola: 'corto', mitraglietta: 'corto', biathlon: 'piccolo', caccia: 'lungo', cecchino: 'lungo', doppietta: 'cartuccia', pompa: 'cartuccia' } // le altre non ne lasciano
 /** Un passo di caduta sulla neve per una cosa lunga e leggera. Torna vero al primo tocco. Pura: la usano anche le prove. */
 export function cadeSulla(q, dt, altezza) {
   if (q.ferma) return false; q.vy -= G * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; const h = altezza(q.x, q.z) + q.r; let tocca = false

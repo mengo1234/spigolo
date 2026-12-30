@@ -70,6 +70,7 @@ import { Turno } from './turno.js'
 import { pulisci } from './pulito.js' // lo schermo pulito: per ultimo
 import './menu.css' // per ultimo: cartina, pausa e obiettivi, un disegno solo
 import './caricamento.css'
+import './fumetto.css'
 import './copertina.css'
 
 const $ = (id) => document.getElementById(id)
@@ -306,7 +307,7 @@ async function partenza() {
     await new Promise((r) => setTimeout(r, 30))
     if (S !== mia) return
   }
-  if (R) { segno(true); sipario = 240; document.body.classList.add('sipario') } // i primi fotogrammi, dove la scheda grafica riceve tutto, si fanno dietro al caricamento
+  if (R) { segno(true); sipario = 240; scena.guardia.chiuso = 0; document.body.classList.add('sipario') } // i primi fotogrammi, dove la scheda grafica riceve tutto, si fanno dietro al caricamento
   suono.nota(1046, 0.35); schermo('sci'); if (io.ritardo && !S.demo) prova.metti(true); scritti.clear(); contaMonete(); $('lezN').textContent = S.demo ? 'Demo' : L.nome
   document.body.classList.toggle('profilo', L.tipo === 'profilo'); document.body.classList.toggle('gara', L.tipo === 'gara'); $('specchio').style.display = S.demo ? 'none' : ''
   S.m = S.fluida = null; $('punti').textContent = '0'
@@ -533,6 +534,7 @@ function ciclo(t) {
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms, !!scena && scena.macchina.telefono && !posa.attiva)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', banco = !apriSipario || !S?.giro || preparaVivi(S, azioni, scena, io) /* il banco del primo rifugio nasceva davanti agli occhi */, pronta = banco && scena?.guardia.libera 
+    if (!via && scena && !scena.macchina.telefono && scena.guardia.trattiene(scena.ap?.matNeve, t - prima) && sipario === 1) sipario = 2 // il conto è finito ma mancano la neve o chi scia: si aspettano loro, non tutto il resto
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
   }
   fps.passo(t); turno.passo(performance.now(), occupato())
