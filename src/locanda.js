@@ -137,8 +137,8 @@ export class Locanda {
     if (this.fase !== 'entra' && this.fase !== 'esce' && Math.hypot(d.x - posto.tu[0], d.z - posto.tu[1]) > 6) return this.sgombra() // portato via dalla cartina
     this.pila?.passo(dt, this.mondo.altezza.bind(this.mondo), this.V?.a ?? 0)
     if (this.k && !this.orme) { if (this.fase !== 'entra' || t > 0.48) { this.orme = true; arriva(this.scena.fxAp, this.scena.tu.piedi, 0.5 * Math.cos(posto.rot) - Math.sin(posto.rot), -0.5 * Math.sin(posto.rot) - Math.cos(posto.rot), { buono: (x, z) => !this.mondo.urto(x, z) }) } } // le tue impronte fino al banco: qui ti ci mette la scena, non ci hai camminato
-    if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (al massimo quattro secondi e mezzo in più, solo sui computer lenti)
-      if (t > 0.5 && !this.visti && (this.banco.finito && this.banco.oste.visibile || t > 5)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
+    if (this.fase === 'entra') { if (t > 0.34 && !this.k) this.metti(); // il nero si apre quando chi serve è già lì, vestita e con le mani sue (sui computer lenti qualche secondo in più)
+      if (t > 0.5 && !this.visti && (this.banco.finito && this.banco.oste.visibile || t > (this.banco.finito ? 5 : 10) /* senza banco si vedrebbe Bomba che ordina alla neve */)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
     else if (this.fase === 'serve') this.serve(t)
     else if (this.fase === 'tavola') this.tavola(t)
