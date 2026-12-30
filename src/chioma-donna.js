@@ -43,6 +43,8 @@ export const DONNE = {
 /** Ogni nome che il guardaroba può dare a una donna: tutti hanno la stessa attaccatura, qui sotto. */
 export const TAGLI = { lunghi: 'lungomosso', lisci: 'lisci', frangia: 'tendina', boccoli: 'boccoli', ricci: 'ricci', mediolungo: 'mediolungo', caschetto: 'caschetto', coda: 'codaalta', codabassa: 'codabassa', raccolti: 'raccolto', treccia: 'treccia', trecce: 'trecce', scodella: 'caschetto', corti: 'corto', scalato: 'corto', riga: 'corto', mosso: 'corto', spettinato: 'corto', ciuffo: 'corto', stempiati: 'corto', corona: 'corto' }
 export const taglioDonna = (n) => DONNE[TAGLI[n] ?? n]
+/** Lo stesso taglio con un terzo dei triangoli, per chi sta fra due e cinque metri: meno ciocche, più larghe, con meno nodi. Stessa forma e stesse onde. */
+export const leggero = (T) => ({ ...T, mani: T.mani.map((m) => ({ ...m, n: Math.round(m.n * (m.filo ? .30 : m.peluria ? .34 : .52)), nodi: m.peluria ? 4 : Math.max(T.riccio ? 17 : 10, Math.round(m.nodi * .56)), largo: m.largo.map((x) => x * (m.peluria ? 1.7 : 1.45)) })) })
 
 /** La testa vera vista dal centro: per ogni direzione quanto dista la pelle. Due carte: una precisa per le radici e una liscia, orecchie comprese, su cui scorrono le ciocche. */
 const LA = 96, LB = 56
@@ -58,7 +60,7 @@ function carta(P, C) {
 const LX = 72, LZ = 60, PX = .01
 function spalle(P) {
   let H = new Float32Array(LX * LZ).fill(-9); for (let k = 0; k < P.length; k += 3) { if (P[k + 1] < 1 || P[k + 1] > 1.66) continue; const i = Math.round(P[k] / PX) + LX / 2, j = Math.round(P[k + 2] / PX) + LZ / 2; if (i < 0 || j < 0 || i >= LX || j >= LZ) continue; const o = j * LX + i; if (P[k + 1] > H[o]) H[o] = P[k + 1] }
-  for (let g = 0; g < 3; g++) { const Q = H.slice(); for (let j = 1; j < LZ - 1; j++) for (let i = 1; i < LX - 1; i++) { const o = j * LX + i; if (Q[o] > 0) continue; let t = 0, w = 0; for (const d of [1, -1, LX, -LX]) if (Q[o + d] > 0) { t += Q[o + d]; w++ } if (w > 1) H[o] = t / w } }
+  for (let g = 0; g < 8; g++) { const Q = H.slice(); for (let j = 1; j < LZ - 1; j++) for (let i = 1; i < LX - 1; i++) { const o = j * LX + i; if (Q[o] > 0) continue; let t = 0, w = 0; for (const d of [1, -1, LX, -LX]) if (Q[o + d] > 0) { t += Q[o + d]; w++ } if (w > 1) H[o] = t / w } }
   for (let i = 0; i < H.length; i++) if (H[i] < 0) H[i] = .8
   for (let g = 0; g < 2; g++) { const Q = H.slice(); for (let j = 1; j < LZ - 1; j++) for (let i = 1; i < LX - 1; i++) { const o = j * LX + i; H[o] = Math.max(Q[o], (Q[o] * 2 + Q[o + 1] + Q[o - 1] + Q[o + LX] + Q[o - LX]) / 6) } }
   return (x, z) => { const a = lim(x / PX + LX / 2, 0, LX - 1.001), b = lim(z / PX + LZ / 2, 0, LZ - 1.001), i = Math.floor(a), j = Math.floor(b), fa = a - i, fb = b - j, o = j * LX + i; return mis(mis(H[o], H[o + 1], fa), mis(H[o + LX], H[o + LX + 1], fa), fb) }
@@ -162,5 +164,15 @@ export function* cresce({ testa, vestito, forma, taglio: T, seme = 0 }) {
     yield
   }
   return { pos: new Float32Array(pos), nor: new Float32Array(nor), tan: new Float32Array(tan), uv: new Float32Array(uv), ext: new Float32Array(ext), op: new Float32Array(op), idx: new Uint32Array(idx), ciocche: conto, centro: C }
+}
+/** Tutto in un colpo, compatto per il viaggio dall'operaio alla scheda: 24 byte a punto. */
+export function chiomaPronta({ testa, vestito, forma, taglio, seme, poca }) {
+  const T = taglioDonna(taglio), f = cresce({ testa, vestito, forma, taglio: poca ? leggero(T) : T, seme }); let r; do r = f.next(); while (!r.done); return compatta(r.value)
+}
+export const LATO = .9 // metà del cubo (m), attorno al centro della testa, in cui stanno i punti compatti
+export function compatta(Z) {
+  const n = Z.pos.length / 3, C = Z.centro, p = new Int16Array(n * 4), a = new Int8Array(n * 4), t = new Int8Array(n * 4), u = new Uint16Array(n * 2), e = new Uint8Array(n * 4)
+  for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { p[i * 4 + k] = Math.round(lim((Z.pos[i * 3 + k] - C[k]) / LATO, -1, 1) * 32767); a[i * 4 + k] = Z.nor[i * 3 + k] * 127; t[i * 4 + k] = Z.tan[i * 3 + k] * 127 } a[i * 4 + 3] = lim(Z.op[i * 2]) * 127; t[i * 4 + 3] = lim(Z.op[i * 2 + 1]) * 127; for (let k = 0; k < 2; k++) u[i * 2 + k] = lim(Z.uv[i * 2 + k]) * 65535; for (let k = 0; k < 4; k++) e[i * 4 + k] = lim(Z.ext[i * 4 + k]) * 255 }
+  return { p, a, t, u, e, idx: n > 65535 ? Z.idx : new Uint16Array(Z.idx), C: C.slice(), ciocche: Z.ciocche }
 }
 const b2 = (f, g) => { const a = f.P[0], b = g.P[0]; return (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 }

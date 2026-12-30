@@ -270,8 +270,8 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: livello < 2 && persone.length === 1 && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }); const pieno = senzaNiente(idx), solo = livello < 2 && persone.length === 1; if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0].forma)
+  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: livello < 2 && persone.length === 1 && [[0, idx.length, 0, ...testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }); const pieno = senzaNiente(idx), solo = livello < 2 && persone.length === 1; if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, ...testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); for (const f of fasce) [f[3], f[4]] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0].forma)
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
@@ -279,7 +279,13 @@ export function* cuciPiano(persone, livello) {
 export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return p[1] - 1.522 }
 function testaInFondo(I, da, n, pos, chi, f) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
   const giu = colloGiu(f), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
-  for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return q - da
+  for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return [q - da, chiomaInTesta(I, da, q - da, chi)]
+}
+/** I triangoli dei capelli cuciti vanno in testa all'elenco: con la chioma da vicino (chiome-vicine.js) si comincia a disegnare dopo di loro. Torna quanti indici sono. */
+const chiomaInTesta = (I, da, n, chi) => {
+  const sua = (v) => { const p = chi[v * 4] - POSTO.capelli, d = chi[v * 4 + 3] % 32; return p >= 0 && p < 4 /* la tinta 4 sono le sopracciglia: restano */ && (d === DISEGNO.ciocche || d === DISEGNO.capelli) }, resto = []; let q = da
+  for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (sua(a)) { I[q++] = a; I[q++] = b; I[q++] = c } else resto.push(a, b, c) }
+  for (let i = 0; i < resto.length; i++) I[q + i] = resto[i]; return q - da
 }
 /** Quanti punti ha un capo a un livello. */
 export const quanti = (c, l) => ((c.da ?? 0) > l ? 0 : prendi1(c, l).n)
