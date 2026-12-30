@@ -67,7 +67,7 @@ const TAPPE = {
   /** Il fucile di precisione come lo usa chi gioca: giù dagli sci, in ginocchio, sdraiato, ottica, colpo, si striscia, ci si rialza. */
   cecchino: async () => {
     const r = await p.evaluate(async () => {
-      const { X, S, d, M, sc } = T, A = X.azione, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.metti(x, z, Math.atan2(u - x, z - w), 0); A.raccogli('cecchino', S, A.A ?? X); await A.armi.gruppo?.userData.pronto; await T.va(1.5); M.pedone.scendi(); await T.va(2.5); T.quadro('a piedi')
+      const { X, S, d, M, sc } = T, A = X.azione, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.metti(x, z, Math.atan2(u - x, z - w), 0); A.raccogli('cecchino', S, { avviso() {}, voce: { di() {} } }); await A.armi.gruppo?.userData.pronto; await T.va(1.5); M.pedone.scendi(); await T.va(2.5); T.quadro('a piedi')
       T.punta = async (si, s) => { si ? T.K.dita.add('mira') : T.K.dita.delete('mira'); await T.va(s) }; const o = { arma: A.armi.arma?.id, piedi: !!d.piedi }
       await T.tocca('KeyX', 0.1); await T.va(1); await T.punta(true, 1.2); o.ginocchio = M.pedone.postura.q; o.ottica1 = A.armi.ko; await T.punta(false, 1); T.quadro('in ginocchio')
       await T.tocca('KeyX', 0.6); await T.va(2); o.steso = M.pedone.postura.q; o.avviso = M.pedone.postura.avviso; T.quadro('sdraiato'); return o
@@ -76,7 +76,7 @@ const TAPPE = {
     return p.evaluate(async (r) => {
       const { X, d, M, vivo } = T, A = X.azione, n = A.armi.arma?.dentro; vivo.manda('comando', { che: 'spara', giu: true }); await T.va(0.15); vivo.manda('comando', { che: 'spara', giu: false }); T.quadro('colpo'); await T.va(0.7); T.quadro('otturatore'); r.sparato = n - A.armi.arma.dentro; await T.va(1.2); await T.punta(false, 1.5); T.quadro('riposa')
       const a = [d.x, d.z]; T.giu.add('KeyW'); await T.va(3); T.quadro('striscia'); T.giu.clear(); r.strisciati = +Math.hypot(d.x - a[0], d.z - a[1]).toFixed(1); await T.tocca('KeyX', 0.6); await T.va(3); T.quadro('in piedi'); r.su = M.pedone.postura.q
-      A.raccogli('caccia', T.S, A.A ?? X); await A.armi.gruppo?.userData.pronto; await T.va(1.5); await T.punta(true, 1.3); T.quadro('alla spalla'); await T.tocca('KeyC', 0.1); await T.va(0.8); r.occhi = A.armi.occ; T.quadro('con gli occhi'); await T.punta(false, 1); r.testa = T.sc.tu.testa.visible; T.quadro('dopo')
+      A.raccogli('caccia', T.S, { avviso() {}, voce: { di() {} } }); await A.armi.gruppo?.userData.pronto; await T.va(1.5); await T.punta(true, 1.3); T.quadro('alla spalla'); await T.tocca('KeyC', 0.1); await T.va(0.8); r.occhi = A.armi.occ; T.quadro('con gli occhi'); await T.punta(false, 1); r.testa = T.sc.tu.testa.visible; T.quadro('dopo')
       return { ...r, ok: r.piedi && r.ginocchio === 1 && r.steso === 2 && r.sparato === 1 && r.strisciati > 0.8 && r.su === 0 && r.occhi === 1 && r.testa }
     }, r)
   },
