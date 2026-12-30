@@ -1,0 +1,26 @@
+// Il bosco a pezzi in un turno solo: apre server e gioco, misura, chiude tutto quello che ha aperto.
+// MISURA=1920x1080 node <…>/turno-pc.mjs audio --minuti 6 -- node prove/bosco-pesi.mjs [nome]
+import { spawn, spawnSync } from 'node:child_process'
+import { createServer } from 'node:net'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+const libera = () => new Promise((v) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => v(port)) }) })
+const vite = ['node_modules', '../../../node_modules'].map((d) => d + '/vite/bin/vite.js').find(existsSync)
+const nome = process.argv[2] ?? 'bosco-pesi', DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
+const PORTA = await libera(), SPIA = await libera(), env = { ...process.env, MISURA: process.env.MISURA?.includes('x') ? process.env.MISURA : '1920x1080', PORTA, SPIA, POSTI: process.env.POSTI ?? 'bosco', LIVELLO: 'ultra', SU: 'spento', APRE: 'ultra', GIRI: process.env.GIRI ?? 9 }
+const inizio = Date.now(), FINE = +(process.env.FINE ?? 330) * 1000, figli = []; let fuori = ''
+const scrivi = (t) => { fuori += t; process.stdout.write(t) }
+const via = (c, a, e = env) => { const f = spawn(c, a, { env: e, stdio: ['ignore', 'pipe', 'pipe'] }); figli.push(f); f.stdout.on('data', (d) => scrivi(String(d))); f.stderr.on('data', (d) => scrivi(String(d))); return f }
+const fai = (che, piu = {}) => new Promise((v) => { const t = Date.now(), f = via(process.execPath, ['prove/giro-fluido.mjs', che, nome], { ...env, ...piu }), basta = setTimeout(() => { scrivi(`■ ${che}: fermato, il turno finisce\n`); f.kill() }, Math.max(1000, FINE - (t - inizio))); f.on('exit', (c) => { clearTimeout(basta); scrivi(`■ ${che}: esce ${c} dopo ${((Date.now() - t) / 1000).toFixed(0)} s\n`); v(c) }) })
+const chiudi = () => { for (const f of figli) if (f.exitCode === null && f.pid) spawnSync('taskkill', ['/PID', String(f.pid), '/T', '/F']); writeFileSync(`${DOVE}/${nome}.txt`, fuori) }
+let esito = 1
+try {
+  via(process.execPath, [vite, '--config', 'prove/vite45.config.js', '--host', '127.0.0.1', '--port', String(PORTA), '--strictPort'])
+  for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${PORTA}/`); break } catch { await new Promise((r) => setTimeout(r, 500)) } }
+  const g = via(process.execPath, ['prove/giro-fluido.mjs', 'apri'])
+  await new Promise((v, no) => { const o = setInterval(() => { if (/pronta in/.test(fuori)) { clearInterval(o); v() } else if (g.exitCode !== null || Date.now() - inizio > 240000) { clearInterval(o); no(Error('il gioco non si è aperto')) } }, 500) })
+  await new Promise((r) => setTimeout(r, 6000))
+  esito = 0
+  for (const q of (process.env.PASSI ?? 'pesi,ombre,vista').split(',')) esito ||= await fai(q)
+  await fai('chiudi')
+} catch (e) { scrivi('■ ' + e.message + '\n') } finally { chiudi() }
+process.exit(esito)
