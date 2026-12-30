@@ -158,8 +158,12 @@ function imbottitura(u,v) {
   const lato=Math.sin(2*Math.PI*v)**2
   return -.0048*lato*Math.exp(-(((u-.63)/.18)**2))+.00083*Math.sin(v*18*Math.PI)*Math.sin(Math.PI*u)
 }
-const dentroDi = (S, t0, t1, sporge) => (p) => { // sta dentro la superficie? si guarda dal punto più vicino, cercato sugli anelli
-  let m = 9, q = null; for (let i = 0; i <= 10; i++) { const t = t0 + (t1 - t0) * i / 10; for (let j = 0; j < 24; j++) { const a = j / 24 * Math.PI * 2, s = S.punti[`${i},${j}`] ??= { p: S(t, a, sporge), n: S.normale(t, a) }, d = s.p.distanceToSquared(p); if (d < m) { m = d; q = s } } } return q.n.dot(V().subVectors(p, q.p)) < 0
+const dentroDi = (S, t0, t1, sporge) => { // sta dentro la superficie? si guarda dal punto più vicino, cercato sugli anelli. La ghetta lo chiede tremila volte: i 264 punti si preparano una volta, in fila, e la ricerca non crea niente
+  let B = null, nn = null; const v = V(); return (p) => {
+    if (!B) { B = new Float64Array(11 * 24 * 3); nn = []; for (let i = 0; i <= 10; i++) { const t = t0 + (t1 - t0) * i / 10; for (let j = 0; j < 24; j++) { const a = j / 24 * Math.PI * 2; S(t, a, sporge).toArray(B, nn.length * 3); nn.push(S.normale(t, a)) } } }
+    let m = 9, q = -1; for (let k = 0; k < B.length; k += 3) { const x = B[k] - p.x, y = B[k + 1] - p.y, z = B[k + 2] - p.z, d = x * x + y * y + z * z; if (d < m) { m = d; q = k } }
+    return nn[q / 3].dot(v.set(p.x - B[q], p.y - B[q + 1], p.z - B[q + 2])) < 0
+  }
 }
 
 // Il foglio delle scritte ha tre righe: nome sul guscio, nome sul gambale, dati in piccolo.
@@ -268,7 +272,7 @@ export function geometriaSci(id, lato, livello = 0, o = new Officina(livello, tr
     telo(o, L, (u, v) => [u * 2.7, P2 - 0.8 + v * 1.6], 8, 12, 0.0062, C.stoffa, D.linguetta ?? (D.fascia === 0x15181c ? 0x3a4149 : D.fascia), { orlo: 0.008 }) }
   if (livello < 2) luceScarpa(o)
   const senzaGhetta = o.I.length
-  K.punti = {}; K.dentro = dentroDi(K, 1.2, 6, 0.0066); ghetta(o, K, { O: SNODO_SCI, R: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PENDE_SCI, 0, 0)) })
+  K.dentro = dentroDi(K, 1.2, 6, 0.0066); ghetta(o, K, { O: SNODO_SCI, R: new THREE.Quaternion().setFromEuler(new THREE.Euler(-PENDE_SCI, 0, 0)) })
   const g = livello < 2 ? o.geometria(1, 0) : o.geometria() // la forma 0: i ganci aperti
   g.userData.senzaGhetta = senzaGhetta
   return g
@@ -345,7 +349,7 @@ export function geometriaTavola(id, lato, livello = 0) {
   tomaia(o, S, D, telo)
   if (livello < 2) luceScarpa(o)
   const senzaGhetta = o.I.length
-  S.punti = {}; S.dentro = dentroDi(S, 8, fine, 0.0036); o.pesa = 1; ghetta(o, S, { O: V(0, 0.186, 0.055), R: new THREE.Quaternion() })
+  S.dentro = dentroDi(S, 8, fine, 0.0036); o.pesa = 1; ghetta(o, S, { O: V(0, 0.186, 0.055), R: new THREE.Quaternion() })
   const g = o.geometria()
   g.userData.senzaGhetta = senzaGhetta
   return g
