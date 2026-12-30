@@ -47,7 +47,7 @@ const PIEGA2 = /* glsl */`
     else { d = o / L + (uGiu * uCade * t + uTira * (.55 + .9 * h) * t * t + onda * t * t); float dn = dot(d, nn); d -= nn * min(0., dn - (.26 - .12 * t) * (1. - .35 * h)); d = normalize(d);
       // la mandibola resta libera: uMuso porta il mondo nella palla di raggio 1 che la contiene. La ciocca che ci passerebbe dentro si piega via, e se non basta si accorcia
       vec3 a = (uMuso * vec4(r0, 1.)).xyz; if (dot(a, a) < 9.) { vec3 c = normalize(o / L + uGiu * uCade * .6), b = mat3(uMuso) * c * L, v = a + b * clamp(-dot(a, b) / dot(b, b), 0., 1.); float e = length(v);
-        if (e < 1.3) { vec3 via = normalize(v * mat3(uMuso)) * (1.3 - e) * 1.6; d = normalize(d + via); b = mat3(uMuso) * normalize(c + via) * L; v = a + b * clamp(-dot(a, b) / dot(b, b), 0., 1.); L *= mix(.12, 1., smoothstep(.96, 1.12, length(v))); } }
+        if (e < 1.3) { vec3 via = (normalize(v * mat3(uMuso)) * .9 + uGiu * 2.2) * (1.3 - e); d = normalize(d + via); b = mat3(uMuso) * normalize(c + via) * L; v = a + b * clamp(-dot(a, b) / dot(b, b), 0., 1.); L *= mix(.42, 1., smoothstep(.62, 1.0, length(v))); } }
       p = r0 + d * L; }
     if (uPettoR.x > 0.) { vec3 q = (p - uPetto.xyz) / (uPettoR * (1. + .12 * h)); float e = length(q); if (e < 1.) p += (q / max(e, .2)) * (1. - e) * uPettoR; }
     transformed = p + mat3(sk) * lato * uLargo * dietro; if (dietro < .5) transformed = r0; vTg = normalize(normalMatrix * d); vE = ext; vU = uv; }`
@@ -217,7 +217,7 @@ export class KrampusCorpo {
     const pelle = (R, nodi, c, crine) => { const g = ciocche(R, nodi, r, crine ? .10 : .22), mt = pelo(crine ? ci : tu_, c, crine), m = new THREE.SkinnedMesh(g, mt); m.bindMode = 'detached'; m.bind(this.sch, new THREE.Matrix4()); m.customDepthMaterial = mt.userData.ombra; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.finito = true; this.gruppo.add(m)
 g.userData.livelli(crine ? [1, .45, .2, .10] : [1, .46, .14, .08]); const lg = mt.userData.u.uLargo; m.onBeforeShadow = () => { m.userData.ix = g.index; m.userData.lg = lg.value; g.setIndex(g.userData.idx[3]); lg.value = 3 }; m.onAfterShadow = () => { g.setIndex(m.userData.ix); lg.value = m.userData.lg } // l'ombra non conta i peli
       return m }
-    { const g = mas.pezzi.sotto.l; g.boundingBox ?? g.computeBoundingBox(); const b = g.boundingBox, su = Math.max(b.max.y, -3), m = (p, q) => (p + q) / 2, l = (p, q) => (q - p) / 2 * 1.12 * CM; this.muso = new THREE.Matrix4().makeTranslation(m(b.min.x, b.max.x) * CM + o.x, m(b.min.y, su) * CM + o.y, m(b.min.z, b.max.z) * CM + o.z).multiply(new THREE.Matrix4().makeScale(l(b.min.x, b.max.x), l(b.min.y, su), l(b.min.z, b.max.z))) }
+    { const g = mas.pezzi.sotto.l; g.boundingBox ?? g.computeBoundingBox(); const b = g.boundingBox, su = Math.max(b.max.y, -3), m = (p, q) => (p + q) / 2, l = (p, q) => (q - p) / 2 * 1.04 * CM; this.muso = new THREE.Matrix4().makeTranslation(m(b.min.x, b.max.x) * CM + o.x, m(b.min.y, su) * CM + o.y, m(b.min.z, b.max.z) * CM + o.z).multiply(new THREE.Matrix4().makeScale(l(b.min.x, b.max.x), l(b.min.y, su), l(b.min.z, b.max.z))) }
     this.tuta = pelle(radiciTuta(g0, spec, r, 9000), 5, spec.pelo); await new Promise((q) => setTimeout(q, 0)); this.crine = pelle(radiciCrine(spec, r, Math.round(1500 * (spec.crine.folta > 1 ? 1.35 : 1)), metti, 13, mas.J.cranio, mas.pezzi.sotto.l), 13, spec.crine, true); this.crine.material.userData.u.uPettoR.value.set(.245, .20, .185); this.livello(0)
   }
   /** Un'altra sera, un'altra faccia. */
