@@ -102,3 +102,10 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - In avvicinamento: tremolio in più al massimo 0,05, contro 3-17 che cambiano comunque muovendosi. Il punto più diverso dall'intero è a 350-390 m con l'elenco da 20 cm (17.900 valori di colore su 2,76 milioni): va guardato in foto.
 - Ombre: nessun elenco corto usato. Memoria: da 2,7 a 3 MB, di cui 1-1,9 sulla scheda.
 - Triangoli di quelle maglie: da 912 a 90 mila in discesa, da 1.038 a 91 mila in terrazza. I ms mancano ancora.
+
+## Apertura, secondo confronto: main 382afe76 non blocca più (30 dicembre)
+
+- Si scia dopo 92,8 e 87,4 s (main) contro 90,4 e 78,9 (online a79d9d7a): pari entro la variabilità.
+- Quadro più lungo nei primi 60 s di gioco: 0,23 e 0,33 s su main, 5,8 e 7,4 s online. Rilettura delle tele su main ancora 2,2-2,9 s in tutto.
+- Processore mentre si apre: gioco 8-9 nuclei su 24, altri 2,6-3,7.
+- Granate alla festa (giro Mac 52711659104): di sera granata e fumogena scoppiano, nessun materiale sopra 16, zero errori. Di giorno la granata non è partita (mano vuota) e della fumogena non si è vista la fine.
