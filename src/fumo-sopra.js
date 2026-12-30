@@ -33,8 +33,8 @@ export function disegnaDopo(r, scena, c, foto, dove) {
 }
 export const spegniSopra = () => { dopo.length = 0; SOPRA.u.uFumo.value.x = 0; SOPRA.u.tFumo.value = vuoto }
 /** Questo testo va messo solo dentro `passata()` di finitura.js: è lì che texture2D diventa textureLod. Altrove tornerebbero le derivate nei rami, e su Direct3D si pagano anche spenti.
- *  c: il colore del punto già con le sue ombre; d: a quanti metri sta. Ogni fetta copre quello che le sta dietro, con un passaggio morbido largo quanto la fetta. */
+ *  c: il colore del punto già con le sue ombre; d: a quanti metri sta. Ogni fetta copre quello che le sta dietro, con un passaggio morbido largo quanto la fetta: chi ha davanti metà del fumo ne vede passare la radice, non la metà (in linea retta i corpi dentro la nube si vedevano troppo). */
 export const GLSL_SOPRA = /* glsl */`uniform sampler2D tFumo; uniform vec2 uFumo; uniform vec4 uFumoO; uniform vec3 uFumoS;
-  float fettaFumo(vec2 p,float lo){ vec4 t=texture2D(tFumo,p); return t.a<.004 ? 1. : 1.-min(t.a,1.)*smoothstep(-.5,.5,(lo-log(max(t.g/t.a,.05)))/uFumo.y); }
+  float fettaFumo(vec2 p,float lo){ vec4 t=texture2D(tFumo,p); return t.a<.004 ? 1. : pow(1.-min(t.a,.998),smoothstep(-.5,.5,(lo-log(max(t.g/t.a,.05)))/uFumo.y)); }
   vec3 fumoSopra(vec3 c,float d){ vec2 z=1./vec2(textureSize(tFumo,0)), p=clamp(v*.5,z,.5-z); vec4 l=texture2D(tFumo,p+.5); if(l.a<.004) return c;
     float lo=log(max(d,.05)), T=fettaFumo(p,lo)*fettaFumo(p+vec2(.5,0.),lo)*fettaFumo(p+vec2(0.,.5),lo); return mix(mix(uFumoO.rgb,uFumoS,l.r/l.a)*(1.+uFumoO.a*(l.b/l.a/.82-1.)),c,T); }`
