@@ -25,4 +25,5 @@ for (const caso of (E.CASI ?? 'dritto,copertina,sipario').split(',')) {
     R.push(r); console.log(JSON.stringify(r, null, 1)); writeFileSync(`${dir}/${versione}.json`, JSON.stringify(R, null, 1)); ok(`${caso}: si scia, con la neve e lo sciatore pronti`, !X.manca && !X.persa)
   } catch (e) { male++; console.log('NO', caso, e.message) } finally { await b.close() }
 }
+if (E.ATTESI !== '0') { const { spawnSync } = await import('node:child_process'), q = spawnSync(process.execPath, ['prove/programmi-attesi.mjs'], { encoding: 'utf8', timeout: 1500000, maxBuffer: 1 << 26, env: { ...E, USCITE: `${dir}/attesi-${versione}`, DOPO: E.DOPO ?? '70' } }); console.log(q.stdout, q.stderr?.slice(-600)); ok('nessun programma preteso prima del tempo (programmi-attesi)', q.status === 0) }
 process.exit(male ? 1 : 0)
