@@ -43,6 +43,7 @@ export function misura(a, ogni = 3) {
   guarda(a.gruppo, ''); const c = a.maneggio.S && a.maneggio.cose?.[a.arma.id]; if (c?.visible) { const q = c.getWorldPosition(new Vector3()), C = a.corpo, t = tu.gruppo.localToWorld(C.petto.clone().addScaledVector(C.assS, -.19).addScaledVector(C.su, -.36).addScaledVector(C.fronte, .19)); if (q.distanceTo(t) > .19) guarda(c, 'in mano') } /* quello che esce dalla tasca, nella tasca ci sta */; return R
 }
 export async function mondo(id, modo) {
+ tu.zaino.riempi(1, true) // qui si misura la maglia dello zaino com'è salvata, cioè pieno: l'arma deve posarsi su quella
   const d = { attrezzo: modo === 'tavola' ? 'tavola' : 'sci', x: 0, z: 0, y: 0, s: 0, v: /sci|tavola/.test(modo) ? 11 : 0, vy: 0, rotta: 0, spigolo: 0, gradi: 15, raccolto: 0 }, S = { d }, scena = { tu, t: 0, fxAp: { zolle: { aggiorna: no, lancia: no }, sp: { lancia: no } }, allarga: no, inquadra: no, molleggia: no, scuoti: no }
   const a = new Armi({ mondo: suolo, suoni: { sparo: no, neve: no, momento: no, cade: no } }); a.crea(new Group()); a.mirino.metti = a.mirino.passo = no; a.getto = no; a.L = []; a.bersagli = no; a.palla = no; a.dai(id); await a.gruppo.userData.pronto
   const ped = !/sci|tavola/.test(modo) ? new Pedone({ ...suolo, min: undefined, foreste: undefined, piste: { vicina: () => ({ margine: 12 }) }, gelo: () => 0 }, { d }) : null; ped?.scendi(); suolo.pedone = ped; if (/ginocchio|steso/.test(modo)) ped.postura.vai(modo === 'steso' ? 2 : 1); d.vesti = (p) => a.vesti(p); const tav = modo === 'tavola' ? new Posa(tu) : null
