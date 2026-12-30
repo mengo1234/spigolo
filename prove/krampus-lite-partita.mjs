@@ -56,7 +56,7 @@ async function difese(ev) {
   const scrivi = async (nome, chi) => { const f = await ev((c) => scatta(c), chi); mkdirSync(DOVE, { recursive: true }); writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from(f.u.split(',')[1], 'base64')); delete f.u; console.log('foto', nome, JSON.stringify(f), sec()) }
   await ev(() => { K().colpito(verso().k.id, 4, { arma: 'mani' }) }); let letti = 0
   for (const modo of ['para', 'schiva']) {
-    await ev((m) => { window.MODO = m; for (const v of K().vivi.values()) if (v.k.lite) v.k.lite.giu = 0 }, modo); let n = 0
+    await ev((m) => { window.MODO = m; for (const v of K().vivi.values()) if (v.vero && v.k.lite) v.k.lite.giu = 0 }, modo); let n = 0
     for (let i = 0; i < 260 && n < 2 && Date.now() - T0 < FINE; i++) {
       const N = await ev((l) => { for (let j = 0; j < 8; j++) { difendi(); if (K().K.lite.ora) K().K.lite.ora.fermo = 0; muovi(); if (EV.slice(l).some((q) => q[1] === 'colpo')) break } if (Math.random() < .3) sc.ritrae(); return EV.slice(l) }, letti); letti += N.length
       const c = N.find((q) => q[1] === 'colpo'); if (c) { console.log(modo, JSON.stringify(c)); if (c[5] === modo) { n++; await ev(() => { for (let j = 0; j < 3; j++) muovi() }); await scrivi(`${modo}-${n}`, c[2]) } } await dorme(0)
