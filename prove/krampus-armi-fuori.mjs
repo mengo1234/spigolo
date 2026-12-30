@@ -21,7 +21,7 @@ if (process.argv[2] === 'pagina') {
   const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--no-sandbox'] }), guai = []
   try {
     const p = await b.newPage(); p.on('pageerror', (e) => guai.push(e.message)); p.on('console', (m) => { if (/armi dei Krampus|error/i.test(m.text())) guai.push(m.text()) })
-    await p.goto(`http://127.0.0.1:${porta}/niente`, { waitUntil: 'domcontentloaded' }); const R = await p.evaluate(async () => {
+    await p.goto(`http://127.0.0.1:${porta}/src/krampus-armi.js`, { waitUntil: 'domcontentloaded' }); const R = await p.evaluate(async () => {
       const A = await import('/src/krampus-armi.js?fuori'), P = await import('/src/krampus-armi.js?pagina'), quadro = () => new Promise((r) => setTimeout(r, 16)), firma = (F) => { let h = 0, n = 0; for (const g of Object.values(F)) for (const q of [...Object.values(g.attributes), g.index].filter(Boolean)) { const u = new Uint8Array(q.array.buffer, q.array.byteOffset, q.array.byteLength); n += u.length; for (let i = 0; i < u.length; i++) h = (Math.imul(h, 31) + u[i]) | 0 } return h + ':' + n }
       const passi = [], t0 = performance.now(), g = A.prepara(); let arrivi = 0; for (;;) { const t = performance.now(), q = g.next(); passi.push(performance.now() - t); if (q.done) break; if (q.value) arrivi++; await quadro() } const tutto = performance.now() - t0
       const prima = [], h = P.prepara, W = window.Worker; window.Worker = undefined; for (const g2 = h(); ;) { const t = performance.now(), q = g2.next(); prima.push(performance.now() - t); if (q.done) break } window.Worker = W
