@@ -6,11 +6,11 @@ import * as THREE from 'three'
 import * as K from './persone-corpo.js'
 import { visoFuori } from './sarto-fuori.js'
 import { ordina, senzaViso } from './ordine-triangoli.js'
+import { ombraBarba, SEGNI } from './barbe-forme.js'
 import { disegnabile } from './guardia.js'
 import { crudi, numeri, prende } from './visi-cuce.js'
 import { DI, FOTO_IN_PIU } from './visi-di.js'
 import { grana, segni, PEZZI, RISPOSTA, VERTICE } from './pelle-dodici.js' // la pelle è quella dei dodici: un codice solo
-import { ombraBarba, SEGNI } from './barbe-forme.js'
 import { conSole } from './luce-pelle.js'
 import { strati } from './pellicole.js'
 import * as AD from './visi-adulti.js' // donne e anziani: foto con gli anni, rilievo e colore da vicino
@@ -21,8 +21,10 @@ const ANNI = AD.FOTO_PRONTE ? { nomi: AD.FOTO_ANNI, medie: AD.MEDIE_ANNI } : { n
 export const VISI = { ultra: { quante: 6, fino: 4.4, presto: 11, foto: 2048, subito: true }, alta: { quante: 4, fino: 4, presto: 9, foto: 1024, subito: true }, media: { quante: 2, fino: 3.4, presto: 6, foto: 512 }, leggera: { quante: 1, fino: 2.6, presto: 4, foto: 512 } }
 /** Per le prove: spenti = tutti col viso cucito; subito = niente sfumatura. */
 export const PROVA = { spenti: false, subito: false }
+/** Il programma della testa vera si prepara per ultimo, dopo quello di tutta la gente (scena.js): finché aspetta, ognuno tiene il viso cucito. */
+export const CODA = { aspetta: false }
 /** Quanto deve scendere la palpebra della testa vera per aprire l'occhio come il viso cucito (prove/due-teste.mjs). Vale dove si passa dall'uno all'altra: venendo vicino l'occhio si apre piano. */
-export const PARI = .38
+export const PARI = (capo, apre) => (capo === 'testa_maestro' ? .28 : .06) + .4 * Math.max(0, apre - 1.35) // le due teste cucite hanno palpebre diverse; gli occhi molto grandi dei bambini piccoli si chiudono un poco di più
 let soglia = 4.4 // da quanti metri si vede la testa vera, al livello di adesso
 const LARGA = 14, POSTI = 16, NM = 13, LM = 512, dati = new Float32Array(LARGA * POSTI * 4), vivi = new THREE.DataTexture(dati, LARGA, POSTI, THREE.RGBAFormat, THREE.FloatType)
 /** Il colore medio della guancia in ogni foto: la foto si divide per questo e si moltiplica per la pelle di ciascuno. */
@@ -54,6 +56,9 @@ void testa(){
 `
 const FRAG = /* glsl */`
 uniform highp sampler2DArray coloriT, normaliT, iridiT;
+#ifndef USE_FOG
+uniform float uInsieme; // luce.js lo dichiara solo con la nebbia: in una scena senza, la testa non compilava e spariva (il valore c'è sempre)
+#endif
 float mc(vec2 q, vec2 c, vec2 l){ q = (q - c) / l; return exp(-dot(q, q)); }
 float cs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(cs(i), cs(i + vec2(1., 0.)), f.x), mix(cs(i + vec2(0., 1.)), cs(i + 1.), f.x), f.y); }
@@ -81,19 +86,19 @@ const COLORE = /* glsl */`
     float labbro = smoothstep(.25, .6, mc(q, vec2(0., -.066), vec2(.028, .0115))), bar = max(vB.z * a3.z, a3.w * vE.y * step(q.y, -.01)) * (1. - labbro);
     diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .72, mix(diffuseColor.rgb * .55, a2.rgb * 1.1, smoothstep(.15, .9, bar))), min(.9, bar * .95)); // sotto le ciocche la pelle è già scura
     diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * .78, mix(a2.rgb, diffuseColor.rgb * .5, .45)), vE.y * step(-.01, q.y) * a7.z); // l'ombra dei peli delle sopracciglia. È un'ombra: coi peli bianchi non schiarisce mai la pelle
-    float capp = step(1.5, a2.w), cute = smoothstep(.45, 1., mix(vB.x, vB.y, a7.w)), sotto = capp * smoothstep(.045, .020, vR.z) * smoothstep(.018, .030, q.y + .9 * max(0., .010 - vR.z)); // col cappello la tempia e la nuca fra bordo e ciocche sono capelli, mai pelle nuda
-    gFronte = step(.01, a2.w) * (1. - capp) * smoothstep(.016, .050, q.y + .016 * smoothstep(.030, .062, q.x)) * smoothstep(-.02, .03, vR.z); // l'ombra morbida dei capelli sulla fronte
+    float capp = step(1.5, a2.w), cute = smoothstep(.45, 1., mix(vB.x, vB.y, a7.w)), fondo_ = eS.z - vR.z, sotto = max(capp * smoothstep(.045, .020, vR.z) * smoothstep(.018, .030, q.y + .9 * max(0., .010 - vR.z)), .85 * a7.w * step(.01, a2.w) * smoothstep(.060, .076, fondo_) * smoothstep(-.004, .008, q.y + .9 * max(0., fondo_ - .092))); /* agli uomini anche senza cappello: sopra e dietro l'orecchio le ciocche non arrivano, e restava un buco di pelle */ // col cappello la tempia e la nuca fra bordo e ciocche sono capelli, mai pelle nuda
+    gFronte = step(.01, a2.w) * (1. - capp) * smoothstep(.034, .062, q.y + .016 * smoothstep(.030, .062, q.x)) * smoothstep(-.02, .03, vR.z); // l'ombra morbida dei capelli sulla fronte
     gRad = cute * max((a2.w - 2. * capp) * smoothstep(.030, .075, q.y + .5 * max(0., .02 - vR.z)), sotto * .95); // sulle tempie i tagli sono tanti: lì il bordo dipinto non c'è
      diffuseColor.rgb = mix(diffuseColor.rgb, a2.rgb * mix(.8, .50 + .50 * mix(.5, cs(vec2(floor(atan(vR.x, vR.z - .012) * 110.), 3.)), fine), sotto), gRad);
     diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.92, .62, .56), vE.z * .42); { float rad = gRad; ${sua(PEZZI.colore)} } // l'orlo umido della palpebra, non arrossato
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w); gDentro = 1. - vE.w; gRuv = .5; }
-  else if (vCh < 1.5) { vec3 c = texture(iridiT, vec3(vUv_(vU), a3.x)).rgb; float s = max(c.r, max(c.g, c.b)), sat = (s - min(c.r, min(c.g, c.b))) / max(.02, s); c *= mix(1., a3.y, smoothstep(.62, .40, s)); diffuseColor.rgb = c * mix(.26, 1., vE.x) * vec3(.57, .535, .505); gRuv = .12; gSpec = 1.; }
+  else if (vCh < 1.5) { vec3 c = texture(iridiT, vec3(vUv_(vU), a3.x)).rgb; float s = max(c.r, max(c.g, c.b)), sat = (s - min(c.r, min(c.g, c.b))) / max(.02, s); { vec3 ti = pow(mod(floor(vec3(a3.y / 65536., a3.y / 256., a3.y) + .001), 256.) / 255., vec3(2.2)); float l = dot(ti, vec3(.3, .55, .15)); ti = mix(vec3(l), ti, .74); c = mix(c, ti * clamp(l * .5, .045, .10) / max(l, .001) * dot(c, vec3(.3, .55, .15)) * (a3.x < .5 ? 5.8 : a3.x < 1.5 ? 4.6 : 5.2), smoothstep(.62, .40, s)); } /* il disegno è della foto, il colore è la tinta 57 della persona: la stessa che legge il viso cucito */ diffuseColor.rgb = c * mix(.26, 1., vE.x) * vec3(.57, .535, .505); gRuv = .12; gSpec = 1.; }
   else if (vCh < 2.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.25, 1., f); diffuseColor.rgb = vec3(.70, .61, .47) * mix(.35, 1., gAO); gRuv = .22; }
   else if (vCh < 4.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.2, 1., f); diffuseColor.rgb = vec3(.41, .115, .095) * mix(.35, 1., gAO); gRuv = .25; }
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
 `
 /** Gli stessi conti di insieme_ in luce.js per il resto della gente: niente tinte pure, niente nero assoluto. Senza, il viso cambierebbe tono rispetto al collo del corpo. */
-const COLORI_VERI = /* glsl */`if (uInsieme > .5) { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sa = (mx - mn) / max(mx, 1e-3); diffuseColor.rgb = min(mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), .03 + .11 * smoothstep(.62, 1., sa) * smoothstep(.05, .4, mx)), vec3(1.)) * .86 + .014; if (roughnessFactor > .12) roughnessFactor = max(roughnessFactor, .34); }
+const COLORI_VERI = /* glsl */`if (uInsieme > .5 && (vCh < .5 || vCh > 1.5)) { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sa = (mx - mn) / max(mx, 1e-3); diffuseColor.rgb = min(mix(c, vec3(dot(c, vec3(.2126, .7152, .0722))), .03 + .11 * smoothstep(.62, 1., sa) * smoothstep(.05, .4, mx)), vec3(1.)) * .86 + .014; if (roughnessFactor > .12) roughnessFactor = max(roughnessFactor, .34); }
 `
 function materiale() {
   const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.FrontSide; /* il dietro della faccia non si vede mai e si colorava lo stesso: ciglia e bocca hanno i triangoli dai due versi */ m.polygonOffset = false
@@ -101,9 +106,10 @@ function materiale() {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uGrana: { value: grana() } }, { ossaT: K.comune.ossaT, viviT: { value: vivi } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = suo(0).y < .995 ? .005 : mix(.0065, -.0016, smoothstep(1.550, 1.585, vR.y - suo(7).x - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = mix(mix(.0065, .0005, suo(11).w), suo(0).y < .995 ? .005 : -.0016, smoothstep(1.550, 1.585, vR.y - suo(7).x - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle; sotto, il collo vero copre quello del corpo, ma non sotto un colletto chiuso: lo bucava */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMUNE + '#define vUv_(x) (x)\n' + FRAG).replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRuv; if (vCh < .5) ' + PEZZI.ruvido)
-      .replace('#include <normal_fragment_maps>', `if (vCh < .5) { vec4 a0 = suo(0); vec3 t = texture(normaliT, vec3(vU, a0.z)).xyz * 2. - 1.; if (a0.w > .02) t = mix(t, texture(normaliT, vec3(vU, suo(11).y)).xyz * 2. - 1., a0.w); t.xy *= ${AD.RILIEVO_ADULTI} + .4 * suo(7).w; mat3 te_ = telaio(-vViewPosition, normal, vU); normal = normalize(te_ * t); normal = normalize(normal + te_ * vec3((gr_.rg - .5) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - gRad), 0.)); }`)
+      .replace('#include <normal_fragment_maps>', `if (vCh < .5) { vec4 a0 = suo(0); vec3 t = texture(normaliT, vec3(vU, a0.z)).xyz * 2. - 1.; if (a0.w > .02) t = mix(t, texture(normaliT, vec3(vU, suo(11).y)).xyz * 2. - 1., a0.w); t.xy *= ${AD.RILIEVO_ADULTI} + .4 * suo(7).w; mat3 te_ = telaio(-vViewPosition, normal, vU); normal = normalize(te_ * t); normal = normalize(normal + te_ * vec3((gr_.rg - .5) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - gRad), 0.)); }
+  else if (vCh < 1.5) { vec2 d_ = vU - .5; float r_ = length(d_); normal = normalize(normal + telaio(-vViewPosition, normal, vU) * vec3(d_ * 1.4 * (1. - smoothstep(.17, .215, r_)), 0.)); } // la cornea sporge: è lei che porta il puntino del sole dentro l'iride, come nei dodici`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight){
   if (vCh > .5) { RE_Direct_Physical(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); return; }
@@ -112,10 +118,10 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
 #define RE_Direct Mia`)
       .replace('#include <lights_physical_fragment>', COLORI_VERI + '#include <lights_physical_fragment>')
       .replace('#include <aomap_fragment>', `{ float rad = gRad; if (vCh < .5) { ${PEZZI.passa} } }
-float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= smoothstep(.2, .7, gAO) * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
-if (vCh < .5) { vec3 om = mix(vec3(1.), vec3(.66, .59, .56), gFronte); reflectedLight.directDiffuse *= om; reflectedLight.indirectDiffuse *= om; reflectedLight.directSpecular *= 1. - .6 * gFronte; }
+float ao = mix(1., gAO, .66); vec3 aoc = pow(vec3(ao), vec3(.92, 1.0, 1.04)); reflectedLight.indirectDiffuse *= aoc * mix(.10, 1., gDentro); reflectedLight.indirectSpecular *= ao * ao * (1. - .8 * gRad) * gDentro * gSpec; reflectedLight.directSpecular *= (vCh > .5 && vCh < 1.5 ? 1. : smoothstep(.2, .7, gAO)) /* sull'occhio il puntino del sole resta pieno: l'ombra della palpebra la dà già la mappa delle ombre */ * (1. - .85 * gRad) * gDentro * gSpec; reflectedLight.directDiffuse *= mix(vec3(1.), aoc, .35);
+if (vCh < .5) { vec3 om = mix(vec3(1.), vec3(.80, .75, .73), gFronte); reflectedLight.directDiffuse *= om; reflectedLight.indirectDiffuse *= om; reflectedLight.directSpecular *= 1. - .6 * gFronte; }
 if (vCh > 1.5) { reflectedLight.indirectDiffuse *= vec3(1., .84, .73); reflectedLight.indirectSpecular *= .10; }
-if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= .38 * smoothstep(.35, .8, gAO); // il cielo intero riflesso rendeva grigi anche gli occhi marroni; neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
+if (vCh > .5 && vCh < 1.5) reflectedLight.indirectSpecular *= .24 * smoothstep(.35, .8, gAO); // il cielo intero riflesso rendeva grigi anche gli occhi marroni; neve, cielo e lumi li dà la scena (luce.js): qui non si aggiunge luce, solo l'ombra delle palpebre sul velo umido`); s.fragmentShader = conSole(s.fragmentShader)
   }
   return m
 }
@@ -156,6 +162,7 @@ export function caricaVisi(foto = 1024) {
 /** MB sulla scheda: fissi, e per ogni testa. */
 export const memoria = () => F ? { trame: ([U.coloriT, U.normaliT].reduce((s, u) => s + (u.value.mipmaps?.length ? u.value.mipmaps.reduce((k, m) => k + m.data.byteLength, 0) : lato * lato * 4 * FOTO.length * 4 / 3), 0) + Math.min(512, lato / 2) ** 2 * 16 + U.mosseT.value.image.data.byteLength) / 1048576, comuni: Object.values(F.fissi).concat(F.idx).reduce((s, a) => s + a.array.byteLength, 0) / 1048576, testa: F.N * 16 / 1048576, teste: TESTE.length } : null
 
+const RIPOSI = ['sorriso', 'stretta', 'chiudi', 'stupore', 'storto', 'giu', 'apri', 'riso', 'tonda', 'ira']
 class Testa {
   constructor(i) {
     this.i = i; const g = this.g = new THREE.InstancedBufferGeometry(); g.instanceCount = 1; this.P = new THREE.BufferAttribute(new Float32Array(F.N * 3), 3); this.N = new THREE.BufferAttribute(new Int8Array(F.N * 4), 4, true); g.setAttribute('position', this.P); g.setAttribute('normal', this.N)
@@ -168,7 +175,7 @@ class Testa {
     const D = K.datiOssa, W = K.comune.ossaT.value.image.width, c = this.g.boundingSphere.center, r = (k) => { const e = (this.q.riga * W + K.INDICE.Head * 3 + k) * 4; return D[e + 1] * 1.66 + D[e + 2] * .03 + D[e + 3] }; c.set(r(0), r(1), r(2)) // chi è alle spalle non si disegna
   }
   prende(q) {
-    this.chi = q.chi; this.q = q; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = AD.conCollo(spec, visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } })); this.sarta = sarta; this.ferma = false
+    this.chi = q.chi; this.q = q; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa); this.capo = capo.n; const sarta = AD.conCollo(spec, visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } })); this.sarta = sarta; this.ferma = false
   }
   /** Il lavoro del sarto, a pezzetti se l'operaio non c'è. */
   cuce(ms) {
@@ -187,18 +194,19 @@ class Testa {
       lentiggini: scura ? 0 : v5?.[1] ?? 0, lucido: 1, // lucido: 0 opaca, 1 com'è, 2 lustra
       labbra: bimbo ? .05 : donna ? .28 + .45 * (seme % 5) / 5 : .05, trucco: donna && !bimbo ? v5?.[2] ?? 0 : 0, rossetto: (v5?.[3] ?? 0) * 4, // labbra: quanto rosso resta della foto; trucco 0..1 e quale rossetto (1, 2, 3)
       sopracciglia: .34, capelli: ca, radice: spec.chioma && spec.chioma !== 'corona' ? .75 : 0, uomo: donna || bimbo ? 0 : 1, // ombra sotto le sopracciglia, colore e forza dell'attaccatura dipinta, attaccatura da uomo
-      iride: br ? 'nocciola' : ir1 > ir2 ? 'verde' : 'azzurro', luceIride: br ? lim((ir0 + ir1) * 2.2, .35, 1.05) : 1, barba: Math.max(num(P.viso)?.[2] ?? 0, 0), baffi: Math.max(num(P.viso)?.[3] ?? 0, 0),
+      iride: br ? 'nocciola' : ir1 > ir2 ? 'verde' : 'azzurro', barba: Math.max(num(P.viso)?.[2] ?? 0, 0), baffi: Math.max(num(P.viso)?.[3] ?? 0, 0),
       riposo: { sorriso: .30, stretta: -.10, chiudi: .07, stupore: 0 }, // il viso fermo: angoli della bocca su, labbra chiuse (stretta negativa), palpebre
     }
     DI[R.di]?.pelle?.(spec, a, seme); this.a = a; const foto = (n) => Math.max(0, FOTO.indexOf(n))
-    D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), a.luceIride, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloGiu(spec.forma), a.rossetto, a.sopracciglia, a.uomo], o + 2)
-    D[o + 45] = foto(a.foto[1]); D[o + 46] = a.lucido; D.fill(0, o + 48, o + 52); D.set([a.freddo * 1.35, (a.orecchie ?? a.freddo) * 1.3, a.pori, a.macchie], o + 52); AD.pelleAdulti(D, o + 48, spec); this.pronta = true; this.tempi.cucita = performance.now(); maglia.add(this.o)
+    D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), ir, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloGiu(spec.forma), a.rossetto, a.sopracciglia, a.uomo], o + 2)
+    D[o + 45] = foto(a.foto[1]); D[o + 46] = a.lucido; D[o + 47] = spec.capi.some((c) => /^(giacca|piumino|tuta)/.test(c.n)) ? 1 : 0; D.fill(0, o + 48, o + 52); D.set([a.freddo * 1.35, (a.orecchie ?? a.freddo) * 1.3, a.pori, a.macchie], o + 52); AD.pelleAdulti(D, o + 48, spec); this.pronta = true; this.tempi.cucita = performance.now(); maglia.add(this.o)
   }
   /** Le mosse del viso, dalla posa. */
   muove(dt, t) {
-    const { posa, riga, dist } = this.q, e = posa.faccia, o = this.i * LARGA * 4, D = dati, m = F.mosse; D[o] = riga; D[o + 1] = this.entra; this.livello(dist, !!e && (e[0] > .02 || e[1] > .5) || this.a.riposo.apri > 0); D.fill(0, o + 32, o + 45); posa.cigliaSu = .0062 * this.entra; if (!e) return; const [bocca, so, occhi, st, br] = e, W = (n, x) => { D[o + 32 + m[n]] = x }
-    const b = lim(bocca, 0, 1.1), s = lim(so, 0, 1.2), denti = lim((s - .92) / .5) + lim(b * 3) * s * .4, ira = lim(br - 1.6 * st, 0, 1.2), pena = lim(1.4 * Math.min(br, st)), on = Math.sin(t * 7.3 + this.i * 2) * .5 + .5
-    const Z = this.a.riposo, calma = (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) * (1 - lim(s * 1.5)), pace = Z.sorriso * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', pace * (1 + (Z.storto ?? 0)) + s * .62 * (1 - .4 * denti)); W('sorrisoD', pace * (1 - (Z.storto ?? 0)) + s * .57 * (1 - .4 * denti)); W('riso', lim(denti + (Z.riso ?? 0) * calma, 0, .62)); W('apri', Math.max(b * .92, (Z.apri ?? 0) * calma)); W('tonda', b * on * .45 * (1 - lim(s)) + (Z.tonda ?? 0) * calma); W('stretta', b * (1 - on) * .18 + Z.stretta * calma - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st + Z.stupore)); W('ira', ira * .75 + (Z.ira ?? 0) * calma); W('pena', pena); W('triste', lim(br * .55 + (Z.giu ?? 0) * calma) * (1 - lim(ira))); W('chiudi', lim(Z.chiudi + (PARI - Z.chiudi) * lim((dist / soglia - .45) / .45) * (1 - lim(occhi * 2)) + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24]); AD.mosseAdulti(D, o + 32, m, this.q, t)
+    const { posa, riga, dist } = this.q, e = posa.faccia, o = this.i * LARGA * 4, D = dati, m = F.mosse; D[o] = riga; D[o + 1] = this.entra; this.livello(dist, !!e && (e[0] > .02 || e[1] > .5) || this.a.riposo.apri > 0 && dist < 3.5); D.fill(0, o + 32, o + 45); posa.cigliaSu = .0062 * this.entra; if (!e) return; const [bocca, so, occhi, st, br] = e, W = (n, x) => { D[o + 32 + m[n]] = x }
+    const tetto = this.a.sorrisi /* solo i bambini: quanto al massimo sorridono */, b = lim(bocca, 0, 1.1), s = lim(so, 0, 1.2) * (tetto?.molla ?? 1), denti = lim((s - .92) / .5) + lim(b * 3) * s * .4, ira = lim(br - 1.6 * st, 0, 1.2), pena = lim(1.4 * Math.min(br, st)), on = Math.sin(t * 7.3 + this.i * 2) * .5 + .5
+    const R0 = this.a.riposo, vic = lim((4.1 - dist) / 1.5), Z = this.Z ??= {}; for (const n of RIPOSI) Z[n] = mix(n === 'chiudi' ? .07 : 0, R0[n] ?? 0, vic) // dove prende il posto del viso cucito è ferma come lui: l'espressione di ognuno arriva avvicinandosi
+    const calma = (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) * (1 - lim(s * 1.5)), pace = Z.sorriso * (1 - lim(ira * 2)) * (1 - lim(pena * 2)) * (1 - lim(b * 2)) /* a riposo gli angoli della bocca non pendono */; W('sorrisoS', Math.min(tetto?.sorriso ?? 9, pace * (1 + (Z.storto ?? 0)) + s * .62 * (1 - .4 * denti))); W('sorrisoD', Math.min(tetto?.sorriso ?? 9, pace * (1 - (Z.storto ?? 0)) + s * .57 * (1 - .4 * denti))); W('riso', lim(denti + (Z.riso ?? 0) * calma, 0, tetto?.riso ?? .62)); W('apri', Math.max(b * .92, (Z.apri ?? 0) * calma)); W('tonda', b * on * .45 * (1 - lim(s)) + (Z.tonda ?? 0) * calma); W('stretta', b * (1 - on) * .18 + Z.stretta * calma - lim(s) * .27 * (1 - lim(b * 4)) * (1 - denti)) /* al contrario tende le labbra e le chiude: sorridendo non si gonfiano */; W('stupore', lim(st + Z.stupore)); W('ira', ira * .75 + (Z.ira ?? 0) * calma); W('pena', pena); W('triste', lim(br * .55 + (Z.giu ?? 0) * calma) * (1 - lim(ira))); W('chiudi', lim(Z.chiudi + (PARI(this.capo, D[o + 24]) - Z.chiudi) * lim((dist / soglia - .45) / .45) * (1 - lim(occhi * 2)) + occhi * .95 + .06 * s + posa.sguardoY * .011 - .05 * st, -.1, 1) * D[o + 24]); AD.mosseAdulti(D, o + 32, m, this.q, t)
   }
   /** Il viso di prima si toglie da tutte e due le maglie del corpo, media e fine: quando una prende il posto dell'altra la testa non se ne accorge. */
   copre(si) { let fatto = false; for (const m of this.q.maglie ?? [this.q.maglia]) if (m) fatto = senzaViso(m.geometry, si) || fatto; this.sua = si && fatto }
@@ -208,19 +216,24 @@ let proposte = [], tempo = 0
 /** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, maglie, dist, qui }, sempre lo stesso oggetto. maglia: quella che si vede, maglie: la fine e la media. qui: false finché il corpo sta ancora comparendo (la testa intanto si cuce). Chi non ha la ricetta (file mancanti) resta com'è. */
 export function propone(q) { if (q.spec?.forma?.tratti?.ricetta && q.maglia) proposte.push(q) }
 const vicino = (a, b) => a.dist - b.dist
+/** Una testa vera sta accesa solo sul corpo del suo padrone: la riga delle ossa scritta nella maglia deve essere la sua, e nessun'altra testa accesa può stare sulla stessa riga. Altrimenti si spegne nello stesso quadro e torna il viso cucito. */
+export const sulSuo = (T, tutte = TESTE) => { const q = T.q, k = q?.maglia?.geometry?.attributes?.chi; return !!q && q.chi === T.chi && T.o.parent === q.maglia && (!k?.array?.length || k.getY(0) === q.riga) && !tutte.some((x) => x !== T && x.i < T.i && x.chi && x.entra > 0 && x.q.riga === q.riga) }
 /** Una volta per quadro, dopo che tutti si sono proposti. */
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta; soglia = Q.fino
   if (!F) { if (!PROVA.spenti && (Q.subito || L.some((q) => q.dist < Q.presto * 2))) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
-  if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o, true) } // il programma della pelle si prepara subito, non quando la prima testa è già cucita: è l'attesa più lunga
+  if (CODA.aspetta) return // prima tutti gli altri programmi
+  if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara appena tocca a lui, non quando la prima testa è già cucita: è l'attesa più lunga
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o); T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
     if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) T.copre(false); T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
   for (const q of L) if (q.vuole) { q.vuole = false; let T = TESTE.find((x) => !x.chi && x.rotta !== q.chi); if (!T && TESTE.length < Math.min(POSTI, Q.quante)) TESTE.push(T = new Testa(TESTE.length)); if (T) { T.prende(q); T.tiene = true; T.maglia = q.maglia } }
   let fette = 0; for (const T of TESTE) if (T.chi) {
-    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o, true))) continue; T.tempi.vista ??= performance.now() // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
+    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o))) continue; T.tempi.vista ??= performance.now() // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
     if (T.tiene) { if (T.q.qui !== false && T.q.dist < Q.fino * (T.entra > 0 ? 1.12 : 1)) { if (T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.entra >= 1) T.copre(true) } else if (T.entra > 0) { if (T.sua) T.copre(false); T.entra = Math.max(0, T.entra - dt / .28) } } // si allontana: svanisce ma resta cucita, se torna c'è subito
+    if (T.o.parent !== T.q.maglia) T.q.maglia.add(T.o) // il corpo ha cambiato maglia mentre la testa sfumava: la segue
+    if (T.entra > 0 && !sulSuo(T)) { if (!T.avvisata) { T.avvisata = true; console.warn('[visi] testa sul corpo di un altro, spenta', T.q.riga) } if (T.sua) T.copre(false); T.entra = 0 }
     T.o.visible = T.entra > 0; if (T.o.visible) T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true
 }

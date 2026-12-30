@@ -1,5 +1,13 @@
 // I visi dei passanti: ventiquattro persone prese a caso, a 1 e a 3 metri, vestite come in strada. Il dado sceglie, noi no; sempre le stesse, così prima e dopo si confrontano.
 // node prove/spigolo-visi-passanti.mjs prima|dopo   PARTI, USCITE, PORTA, CHROME, ANGOLO, DADO. Sul PC sempre col turno (strumenti/turno-pc.mjs).
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+// Sui Mac non si passano argomenti: se c'è prove/visi-passanti-fogli.txt si fanno i fogli scritti lì, uno per riga: «cartella persone parti», come vuole prove/luci-visi.mjs.
+if (process.env.CI && !process.env.PARTI && existsSync('prove/visi-passanti-fogli.txt')) {
+  let male = 0; const co = spawnSync(process.execPath, ['prove/gente-compila.mjs'], { stdio: 'inherit', timeout: 600000 }); console.log('gente-compila: esito', co.status); if (co.status) male = 1
+  for (const r of readFileSync('prove/visi-passanti-fogli.txt', 'utf8').split(/\r?\n/).filter(Boolean)) { const [n, chi, parti] = r.split(' '); console.log('foglio', n); const e = spawnSync(process.execPath, ['prove/luci-visi.mjs', `${process.env.USCITE ?? 'prove/uscite/spigolo'}/${n}`, chi, parti], { stdio: 'inherit', env: { ...process.env, PORTA: '5439' }, timeout: 1200000 }); if (e.status) { male = 1; console.log('no:', n, 'esito', e.status) } }
+  process.exit(male)
+}
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
