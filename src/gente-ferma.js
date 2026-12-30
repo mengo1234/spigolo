@@ -62,7 +62,7 @@ export function sguardo(q, dt, { M, posto, sterzo = 0, v = 0, tu = null }) {
 }
 
 // ───────── La rosa dei conducenti
-export const ROSA = [['sciatore', 57], ['sciatrice', 83], ['montanaro', 29], ['piumino', 31], ['nonno', 16], ['piumino', 63], ['sciatore', 83], ['nonna', 65], ['montanaro', 71], ['sciatrice', 45], ['carabiniere', 38], ['carabiniere', 2]] // tutti di statura che sta sotto un tetto
+export const ROSA = [['sciatore', 57], ['sciatrice', 83], ['montanaro', 35], ['piumino', 31], ['nonno', 16], ['piumino', 63], ['sciatore', 83], ['nonna', 65], ['montanaro', 71], ['sciatrice', 45], ['carabiniere', 38], ['carabiniere', 2]] // tutti di statura che sta sotto un tetto
 /** Quante persone, e fin dove: qualche metro prima che i vetri si facciano trasparenti (QUANTO di auto.js), così nessuno compare. */
 const QUANTI = { leggera: [4, 26], media: [6, 26], alta: [8, 26], ultra: [12, 30] }
 /** Dove sta la faccia interna del montante all'altezza della spalla: le carrozzerie si stringono verso il tetto, la portiera (M.X) è molto più in fuori. Misurate sui modelli. */
