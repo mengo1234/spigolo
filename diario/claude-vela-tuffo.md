@@ -9,3 +9,5 @@
 **Chi gioca col corpo** non ha un tasto: la vela si apre da sola all'ultimo momento utile.
 
 **Ancora da vedere:** le strisce in partita (`prove/spigolo-vela-tuffo.mjs`). Va su main dopo `claude/spigolo-tuffo-volo`.
+
+- 30 dicembre 2026, su main (`f1f5e5c2`, voto 8 della regia). Rivista in partita sui Mac col main `ad790ad8`: a pancia e di testa si apre e tiene, lo sciatore non diventa verde, nessun avviso della scheda grafica. Il giro prima era caduto per le immagini doppie, corrette da altri.
