@@ -11,6 +11,7 @@ import { numeri as diPelle } from './pelle-dodici.js'
 import { insanguinabile, nuoveFerite } from './ferite.js'
 import { calzaSciatore } from './mascherine.js'
 import { MOSSE } from './volti.js'
+import { ordina } from './ordine-triangoli.js'
 
 // Romagnolo sui trentacinque: naso con la gobba e un po' storto, zigomi alti, mandibola decisa. Baffi pieni su una barba di quattro giorni: nessuno dei dodici li porta insieme.
 TRATTI.bomba = { tempie: .4, zigomi: 1.4, naso: { gobba: 1.6, punta: .4 }, storto: 1.2, arcata: 1.0, occhi: [0, .2], collo: .5 } // bocca, mento e mandibola sono già nella forma (bomba.json)
@@ -40,7 +41,7 @@ export class VisoBomba {
     p.onBeforeCompile = (s, r) => { prima.call(p, s, r); s.fragmentShader = s.fragmentShader.replace('radice * .75, rad * .86', 'radice * .42, rad * .96'); /* fra le ciocche della nuca si vedeva la pelle */ s.uniforms.uPelle = U.uPelle; s.uniforms.uPelle2 = U.uPelle2; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBomba;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBomba=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBomba;'); insanguinabile(s, F, 'vBomba') }
     p.customProgramCacheKey = () => chiave() + '-bomba'
     // il sorriso suo è pieno: vanno su tutti e due gli angoli, con le guance e gli occhi. Solo l'ironia resta da una parte
-    const viso = N.viso.bind(N); N.viso = (w) => { const a = w.sorrisoS ?? 0, b = w.sorrisoD ?? 0, ri = w.riso ?? 0, su = Math.max(a, b), k = S(.10, .40, ri + Math.min(a, b)) * .88, r = ri * .74, g = .50 * ri; if (su > .02) { w.sorrisoS = Math.min(1.1, a + (su - a) * k + g); w.sorrisoD = Math.min(1.1, b + (su - b) * k + g); w.riso = r; w.chiudi = Math.min(1, (w.chiudi ?? 0) + .10 * ri) } viso(w) }
+    const viso = N.viso.bind(N); N.viso = (w) => { const a = w.sorrisoS ?? 0, b = w.sorrisoD ?? 0, ri = w.riso ?? 0, su = Math.max(a, b), k = S(.10, .40, ri + Math.min(a, b)) * .88, r = ri * .74, g = .50 * ri; if (su > .02) { w.sorrisoS = Math.min(1.1, a + (su - a) * k + g); w.sorrisoD = Math.min(1.1, b + (su - b) * k + g); w.riso = r; w.chiudi = Math.min(1, (w.chiudi ?? 0) + .10 * ri) } viso(w); const c = N.mosse.chiudi; N.w[c] -= .15 * (1 - .5 * lim(ri)) * (1 - S(.15, .75, N.w[c])) } // sveglio: a riposo la palpebra sta più su; quando batte si chiude tutta
     N.materiali.cornea.envMapIntensity = .20 // il cielo riflesso copriva l'iride: ora si vede che è castana
     for (const n in N.materiali) { const c = N.materiali[n]; if (n !== 'capelli' && !n.startsWith('pelo-')) continue; const primaC = c.onBeforeCompile, chiaveC = c.customProgramCacheKey.bind(c) // riflessi caldi del castano, non una patina grigia
       c.onBeforeCompile = (s, r) => { primaC.call(c, s, r); s.fragmentShader = s.fragmentShader.replace(/vec3\(\.0[23]\d\) \* p1 \+ gC_ \* \.\d+ \* p2/, 'vec3(.010) * p1 + gC_ * .34 * p2').replace(/gO_ \* \.2\d;/, 'gO_ * .10;') }; c.customProgramCacheKey = () => chiaveC() + '-bomba' }
@@ -93,7 +94,7 @@ export class VisoBomba {
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=normalize(mix(normal,giuN,uGiu));').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMaglia=uv; transformed=mix(position,giuP,uGiu);')
       .replace('#include <skinning_vertex>', `#include <skinning_vertex>
   #ifdef USE_SKINNING
-    { vec4 h_=getBoneMatrix(2.)*vec4(mix(position,giuP,uGiu),1.); transformed=mix(transformed,h_.xyz,testa*(1.-uGiu)); } // tirato su, l'orlo segue il mento
+    { vec4 h_=bindMatrixInverse*(getBoneMatrix(2.)*(bindMatrix*vec4(mix(position,giuP,uGiu),1.))); transformed=mix(transformed,h_.xyz,testa*(1.-uGiu)); } // tirato su, l'orlo segue il mento
   #endif`) }
     mat.onBeforeCompile = (s) => { mosso(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 cS,cL; varying vec2 vMaglia;')
       .replace('#include <map_fragment>', `#include <map_fragment>
@@ -106,6 +107,14 @@ export class VisoBomba {
     m.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) this.lontano = Vq.setFromMatrixPosition(M.multiplyMatrices(N.gruppo.matrixWorld, N.ossa[2].matrix)).distanceTo(Vc.setFromMatrixPosition(c.matrixWorld)) * Math.tan(c.fov * Math.PI / 360) / .268 }
     // sotto lo scaldacollo abbassato la pelle non si vede mai: quei triangoli si tolgono, così niente buca la giacca
     const via = mento - .060; pelle.userData.idx = pelle.userData.idx.map((q) => { if (!q) return q; const a = q.array, r = []; for (let i = 0; i < a.length; i += 3) if (P[a[i] * 3 + 1] > via || P[a[i + 1] * 3 + 1] > via || P[a[i + 2] * 3 + 1] > via) r.push(a[i], a[i + 1], a[i + 2]); return new THREE.BufferAttribute(new a.constructor(r), 1) }); const l = N.L; N.L = -1; N.livello(Math.max(0, l))
+    // i triangoli in fila: la scheda rifà meno punti, l'immagine è la stessa
+    for (const m of N.maglie) if (m.name === 'pelle' || m.name === 'bocca') { const n = m.geometry.attributes.position.count; m.userData.idx = m.userData.idx.map((q) => q && new THREE.BufferAttribute(ordina(q.array, 0, q.array.length, n), 1)) } { const l = N.L; N.L = -1; N.livello(l) }
+    this.denti()
+  }
+  /** Un dente per uno: fra l'uno e l'altro, e verso la gengiva, la luce non arriva. */
+  denti() {
+    for (const m of this.N.maglie) { const A = m.geometry.attributes, E = A.ext; if (m.name !== 'bocca' || E.getY(0) > .5) continue; const P = A.position, n = P.count; let z1 = -9, cx = 0; for (let i = 0; i < n; i++) { z1 = Math.max(z1, P.getZ(i)); cx += P.getX(i) / n } const zc = z1 - .042; m.geometry.computeVertexNormals(); const Nn = A.normal, mezzo = this.misure.bocca
+      const E2 = E.clone(); for (let i = 0; i < n; i++) { let x = (P.getX(i) - cx) / .028 ** 2, z = (P.getZ(i) - zc) / .042 ** 2; const l = Math.hypot(x, z) || 1, a = Math.hypot(Nn.getX(i), Nn.getZ(i)) || 1, k = (Nn.getX(i) * x + Nn.getZ(i) * z) / l / a, giu = P.getY(i) < mezzo - .001 ? .80 : 1; E2.setX(i, E.getX(i) * giu * (.30 + .70 * S(.35, .93, k))) } m.geometry.setAttribute('ext', E2) }
   }
   // ───────── quello che ha in testa
   /** Casco, berretto o cappuccio cambiati: i capelli tornano sciolti e si schiacciano di nuovo sotto quello che c'è. */

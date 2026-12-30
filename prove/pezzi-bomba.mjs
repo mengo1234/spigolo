@@ -1,0 +1,15 @@
+// Quanto è grande ogni pezzo addosso a Bomba, a ogni finezza e in più pose: nessuno oltre 1,2 m, sci e bastoni esclusi. Senza grafica: node prove/pezzi-bomba.mjs [prima = senza la testa nuova]
+import * as T from 'three'
+T.TextureLoader.prototype.loadAsync = async () => { const t = new T.Texture(); t.image = { width: 8, height: 8 }; return t }
+await import('./giocatore-nodo.mjs')
+const { Sciatore, posaIdeale } = await import('../src/sciatore.js'), tu = new Sciatore('tu'); await tu.pronto
+const prima = process.argv[2] === 'prima'; if (!prima) { const { VisoBomba } = await import('../src/viso-bomba.js'); if (!await VisoBomba.nasce(tu)) throw new Error('il viso non nasce') }
+const v = new T.Vector3(), lo = new T.Vector3(), hi = new T.Vector3(), LARGO = 1.2; let male = 0, visti = 0, massimo = [0]
+const attrezzo = (o) => { for (let q = o; q; q = q.parent) if (/attrezzi/i.test(q.material?.name ?? '') || tu.piedi?.includes?.(q) || q === tu.attrezzi || q === tu.attrezzi?.gruppo || tu.sci?.includes?.(q) || tu.bastoni?.includes?.(q) || tu.tavola3d?.gruppo === q || /sci|baston|racchett|tavola/i.test(q.name)) return true; return false }
+const misura = (dove) => { tu.gruppo.updateMatrixWorld(true); tu.gruppo.traverse((m) => { if (!m.isMesh || !m.geometry?.attributes.position || attrezzo(m)) return; const g = m.geometry, P = g.attributes.position, I = g.index, n = I ? Math.min(I.count, g.drawRange.start + g.drawRange.count) : P.count; if (m.isSkinnedMesh) m.skeleton.update(); lo.setScalar(1e9); hi.setScalar(-1e9); let storto = 0
+  const fatto = new Uint8Array(P.count); for (let i = I ? g.drawRange.start : 0; i < n; i++) { const k = I ? I.getX(i) : i; if (fatto[k]) continue; fatto[k] = 1; v.fromBufferAttribute(P, k); if (m.isSkinnedMesh) m.applyBoneTransform(k, v); v.applyMatrix4(m.matrixWorld); if (!Number.isFinite(v.x + v.y + v.z)) { storto++; continue } lo.min(v); hi.max(v) }
+  // la tuta e il corpo sono alti quanto lui: di loro conta il giro, non l'altezza; il resto tutte e tre le misure
+  const d = hi.clone().sub(lo), l = m.userData.tuta || /corpo/.test(m.parent?.name) ? Math.max(d.x, d.z) : Math.max(d.x, d.y, d.z), nome = m.name || (m.userData.zaino ? 'zaino' : m.userData.tuta ? 'tuta' : m.material?.name || m.material?.type || '?'); visti++; if (l > massimo[0]) massimo = [l, nome, dove]; if (l > LARGO || storto) { male++; console.log('  NO', nome, P.count + ' punti', 'in ' + (m.parent?.name || m.parent?.type), m.material?.name || m.material?.type, dove, d.toArray().map((x) => x.toFixed(2)).join(' × '), storto ? storto + ' punti senza numero' : '') } }) }
+const POSE = { piedi: { ...posaIdeale(0), rotta: 0 }, discesa: { ...posaIdeale(0), piega: 40, bustoAvanti: 30, rotta: .3 }, curva: { ...posaIdeale(.6), rotta: -1.2 } }
+for (const fine of [0, 1, 2, 0]) { tu.dettaglio(fine); for (const p in POSE) { tu.applica(POSE[p]); misura(`finezza ${fine}, ${p}`) } }
+console.log(`${prima ? 'senza' : 'con'} la testa nuova: ${visti} misure, il più grande ${massimo[1]} ${massimo[0].toFixed(2)} m (${massimo[2]})`); console.log(male ? `non passa: ${male}` : 'passa'); process.exit(male ? 1 : 0)
