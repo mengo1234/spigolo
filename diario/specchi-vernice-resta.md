@@ -18,3 +18,9 @@ Verdi: costruzione, protetti-urti, strade, guida-auto, abitacoli, furto-auto, ve
 **Da furto-auto (ha letto gli agganci, vanno bene; non ha rilanciato le prove)**: `vernice.js` e `vernice-gioco.js` restano a questo ramo fino al PRONTO. Nelle foto guardare: la macchia attaccata a un'auto che gira e frena, le colature su carrozzeria inclinata e vetri, che cosa si vede dall'interno attraverso il vetro. Peso totale in Ultra (limite 2 ms, scheda compresa): una volta sola, sul PC, quando la regia riapre la fila, con `prove/vernice-pc.mjs misure`.
 
 **Aggiornamento**: il giro 52764970803 è scaduto (Mac lento, taglio a 8 minuti), nessuna foto degli specchi. Ramo ora a 87f327046 con `prove/spigolo-specchi-vernice.mjs` (specchi e scena `auto` della vernice insieme). Giro nuovo: 52767002687 sul ramo `claude/spigolo-mac-specchi-vernice`, già partito: guardarne le foto invece di rilanciarlo. La chat autobus si è fermata, continua la chat online.
+
+**30 dicembre, chat online**: giro Mac 52767002687 guardato. Specchi giusti (compatta-neve, compatta-sera-neve, compatta-fermo: strada e strisce, niente arancione). Vernice su cofano, vetro, fiancata e rete si vede bene. Difetti trovati e corretti:
+- La fascia finiva sulla ruota: restava su facce nascoste, sospesa in aria. Sulle ruote (auto, autobus, spazzaneve) la palla schizza e non resta.
+- Il conto per seguire i mezzi sporchi era uno solo per tutti: con 3 o 5 mezzi sporchi se ne seguiva sempre lo stesso, e chi veniva rubato lasciava la macchia ferma nel posto.
+- Un autobus già sporco si lava se sale un bambino.
+- Scena nuova `mezzi` in `prove/vernice-studio.mjs`: autobus e spazzaneve veri, con la controprova del bambino a bordo.

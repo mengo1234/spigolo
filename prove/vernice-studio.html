@@ -48,6 +48,14 @@ if (Q.has('auto')) {
   const R = rete([[-7, 8], [-1, 8]], '#e8581c', 1.3); scena.add(R); R.updateMatrixWorld(true); const s = { ax: -7, az: 8, bx: -1, bz: 8, ...R.userData.muri[0] }, celle = new Map([[-8192, [s]]])
   V.mezzi = new VerniceMezzi(V, { paese: { macchine: K, traffico: { auto: [] } }, mezzi: { lista: [] }, barriere: { celle } }); for (let i = 0; i < 80; i++) { V.mezzi.prepara(0, 2); V.passo(DT) } Object.assign(ST, { K, in: (i, x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(K.posti[i].m).toArray() })
 }
+// l'autobus e lo spazzaneve veri: ST.bimbo fa salire un bambino, ST.sposta li manda avanti
+if (Q.has('mezzi')) {
+  const { autobus, spazzaneve } = await import('/src/mezzi-strada.js'), { VerniceMezzi } = await import('/src/vernice-mezzi.js'), bus = autobus(), spazza = spazzaneve(), c0 = { giro: 0, sterzo: 0, v: 0 }, vive = { mezzi: { bus, spazza }, bordo: { dentro: [] } }
+  bus.g.position.set(-3, 0.03, 3); spazza.g.position.set(4, 0.03, 3); scena.add(bus.g, spazza.g); const muovi = () => { bus.muovi(c0, 0.1); spazza.muovi(c0, 0.1); scena.updateMatrixWorld(true) }
+  for (let i = 0; i < 400 && !bus.g.children.some((o) => o.name === 'autobus-vero' && bus.g.children.length < 4); i++) { muovi(); r.render(scena, c); await new Promise((f) => setTimeout(f, 50)) }
+  V.mezzi = new VerniceMezzi(V, { paese: null, mezzi: { lista: [], autisti: { auto: { vive } } }, barriere: null }); for (let i = 0; i < 6000 && !(i > 200 && !V.mezzi.attesa?.length); i++) { V.mezzi.prepara(0, 3); V.passo(DT) }
+  Object.assign(ST, { bimbo: (si) => { vive.bordo.dentro = si ? [{ spec: { forma: { bambino: true } } }] : [] }, sposta: (z, giro) => { c0.giro = giro; bus.g.position.z = spazza.g.position.z = z; muovi() }, vero: () => bus.g.children.some((o) => o.name === 'autobus-vero' && o.visible) })
+}
 // chi gioca, con la sua tuta vera e gli schizzi addosso
 if (Q.has('tu')) {
   const { Sciatore } = await import('/src/sciatore.js'), { VerniceInGioco } = await import('/src/vernice-gioco.js'), tu = new Sciatore('tu'); await tu.pronto; tu.dettaglio(0); scena.add(tu.gruppo); tu.gruppo.position.set(0, quota(0, 2), 2); let m = null; tu.gruppo.traverse((o) => { if (o.isMesh && o.material?.userData?.tuta && o.material.userData.schizzi) m ??= o }); if (!m) throw Error('tuta senza schizzi')

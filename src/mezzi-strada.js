@@ -62,7 +62,7 @@ const vernice = (F, col = 0xffffff) => new THREE.MeshPhysicalMaterial({ color: F
 
 function* ruote(g, m, w) {
   const L = [], gomma = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), acciaio = metallo(0.42)
-  for (const [a, [y, z, r]] of m.assi.entries()) { yield; const G = ruotaPesante(r, w, !!a); for (const s of [1, -1]) { const p = new THREE.Group(), o = new THREE.Group(), dentro = new THREE.Group(); for (const [f, mat, n] of [[G.gomma, gomma, 'Gomma'], [G.cerchio, acciaio, 'Cerchio']]) { const e = new THREE.Mesh(f, mat); e.name = n; e.castShadow = e.receiveShadow = true; dentro.add(e) } if (s < 0) dentro.rotation.y = Math.PI; o.add(dentro); p.position.set(s * (m.largo / 2 - w / 2 - 0.045), y, z); p.add(o); g.add(p); L.push({ p, o, davanti: !a }) } }
+  for (const [a, [y, z, r]] of m.assi.entries()) { yield; const G = ruotaPesante(r, w, !!a); for (const s of [1, -1]) { const p = new THREE.Group(), o = new THREE.Group(), dentro = new THREE.Group(); p.userData.ruota = true; for (const [f, mat, n] of [[G.gomma, gomma, 'Gomma'], [G.cerchio, acciaio, 'Cerchio']]) { const e = new THREE.Mesh(f, mat); e.name = n; e.castShadow = e.receiveShadow = true; dentro.add(e) } if (s < 0) dentro.rotation.y = Math.PI; o.add(dentro); p.position.set(s * (m.largo / 2 - w / 2 - 0.045), y, z); p.add(o); g.add(p); L.push({ p, o, davanti: !a }) } }
   return (giro, sterzo) => { for (const { p, o, davanti } of L) { o.rotation.x = giro; if (davanti) p.rotation.y = sterzo } }
 }
 /** Neve vera sopra un piano: una coltre bitorzoluta con l'orlo che si assottiglia. */
