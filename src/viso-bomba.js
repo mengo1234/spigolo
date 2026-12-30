@@ -14,8 +14,8 @@ import { MOSSE } from './volti.js'
 
 // Romagnolo sui trentacinque: naso con la gobba e un po' storto, zigomi alti, mandibola decisa. Baffi pieni su una barba di quattro giorni: nessuno dei dodici li porta insieme.
 TRATTI.bomba = { tempie: .4, zigomi: 1.4, naso: { gobba: 1.6, punta: .4 }, storto: 1.2, arcata: 1.0, occhi: [0, .2], collo: .5 } // bocca, mento e mandibola sono già nella forma (bomba.json)
-MODELLI.bomba ??= { nome: 'baffi pieni e barba di quattro giorni', peli: 7200, lungo: { baffo: 8.5, mento: 3.6, guancia: 2.5, basetta: 3.2, collo: 2.2 }, folta: { baffo: 1, mosca: 1, mento: .95, guancia: .58, basetta: .85, collo: .5 }, sfuma: 17, alta: -1, giu: 17, ombra: .42, alza: .40, onda: .05, ciocche: .85, chiazze: .28, spesso: .92, nodi: 3 }
-const PELO = { barba: 'bomba', seme: 9, grigi: .03, cigli: { spesso: 1.1, folte: 1.0, lunghe: 9, disordine: .55, arco: .5, chiare: 1.6 } }
+MODELLI.bomba ??= { nome: 'baffi pieni e barba di quattro giorni', peli: 7200, lungo: { baffo: 7, mento: 3.2, guancia: 2.1, basetta: 2.8, collo: 1.8 }, folta: { baffo: 1, mosca: 1, mento: .95, guancia: .58, basetta: .85, collo: .5 }, sfuma: 17, alta: -1, giu: 17, ombra: .42, alza: .40, onda: .05, ciocche: .85, chiazze: .28, spesso: .78, nodi: 3, largo: .86 }
+const PELO = { barba: 'bomba', seme: 9, cigli: { spesso: 1.15, folte: .85, lunghe: 8.5, disordine: .8, arco: -3, alto: -2, chiare: 3 } }
 const PELLE = { freddo: .7, orecchie: .85, pori: 1.1, macchie: .9, lentiggini: .2, lucido: .5 }
 
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a)); return t * t * (3 - 2 * t) }
@@ -38,6 +38,9 @@ export class VisoBomba {
     const p = N.materiali.pelle, prima = p.onBeforeCompile, U = this.uPelle = diPelle(PELLE), F = nuoveFerite(), chiave = p.customProgramCacheKey.bind(p); p.userData.sangue = F; p.userData.viso = true
     p.onBeforeCompile = (s, r) => { prima.call(p, s, r); s.uniforms.uPelle = U.uPelle; s.uniforms.uPelle2 = U.uPelle2; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBomba;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBomba=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBomba;'); insanguinabile(s, F, 'vBomba') }
     p.customProgramCacheKey = () => chiave() + '-bomba'
+    N.materiali.cornea.envMapIntensity = .20 // il cielo riflesso copriva l'iride: ora si vede che è castana
+    for (const n in N.materiali) { const c = N.materiali[n]; if (n !== 'capelli' && !n.startsWith('pelo-')) continue; const primaC = c.onBeforeCompile, chiaveC = c.customProgramCacheKey.bind(c) // riflessi caldi del castano, non una patina grigia
+      c.onBeforeCompile = (s, r) => { primaC.call(c, s, r); s.fragmentShader = s.fragmentShader.replace(/vec3\(\.0[23]\d\) \* p1 \+ gC_ \* \.\d+ \* p2/, 'vec3(.010) * p1 + gC_ * .34 * p2').replace(/gO_ \* \.2\d;/, 'gO_ * .10;') }; c.customProgramCacheKey = () => chiaveC() + '-bomba' }
   }
   get capelli() { return this.N.maglie.filter((m) => m.name === 'capelli') }
   /** Al posto della testa di prima. */
@@ -109,7 +112,7 @@ export class VisoBomba {
     for (const i of this.ordine) R[i] = null; for (const n of OSSA) { const d = W[n]?.D; if (d) R[I[n]] = [-d.x, d.y, -d.z, d.w] } // lo sciatore guarda verso −z, la gente verso +z
     for (const i of this.ordine) { const e = K.PADRE[i], b = e < 0 ? null : R[e], d = R[i] ??= b ?? T; if (!b) { q.set(d, i * 4); continue } const [x, y, z, w] = d, a = -b[0], c = -b[1], g = -b[2], f = b[3]; q[i * 4] = f * x + a * w + c * z - g * y; q[i * 4 + 1] = f * y - a * z + c * w + g * x; q[i * 4 + 2] = f * z + a * y - c * x + g * w; q[i * 4 + 3] = f * w - a * x - c * y - g * z }
     const k = P.scala, h = I.Pelvis * 3; P.bx = -A.W0.x / k - P.r[h]; P.by = A.W0.y / k - P.r[h + 1]; P.bz = -A.W0.z / k - P.r[h + 2]; P.avanti(0, this.ordine)
-    N.segui(P, K); if (tu.testaMia !== this) return; this.copre(); this.scambia(); const testa = A.taglio.value < 2 && tu.testa.visible; if (this.gruppo.visible !== testa) this.gruppo.visible = testa // da dentro gli occhi la testa non si vede
+    N.segui(P, K); { const c = lim(N.w[N.mosse.chiudi]); if (c > .05) for (const l of [5, 6]) N.ossa[l].matrix.multiply(M.makeTranslation(0, 0, -.0016 * c)) } /* a occhi chiusi il bulbo rientra: se no traspare dalla palpebra */ if (tu.testaMia !== this) return; this.copre(); this.scambia(); const testa = A.taglio.value < 2 && tu.testa.visible; if (this.gruppo.visible !== testa) this.gruppo.visible = testa // da dentro gli occhi la testa non si vede
     { const gela = Math.min(1, Math.max(A.brina.value, .55 * (tu.neve?.testa ?? 0))), p = this.gela = (this.gela ?? gela) + (gela - (this.gela ?? gela)) * .03; N.pelo?.brina(p * .7); this.uPelle.uPelle.value.set(PELLE.freddo + .55 * p, PELLE.orecchie + .5 * p, PELLE.pori, PELLE.macchie); this.uPelle.uPelle2.value.y = PELLE.lucido + .5 * Math.min(1, tu.neve?.bagnato ?? 0) } // bagnato luccica; freddo e neve: naso e orecchie più rossi, brina nei baffi, poi passa piano
     const l = N.L, d = this.lontano ?? 1; N.livello(d < (l === 0 ? 2.6 : 2.3) ? 0 : d < (l === 2 ? 7 : 8) ? 1 : 2); const ora = performance.now() / 1000; if (ora - this.guidato > .2) this.riposo(ora)
   }
