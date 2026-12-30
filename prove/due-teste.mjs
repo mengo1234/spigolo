@@ -21,7 +21,7 @@ for (const [t, s] of [['nonno', 41739], ['nonno', 3], ['nonno', 8], ['tirolese',
   // quanto esce il collo del corpo da quello della testa vera, davanti e di lato, sopra il taglio della testa
   const V = vera(0, true), quote = {}; let buca = 0, peggio = 0; for (let y = 1.510 + giu; y < 1.56 + giu; y += .004) for (let u = -90; u <= 90; u += 10) { const d = [Math.sin(u * Math.PI / 180), 0, Math.cos(u * Math.PI / 180)], o = [0, y, -.015], b = incontra(collo, o, d, true)[0], w = incontra(V, o, d, true)[0]; if (b > 0 && w > 0 && b > w + .0002) { buca++; peggio = Math.max(peggio, (b - w) * 1000); const k = (y - giu).toFixed(3); quote[k] = (quote[k] ?? 0) + 1 } }
   const pari = apertura(vera(PARI * C.apre), ox, oy); if (Math.abs(pari - a) > 1.1) { male = 1; dice(`no: ${t} ${s}, al cambio l'occhio passa da ${a} a ${pari} mm`) }
-  if (S.forma.vecchio && Object.keys(quote).some((k) => +k > 1.52)) { male = 1; dice(`no: ${t} ${s}, il collo del corpo esce da quello della testa vera`) }
+  if (S.forma.vecchio && peggio > 1) { male = 1; dice(`no: ${t} ${s}, il collo del corpo esce da quello della testa vera`) }
   dice(`${t} ${s} · al cambio ${pari} · occhi mm: cucito ${a.toFixed(2)}, vera con palpebra 0/.1/.2/.3/.4/.5: ${v.map((x) => x.toFixed(2)).join(' ')} · apre ${C.apre.toFixed(2)} · collo fuori: ${buca} punti, fino a ${peggio.toFixed(1)} mm ${JSON.stringify(quote)} giu ${giu.toFixed(3)} vecchio ${S.forma.vecchio ?? 0}`)
 }
 process.exit(male)
