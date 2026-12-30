@@ -309,7 +309,7 @@ export async function pila(file, lato, srgb, vuoto) {
   await Promise.all(file.map((f) => prendi(f).then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })))).then(async (im) => { for (let k = 0; k < im.length; k++) { x.drawImage(im[k], 0, 0, lato, lato); t.image.data.set(x.getImageData(0, 0, lato, lato).data, lato * lato * 4 * k); im[k].close(); await new Promise((r) => setTimeout(r)) } })
   t.needsUpdate = true; return t
 }
-export const trame = { value: null }, comune = { uSpinta: { value: new THREE.Vector2(0, 0) }, /* solo nell'ombra: testa cucita e ciocche si allontanano dal sole di tanti metri */ rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: null }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
+export const trame = { value: null }, comune = { uSpinta: { value: new THREE.Vector2(.010, .022) }, /* solo nell'ombra: testa cucita e ciocche arretrano di tanti metri. Lì il fondo dei capelli è fatto di pochi triangoli grandi, e sulla fronte proiettava lastre a bordi dritti */ rilievo: { value: null }, masch: { value: null }, pelli: { value: null }, ossaT: { value: null }, tinteT: { value: null }, scritte: { value: null }, ora: { value: 0 }, vento: { value: new THREE.Vector3(.6, 0, .4) } }
 /** Il tempo e il vento (m/s, nel mondo) che muovono capelli e pelo: una volta per quadro. */
 export function aria(t, x, y, z) { comune.ora.value = t; if (x !== undefined) comune.vento.value.set(x, y, z) }
 let scritteP = null, trameP = null, chiave = ''
