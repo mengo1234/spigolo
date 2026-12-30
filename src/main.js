@@ -529,7 +529,8 @@ let prima = 0, lento = 1, sipario = 0, apriSipario = null, scheda = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
   if (scheda?.persa) return scheda.tasto() // non si disegna più niente: il gioco sta fermo dietro al messaggio
-  if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
+  if (scena) ritmo.saldo = !!scena.regola.prova || document.body.dataset.schermo !== 'sci' || !scena.guardia.libera || !!sipario // il passo del telefono si decide solo mentre si gioca davvero
+  if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms, !!scena && scena.macchina.telefono && !posa.attiva)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
     if (apriSipario && (via || !--sipario || (sipario < 236 && pronta))) { apriSipario(); apriSipario = null; sipario = 90 } else if (!apriSipario && (via || !--sipario || (sipario < 84 && pronta))) { sipario = 0; document.body.classList.remove('sipario'); setTimeout(segno, 20000) }
@@ -537,7 +538,7 @@ function ciclo(t) {
   fps.passo(t); turno.passo(performance.now(), occupato())
   const vero = limita((t - prima) / 1000, 0.001, 0.1); lento += ((S?.leva && S.fase === 'scia' ? trick.lento : 1) - lento) * (1 - Math.exp(-vero / 0.07)); const dt = vero * (S?.giro ? Math.min(lento, S.R.extra.azione.tempo) : lento); prima = t // mirando il tempo va un po' più piano
   if (!scena) return
-  scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva) // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
+  scena.regola.bersaglio = ritmo.metro(scena.macchina.telefono, posa.attiva); scena.regola.tetto = ritmo.tirato // chi vuole 30 fotogrammi non deve vedersi abbassare la grafica
   const s = document.body.dataset.schermo; comandi.passo(dt, vero)
   if (s === 'impostazioni' && S) return scena.disegna(dt) // gioco fermo, ma quello che cambi si vede
   sospendi(!!S && S.lezione.tipo !== 'libero')

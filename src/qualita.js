@@ -164,16 +164,16 @@ export class Regolatore {
     }
     if (Q.length < 24) return this.tacca
     // ───── i fotogrammi
-    const m = mediana(Q.slice(-24)), B = this.bersaglio
+    const m = mediana(Q.slice(-24)), B = this.prova ? Math.min(this.bersaglio, this.prova.ms ?? 99) : this.bersaglio // un'immagine più ricca non deve costare il passo che si aveva
     if (m > B * 1.24) { this.scendi(m > B * 2.4 ? 3 : m > B * 1.6 ? 2 : 1, 'fotogrammi'); return this.tacca }
     this.stabile += dt
     if (this.prova && this.stabile > 8) { this.attesa.delete(this.prova.a); this.prova = null } // la salita ha retto
     // ───── salire: solo con agio vero e continuo
     const g = this.gpu.length > 5 ? mediana(this.gpu) : 0, lunghi = Q.filter((v) => v > B * 1.5).length
-    const comodo = sali && m < B * 1.08 && lunghi <= 2 && (!g || g < B * 0.65) && (!corpo || corpo < Math.max(this.corpoBase * 1.15, this.corpoBase + 2.5))
+    const comodo = sali && !this.tetto && m < B * 1.08 && lunghi <= 2 && (!g || g < B * 0.65) && (!corpo || corpo < Math.max(this.corpoBase * 1.15, this.corpoBase + 2.5))
     this.agio = comodo ? this.agio + dt : Math.max(0, this.agio - dt * 3)
     const su = this.tacca + 1, chiusa = this.attesa.get(su)
-    if (!this.scena && su <= this.max && this.t > this.riposo && !(chiusa?.fino > this.t) && this.agio > (g && g < B * 0.3 ? 5 : 10)) { this.sposta(su); this.prova = { a: su } }
+    if (!this.scena && su <= this.max && this.t > this.riposo && !(chiusa?.fino > this.t) && this.agio > (g && g < B * 0.3 ? 5 : 10)) { this.sposta(su); this.prova = { a: su, ms: Math.max(16.7, m) } }
     return this.tacca
   }
 }
