@@ -5,6 +5,7 @@ import { PRIMO } from './primo-vertice.js'
 import * as THREE from 'three'
 import { indici } from './ordine-triangoli.js'
 import * as K from './persone-corpo.js'
+import { vera } from './feriti-svelti.js'
 import { perLivello } from './qualita.js'
 
 /** triangoli: quanti al massimo per arto (sotto la metà si arrotonda ancora una volta) · ms: quanto lavora per volta. */
@@ -15,8 +16,8 @@ let bassa = null
 export function daTerra(ombra = false) { bassa ??= (() => { const q = K.materiale(); q.m.userData.insieme = [1, 0.12]; return q })(); return ombra ? bassa.d : bassa.m }
 /** Le maglie di un corpo passano alla stoffa da terra e tornano. o: { maglie } */
 export function sdraia(o, giu) {
-  if (giu) { const t = daTerra(); for (const m of o.maglie) if (m && m.material !== t) { o.dritta = m.material; m.material = t } }
-  else if (o.dritta) { for (const m of o.maglie) if (m && m.material === bassa.m) m.material = o.dritta; o.dritta = null }
+  if (giu) { const t = daTerra(); for (const m of o.maglie) if (m && vera(m.material) !== t) { o.dritta = vera(m.material); m.material = t } } // chi è ferito può avere addosso la gemella svelta: conta quella vera
+  else if (o.dritta) { for (const m of o.maglie) if (m && vera(m.material) === bassa.m) m.material = o.dritta; o.dritta = null }
 }
 /** I capi da vicino si caricano prima: allo sparo devono esserci già. */
 export const prepara = () => K.carica({ capi: [] }).catch(() => null)

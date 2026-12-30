@@ -11,7 +11,7 @@ const MALE = { jab: 0.5, diretto: 1, gancio: 1.25, corpo: 0.4, spinta: 0, calcio
 const VISO = [[0.8, 0.005, 0.045, 0.024, 0.075], [1.9, 0.05, 0.07, 0.022, 0.05], [3.2, -0.012, 0.02, 0.034, 0.10]]
 
 export class Pestaggio {
-  constructor(v, az) { this.v = v; this.az = az; this.S = az?.sangue; this.danno = this.viso = this.ferite = 0; this.perde = 0; this.t = 0; this.soglia = 4 + 2.2 * v.R.I.robusto; this.pozza = null; const o = v.o ?? v.p; this.pelle = v.p ? (v.p.carne?.riga === v.p.riga ? v.p.carne : (v.p.carne = new Carne(v.p.riga, () => v.p.maglie[1] ?? v.p.gruppo.maglia[2] ?? v.p.maglie[0]))) : o.carne ?? new Carne(o.riga, () => o.maglie[o.L] ?? o.maglie[1]) }
+  constructor(v, az) { this.v = v; this.az = az; this.S = az?.sangue; this.danno = this.viso = this.ferite = 0; this.perde = 0; this.t = 0; this.soglia = 4 + 2.2 * v.R.I.robusto; this.pozza = null; const o = v.o ?? v.p; this.pelle = v.p ? (v.p.carne?.riga === v.p.riga ? v.p.carne : (v.p.carne = new Carne(v.p.riga, () => v.p.maglie[1] ?? v.p.gruppo.maglia[2] ?? v.p.maglie[0]))) : o.carne ?? new Carne(o.riga, () => o.maglie[o.L] ?? o.maglie[1], () => o.maglie) }
   /** Un punto del viso nel mondo, a `z` metri davanti al centro della testa. */
   faccia(x, y, z, o) { const q = this.q ??= { x: 0, y: 0, z: 0 }; this.v.c.posa.punto(q, I.Head, x, y, z); this.v.fuori(q); return o.set(q.x, q.y, q.z) }
   /** Un colpo arrivato. x, z: il verso; torna vero se è stato l'ultimo. */

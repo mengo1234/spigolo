@@ -15,6 +15,7 @@ import { AlRiparo, posataSulTavolo, preparaGiubbotto } from './al-riparo.js'
 import { labbra } from './labbra-voce.js'
 import * as THREE from 'three'
 import { calzaLana } from './figure-forme.js'
+import { gemellePronte } from './feriti-svelti.js'
 import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
 import { soloChiSiVede } from './folla-corta.js'
@@ -177,7 +178,7 @@ export class Persone {
     const m = this.mat.m; for (const q of [{}, { CON_FERITE: '' }]) {
       if ('CON_FERITE' in m.defines || !('RIPIEGO' in m.defines) && !('CON_FERITE' in q)) continue
       const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero, e quando le ferite: lo legge prove/spigolo-capelli-ripiego.mjs
+      this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (!('CON_FERITE' in q)) await gemellePronte() /* chi è ferito resta sullo svelto */; if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero, e quando le ferite: lo legge prove/spigolo-capelli-ripiego.mjs
     }
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */

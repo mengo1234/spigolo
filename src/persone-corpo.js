@@ -648,7 +648,7 @@ const STOFFE_VIVE = new Set() // tutti i materiali della gente ancora in uso: pa
 let stadio = { CON_FERITE: '' }
 /** Il programma di tutta la gente: {} senza ferite, { CON_FERITE: '' } intero, { RIPIEGO: '' } quello svelto dell'inizio. Chi chiama ha già preparato il programma (persone.js). */
 export function passaA(q) { stadio = q; for (const m of STOFFE_VIVE) { delete m.defines.CON_FERITE; delete m.defines.RIPIEGO; Object.assign(m.defines, q); m.needsUpdate = true } }
-export const aStadio = () => stadio
+export const aStadio = () => stadio, stoffe = () => STOFFE_VIVE
 export function materiale() {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 1, ...BORDI }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   Object.assign(m.defines, stadio); STOFFE_VIVE.add(m); m.addEventListener('dispose', () => STOFFE_VIVE.delete(m))

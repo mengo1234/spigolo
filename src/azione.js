@@ -18,6 +18,7 @@ import { Fucile } from './gesti.js'
 import { cadi } from './caduta.js'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
+import { passaFeriti } from './feriti-svelti.js'
 import { Riquadro } from './azione-riquadri.js'
 
 const sordo = () => ({ c: null, g: null })
@@ -114,7 +115,7 @@ export class Azione {
     const d = S.d, vale = this.puo(S); this.S = S; this.A = A; this.t += dt; if (A.suono?.c && this.suoni.s !== A.suono) this.suoni.s = A.suono
     if (vale !== this.vale) { this.vale = vale; if (!vale) this.sospendi(S) }
     if (this.scena?.tu && d) (this.mio ??= new SangueMio(this.sangue)).passo(d, this.scena.tu, (x, z) => this.M.altezza(x, z), dt) // il male delle cadute e di ferisci(): male.js, male-scena.js
-    this.sangue.passo(dt); this.granate.sfuma(dt); this.mozzati.passo(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
+    this.sangue.passo(dt); passaFeriti(); this.granate.sfuma(dt); this.mozzati.passo(dt); if (!vale || !this.scena) { this.panico.passo(S, dt, 0); if (this.gare.attiva || this.gare.griglia) this.carabinieri.fermo(); return }
     // i gesti del corpo diventano gli stessi comandi del joystick
     if (this.gestiAccesi && S.m?.braccia && this.armi.arma && !this.giochi.cubi.ho?.gesto) for (const c of this.fucile.leggi(S.m)) { if (c.che === 'mira') { if (c.giu !== this.miraCorpo || c.giu) vivo.manda('comando', c); this.miraCorpo = c.giu } else vivo.manda('comando', c) }
     d.vesti ??= (p) => { this.armi.vesti(p); this.granate.vesti(p); this.carabinieri.vesti?.(p) }
@@ -128,7 +129,7 @@ export class Azione {
     this.panico.passo(S, dt, 1); this.festaColpita.passo(dt); this.carabinieri.passo(S, dt, A); this.riquadro.passo(dt)
   }
   /** Sulla seggiovia: niente armi, i carabinieri ti perdono di vista. */
-  salita(S, dt, A) { this.S = S; this.A = A; if (S.demo || S.passi) return; this.posaArmi(); this.vale = false; this.sangue.passo(dt); this.panico.passo(S, dt, 1); this.carabinieri.salita(S, dt, A); this.riquadro.passo(dt) }
+  salita(S, dt, A) { this.S = S; this.A = A; if (S.demo || S.passi) return; this.posaArmi(); this.vale = false; this.sangue.passo(dt); passaFeriti(); this.panico.passo(S, dt, 1); this.carabinieri.salita(S, dt, A); this.riquadro.passo(dt) }
   posaArmi() { this.armi.premuto = this.granate.premuto = this.miraCorpo = false; this.armi.voglia = this.armi.trattieni = 0; if (this.armi.mirino) this.armi.mirino.visible = false; if (this.granate.inMano) this.granate.inMano.visible = false; if (this.granate.punti) { this.granate.punti.count = 0; this.granate.cerchio.visible = false } this.fucile.azzera() }
   sospendi(S) { this.posaArmi(); this.armi.k = this.armi.kk = 0; if (S?.d) S.d.zoom = 0 }
   /** Quando si chiude il giro o si ricomincia: tutto come se niente fosse. */
