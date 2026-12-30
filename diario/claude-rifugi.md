@@ -244,3 +244,6 @@ A calpestio: una riga mia in `raccogli`: se `geometry.userData.vero` c'è, si se
 - Peso: 343.124 triangoli, 115.680 solo da vicino; copie leggere 190k → 106k → 44k → 15k → 2,6k. Posti, vicoli, nomi, attacco, nascosto e magre passano. `krampus-conta` è rossa per «vita» (476.372), non per il faro.
 - Mucca a terra: provato un petto più largo in `animali-crollo.js`, ma da 0,155 in su la testa resta alta, appoggiata al corno. Tolto: affonda di pochi centimetri, resta così.
 - Il bordo del mucchio della serra: nello studio la neve attorno è un materiale semplice, quindi lo stacco va giudicato in partita.
+- Prime foto del faro (Linux, giro 52640196670), corretto tutto insieme: fascio largo il doppio e fermo, sassi che bucavano la porta, tetto vuoto da sotto, ferro arancione, neve a punte al piede, legni a serpente.
+- `src/krampus-cose.js`: i teschi di tutto il villaggio erano senza corna, il codice era finito in coda a un commento (98ef63a0). Tornate, più leggere su quelli piccoli.
+- A regia e a chi tiene `src/fiamme.js`: di notte le fiamme all'aperto escono verdi e spente anche nel gioco, perché la foschia di `luce.js` le tratta come cartelli non illuminati (`PIATTO`, per `uGiorno.z`). Corretto in 4cac8ad7, commit a parte: `fog: false` e forza legata a `uEspo`. Da vedere in foto e poi in partita.
