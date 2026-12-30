@@ -61,5 +61,5 @@ Manca: auto, reti e vetri dei mezzi non si sporcano; il tempo della scheda grafi
 - Visto in partita (Ultra, sulla 890M): lanciavernice in mano, getto unito dalla bocca fino a terra a 15,7 m/s, striscia densa sulla neve, verso i bambini non parte niente.
 - Il getto era rado perché il filo si misurava con una palla già mossa e l'altra ferma, e la velocità di chi scia era contata due volte: corretto, prova `vernice-getto.mjs`.
 - Parete sepolta nella neve: la vernice resta sulla neve invece di stare sospesa. Prove Node verdi, non ancora vista in gioco.
-- Persona sporca in partita: nella foto delle 10:40 non si vedeva. Le macchie stanno nel programma della gente con le ferite, che arriva dopo l'avvio; da rivedere.
+- Persona sporca: vista nello studio e in partita (Mac, 12:00), foto con e senza macchia. Alle 10:40 non si vedeva perche la foto era presa prima che arrivasse il programma della gente con le ferite, dove stanno le macchie: nei primi momenti di gioco la macchia compare quando arriva quello.
 - Non si sporcano ancora auto, reti e vetri dei mezzi. Pesi noti: getto, neve e scia +1,30 ms; persone sporche mai misurate.
