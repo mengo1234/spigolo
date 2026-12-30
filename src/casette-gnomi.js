@@ -278,7 +278,7 @@ function sponda(B, s, seme, l) {
     const alto = v < 1.25 ? .087 : v < 1.48 ? .0435 : -.10, orlo = v < 1.25 ? .4985 : .5215, vivo = 1 - liscio(1.40, 1.68, v), m = .5 + .5 * sin(v * 9 + seme), piede = .087 - .06 * liscio(1.12, 1.46, v) - .12 * liscio(1.42, 1.68, v)
     const x = orlo - .010 - .022 * (.5 + .5 * sin(v * 23 + seme)), su = (.045 + .040 * m) * vivo + .006, largo = (.20 + .06 * m) * (.30 + .70 * Math.sqrt(vivo)), giu = v > 1.67 // davanti e di fianco scende fin sotto il pendio: a valle non resta un lembo per aria
     // il labbro sta sulla tavola; il dosso dietro ha una linea sua, morbida, che non sente il salto fra una pedata e l'altra
-    return [[x, alto + .001], ...[.12, .28, .46, .64, .82, 1].filter((_, k) => l > 1 || k % 2).map((q) => { const f = sin(PI * Math.min(1, .16 + q * .84)), h = piede + su * f - (.13 + piede * .5) * q ** 2.2; return [x + .012 + (largo + .10) * q, q < .2 ? Math.max(alto + .010, h) : h] }), [x + .012 + (largo + .10) * 1.12, -.55]].map(([u, h]) => B.punto([s * u, giu ? -.55 : h, v], NEVE))
+    return [[x - .004, -.55], [x, alto + .001], ...[.12, .28, .46, .64, .82, 1].filter((_, k) => l > 1 || k % 2).map((q) => { const f = sin(PI * Math.min(1, .16 + q * .84)), h = piede + su * f - (.13 + piede * .5) * q ** 2.2; return [x + .012 + (largo + .10) * q, q < .2 ? Math.max(alto + .010, h) : h] }), [x + .012 + (largo + .10) * 1.12, -.55]].map(([u, h]) => B.punto([s * u, giu ? -.55 : h, v], NEVE))
   })
   for (let j = 1; j < file.length; j++) for (let k = 1; k < file[j].length; k++) { const a = file[j - 1][k - 1], b = file[j - 1][k], c = file[j][k - 1], d = file[j][k]; if (s > 0) B.i.push(a, c, b, b, c, d); else B.i.push(a, b, c, b, d, c) }
 }

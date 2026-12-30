@@ -32,7 +32,7 @@ if (che !== 'foto') {
   }
   { // i solchi scavati si riempiono da soli, senza toccare quello che si sta scavando
     globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ addColorStop() {}, data: [] }), set: () => true }) }) }
-    const { Solchi } = await import('../src/solchi.js'), T3 = await import('three'), S = new Solchi(new T3.Scene(), new T3.MeshBasicMaterial(), () => 0, () => 5, 200), C = 18, o = (z) => ({ x: 0, z, dx: 0, dz: -1, prof: 0.12, mezzo: 0.1, largo: 0.06, orlo: 0.05, fuori: 0, rotta: 0, mucchio: 0, davanti: 0.9 })
+    const { Solchi, C } = await import('../src/solchi.js'), T3 = await import('three'), S = new Solchi(new T3.Scene(), new T3.MeshBasicMaterial(), () => 0, () => 5, 200), o = (z) => ({ x: 0, z, dx: 0, dz: -1, prof: 0.12, mezzo: 0.1, largo: 0.06, orlo: 0.05, fuori: 0, rotta: 0, mucchio: 0, davanti: 0.9 })
     for (let k = 0; k <= 60; k++) S.segui(o(-k * 0.3)); const fondo = (da, a) => { let m = 0; for (let k = da; k < a; k++) for (let i = 0; i < C; i++) { const y = S.P.array[(k * C + i) * 3 + 1]; if (y > -1) m = Math.min(m, y) } return m }, vivo = S.testa
     const prima = fondo(12, 40), testa = fondo(vivo - 4, vivo); for (let k = 0; k < 900; k++) S.riempi(k / 900); const poi = fondo(12, 40)
     attesa(prima < -0.1 && poi > -0.01 && Math.abs(fondo(vivo - 4, vivo) - testa) < 1e-6 && S.N.array.every(Number.isFinite), 'nevicando i solchi vecchi si riempiono, quello vivo no', `${(prima * 100).toFixed(0)} → ${(poi * 100).toFixed(1)} cm`)

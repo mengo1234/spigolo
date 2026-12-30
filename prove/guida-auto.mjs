@@ -11,6 +11,8 @@ import { Mezzi } from '../src/guidare.js'
 import { busto, corona, misure, scena, spalla, specchio, tempi } from '../src/furto-auto.js'
 import { fotogrammaAuto, vesti as siede } from '../src/guida-auto.js'
 import { vivo } from '../src/vivo.js'
+import { atletiPronti } from '../src/atleta.js'
+await atletiPronti.catch((e) => { if (!e.message.includes('BASE_URL')) throw e }) // il corpo del giocatore si carica solo nel browser
 if (!process.argv[2]) { // quattro processi indipendenti: stessi controlli, un quarto del tempo
   const { spawn } = await import('node:child_process'), esiti = await Promise.all(['30', '60', '120', 'resto', 'lavori'].map((n) => new Promise((r) => { const c = spawn(process.execPath, [process.argv[1], n]); let t = ''; c.stdout.on('data', (x) => (t += x)); c.stderr.on('data', (x) => (t += x)); c.on('close', (k) => { console.log(t.trim()); r(k) }) }))); process.exit(esiti.some(Boolean) ? 1 : 0)
 }

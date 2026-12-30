@@ -12,6 +12,7 @@ import { Posa } from './posa.js'
 import { morbida, quanto } from './scorri.js'
 import { ProvaRitardo } from './prova-ritardo.js'
 import { Scena } from './scena.js'
+import { SchedaPersa, copertaScheda } from './scheda-persa.js'
 import { Voce } from './voce.js'
 import { ascoltaEventi } from './voci-eventi.js'
 import { Suono } from './suono.js'
@@ -389,7 +390,7 @@ function vista(d) {
   S.m = m
   if (S.lezione.tipo === 'gara') return
   if (prof) { S.stato = S.maestro.passo(m, dt); controlli(S.stato) } else {
-    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !(S.fianco ? S.d.trav > 0.4 : frenando(S.d))) {
+    if (!S.d.aria && !S.salto?.aria && !S.d.caduta && !S.d.trick && !S.giro?.mezzo && !(S.fianco ? S.d.trav > 0.4 : frenando(S.d))) {
       const M = S.maestro, n = M.curve.length, X = S.R?.extra
       if (X) M.muto = !!(S.passi || X.gare.attiva || X.gare.griglia || X.giochi.percorsi.attiva || ora < turno.scade || S.tempo < 12)
       M.passo(m, S.d.spigolo, dt)
@@ -441,6 +442,7 @@ function eventi() {
     else if (e.tipo === 'ribatte') suono.atterra(0.6 * e.forza, { soffice: e.soffice, fondo: 0.4 * e.forza, vn: 7 * e.forza, giu: 0.05, fermo: 0.05 }, S.d.attrezzo === 'tavola')
     else if (e.tipo === 'rialzo') avviso('Di nuovo in piedi', 'info', 1100)
     else if (e.tipo === 'stacco') suono.stacco(S.d)
+    else if (e.tipo === 'tuffo') { if ((S.tuffi = (S.tuffi ?? 0) + 1) < 4) avviso('Avanti: di testa · Indietro: frena', 'info', 2200) } // le prime volte si dice come: src/tuffo.js
     else if (e.tipo === 'atterra' && e.durata > (S.leva ? 1 : 0.35)) { if (S.fatta > S.tempo - 0.3) continue; if (S.lezione.tipo === 'gara') { S.punti += Math.round(e.durata * 200); S.voli++ } avviso(`Volo ${e.durata.toFixed(1).replace('.', ',')} s`, 'info', 1400) }
     else if (e.tipo === 'morbido') { if (S.lezione.tipo === 'gara') S.punti += 100; if (S.leva) continue; suono.bene(); avviso('Atterraggio perfetto!', 'bene', 1400) }
     else if (e.tipo === 'urto') { suono.correggi(); avviso('Attento agli ostacoli', 'occhio', 1500) }
@@ -522,9 +524,10 @@ opzioni.applica()
 // Un segno mentre si entra: se alla prossima apertura c'è ancora, la pagina era caduta (lo legge index.html)
 function segno(si) { try { si === true ? localStorage.setItem('spigolo-entrava', '1') : localStorage.removeItem('spigolo-entrava') } catch {} }
 addEventListener('pagehide', segno)
-let prima = 0, lento = 1, sipario = 0, apriSipario = null
+let prima = 0, lento = 1, sipario = 0, apriSipario = null, scheda = null
 function ciclo(t) {
   requestAnimationFrame(ciclo)
+  if (scheda?.persa) return scheda.tasto() // non si disegna più niente: il gioco sta fermo dietro al messaggio
   if (!ritmo.tocca(t, !!scena && !scena.macchina.telefono && !posa.attiva, scena?.crono.ms)) return
   if (sipario) { // prima la scheda grafica si prepara a gioco fermo, poi il gioco parte e dopo qualche fotogramma si apre
     const via = document.body.dataset.schermo !== 'sci', pronta = scena?.guardia.libera 
@@ -542,7 +545,7 @@ function ciclo(t) {
   scena.corpoMs = S && !S.demo && posa.attiva ? posa.ms : 0
   if (S?.fase === 'scia') {
     S.tempo += dt; S.passato = dt
-    if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (S.leva) { S.m = comandi.leggi(S.giro.salita ? null : S.d, dt); S.ultimaPosa = performance.now() } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
+    if (S.demo) { S.m = S.pilota(S.d, S.tempo, dt); S.m.t = performance.now(); if (!S.giro?.mezzo) S.maestro?.passo(S.m, S.d.spigolo, dt) } else if (S.leva) { S.m = comandi.leggi(S.giro.salita ? null : S.d, dt); S.ultimaPosa = performance.now() } else if (performance.now() - S.ultimaPosa > (performance.now() - (S.ultimaVista ?? 0) > 700 ? 5000 : 1800)) pausa('Torna davanti: riparto da solo', true) // se è il telefono a rallentare, non è colpa tua: si aspetta di più
     if (S.leva) S.fluida = S.m; else if (S.m) { const ora = performance.now(); S.fluida = morbida(S.fluida, (!S.demo && (S.fianco ? S.fianco.adesso(ora, S.d) : S.corpo.adesso(ora, S.lezione.tipo === 'profilo'))) || S.m, quanto(dt)); if (!S.demo) prova.disegnato(ora - S.m.t, dt) }
     if (S.d) {
       if (S.giro) { const cambio = S.giro.passo(S.fluida, dt); if (cambio) risalita(cambio); if (!S.giro.salita) { const m = S.d.v * dt / 1000; S.km += m; if ((S.kmOra = (S.kmOra ?? 0) + m) > 0.1) { fatto('km', S.kmOra); S.kmOra = 0 } if (!S.demo) aiuto.passo(dt, S.d); accompagna(dt) } racconta(dt) } else S.d.passo(S.fluida, dt)
@@ -767,6 +770,7 @@ await Promise.race([document.fonts.load('700 40px "Barlow Condensed"'), new Prom
 await new Promise((r) => setTimeout(r, 60))
 try {
   const nuova = new Scena($('pista'), { ...opzioni.perScena, tacca: io.grafica?.tacca, adagio: true }); for (const _ of nuova.passi) await calma(4)
+  scheda = new SchedaPersa(nuova.r.domElement, { riapre: !nuova.macchina.telefono, salva, ferma: () => suono.ferma(), ...copertaScheda() }); if (nuova.r.getContext().isContextLost()) scheda.perde(); if (!nuova.macchina.telefono) scheda.sorveglia(nuova.r.getContext())
   nuova.vaiCasa(); scena = nuova; opzioni.grafica(); scena.suonoStacco = clac(suono); scena.inPiedi = io; vestiti(); await calma(4)
   if (io.grafica && io.grafica.gpu !== scena.macchina.gpu) { io.grafica = null; scena.regola.tacca = indovina(scena.macchina); scena.scegli(io.qualita ?? 'auto') } // stessa memoria, altra scheda grafica: si riparte da capo
   if (import.meta.env.DEV) window.__s = { get S() { return S }, get scena() { return scena }, posa, avvia, avviso, guida, pausa, riquadro, pro, aiuto, mio, rifai, allaPartenza, incontri: azioni, get ombra() { return ombra }, LEZIONI, GARE, LIBERO, io, comandi, scelta, opzioni, telefono }

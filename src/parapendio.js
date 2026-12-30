@@ -4,7 +4,7 @@
 import * as THREE from 'three'
 import { AriaDiVolo, limita, liscio } from './parapendio-aria.js'
 import { Volo } from './parapendio-volo.js'
-import { Decolli, altoOstacolo, bersaglio, ventoContro } from './parapendio-luoghi.js'
+import { Decolli, altoOstacolo, arriva, bersaglio, ventoContro } from './parapendio-luoghi.js'
 import { datiUrto } from './urti-conti.js'
 import { ASSE_B, asseBretella, bretella, calza, cosciali, dorso, FORMA, maniglia, palo, piegaBretella, seduta, Vela } from './parapendio-vela.js'
 import { Steso, bersaglio as disegno } from './aereo-forme.js'
@@ -57,10 +57,10 @@ export class Parapendio {
   }
   pianta(q) { const g = q.g = new THREE.Group(), s = sin(q.rotta), c = -cos(q.rotta), x = q.x - s * 4 - c * 7.5, z = q.z - c * 4 + s * 7.5; g.position.set(x, this.M.altezza(x, z), z); g.add(maglia(palo())); q.calza = maglia(calza()); q.perno = new THREE.Group(); q.perno.position.set(0, 3.5, 0); q.perno.add(q.calza); q.calza.position.x = 0.17; g.add(q.perno); this.g.add(g) }
   manica(q, dt, l) { const w = this.R.soffio(q.x, q.z, 3.5), v = hypot(w[0], w[2]), a = -atan2(w[2], w[0]); q.a = (q.a ?? a) + gira(a - (q.a ?? a)) * (1 - exp(-dt * 1.6)); q.cala = (q.cala ?? 1.2) + (1.35 * exp(-v / 2.6) - (q.cala ?? 1.2)) * (1 - exp(-dt * 1.4)); const t = this.aria.t; q.perno.rotation.set(0, q.a + 0.10 * sin(t * 1.7) * min(1, v / 4), -q.cala + 0.05 * sin(t * 5.3 + 1) * min(1, v / 4), 'YZX'); void l }
-  /** I bersagli dei rifugi si stendono quando si è in volo, il più vicino a chi vola. */
+  /** Il bersaglio si stende quando si è in volo: il rifugio più vicino fra quelli a cui si arriva planando. Resta quello finché ci si può arrivare. */
   mira(dt) {
-    if ((this.tb = (this.tb ?? 0) - dt) > 0) return; this.tb = 1; const v = this.volo; this.bers ??= new Map(); let b = null, m = 1500
-    for (const r of this.M.M?.rifugi ?? []) { const l = hypot(r.p[0] - v.x, r.p[1] - v.z); if (l >= m) continue; if (!this.bers.has(r)) this.bers.set(r, bersaglio(this.M, r)); if (this.bers.get(r)) { m = l; b = this.bers.get(r) } }
+    if ((this.tb = (this.tb ?? 0) - dt) > 0) return; this.tb = 1; const v = this.volo, { M } = this; this.bers ??= new Map(); if (this.b && hypot(this.b.x - v.x, this.b.z - v.z) < max(160, (v.y - M.grezza(this.b.x, this.b.z)) * 6.5)) return; let b = null, m = 1500
+    for (const r of this.M.M?.rifugi ?? []) { const l = hypot(r.p[0] - v.x, r.p[1] - v.z); if (l >= m) continue; if (!this.bers.has(r)) this.bers.set(r, bersaglio(this.M, r)); const e = this.bers.get(r); if (e && arriva(M, v.x, v.y, v.z, e, v.rotta)) { m = l; b = e } }
     if (b && b !== this.b) { this.b = b; this.telo ??= new Steso(18, 20, disegno, { opaco: 0.92 }); if (!this.telo.m.parent) this.g.add(this.telo.m); this.telo.metti(b.x, b.z, 0, (x, z) => this.M.altezza(x, z), 0.06) }
   }
 
