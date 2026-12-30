@@ -19,13 +19,13 @@ const CELLA = 0.3, TOPPE = 90, FACCE = 10, a = (l) => l[Math.random() * l.length
 // ───────── Le facce di un modello, a caselle: una palla guarda solo quelle dove passa
 const INDICI = new WeakMap()
 export class Indice {
-  /** maglie: [[geometria, matrice o null]], nelle coordinate del mezzo. Si riempie un po' per volta: .avanti(ms) torna vero quando è finito. */
+  /** maglie: [[geometria, matrice o null, vero se gira]], nelle coordinate del mezzo. Si riempie un po' per volta: .avanti(ms) torna vero quando è finito. */
   constructor(maglie) { Object.assign(this, { maglie, celle: new Map(), facce: [], a: new THREE.Vector3(1e9, 1e9, 1e9), b: new THREE.Vector3(-1e9, -1e9, -1e9), fatto: false, E: { R: { matrixWorld: UNO, parent: true }, buttato: false } }); this.giro = this.riempi() }
   avanti(ms = 1.5) { if (this.fatto) return true; const t = performance.now(); do if (this.giro.next().done) return (this.fatto = true); while (performance.now() - t < ms); return false }
   *riempi() {
-    for (const [g, m] of this.maglie) { const P = g.attributes.position, N = g.attributes.normal, I = g.index?.array, da = g.drawRange.start, n = Math.min(I?.length ?? P.count, da + (Number.isFinite(g.drawRange.count) ? g.drawRange.count : 1e9)), e = m?.elements, o = { geometry: g }
+    for (const [g, m, gira] of this.maglie) { const P = g.attributes.position, N = g.attributes.normal, W = g.attributes.fatto, I = g.index?.array, da = g.drawRange.start, n = Math.min(I?.length ?? P.count, da + (Number.isFinite(g.drawRange.count) ? g.drawRange.count : 1e9)), e = m?.elements, o = { geometry: g }
       for (let i = da; i + 2 < n; i += 3) { if (i % 768 === 0) yield; const q = I ? [I[i], I[i + 1], I[i + 2]] : [i, i + 1, i + 2], T = []; for (const w of q) { const x = P.getX(w), y = P.getY(w), z = P.getZ(w); if (e) T.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]); else T.push(x, y, z) }
-        let f = FACCIA(T, this.E); if (!f) continue; if (N) { let d = 0; for (const w of q) { const x = N.getX(w), y = N.getY(w), z = N.getZ(w), [a, b, c] = f.n; d += e ? (e[0] * x + e[4] * y + e[8] * z) * a + (e[1] * x + e[5] * y + e[9] * z) * b + (e[2] * x + e[6] * y + e[10] * z) * c : x * a + y * b + z * c } if (d < 0) { q.reverse(); f = FACCIA([...T.slice(6), ...T.slice(3, 6), ...T.slice(0, 3)], this.E) } } /* certe portiere hanno le facce girate al contrario */ f.o = m ? null : o; f.i = q; const k = this.facce.push(f) - 1; this.a.min(V.fromArray(f.a)); this.b.max(V.fromArray(f.b))
+        let f = FACCIA(T, this.E); if (!f) continue; if (N) { let d = 0; for (const w of q) { const x = N.getX(w), y = N.getY(w), z = N.getZ(w), [a, b, c] = f.n; d += e ? (e[0] * x + e[4] * y + e[8] * z) * a + (e[1] * x + e[5] * y + e[9] * z) * b + (e[2] * x + e[6] * y + e[10] * z) * c : x * a + y * b + z * c } if (d < 0) { q.reverse(); f = FACCIA([...T.slice(6), ...T.slice(3, 6), ...T.slice(0, 3)], this.E) } } /* certe portiere hanno le facce girate al contrario */ f.o = m ? null : o; f.i = q; f.ruota = !!gira || !!W && q.every((w) => W.getX(w) > 1.5 && W.getX(w) < 2.5 && W.getZ(w) > 0) /* gira: lo stesso conto di auto.js */; const k = this.facce.push(f) - 1; this.a.min(V.fromArray(f.a)); this.b.max(V.fromArray(f.b))
         const c = (v) => limita(Math.floor(v / CELLA), -60, 60); for (let x = c(f.a[0]); x <= c(f.b[0]); x++) for (let y = c(f.a[1]); y <= c(f.b[1]); y++) for (let z = c(f.a[2]); z <= c(f.b[2]); z++) { const w = chiave(x, y, z), L = this.celle.get(w); if (L) L.push(k); else this.celle.set(w, [k]) } } }
   }
   /** Le facce nelle caselle di una scatola. */
@@ -37,7 +37,7 @@ const FACCIA = SangueMuri.prototype.faccia, SOLO = { firma: () => 1 }
 class Pelle extends SangueMuri {
   constructor(scena, U) { super(scena, U.uF, materiaMuri); this.U.uF = U.uF; this.m.renderOrder = 5.1; this.m.matrixAutoUpdate = false; this.m.name = 'vernice-mezzo'; this.m.userData.senzaPiede = true; this.fascia = new Fascia(this, this.U) }
   get brecce() { return SOLO }
-  facceDi(Q) { const [x, y, z] = Q.p, r = Math.max(0.12, Q.larga, Q.lunga) * 1.5, giu = r > 0.13 ? 0.65 : r; return this.I.dentro(x - r, y - giu, z - r, x + r, y + r, z + r) }
+  facceDi(Q) { const [x, y, z] = Q.p, r = Math.max(0.12, Q.larga, Q.lunga) * 1.5, giu = r > 0.13 ? 0.65 : r; return this.I.dentro(x - r, y - giu, z - r, x + r, y + r, z + r).filter((f) => !f.ruota) } // la ruota gira e la macchia no: restava sospesa in aria
   batte(px, py, pz, x, y, z) { this.zona = { F: this.I.dentro(Math.min(px, x), Math.min(py, y), Math.min(pz, z), Math.max(px, x), Math.max(py, y), Math.max(pz, z)), E: [], t: this.t }; return this.zona.F.length ? this.tocca(px, py, pz, x - px, y - py, z - pz) : null }
   via() { super.via(); this.fascia?.via() }
 }
@@ -104,7 +104,7 @@ export class VerniceMezzi {
     const visti = new Set(); for (const q of [G?.cand, ...(Z?.lista ?? [])]) { if (!q || q.perso) continue; const A = q.vera; if (A) { if (visti.has(A) || !A.g.visible || !A.p || !K?.modelli) continue; visti.add(A); const e = A.telaio.matrixWorld.elements; if (!lontano(e)) yield { ...auto(A.p, () => A.telaio.matrixWorld), chi: A } } else { const g = q.visto?.telaio; if (g?.isObject3D && !lontano(g.matrixWorld.elements)) yield this.gruppo(g) } }
     for (const n of ['bus', 'spazza']) { const g = G?.vive?.mezzi?.[n]?.g; if (g?.visible && !lontano(g.matrixWorld.elements)) yield { ...this.gruppo(g), bimbo: n === 'bus' && !!G.vive.bordo?.dentro?.some(piccolo) } }
   }
-  gruppo(g) { return { chi: g, k: g, m: () => g.matrixWorld, indice: () => indiceDi(g, () => maglieDi(g)) } }
+  gruppo(g) { return { chi: g, k: g, m: () => g.matrixWorld, indice: () => indiceDi(g.children.find((o) => o.name === 'autobus-vero' && o.visible) ?? g /* quando arriva il modello vero la forma si rifà */, () => maglieDi(g)) } }
 
   /** Una volta per quadro: chi c'è vicino alle palle in volo. */
   guarda() {
@@ -115,7 +115,7 @@ export class VerniceMezzi {
   pelle(b) {
     let S = this.sporchi.find((s) => s.chi === b.chi); if (S) return S
     if (this.sporchi.length >= MISURE.mezzi) { S = this.sporchi.shift(); S.pelle.via() } else S = { pelle: this.libere?.pop() ?? new Pelle(this.V.scena, this.V.U) }
-    S.chi = b.chi; S.k = b.k; S.m = b.m; S.pelle.I = b.I; S.pelle.t = this.V.t; this.sporchi.push(S); this.posa(S); return S
+    S.chi = b.chi; S.k = b.k; S.m = b.m; S.conta = S.cerca = 0; S.bimbo = false; S.pelle.I = b.I; S.pelle.t = this.V.t; this.sporchi.push(S); this.posa(S); return S
   }
   posa(S) { const m = S.pelle.m; m.matrix.copy(S.m()); m.matrixWorld.copy(m.matrix); m.matrixWorldNeedsUpdate = false; (S.dove ??= new THREE.Vector3()).setFromMatrixPosition(m.matrix) }
 
@@ -124,7 +124,7 @@ export class VerniceMezzi {
       const e = b.M.elements; if (Math.hypot(q.x - e[12], q.z - e[14]) > 8) continue; const A = new THREE.Vector3(q.px, q.py, q.pz).applyMatrix4(b.prima), B = new THREE.Vector3(q.x, q.y, q.z).applyMatrix4(b.inv), { a: p0, b: p1 } = b.I; if (Math.max(A.x, B.x) < p0.x || Math.min(A.x, B.x) > p1.x || Math.max(A.y, B.y) < p0.y || Math.min(A.y, B.y) > p1.y || Math.max(A.z, B.z) < p0.z || Math.min(A.z, B.z) > p1.z) continue
       const prova = this.occhio ??= Object.assign(Object.create(Pelle.prototype), { t: 0, L: [] }); prova.I = b.I; const C = prova.batte(A.x, A.y, A.z, B.x, B.y, B.z); if (!C) continue
       const p = new THREE.Vector3(...C.p).applyMatrix4(b.M), n = new THREE.Vector3(...C.F.n).transformDirection(b.M); if (b.bimbo || this.V.vietato(p.x, p.y, p.z)) return true // sparisce: né segno né schizzi
-      this.sporca(this.pelle(b).pelle, q, C, B.sub(A)); this.V.schizza(q, p.x + n.x * 0.02, p.y + n.y * 0.02, p.z + n.z * 0.02, [n.x, n.y, n.z], Math.hypot(q.vx, q.vy, q.vz)); this.V.batte?.('legno', q); return true
+      if (!C.F.ruota) this.sporca(this.pelle(b).pelle, q, C, B.sub(A)); this.V.schizza(q, p.x + n.x * 0.02, p.y + n.y * 0.02, p.z + n.z * 0.02, [n.x, n.y, n.z], Math.hypot(q.vx, q.vy, q.vz)); this.V.batte?.('legno', q); return true
     }
     return this.rete(q)
   }
@@ -146,15 +146,15 @@ export class VerniceMezzi {
   prepara(x, z) { this.attesa = this.attesa?.filter((I) => !I.fatto) ?? []; if (this.attesa.length) return void this.attesa[0].avanti(0.8); if (this.V.t < (this.poi ?? 0)) return; this.poi = this.V.t + 0.5; for (const b of this.attorno(x, z, 32)) { const I = b.indice(); if (!I.fatto && !this.attesa.includes(I)) this.attesa.push(I) } }
   passo(dt) {
     const t = this.V.t; if (this.reti.prova > 0) this.reti.prova -= dt; this.reti.passo(t)
-    for (let i = this.sporchi.length - 1; i >= 0; i--) { const S = this.sporchi[i]; if ((this.conta = (this.conta ?? 0) + 1) % 15 === 0 || S.cerca) this.segui(S); if (S.pelle.L === null) continue; this.posa(S); S.pelle.passo(dt, t); if (S.cerca) S.pelle.m.visible = false; if (S.cerca > 40) { S.pelle.via(); (this.libere ??= []).push(S.pelle); this.sporchi.splice(i, 1) } }
+    for (let i = this.sporchi.length - 1; i >= 0; i--) { const S = this.sporchi[i]; if ((S.conta = (S.conta ?? 0) + 1) % 15 === 0 || S.cerca) this.segui(S); /* un conto a testa: con uno solo per tutti, con 3 o 5 mezzi sporchi se ne seguiva sempre lo stesso */ if (S.pelle.L === null) continue; this.posa(S); S.pelle.passo(dt, t); if (S.cerca) S.pelle.m.visible = false; if (S.cerca > 40 || S.bimbo) { S.pelle.via(); (this.libere ??= []).push(S.pelle); this.sporchi.splice(i, 1) } }
   }
   /** Un'auto parcheggiata diventa un'altra scheda quando la si apre, e di nuovo quando la si guida: è quella dello stesso modello nello stesso posto. */
   segui(S) {
     let vivo = null; for (const b of this.attorno(S.dove.x, S.dove.z, 2.5)) { if (b.chi === S.chi) { vivo = b; break } if (b.k === S.k && Math.hypot(b.m().elements[12] - S.dove.x, b.m().elements[14] - S.dove.z) < 1) vivo ??= b }
-    if (!vivo && S.m().elements[12] !== S.dove.x) { const e = S.m().elements; for (const b of this.attorno(e[12], e[14], 3)) if (b.chi === S.chi) vivo = b } if (vivo) { S.chi = vivo.chi; S.m = vivo.m; S.cerca = 0 } else S.cerca = (S.cerca ?? 0) + 1
+    if (!vivo && S.m().elements[12] !== S.dove.x) { const e = S.m().elements; for (const b of this.attorno(e[12], e[14], 3)) if (b.chi === S.chi) vivo = b } if (vivo) { S.chi = vivo.chi; S.m = vivo.m; S.cerca = 0; S.bimbo = vivo.bimbo /* è salito un bambino: il mezzo si lava */ } else S.cerca = (S.cerca ?? 0) + 1
   }
   via() { for (const S of this.sporchi) { S.pelle.via(); (this.libere ??= []).push(S.pelle) } this.sporchi = []; this.reti.via() }
 }
 const indiceDi = (chiave_, maglie) => { let I = INDICI.get(chiave_); if (!I) INDICI.set(chiave_, (I = new Indice(maglie()))); return I }
 /** Le maglie vere di un mezzo costruito a pezzi: senza le copie per la profondità e quelle lontane. */
-function maglieDi(g) { const L = [], inv = M1.copy(g.matrixWorld).invert().clone(), giro = (o) => { if (!o.visible && o !== g) return; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !/-fondo$|vernice|specchietti/.test(o.name) && o.geometry?.attributes.position && !o.geometry.isInstancedBufferGeometry) { o.updateWorldMatrix(true, false); L.push([o.geometry, new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)]) } for (const c of o.isLOD ? [o.levels[0].object] : o.children) giro(c) }; giro(g); return L }
+function maglieDi(g) { const L = [], inv = M1.copy(g.matrixWorld).invert().clone(), giro = (o, gira) => { if (!o.visible && o !== g) return; gira ||= !!o.userData.ruota; if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !/-fondo$|vernice|specchietti/.test(o.name) && o.geometry?.attributes.position && !o.geometry.isInstancedBufferGeometry) { o.updateWorldMatrix(true, false); L.push([o.geometry, new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), gira]) } for (const c of o.isLOD ? [o.levels[0].object] : o.children) giro(c, gira) }; giro(g); return L }
