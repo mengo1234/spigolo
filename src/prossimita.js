@@ -37,7 +37,8 @@ export function tratti(p) {
   CHI.set(p, t); return t
 }
 /** Quello che serve una volta sola per tutti: la memoria, e come si muove chi gioca in ogni gruppo. */
-export const mondoDi = (P) => MONDI.get(P) ?? MONDI.set(P, { memoria: new Memoria(), moti: new WeakMap(), scene: [] }).get(P)
+let MP = null, MW = null, TP = null, TG = null, TT = NaN, TM = null // l'ultimo mondo e il tuo ultimo moto: li chiedono tutti, più volte per fotogramma
+export const mondoDi = (P) => { if (P === MP) return MW; MW = MONDI.get(P) ?? MONDI.set(P, { memoria: new Memoria(), moti: new WeakMap(), scene: [] }).get(P); MP = P; return MW }
 /** Che cosa le hai fatto, nel bene e nel male (i nomi sono in FATTI). Un bambino non porta rancore: se ne ricorda il suo grande. Chi era lì e ha visto lo ricorda meno. */
 export function ricorda(P, p, fatto, quanto = 1) {
   if (!FATTI[fatto] || !p) return; const W = mondoDi(P).memoria, dove = { x: p.rif?.x ?? 0, z: p.rif?.z ?? 0, abito: ASPETTO.abito }, piccolo = !!p.rif?.bambino; if (piccolo) { p = compagni(p).find((q) => !q.rif.bambino); if (!p) return }
@@ -56,8 +57,9 @@ export function discorso(P, p, fase = 'apre', secondi) {
 }
 vivo.su('discorso', ({ rif, p, fase, secondi } = {}) => { if (!ULTIMO) return; for (const g of ULTIMO.gruppi ?? []) for (const q of g.gente ?? []) if (q === p || rif && q.rif === rif) return discorso(ULTIMO, q, fase, secondi) })
 function motoTuo(P, g) {
+  if (P === TP && g === TG && P.t === TT) return TM
   const W = mondoDi(P); let m = W.moti.get(g); if (!m) W.moti.set(g, m = { moto: new Moto(), t: null, tu: { x: 0, y: 0, z: 0, vx: 0, vz: 0, rumore: 0 } })
-  if (m.t !== P.t) { const M = m.moto.segui(g.eroe.x, g.eroe.y, g.eroe.z, m.t === null ? 0.016 : P.t - m.t), u = m.tu; if (P.t - m.t > 0.5) { M.vx = M.vz = M.v = 0 } u.x = M.x; u.y = M.y; u.z = M.z; u.vx = M.vx; u.vz = M.vz; u.rumore = rumoreDi(M.v, !!P.mondo?.pedone?.attivo); m.t = P.t } return m.tu
+  if (m.t !== P.t) { const M = m.moto.segui(g.eroe.x, g.eroe.y, g.eroe.z, m.t === null ? 0.016 : P.t - m.t), u = m.tu; if (P.t - m.t > 0.5) { M.vx = M.vz = M.v = 0 } u.x = M.x; u.y = M.y; u.z = M.z; u.vx = M.vx; u.vz = M.vz; u.rumore = rumoreDi(M.v, !!P.mondo?.pedone?.attivo); m.t = P.t } TP = P; TG = g; TT = P.t; return (TM = m.tu)
 }
 function nuovo(p) {
   return { modo: 'vita', da: 0, perche: '', sa: 0, sorpreso: 0, tensione: 0, addosso: 0, quieto: 9, via: 9, occhiata: 0, riposo: 0, vivo: false, ritmo: 1, passo: 0, rotta: p.corpo.giro, dir: p.corpo.giro, scelte: 0, lato: 0, fianco: 0, volta: false, fermaSci: 0, tieni: 0, vx: 0, vz: 0, meta: null, casa: null, blocchi: 0, segnato: 0, incontro: false, contato: false,
@@ -91,11 +93,11 @@ function occupato(P, p, x, z, tranne = null) {
   { const o = Salvi.ingombro(p, x, z, OI); if (o && P.chiuso?.(p, o.x, o.z, 0.2)) return 'muro' }
   const v = p.gruppo.nome === 'paese' ? P.mondo?.paese?.gente : null, t = v?.P?.tipo?.(x + v.ox, z + v.oz); if (t === 0) return 'muro'
   const c = p.corpo; if (t === 2 && v.P.tipo(c.x + v.ox, c.z + v.oz) !== 2) return 'strada'
-  if (v && neveAttorno(v, x + v.ox, z + v.oz) > neveAttorno(v, c.x + v.ox, c.z + v.oz)) return 'neve' // dal pulito non si finisce nel mucchio a bordo strada, fra sassi e cespugli
+  if (v) { const n = neveAttorno(v, x + v.ox, z + v.oz); if (n && n > neveAttorno(v, c.x + v.ox, c.z + v.oz)) return 'neve' } // dal pulito non si finisce nel mucchio a bordo strada, fra sassi e cespugli
   if (P.mondo?.paese?.macchine?.urto?.(x + (v?.ox ?? 0), z + (v?.oz ?? 0))) return 'macchina'
   if (c.suolo && Math.abs(c.suolo(x, z) - c.suolo(c.x, c.z)) > 0.07 + 0.35 * Math.hypot(x - c.x, z - c.z)) return 'gradino'
   { const Z = P.mondo?.paesaggio?.sagome, ox = v?.ox ?? 0, oz = v?.oz ?? 0; if (Z?.scalino && v && c.suolo && Z.scalino(x + ox, z + oz, v.quota(c.x + ox, c.z + oz)) && !Z.scalino(c.x + ox, c.z + oz, v.quota(c.x + ox, c.z + oz))) return 'sasso' }
-  for (const q of p.gruppo.gente) { if (q === p || q === tranne || q.rif.stato === 'via' || Salvi.legati(p, q)) continue; const o = q.corpo, l = Math.hypot(o.x - x, o.z - z); if (l < 0.55 && l < Math.hypot(o.x - c.x, o.z - c.z) && Math.abs(o.y - c.y) < 1) return 'gente' }
+  for (const q of p.gruppo.gente) { const o = q.corpo, ex = o.x - x; if (ex > 0.55 || ex < -0.55) continue; const ez = o.z - z, l = ex * ex + ez * ez; if (l >= 0.3025 || q === p || q === tranne || q.rif.stato === 'via') continue; const fx = o.x - c.x, fz = o.z - c.z; if (l < fx * fx + fz * fz && Math.abs(o.y - c.y) < 1 && !Salvi.legati(p, q)) return 'gente' }
   return null
 }
 const libero = (P, p, a, l, tranne) => { const c = p.corpo, s = Math.sin(a), k = Math.cos(a); return !occupato(P, p, c.x + s * l * 0.5, c.z + k * l * 0.5, tranne) && !occupato(P, p, c.x + s * l, c.z + k * l, tranne) }
@@ -130,6 +132,13 @@ function allerta(P, p, S, A, dt) {
   if (A.fase === 'allontana' && p.d.capo === undefined) { S.corre = 1 + 0.7 * A.paura; S.verso = null; if (Math.sin(A.t * 1.3 + p.seme) < 0.55) { S.mira = null } // cammina svelta e ogni tanto si volta
     if (!S.meta || S.da > 0.6 && Math.hypot(S.meta.x - c.x, S.meta.z - c.z) < 0.5) { S.meta = null; for (const s of [0, 0.5, -0.5, 1, -1, 1.45, -1.45]) { const v = A.a + Math.PI + s * (p.seme % 2 ? 1 : -1); if (libero(P, p, v, 1.2)) { S.meta = { x: c.x + Math.sin(v) * 1.2, z: c.z + Math.cos(v) * 1.2 }; S.passi = v; break } } if (!S.meta) S.verso = A.a } else S.verso = S.passi }
 }
+/** Chi non ha niente di urgente ragiona a turni (da più lontano, più di rado): ogni quanti secondi, 0 = sempre. Il corpo si muove comunque a ogni fotogramma. */
+function aTurni(p, S, d2) {
+  if (d2 < 1.2 || S.spinta || S.gesto || S.sorpreso === 1 || S.reagisce || p.allarme || Chiac.parlaCon(S)) return 0
+  if (Scansa.inCorso(p)) return 0.03 // ha già scelto dove andare
+  if (S.P.stringe > 3 || S.corre || !/^(vita|guarda|torna|discosta)$/.test(S.modo)) return 0
+  return d2 < 12.25 || S.meta ? 0.03 : 0.06
+}
 /** Il copione di p con te attorno. Da chiamare al posto di `d.recita(p, dt, P)`. */
 export function recita(P, p, dt) {
   ULTIMO = P; p.m.salvo_ = false; Voci.giro(P, p); const d = p.d, c = p.corpo, g = p.gruppo, dx = g.eroe.x - c.x, dz = g.eroe.z - c.z; let S = STATI.get(p)
@@ -140,7 +149,7 @@ export function recita(P, p, dt) {
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) { if (S) { Chiac.interrompe(p, S, 'altro'); lascia(S) } return copione(P, p, dt) } // un pericolo vero, o appena comparsa
   if (!S) STATI.set(p, S = nuovo(p))
   if (!S.vivo) { S.vivo = true; S.dir = c.giro; S.incontro = false; S.contato = false; S.via = 9; S.nota = 0; S.ric = 0; S.reagisce = null; S.rimedio = 0; S.detto2 = false; S.tensione = Math.max(S.tensione, 0.6 * mondoDi(P).memoria.fastidio(chiE(p), P.t)) }
-  mondoDi(P).memoria.scrivi(P.t); sente(P, p, S, dt); avvisa(API, P, p, S, dt); if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; p.m.salvo_ = !!(salvo || A); /* mani e testa le comanda il pericolo: intenzioni.js non le ammorbidisce */ if (salvo || A) Chiac.interrompe(p, S, 'pericolo'); if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else if (Scansa.segue(P, p, API, S, dt, motoTuo(P, g))) Chiac.interrompe(p, S, 'pericolo'); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } decide(P, p, S, dt); if (S.va && /^(vita|guarda)$/.test(S.modo) && compagni(p).some((o) => Chiac.parlaCon(STATI.get(o)) && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 14)) S.ritmo = Math.min(S.ritmo, 0.45) } // un amico sta parlando con te: va avanti piano
+  S.turno = (S.turno ?? 0) + dt; const calmo = aTurni(p, S, dx * dx + dz * dz), pensa = !calmo || S.turno >= calmo, dtp = S.turno; if (pensa) { S.turno = 0; mondoDi(P).memoria.scrivi(P.t); sente(P, p, S, dtp); avvisa(API, P, p, S, dtp) } if (S.mira && (S.miraT -= dt) <= 0) S.mira = null; const salvo = Salvi.segue(P, p, API, S, dt, motoTuo(P, g)); const A = teme && !salvo ? Pericolo.segue(P, p, API, dt, motoTuo(P, g)) : null; p.m.salvo_ = !!(salvo || A); /* mani e testa le comanda il pericolo: intenzioni.js non le ammorbidisce */ if (salvo || A) Chiac.interrompe(p, S, 'pericolo'); if (A?.fugge) { scappano(p, S, A); g.calma = Math.min(g.calma, 1); return copione(P, p, dt) } if (salvo) { } else if (A) allerta(P, p, S, A, dt); else if (pensa && Scansa.segue(P, p, API, S, dtp, motoTuo(P, g))) Chiac.interrompe(p, S, 'pericolo'); else { if (S.modo === 'allerta') { S.meta = null; S.corre = 0; S.verso = null; riprende(P, p, S, 'era passata: riprende') } if (pensa) decide(P, p, S, dtp); if (S.va && /^(vita|guarda)$/.test(S.modo) && compagni(p).some((o) => Chiac.parlaCon(STATI.get(o)) && conMe(p, o) && Math.hypot(o.corpo.x - c.x, o.corpo.z - c.z) < 14)) S.ritmo = Math.min(S.ritmo, 0.45) } // un amico sta parlando con te: va avanti piano
   const v = d.passo, x = c.x, z = c.z, a = c.giro; if (v !== undefined) d.passo = v * S.ritmo; if (S.ritmo < 0.9 && p.m.fermoDa) p.m.fermoDa = 0 // la trattengo io: non è arrivata
   try { copione(P, p, dt) } finally { if (v !== undefined) d.passo = v }
   if (p.rif.stato !== 'festa' || p.allarme || p.m.riparo || c.nuovo) return lascia(S)
