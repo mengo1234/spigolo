@@ -26,13 +26,14 @@ function armatura() {
   return fibra
 }
 
-function plaid() {
+// A passi, come la coperta sotto: tutto insieme sono anche due o tre secondi su una macchina lenta, mentre si arriva alla festa.
+function* plaid() {
   if (lana) return lana
   // I tre colori di partenza. I fili sottili continuano attraverso le pieghe
   // e le righe chiare contengono una fila di losanghe a punti contati.
   const w = 512, h = 288, dati = new Uint8Array(w * h * 4)
   const rosso = [165, 40, 44], crema = [233, 223, 200], blu = [36, 64, 107]
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  for (let j = 0; j < h; j++) { if (j && j % 24 === 0) yield; for (let i = 0; i < w; i++) {
     const y = j % 96, x = i % 16, punto = abs(x - 7.5) + abs(y - 47.5)
     const risvolto = Math.min(j, h - j - 1, i, w - i - 1)
     let c = rosso
@@ -44,7 +45,7 @@ function plaid() {
     const k = 4 * (j * w + i)
     for (let q = 0; q < 3; q++) dati[k + q] = c[q] * brina
     dati[k + 3] = 255
-  }
+  } }
   const map = new T.DataTexture(dati, w, h)
   map.colorSpace = T.SRGBColorSpace
   map.magFilter = T.LinearFilter
@@ -153,21 +154,22 @@ export function lemboCoperta(o, l, k) {
   return o.copy(prese[i][l]).lerp(prese[i + 1][l], miscela(k, i))
 }
 
-function drappeggio(punto) {
+function* drappeggio(punto) {
   const P = new Pezza(), n = 96, m = 38
   P.telo(n, m, punto, (u, v) => {
     const a = .98 - .21 * onda((v - .116) / .033) - .12 * onda((v - .64) / .11)
     return [a, a, a]
-  })
+  }); yield
   // Sbieco rivoltato sul bordo in vista e sul collo, a sezione arrotondata.
   for (const l of [0, 1]) {
     const bordo = r => l ? 1 - r : r
     const tondo = v => .0045 * sin(PI * v)
     P.telo(m, 5, (v, t) => punto(bordo(.0028 * (1 - cos(TAU * t))), v, tondo(t * 2)), bianco, (v, t) => [l, v], !l)
-    P.telo(n, 5, (u, t) => punto(u, bordo(.0045 * (1 - cos(TAU * t))), tondo(t * 2)), bianco, (u, t) => [u, l], !!l)
+    P.telo(n, 5, (u, t) => punto(u, bordo(.0045 * (1 - cos(TAU * t))), tondo(t * 2)), bianco, (u, t) => [u, l], !!l); yield
   }
   // Frange a mazzetti legate in fondo alla trama.
   for (let i = 0; i < 64; i++) {
+    if (i % 16 === 8) yield
     const u = (i + .5) / 64, a = punto(u, 1), h = .018 + .014 * (.5 + .5 * sin(i * 301))
     for (const s of [-1, 1]) P.telo(3, 3, (v, t) => {
       const r = .0032 * (1 - .46 * t), g = TAU * v + 3 * t
@@ -176,10 +178,13 @@ function drappeggio(punto) {
   }
   return P.forma()
 }
-export function copertaVicina() {
-  const g = drappeggio(spalle), forme = sezioniVolo.slice(0, 3).map(drappeggio)
+/** `copertaVicina()` in un colpo, `copertaVicina.piano()` a passi. */
+export const copertaVicina = () => { const g = copertaVicina.piano(); let q = g.next(); while (!q.done) q = g.next(); return q.value }
+copertaVicina.piano = function* () {
+  const g = yield* drappeggio(spalle), forme = []; for (const s of sezioniVolo.slice(0, 3)) { yield; forme.push(yield* drappeggio(s)) }
+  yield; const stoffa = yield* plaid()
   for (const nome of ['position', 'normal']) g.morphAttributes[nome] = forme.map(f => f.attributes[nome])
-  return [[g, plaid(), 0, true]]
+  return [[g, stoffa, 0, true]]
 }
 
 const peso = { morphTargetInfluences: [0, 0, 0] }
