@@ -2,10 +2,10 @@
 // I punti di riferimento (punta del naso, occhi, angoli della bocca) si leggono dalla testa stessa. Pelle, barba, sopracciglia e capelli si spostano insieme, quindi niente si stacca.
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (d, r) => Math.exp(-((d / r) ** 2))
 
-/** Millimetri, tutti facoltativi. mandibola e zigomi: larghezza per lato (+ più larga); mento: [giù, avanti, largo]; naso: { largo, lungo, punta (+ in su), gobba, dorso (largo), ponte }; labbra: [piene, larghe]; guance: + piene, − scavate; fronte: + sporgente; arcata: l'osso sopra gli occhi; occhi: [+ in su, l'angolo di fuori]; storto: il naso piegato da una parte; tempie: larghezza del cranio sopra gli occhi; collo: quanto è grosso, 0..1; colletto: di quanto scende davanti quello della giacca, in metri (chi ha il mento grosso). */
+/** Millimetri, tutti facoltativi. mandibola e zigomi: larghezza per lato (+ più larga); mento: [giù, avanti, largo]; naso: { largo, lungo, punta (+ in su), gobba, dorso (largo), ponte }; labbra: [piene, larghe]; guance: + piene, − scavate; fronte: + sporgente; arcata: l'osso sopra gli occhi; occhi: [+ in su, l'angolo di fuori]; storto: il naso piegato da una parte; tempie: larghezza del cranio sopra gli occhi; collo: quanto è grosso, 0..1; sveglio: palpebre più aperte del solito, 0..0,2; colletto: di quanto scende davanti quello della giacca, in metri (chi ha il mento grosso). */
 export const TRATTI = {
   // Rudi, il maestro: viso lungo e asciutto, naso importante con la gobba, un po' storto, mento lungo
-  rudi: { tempie: -2.0, zigomi: 2.0, mandibola: -5.0, mento: [6.0, 2.0, -2.0], naso: { lungo: 2.4, gobba: 2.6, largo: -.8, punta: -1.4 }, storto: 1.6, guance: -4.2, labbra: [-.8, 0], arcata: 1.6, occhi: [0, -.6], collo: .42 },
+  rudi: { tempie: -2.0, zigomi: 2.0, mandibola: -5.0, mento: [6.0, 2.0, -2.0], naso: { lungo: 2.4, gobba: 2.6, largo: -.8, punta: -1.4 }, storto: 1.6, guance: -4.2, labbra: [-.8, 0], arcata: 1.6, occhi: [.3, .1], sveglio: .13, collo: .42 },
   // Loris, il barista: faccia rotonda e buona, naso corto e largo, labbra piene, guance piene
   loris: { tempie: 1.0, zigomi: 1.8, mandibola: 4.2, mento: [-3.6, -.8, 2.2], naso: { lungo: -2.2, gobba: -.8, largo: 2.2, punta: 1.4, dorso: .6 }, guance: 4.4, labbra: [1.6, 1.0], arcata: -.6, occhi: [.2, .4], collo: .55 },
   // Milo, il ragazzo: viso stretto e liscio, naso piccolo e all'insù, mento appuntito, occhi più aperti
@@ -20,7 +20,7 @@ export const TRATTI = {
   fumagalli: { tempie: 2.2, zigomi: -1.4, mandibola: -5.6, mento: [-4.2, -4.2, -2.4], naso: { lungo: 2.8, gobba: 1.0, largo: -.6, punta: .4, dorso: -.6 }, guance: 2.4, labbra: [.6, -1.0], arcata: -1.2, occhi: [.2, -.5], collo: .20 },
   // Sepp, il gattista: tondo e robusto, naso a patata
   sepp: { tempie: 1.4, zigomi: 1.0, mandibola: 3.0, naso: { lungo: -1.0, largo: 2.6, punta: 1.0, dorso: .8 }, guance: 3.4, collo: .72 },
-  toni: { zigomi: 1.4, guance: -2.0, naso: { lungo: 1.4, gobba: 1.6 }, collo: .45 },
+  toni: { occhi: [.4, .3], sveglio: .13, zigomi: 1.4, guance: -2.0, naso: { lungo: 1.4, gobba: 1.6 }, collo: .45 },
 }
 
 /** I punti di riferimento di una testa, in metri. P: la pelle; base: il centro della testa; centri: gli occhi; labbra(i): quanto un punto è labbro, 0..1. */

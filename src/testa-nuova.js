@@ -149,7 +149,7 @@ function sorridi(C, P) {
     for (let i = 0; i < P.length; i += 3) { const x = P[i] + c[0], y = P[i + 1] + c[1], z = P[i + 2] + c[2], a = Math.abs(x), lato = x > 0 ? 1 : -1; if (z < .04 || l && l !== lato || y < yc - .06 || y > yc + .09) continue
       if (l) { const q = Math.min(1, a / xc), m = Math.exp(-(((y - yc) / .016) ** 4)) * (1 - liscio(xc * .90, xc * 1.15, a)), su = .0152 * q ** 2.2 - .0008; D[i + 1] += (su - D[i + 1]) * m; D[i] += (lato * .0052 * q - D[i]) * m * .6; D[i + 2] += (-.0062 * q * q - D[i + 2]) * m * .7 }
       else { const k = g(a - xc, .012) * g(y - yc, .012); D[i + 1] += .004 * k }
-      const u = g(a - .038, .017) * g(y - yc - .026, .016); D[i + 1] += .0026 * u; D[i + 2] += .0022 * u // la guancia
+      const u = g(a - .038, .017) * g(y - yc - .026, .016); D[i + 1] += .0042 * u; D[i + 2] += .0034 * u // la guancia
       const p = g(a - .031, .015) * Math.exp(-(((y - yc - .058) / .0075) ** 4)); D[i + 1] += .0019 * p; D[i + 2] += .0004 * p // la palpebra di sotto: il sorriso arriva agli occhi
     } }
 }
@@ -191,7 +191,7 @@ export class TestaNuova {
     }
     const fine = () => { for (const m of this.maglie) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - GIU) } this.J = { ...J, base: J.base.map((x, i) => x - (i === 1 ? GIU : 0)), centri: J.centri.map((q) => [q[0], q[1] - GIU, q[2]]) } }
     for (const q of J.strisce) { if (pelo && (q.che === 'barba' || q.che === 'ciglio')) continue /* li fa barbe-nuove.js */; const { g, idx } = nastri(b, q, C, base); metti(q.che, g, idx); this.maglie.at(-1).userData.nodi = q.q }
-    this.cede = TRATTI[nome]?.colletto ?? -.002; this.distingui(nome); this.allarga(TRATTI[nome]?.collo); fine(); this.giu = GIU
+    this.cede = TRATTI[nome]?.colletto ?? -.002; this.sveglio = TRATTI[nome]?.sveglio; this.distingui(nome); this.allarga(TRATTI[nome]?.collo); fine(); this.giu = GIU
     this.sguardo = [0, 0]; this.livello(0)
   }
   /** I tratti suoi (tratti-dodici.js) e i segni della pelle (pelle-dodici.js). */
@@ -249,7 +249,7 @@ export class TestaNuova {
     const m = new THREE.SkinnedMesh(g, this.mColletto = new THREE.MeshStandardMaterial({ color: colore, roughness: .92, vertexColors: true, side: THREE.DoubleSide })); m.material.name = 'colletto'; m.name = 'colletto'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.finito = true; m.userData.idx = [g.index, giri(4), giri(8)]; g.setIndex(m.userData.idx[Math.max(0, this.L)]); m.bind(this.scheletro, new THREE.Matrix4()); this.gruppo.add(m); this.maglie.push(m)
   }
   /** I pesi delle mosse per nome, 0..1. Quelli che mancano vanno a zero. */
-  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; if (w[this.mosse.chiudi] < 0) w[this.mosse.chiudi] *= Math.min(1, Math.max(.1, (1.15 - this.J.palpebre) / .32)) /* chi ha già gli occhi grandi non li spalanca */; w[this.mosse.chiudi] *= this.J.palpebre }
+  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; if (w[this.mosse.chiudi] < 0) w[this.mosse.chiudi] *= Math.min(1, Math.max(.1, (1.15 - this.J.palpebre) / .32)) /* chi ha già gli occhi grandi non li spalanca */; w[this.mosse.chiudi] = w[this.mosse.chiudi] * this.J.palpebre - (this.sveglio ?? 0) * (1 - lim(w[this.mosse.chiudi] / .6)) /* chi ha gli occhi stretti di suo li tiene più aperti; quando batte le palpebre si chiudono come a tutti */ }
   /** Gradi: x verso la sua sinistra, y in su. */
   guarda(x, y) { this.sguardo[0] = x; this.sguardo[1] = y }
   /** P: la Posa (persone-ossa.js) dopo avanti(); K: persone-corpo.js. Il gruppo sta dove sta la maglia del corpo, con la sua stessa scala. */
@@ -346,11 +346,11 @@ const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), PESI = {}
 export function mosseDa(M, v, pesi, F, X, out = PESI) {
   const chiuse = lim(F?.chiuse ?? 0), voce = lim(F?.voce ?? 0), so = Math.min(1.35, Math.max(0, v[M.sorriso]) * 1.2) /* un «contento» arrivava a mezzo sorriso e da un metro sembrava serio */, ro = lim(v[M.stretta]), apri = Math.max(0, v[M.apri]) * (1 - .94 * chiuse), br = Math.max(0, v[M.broncio]), so2 = v[M.sopracciglia], ira = lim(v[M.rabbia], 0, 1.2), mezzo = X?.mezzo ?? 0, sx = (X?.lato ?? 1) > 0
   // il sorriso è a labbra chiuse; i denti si vedono solo quando ride o quando sorride forte
-  const denti = lim((so - .76) / .62) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * (1 - .85 * denti) * (1 - .45 * voce)
+  const denti = lim((so - .76) / .62) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * (1 - .70 * denti) * (1 - .45 * voce)
   const calma = (1 - lim(br * 3)) * (1 - lim(ira * 3)) * (1 - .6 * voce) * (1 - lim(so * 2)) // a riposo: angoli della bocca appena su e occhi aperti, se no sembrano tutti scocciati
-  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .8 + .12 * so * voce * (1 - chiuse); out.apri = apri * .92
+  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .52 + .08 * so * voce * (1 - chiuse); out.apri = apri * .92 * (1 - .22 * lim(so)) /* chi parla sorridendo tiene la bocca più raccolta */
   out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse)
   out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)) * (1 - .8 * lim(so)) /* chi sorride non ha la fronte in pena */; out.stupore = lim(so2 + .10 * calma + .06 * lim(so), -.2, 1.1); out.ira = ira * .95
-  out.chiudi = lim(v[M.palpebre] + (.33 - .25 * lim(so)) * (X?.socchiude ?? 0) - .14 - .12 * calma - .14 * v[M.guardaY] - .16 * lim(so2) - .15 * lim(so), -.32, 1) /* a stringere gli occhi ci pensa già la mossa del sorriso */
+  out.chiudi = lim(v[M.palpebre] + (.33 - .25 * lim(so)) * (X?.socchiude ?? 0) - .10 - .06 * calma /* la palpebra di sopra copre appena l'iride: più su, lo sguardo è sbarrato */ - .14 * v[M.guardaY] - .16 * lim(so2) - .15 * lim(so), -.32, 1) /* a stringere gli occhi ci pensa già la mossa del sorriso */
   return out
 }
