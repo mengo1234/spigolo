@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"uomini","fai":"ANGOLO=swiftshader node prove/luci-visi.mjs prove/uscite/nuvola 'loris,sciatore#3,montanaro#5,sciatore#21,piumino#9,nonno#5' accanto"},{"dove":"ubuntu","nome":"bambini","fai":"ANGOLO=swiftshader node prove/luci-visi.mjs prove/uscite/nuvola 'loris,bambino#8,bambino#4,bambino#23,bambina#7,nonno#2' accanto"}]
