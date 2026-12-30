@@ -1,8 +1,7 @@
 // Il mammut del bosco: la madre dei cuccioli del tunnel. Bruca, gira nella sua radura, ti guarda, barrisce. Se le spari o le vai addosso carica: ci si scansa di lato.
 // Quando hai salvato i cuccioli dai lupi (tunnel-cuccioli.js) due di loro stanno qui con lei.
-import { forme, Mammut } from './mammut.js'
+import { forme, Mammut, voceCucciolo } from './mammut.js'
 import { cadi } from './caduta.js'
-import { cuccioli } from './tunnel-cuccioli.js'
 import { vivo } from './vivo.js'
 
 const { sin, cos, abs, max, min, hypot, PI, atan2, exp } = Math, lim = (x, a, b) => min(b, max(a, x)), giro = (a) => atan2(sin(a), cos(a))
@@ -45,7 +44,7 @@ export class MammutBosco {
     if (l < 1.6 && S !== 'carica') { const q = l || 1; d.x = m.x + dx / q * 1.6; d.z = m.z + dz / q * 1.6 } // non le si passa dentro
     const luce = 0.03; m.U.uDentro.value.set(luce, luce * 1.1, luce * 1.25); const o = this.occhio = camera?.position ?? d; m.lontano(hypot(o.x - m.x, o.z - m.z)); m.passo(dt)
     for (const c of this.L) { const w = m.rotta + PI + (c.i ? 0.75 : -0.75), tx = m.x + sin(w) * 3.4, tz = m.z - cos(w) * 3.4, e = hypot(tx - c.x, tz - c.z), g = giro(atan2(tx - c.x, c.z - tz) - c.rotta), corre = e > 1.3; c.guarda = l < 25 ? d : m; if (corre) c.rotta += lim(g, -2.4 * dt, 2.4 * dt); c.v += lim((corre ? lim(e * 0.9, 0.8, 5.5) * lim(1.5 - abs(g), 0.1, 1) : 0) - c.v, -6 * dt, 4 * dt); c.x += sin(c.rotta) * c.v * dt; c.z -= cos(c.rotta) * c.v * dt; c.spavento = m.spavento; c.gioia = max(0, sin(this.t * 0.3 + c.i * 2)) * 0.8; c.alza = sin(this.t * 0.7 + c.i * 3) > 0.9 ? 1 : 0; c.lontano(hypot(o.x - c.x, o.z - c.z)); c.passo(dt) }
-    if (l < 14 && this.L.length && libero && !this.salutati) { this.salutati = true; cuccioli.voce(R, 0.8, 540) }
+    if (l < 14 && this.L.length && libero && !this.salutati) { this.salutati = true; voceCucciolo(R, 0.8, 540) }
   }
   butta() { this.morto = true; this.zitto?.(); this.m?.butta(); for (const c of this.L) c.butta() }
 }

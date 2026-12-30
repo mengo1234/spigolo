@@ -93,3 +93,5 @@ export class Mammut {
   punta(v = V()) { this.o.updateMatrixWorld(); return v.set(0, -0.05, 0.05).applyMatrix4(this.ossa[TROMBA + 6].matrixWorld) }
   butta() { this.o.removeFromParent(); for (const m of this.maglie) m.material.dispose(); this.gu.dispose(); this.sk.dispose() }
 }
+/** Il verso dei cuccioli: due note di trombetta e un soffio. */
+export function voceCucciolo(R, forte = 1, f = 520) { const s = R.A?.suono; s?.nota?.(f, 0.16, 0.10 * forte); s?.nota?.(f * 1.5, 0.34, 0.12 * forte, 0.10); s?.nota?.(f * 1.36, 0.22, 0.07 * forte, 0.36); if (s?.buf) s.soffio(s.buf, 'bandpass', 1200, 0.06 * forte, 0.4) }
