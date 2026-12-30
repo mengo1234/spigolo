@@ -204,7 +204,7 @@ export class Cose {
       // Finché la scheda non sa disegnarlo resta la forma leggera: se no la persona vicina restava con le mani a mezz'aria e niente sci.
       const entra = (n = 0) => {
         if (this.vasche.get(v.tipo) !== v) return
-        if (n < 80 && !disegnabile(o)) return void setTimeout(entra, 100, n + 1)
+        if (n < 600 && !disegnabile(o)) return void setTimeout(entra, 100, n + 1)
         o.userData.presi = v.n
         v.maglie.push({o, banda: 0})
         v.inAttesa = false
