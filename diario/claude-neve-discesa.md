@@ -55,4 +55,24 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - I due passaggi non sono uguali (sviluppo e costruita, 75 fotogrammi e 4, attese chieste dalla prova): non si può dire quanto del miglioramento venga dalla versione costruita.
 - I cinque programmi della cabina, da soli: vetro 320 ms, gli altri 94, 82, 43, 21. Quello lungo era un altro, 2733 righe, il vestito con gomiti e ginocchia (`src/atleta.js:135`): 13,7 secondi.
 - Apertura: 119 secondi (175 in sviluppo, col computer occupato in tutt'e due). Rete 1,2; pagina al lavoro 102,8, di cui circa 10 in `pixel()` di `src/gente-media.js` che rilegge le tele; attese WebGL circa 9.
-- Rimedio scritto in `src/vista-dentro.js`, non ancora visto in partita: la cabina si prepara stando accanto al mezzo e la vista si accende quando programmi e chi guida sono pronti, al massimo dopo venti secondi per chi guida.
+- Rimedio scritto in `src/vista-dentro.js`, non ancora visto in partita: la cabina si prepara stando accanto al mezzo e la vista si accende quando programmi e chi guida sono pronti, al massimo dopo 1,8 secondi per chi guida (prima versione: venti, troppi).
+
+### Terzo passaggio, 30 dicembre: non basta
+
+- Misura sporca (processore al 100%, non si sa per colpa di chi: ora la prova lo scrive). Scheda mai persa, una fermata sola di 0,49 s, vista accesa dopo 2,16 s. I 75 fotogrammi da dentro non sono stati fatti: la prova si fermava al primo errore innocuo. Corretta.
+- Mani: la sinistra è sul volante come nel foglio dei mezzi; la destra in quella foto resta fuori vista.
+- Dopo: i pezzi della cabina si costruiscono uno per fotogramma. Che la fermata venisse da lì è un'ipotesi, la dice il quarto passaggio (`prove/uscite/cabina-pc4`).
+
+## 30 dicembre: la partita persa sui Mac entrando in un mezzo
+
+- Sui Mac, in Ultra, con gli specchietti il contesto si perde in 4 entrate su 8 (con la cabina di prima 2 su 2), senza specchietti mai (2 su 2 reggono). Succede sempre nei primi quadri dello specchio: un quadro da 8 a 22 secondi anche quando regge. La memoria non sale.
+- Ipotesi da provare: la foto della scena ha quattro campioni per punto, lo specchio ne aveva zero, e la scheda dei Mac deve preparare di nuovo ogni materiale che si vede dietro. In `src/specchietti.js` ora i campioni sono gli stessi (circa 6 MB in più, per conto). Confronto sui Mac: giro 52704278445, casi «campioni uguali» e «campioni diversi».
+- Resta comunque da togliere dalla ripresa quello che lo specchio non può mostrare: circa 400 disegni e 1,9 milioni di triangoli. La prova ora stampa l'elenco.
+
+## Edifici e stazioni da lontano (`src/magri.js`), da vedere
+
+- Stessi vertici, meno triangoli; l'elenco si sceglie sulla grandezza a schermo (errore sotto mezzo punto), anche col mirino. Le ombre usano le loro liste di sempre. Rinneralm 26.753 → 5.678 triangoli, Flecknerhütte 33.498 → 5.633. Controllati i conti con `prove/magri.mjs`; foto, movimento e ms mancano ancora.
+
+## Immagini per materiale
+
+- `prove/spigolo-immagini.mjs` guarda le 20:30 e le 11:00. **Le 17:30 non sono controllate** dopo la correzione dei cappucci.
