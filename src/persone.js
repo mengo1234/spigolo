@@ -303,8 +303,17 @@ export class Persone {
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
     if (p.d.assente && st === 'festa') strada(p, this.t, h) // il paese e i sentieri: src/intenzioni.js
+    if (st === 'festa' && p.cose.length && !c.siede) this.maniVuote(p)
     c.mente?.ultima.set(c.T); if (st !== 'festa') c.calmo = false
     c.quadro(h, -1)
+  }
+  /** Niente posa senza oggetto: la mano di chi porta una cosa che la scheda grafica non sa ancora disegnare resta lungo il fianco. */
+  maniVuote(p) {
+    if (!this.cose.siVede) return; const c = p.corpo
+    for (const q of p.cose) {
+      if (q.via || q.persa || q.vista_ || q.tipo === 'scio' || q.tipo === 'coperta' || q.tipo === 'palla' || q.lato === 'T' || q.lato === 'Z' || q.lato === 'X' && !q.h?.visto /* non lo sta usando */) continue; if (this.cose.siVede(q.h)) { q.vista_ = true; continue }
+      for (const i of q.lato === 'X' ? [0, 1] : [q.lato === 'R' ? 1 : 0]) { const s = i ? -1 : 1; c.mano(i, s * .262, .905, .06); c.gomito(i, s * .35, -.25, -1); c.palmo(i, s * .04, -1, .22, -s, 0, -.15); c.dita(i, .32, .25) }
+    }
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
