@@ -1,8 +1,0 @@
-node_modules
-dist
-prove/uscite
-*.y4m
-android/app/build
-.gradle
-.claude
-__pycache__/

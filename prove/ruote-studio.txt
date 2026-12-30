@@ -1,4 +1,0 @@
-suv:ruota50
-compatta:ruota50
-fuoristrada:dietro2,dietro10
-pickup:fianco10,davanti10
