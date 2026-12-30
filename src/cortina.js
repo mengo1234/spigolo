@@ -21,7 +21,7 @@ export const vicino = (d, r) => { const t = limita((r / Math.max(d, 0.1) - 0.25)
 export function vento(x, z, h = 1) { const w = ARIA_VIVA.campo?.soffio(x, z, h); return w ? [limita(w.x ?? w[0] ?? 0, -9, 9), limita(w.z ?? w[2] ?? 0, -9, 9)] : [ARIA_VIVA.x * 0.6, ARIA_VIVA.z * 0.6] }
 
 export class Cortina extends Fumo {
-  constructor(scena, altezza) { super(scena); this.alt = altezza; this.vento = vento; this.m.renderOrder = 6
+  constructor(scena, altezza) { super(scena); this.alt = altezza; this.vento = vento; this.meta = []; this.m.renderOrder = 6
     const g = this.g, O = Array.from({ length: 8 }, (_, i) => { const a = (i + 0.5) * Math.PI / 4, q = 1 / Math.cos(Math.PI / 8); return [Math.cos(a) * q, Math.sin(a) * q, 0] }).flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(O, 3)); g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]) // un ottagono: gli angoli vuoti del quadrato non si pagano
     this.veste(); VISTA.copre = (...a) => this.copre(...a) }
   /**
@@ -74,7 +74,7 @@ export class Cortina extends Fumo {
       const k = i * S; if (s[k + 6] <= 0) continue; s[k + 6] -= dt; if (s[k + 6] <= 0) continue; ultimo = i + 1
       const e = 1 - s[k + 6] / s[k + 7], cresce = 1 - Math.exp(-e * 7), r = s[k + 8] * (0.12 + 0.88 * cresce) * (1 + 0.35 * e)
       // l'aria, il terreno e il giro di ogni voluta si rileggono a turno: un quarto per quadro
-      if ((i + (this.giro ?? 0)) % 4 === 0 || !(i in (this.meta ??= []))) { const x = s[k], z = s[k + 2], d = 1.5, h = H(x, z), gx = (H(x + d, z) - H(x - d, z)) / (2 * d), gz = (H(x, z + d) - H(x, z - d)) / (2 * d), [wx, wz] = this.vento(x, z, 1.2), p = Math.hypot(gx, gz), scende = p > 0.03 ? Math.min(2.4, p * 5) / p : 0; this.meta[i] = [wx * 0.55 - gx * scende, wz * 0.55 - gz * scende, h, gx, gz] }
+      if ((i + (this.giro ?? 0)) % 4 === 0 || !(i in this.meta)) { const x = s[k], z = s[k + 2], d = 1.5, h = H(x, z), gx = (H(x + d, z) - H(x - d, z)) / (2 * d), gz = (H(x, z + d) - H(x, z - d)) / (2 * d), [wx, wz] = this.vento(x, z, 1.2), p = Math.hypot(gx, gz), scende = p > 0.03 ? Math.min(2.4, p * 5) / p : 0; this.meta[i] = [wx * 0.55 - gx * scende, wz * 0.55 - gz * scende, h, gx, gz] }
       const [ux, uz, h, gx, gz] = this.meta[i], alto = 0.75 + 0.45 * limita(s[k + 1] - h, 0, 2.5), vx = ux * alto, vz = uz * alto, f = 1 - Math.exp(-dt * 0.9), giro = i * 2.4 + e * 9
       s[k + 3] += (vx + Math.cos(giro) * 0.35 - s[k + 3]) * f; s[k + 5] += (vz + Math.sin(giro) * 0.35 - s[k + 5]) * f; const suolo = h + r * 0.42 // il fondo della voluta sta sulla neve
       s[k] += s[k + 3] * dt; s[k + 2] += s[k + 5] * dt; s[k + 4] = s[k + 4] * Math.exp(-dt * 1.6) + (0.10 - 0.25 * e) * dt; s[k + 1] += (s[k + 4] + s[k + 3] * gx + s[k + 5] * gz) * dt
