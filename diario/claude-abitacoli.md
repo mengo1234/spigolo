@@ -93,3 +93,4 @@ Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro mac
 - Autobus: prima la sola profondità di scocca, interni e ante (`-fondo`). Nello studio l'autobus vuoto costa 8,5 ms e ne risparmia 3–4,7.
 - Autobus: le plafoniere illuminano anche la gente a bordo, l'autista e chi gioca (`sottoLePlafoniere` in `bordo-autobus.js`), smorzate di notte come le pareti; sfumano sulla porta e si spengono quando si scende. Da vedere in partita di sera.
 - Visto in partita (Mac, Ultra): compatta senza schegge e col montante coperto, furgoncino, fuoristrada e pickup coi quadri nuovi; autobus alleggerito identico a prima e gente illuminata di sera.
+- Autobus, da seduti: si parte con la camera alle spalle come alla guida, e con G (LB/L1, o il pulsante «Da dentro») si passa ai propri occhi. La scelta è la stessa delle auto e resta salvata. Chiesto da Fabio.
