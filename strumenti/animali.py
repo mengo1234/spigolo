@@ -173,6 +173,7 @@ def sculture(S):
     import animali_anatomia; return animali_anatomia.sculture(S)
 def quadrupede(S):
     """Dalla scheda alle sculture e allo scheletro. Torna scultura, posizioni delle articolazioni, segmenti d'osso con raggio."""
+    if 'scolpisci' in S: return S['scolpisci'](S)
     if 'fianchi' in S: return sculture(S)
     s = Scultura(); d = np.array(S['dorso'], float); go, R = S['jA']['gomito'], (d_ := A3(S['dorso']), (d_[:, 1] - d_[:, 2]).max() / 2)[1]; st_ = liscio(go[2] - .55 * R, go[2] + .35 * R, d[:, 0]) * S.get('petto', 1.); d[:, 3] *= 1 - .24 * st_; d[:, 2] += .22 * R * st_; S['dorso'] = [tuple(v) for v in d]
     s.tubo(np.stack([0 * d[:, 0], (d[:, 1] + d[:, 2]) / 2, d[:, 0], d[:, 3], (d[:, 1] - d[:, 2]) / 2], 1), .05, 'tronco', uovo=S.get('uovo', .18))
@@ -284,7 +285,7 @@ def costruisci(nome, S, verboso=True):
     allP = [q[0] if not isinstance(q[0], tuple) else np.array([[*q[0][1], *q[0][2][:2]]]) for q in s.pezzi]; pt = np.vstack([p[:, :3] for p in allP]); r = max(p[:, 3:6].max() for p in allP)
     lo, hi = pt.min(0) - r - .02, pt.max(0) + r + .02; m = max(abs(lo[0]), hi[0]); lo[0], hi[0] = -m, m
     V, F = maglia(s, S['voxel'] * (.86 if BOZZA else .66), lo, hi)
-    V, F = semplifica(V, F, S.get('triangoli', 11000))
+    V, F = S.get('lente', semplifica)(V, F, S.get('triangoli', 11000)) # lente: la mucca tiene più facce sulla testa
     d, chi = s.distanza(np.abs(V) * [1, 0, 0] + V * [0, 1, 1]); tag = np.array([s.pezzi[i][2] if i >= 0 else '' for i in chi])
     # pezzi aggiunti: orecchie, occhi, corna, denti. [maglia, osso, materia]
     extra = S['pezzi'](S, H) if 'pezzi' in S else []
@@ -310,35 +311,46 @@ def costruisci(nome, S, verboso=True):
     materia = np.zeros(len(V)) # 0 pelo, 1 pelle umida, 2 zoccolo, 3 corno, 4 occhio, 5 orecchio dentro, 6 denti, 7 unghia, 8 bocca
     Vs, Fs, Ws, Ds, Ms = [V], [F], [W], [verso], [materia]; n = len(V)
     for (v, f), osso, mat, dirp in extra:
+        if callable(osso): osso = osso(V, W, v) # chi sta appoggiato alla pelle (la cinghia della mucca) chiede i pesi a quella
         w = np.zeros((len(v), 32)); w[:, ID[osso] if isinstance(osso, str) else 0] = 1; w = w if isinstance(osso, str) else osso
         if (not isinstance(osso, str) or osso != 'testa' or np.isscalar(mat) or 9 not in np.unique(mat)) and not (np.isscalar(mat) and mat == 11): f = f[:, ::-1] if volume_locale(v, f) < 0 else f
         Vs.append(v); Fs.append(f + n); Ws.append(w); Ds.append(np.tile(A3(dirp), (len(v), 1)) if np.ndim(dirp) == 1 else dirp); Ms.append(np.full(len(v), mat) if np.isscalar(mat) else mat); n += len(v)
     V, F, W, D, M = map(np.vstack, (Vs, Fs, Ws, Ds, [m[:, None] for m in Ms])); M = M[:, 0]; N = normali(V, F)
     # atlante
     grande = 1 + S.get('testaFitta', .9) * np.clip(W[:, [ID[q] for q in ('testa', 'mascella', 'orecchioS', 'orecchioD')]].sum(1), 0, 1); VA = J['testa'] + (V - J['testa']) * grande[:, None]
+    fili = np.round(M[F[:, 0]]) == 10 if 'fili' in S else np.zeros(len(F), bool) # le ciocche vere non prendono posto nell'atlante: un colore per tipo, in fondo
+    if fili.any():
+        u, F1 = np.unique(F[~fili], return_inverse=True); uf, Ff = np.unique(F[fili], return_inverse=True); ciocche = [a[uf] for a in (V, N, W, D, M)]; V, N, W, D, M, VA = (a[u] for a in (V, N, W, D, M, VA)); F, Ff = F1.reshape(-1, 3), Ff.reshape(-1, 3)
     at = xatlas.Atlas(); at.add_mesh(VA.astype(np.float32), F.astype(np.uint32), N.astype(np.float32)); co = xatlas.ChartOptions(); co.max_cost = 6.; co.normal_seam_weight = 1.; po = xatlas.PackOptions(); po.resolution = S.get('lato', 1024); po.padding = 3; po.bilinear = True
     at.generate(co, po); mappa, F, uv = at[0]; F = F.astype(int); V, N, W, D, M = V[mappa], N[mappa], W[mappa], D[mappa], M[mappa]
     if at.width != at.height: k = max(at.width, at.height); uv = uv * [at.width / k, at.height / k]
-    NT = S.get('lato', 1024); tri, bar = rasterizza(uv, F, NT); ok = tri >= 0; ft = F[tri[ok]]; b = bar[ok]
+    NT = S.get('lato', 1024); uv = uv * [1, 1 - 14 / NT] if fili.any() else uv; tri, bar = rasterizza(uv, F, NT); ok = tri >= 0; ft = F[tri[ok]]; b = bar[ok]
     media = lambda A: np.einsum('ij,ijk->ik', b, A[ft]); p, nn, w, dd = media(V), media(N), media(W), media(D); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9; mm = M[ft[np.arange(len(ft)), b.argmax(1)]]
     ctx = Contesto(S, J, H, av, su, p, nn, w, dd, mm); col, pelo = S['colore'](ctx)
     ao = 1 # ombra negli incavi, dal campo di distanze
     corpo_ = np.clip(ctx.tronco + ctx.coscia + ctx.spalla + ctx.collo, 0, 1) if 'fianchi' in S else 0; forza = .27 * (1 - S.get('schiarisci', .55) * corpo_) # sul tronco i solchi dei muscoli ingannano il campo e farebbero chiazze
     for h in S.get('ombra', (.02, .05, .10, .16)): e, _ = s.distanza(np.abs(p + nn * h) * [1, 0, 0] + (p + nn * h) * [0, 1, 1]); ao = ao - forza * np.clip(1 - np.clip(e, 0, h) / h, 0, 1)
-    ao = np.where(np.isin(mm, (4,)), 1, np.clip(ao, .35, 1)); col = col * (.42 + .58 * ao)[:, None]
-    img = np.zeros((NT, NT, 3)); img[ok] = np.clip(col, 0, 1); manca = ~ok; idx = ndimage.distance_transform_edt(manca, return_distances=False, return_indices=True); img = img[tuple(idx)]
-    srgb = np.where(img <= .0031308, img * 12.92, 1.055 * np.maximum(img, 1e-9) ** (1 / 2.4) - .055); FUORI.mkdir(exist_ok=True, parents=True)
-    Image.fromarray((srgb * 255 + .5).astype(np.uint8)).save(FUORI / f'{nome}.webp', quality=S.get('qualita', 84), method=6)
+    ao = np.where(np.isin(mm, (4,)), 1, np.clip(ao, S.get('fondo', .35), 1)); col = col * (.42 + .58 * ao)[:, None]
+    def dipingi(colori, dove, tinte=None):
+        img = np.zeros((NT, NT, 3)); img[ok] = np.clip(colori, 0, 1); manca = ~ok; idx = ndimage.distance_transform_edt(manca, return_distances=False, return_indices=True); img = img[tuple(idx)]
+        if tinte is not None:
+            for i, q in enumerate(tinte): img[-10:, i * 32:i * 32 + 32] = A3(q) * (.55 + .75 * np.linspace(0, 1, 32))[None, :, None]
+        srgb = np.where(img <= .0031308, img * 12.92, 1.055 * np.maximum(img, 1e-9) ** (1 / 2.4) - .055); FUORI.mkdir(exist_ok=True, parents=True)
+        Image.fromarray((srgb * 255 + .5).astype(np.uint8)).save(FUORI / f'{dove}.webp', quality=S.get('qualita', 84), method=6)
+    dipingi(col, nome, S.get('fili'))
+    for altro, colore, tinte in S.get('manti', []): dipingi(colore(ctx)[0] * (.42 + .58 * ao)[:, None], altro, tinte) # altre tinte sulla stessa maglia
+    if fili.any(): # le ciocche tornano, ognuna col suo pezzetto di colore
+        v, a, w, d_, m = ciocche; chiaro = rumore(v * 37) * .5 + .5 * np.clip(rumore(v * 11) * 1.4 - .2, 0, 1); uv = np.vstack([uv, np.stack([(np.round((m - 10) * 10) * 32 + 2 + 28 * chiaro) / NT, np.full(len(v), 1 - 5 / NT)], 1)]); F = np.vstack([F, Ff + len(V)]); V, N, W, D, M = np.vstack([V, v]), np.vstack([N, a]), np.vstack([W, w]), np.vstack([D, d_]), np.r_[M, m]
     # lunghezza del pelo per vertice
     cv = Contesto(S, J, H, av, su, V, N, W, D, M); _, pv = S['colore'](cv)
-    if '_occhio' in S: c, g, r = S['_occhio']; q = np.linalg.norm(np.abs(V) * [1, 0, 0] + V * [0, 1, 1] - c, axis=1) / r; pv = np.where(q < 1.22, 0, pv * liscio(1.3, 3.6, q) + .0016 * liscio(1.2, 1.5, q))
+    if '_occhio' in S: c, g, r = S['_occhio']; q = np.linalg.norm(np.abs(V) * [1, 0, 0] + V * [0, 1, 1] - c, axis=1) / r; pv = np.where(q < 1.22, 0, pv * liscio(*S.get('peliOcchio', (1.3, 3.6)), q) + .0016 * liscio(1.2, 1.5, q))
     if 'materia' in S: M = np.where(M == 0, S['materia'](cv), M)
     pv = np.where(M == 0, pv, np.where(M == 5, pv if 'fianchi' in S else .3 * pv, 0))
-    lod = [F]
+    lod = [F]; Fv = F[~np.isin(np.round(M[F[:, 0]]), (10, 12))] if fili.any() else F # da lontano niente ciocche né targhetta
     for quanti, att in S.get('livelli', ((2600, .3), (700, .15))):
-        dst = np.zeros(len(F) * 3, np.uint32); Vq = V.astype(np.float32); attr = np.hstack([N * .5, uv]).astype(np.float32)
-        q = meshoptimizer.simplify_with_attributes(dst, F.astype(np.uint32).ravel(), Vq, attr, np.array([att] * 3 + [att] * 2, np.float32), target_index_count=quanti * 3, target_error=.2, options=0); L = dst[:q].reshape(-1, 3).astype(int)
-        if len(L) > quanti * 1.35: dst2 = np.zeros(len(F) * 3, np.uint32); q = meshoptimizer.simplify_sloppy(dst2, F.astype(np.uint32).ravel(), Vq, target_index_count=quanti * 3, target_error=.3); L = dst2[:q].reshape(-1, 3).astype(int) if q > 60 else L
+        dst = np.zeros(len(Fv) * 3, np.uint32); Vq = V.astype(np.float32); attr = np.hstack([N * .5, uv]).astype(np.float32)
+        q = meshoptimizer.simplify_with_attributes(dst, Fv.astype(np.uint32).ravel(), Vq, attr, np.array([att] * 3 + [att] * 2, np.float32), target_index_count=quanti * 3, target_error=.2, options=0); L = dst[:q].reshape(-1, 3).astype(int)
+        if len(L) > quanti * 1.35: dst2 = np.zeros(len(Fv) * 3, np.uint32); q = meshoptimizer.simplify_sloppy(dst2, Fv.astype(np.uint32).ravel(), Vq, target_index_count=quanti * 3, target_error=.3); L = dst2[:q].reshape(-1, 3).astype(int) if q > 60 else L
         lod.append(L)
     scrivi(nome, S, V, N, uv, W, D, M, pv, lod, J, H, av)
     if verboso: print(f"{nome}: {len(V)} vertici, triangoli {[len(f) for f in lod]}, alto {V[:,1].max():.2f}, lungo {np.ptp(V[:,2]):.2f}, texture {(FUORI/f'{nome}.webp').stat().st_size//1024} kB, dati {(FUORI/f'{nome}.dat').stat().st_size//1024} kB, {time.time()-t0:.0f} s", flush=True)
@@ -373,8 +385,10 @@ def scrivi(nome, S, V, N, uv, W, D, M, pelo, lod, J, H, av):
     # gzip senza data: stesso ingresso, stesso file
     (FUORI / f'{nome}.dat').write_bytes(gzip.compress(struct.pack('<I', len(j)) + j + corpo, 9, mtime=0))
 
-def maglia_pelo(nome, quanti=5000):
-    """Una maglia in più nel file, per i soli gusci del pelo: più leggera e senza le parti nude (palchi, corna, zoccoli, occhi)."""
+def maglia_pelo(nome, quanti=None):
+    """Una maglia in più nel file, per i soli gusci del pelo: più leggera e senza le parti nude (palchi, corna, zoccoli, occhi).
+    Se è troppo grezza, sulle curve il pelo finisce sotto la pelle e si vedono chiazze lisce: le bestie grandi ne vogliono di più (`gusci` nella scheda)."""
+    from animali_forme import SPECIE; quanti = quanti or SPECIE.get(nome, {}).get('gusci', 5000)
     b = gzip.decompress((FUORI / f'{nome}.dat').read_bytes()); L = struct.unpack_from('<I', b)[0]; T = json.loads(b[4:4 + L]); n = T['n']; o = 4 + L; dove = {}
     for k, tipo, c in (('pos', '<u2', 3), ('uv', '<u2', 2), ('nor', 'i1', 3), ('ver', 'i1', 3), ('pelo', 'u1', 1), ('mat', 'u1', 1), ('osso', 'u1', 4), ('peso', 'u1', 4)): a = np.frombuffer(b, tipo, n * c, o); o += (a.nbytes + 3) & ~3; dove[k] = a.reshape(n, c)
     if 'lodGusci' in T: T['lod'] = T['lod'][:T['lodGusci']]
@@ -389,7 +403,7 @@ def maglia_pelo(nome, quanti=5000):
 if __name__ == '__main__':
     sys.path.insert(0, str(QUI)); from animali_forme import SPECIE; import animali_uccelli
     chi = sys.argv[1:] or list(SPECIE)
-    if chi[0] == 'pelo': [maglia_pelo(q) for q in SPECIE if (FUORI / f'{q}.dat').exists() and not SPECIE[q].get('uccello')]
+    if chi[0] == 'pelo': [maglia_pelo(q) for q in chi[1:] or SPECIE if (FUORI / f'{q}.dat').exists() and not SPECIE[q].get('uccello')]
     elif len(chi) == 1: costruisci(chi[0], SPECIE[chi[0]]); SPECIE[chi[0]].get('uccello') or maglia_pelo(chi[0])
     else:
         import subprocess

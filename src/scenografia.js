@@ -63,7 +63,7 @@ function camoscio() {
 
 const CODA = 10 // in quanti pezzetti si piega il cavo fra la neve e il fianco
 export class Scenografia {
-  constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone(); this.provini() }
+  constructor(mondo) { this.mondo = mondo; this.G = new THREE.Group(); this.G.name = 'missioni'; mondo.scena.add(this.G); { const f = mondo.aggiorna.bind(mondo); mondo.aggiorna = (camera, dove, t) => { f(camera, dove, t); this.krampus?.fotogramma(camera, dove, t) } } this.notturna = new Notturna(mondo); this.fatte = new Map(); this.forme = {}; this.palle = []; this.fumo = new Nevischio(this.G, mondo, 160); this.t = 0; this.fari = []; this.notte = 0; this.tex = alone(); this.provini() }
   /** Cavo, lucina e segno nascono già con la montagna, nascosti: così la scheda grafica li prepara dietro il sipario. Fatti al momento, la guardia (src/guardia.js) li teneva invisibili per un bel pezzo. */
   provini() { this.matCavo = new THREE.MeshStandardMaterial({ color: '#ff5a00', roughness: 0.6 }); const g = new THREE.Group(), spia = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffb52e' })); g.visible = false; g.add(this.filo(2), spia); this.G.add(g); this.faiFreccia() }
   filo(max) { const o = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), this.matCavo, max); o.count = 0; o.frustumCulled = false; o.castShadow = true; return o }

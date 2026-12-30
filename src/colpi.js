@@ -15,13 +15,21 @@ export const MOSSE = {
 const SERIE = [['jab', 'diretto', 'gancio'], ['jab', 'jab', 'diretto', 'spinta'], ['diretto', 'gancio', 'corpo'], ['jab', 'corpo', 'gancio', 'diretto'], ['corpo', 'gancio', 'diretto'], ['jab', 'diretto', 'corpo', 'gancio']]
 const POLSO = 0.14, RAD = Math.PI / 180
 
+/** Il calcio alla gamba di chi sta in piedi. */
+export const BASSO = { ...MOSSE.calcio, gap: 0.84 }
+
 /** Sceglie il prossimo colpo: una serie corta, mai la stessa due volte di fila. */
 export class Serie {
   constructor() { this.s = -1; this.i = 9; this.mano = 0 }
-  prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false } = {}) {
+  prossimo(t, { corsa = false, aggrappato = false, lontano = 0, terra = false, voglio = null } = {}) {
     if (terra) { const dove = Math.random() < 0.42 ? 'testa' : Math.random() < 0.7 ? 'pancia' : 'petto'; this.i = 9; return { che: 'calcio', mano: 1, dove, M: MOSSE.calcio, piccolo: 1, alto: 0 } } // chi è già giù si prende a calci
     let che, L = SERIE[this.s]; if (corsa || aggrappato) che = 'spinta'; else { if (!L || this.i >= L.length || t - (this.t ?? -9) > 1.25) { let s; do s = Math.random() * SERIE.length | 0; while (s === this.s); this.s = s; this.i = 0; L = SERIE[s] } che = L[this.i++]; if (lontano > 1.35 && (che === 'gancio' || che === 'corpo')) che = 'diretto' } this.t = t
-    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 }
+    if (voglio && !corsa && !aggrappato) { // l'hai scelto tu, dove guardi e dove spingi
+      const { quota, mano: lato } = voglio; if (quota === 'gamba') { const mano = lato ?? (this.mano === 1 ? 0 : 1); this.mano = mano; return { che: 'calcio', basso: true, mano, dove: 'pancia', M: BASSO, piccolo: 1, alto: 0 } }
+      if (quota === 'corpo') che = lato != null || che === 'gancio' || che === 'spinta' ? 'corpo' : che; else if (lato != null || (quota && che === 'corpo')) che = 'gancio'; else if (quota && che === 'spinta') che = 'diretto'
+      if (lato != null) { this.mano = lato; return { che, quota, mano: lato, dove: MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 } }
+    }
+    const mano = che === 'spinta' ? 2 : che === 'jab' ? 0 : che === 'diretto' ? 1 : this.mano === 2 ? Math.random() * 2 | 0 : 1 - this.mano; this.mano = mano; return { che, mano, quota: voglio?.quota, dove: voglio?.quota === 'corpo' ? 'pancia' : MOSSE[che].dove, M: MOSSE[che], piccolo: 0.97 + Math.random() * 0.06, alto: Math.random() * 0.06 - 0.03 }
   }
 }
 
@@ -58,7 +66,7 @@ export function tira(F, C, u, T, grosso) {
 function calcia(F, C, u, T, grosso) {
   const { M } = C, a = M.arriva * 0.5, c = liscio(0, a, u) * (1 - liscio(a, M.arriva, u)), via = liscio(a * 0.9, M.arriva, u) ** 1.5 * (1 - liscio(M.resta, M.fine, u)), k = Math.max(c, via), i = C.mano, s = i ? 1 : -1, t = T ?? [0, 0.15, -0.7], l = Math.hypot(t[0], t[2]) || 1, d = Math.max(0.3, l - (grosso ?? 0.12) - 0.17)
   F.a[0] -= s * 0.075 * k; F.a[1] -= 0.045 * k; F.a[2] += 0.05 * c - 0.03 * via; const n = Math.hypot(F.su[1], F.su[2]) || 1, p = Math.atan2(-F.su[2], F.su[1]) + 0.14 * c - 0.16 * via; F.su[1] = n * Math.cos(p); F.su[2] = -n * Math.sin(p); F.su[0] -= s * 0.07 * k; F.te[0] -= 24 * k // gli occhi in basso
-  misto(F.p[i], [s * 0.12, 0.34, 0.46], c); misto(F.p[i], [t[0] / l * d + s * 0.02, Math.max(0.13, Math.min(0.42, t[1])), t[2] / l * d], via); misto(F.sc[i], [t[0] / l, -0.75 * c + 0.12 * via, t[2] / l], k); misto(F.gi[i], [s * 0.12, 0.1, -1], k)
+  misto(F.p[i], [s * 0.12, 0.34, 0.46], c); misto(F.p[i], [t[0] / l * d + s * 0.02, Math.max(0.13, Math.min(C.basso ? 0.56 : 0.42, t[1])), t[2] / l * d], via); misto(F.sc[i], [t[0] / l, -0.75 * c + 0.12 * via, t[2] / l], k); misto(F.gi[i], [s * 0.12, 0.1, -1], k)
   const y0 = F.a[1] + 0.44; misto(F.m[i], [s * 0.34, y0 - 0.28, 0.16 * via - 0.2 * c], 0.8 * k); misto(F.m[1 - i], [-s * 0.42, y0 - 0.2, -0.28 * via + 0.1 * c], 0.8 * k); return via
 }
 
@@ -66,6 +74,6 @@ function calcia(F, C, u, T, grosso) {
 export function piedi(P, A, dt, casa, tocca) {
   A.t += dt; const av = A.avanti, di = 1 - av, f = P.p[av], b = P.p[di], T = Math.max(0.09, A.T)
   if (!A.da) { A.da = [f.x, f.z, f.r]; A.db = [b.x, b.z, b.r]; f.giu = b.giu = true }
-  const arrivo = casa(av, A.fine), u = limita(A.t / T, 0, 1), k = u * u * (3 - 2 * u); if (A.lungo > 0.1) { f.x = A.da[0] + (arrivo[0] - A.da[0]) * k; f.z = A.da[1] + (arrivo[1] - A.da[1]) * k; f.r = A.da[2] + Math.atan2(Math.sin(arrivo[2] - A.da[2]), Math.cos(arrivo[2] - A.da[2])) * k; f.su = Math.min(0.07, 0.03 + 0.06 * A.lungo) * Math.sin(Math.PI * u); f.becco = 0.18 * Math.sin(Math.PI * u) * (1 - u) - 0.1 * Math.sin(Math.PI * u) * u; f.t = 1; const giu = u >= 1; if (giu && !f.giu) tocca?.(av, f, 1.2 + A.lungo); f.giu = giu } else f.su *= 0.8
+  const arrivo = A.posato ?? casa(av, A.fine) /* una volta a terra resta lì, anche se chi colpisci si sposta */, u = limita(A.t / T, 0, 1), k = u * u * (3 - 2 * u); if (A.lungo > 0.1) { f.x = A.da[0] + (arrivo[0] - A.da[0]) * k; f.z = A.da[1] + (arrivo[1] - A.da[1]) * k; f.r = A.da[2] + Math.atan2(Math.sin(arrivo[2] - A.da[2]), Math.cos(arrivo[2] - A.da[2])) * k; f.su = Math.min(0.07, 0.03 + 0.06 * A.lungo) * Math.sin(Math.PI * u); f.becco = 0.18 * Math.sin(Math.PI * u) * (1 - u) - 0.1 * Math.sin(Math.PI * u) * u; f.t = 1; const giu = u >= 1; if (giu && !f.giu) { A.posato = arrivo.slice?.() ?? arrivo; tocca?.(av, f, 1.2 + A.lungo) } f.giu = giu } else f.su *= 0.8
   const parte = T + 0.05 - Math.max(0, A.lungo - 0.25) * 0.75, w = limita((A.t - Math.max(T * 0.3, parte)) / 0.2, 0, 1), c = casa(di, A.fine), lontano = Math.hypot(c[0] - A.db[0], c[1] - A.db[1]); if (w > 0 && lontano > 0.1) { const e = w * w * (3 - 2 * w); b.x = A.db[0] + (c[0] - A.db[0]) * e; b.z = A.db[1] + (c[1] - A.db[1]) * e; b.r = A.db[2] + Math.atan2(Math.sin(c[2] - A.db[2]), Math.cos(c[2] - A.db[2])) * e; b.su = 0.045 * Math.sin(Math.PI * w); const giu = w >= 1; if (giu && !b.giu) tocca?.(di, b, 1); b.giu = giu; b.t = 1 } return w >= 1 || (A.t > T + 0.05 && lontano <= 0.1 && w >= 1)
 }

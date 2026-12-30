@@ -25,6 +25,7 @@ import { Giochi } from './giochi.js'
 import { calma } from './qualita.js'
 import { Guida, Rete } from './guida.js'
 import { Azione } from './azione.js'
+import { campoKrampus, nelVillaggio, SGOMBRI } from './krampus-campo.js'
 import { Animali } from './animali.js'
 import { Urti } from './urti.js'
 import { neveCalpestata } from './neve-calpestata.js'
@@ -40,10 +41,11 @@ const secondi = (t) => `${t.toFixed(1).replace('.', ',')} s`
 export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   const altezza = (x, z) => mondo.altezza(x, z), quota = (x, z) => mondo.grezza(x, z), piste = mondo.M.piste
   const lontano = (x, z, [a, b], r) => Math.hypot(x - a, z - b) > r
-  const libero = (x, z) => mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
+  const libero = (x, z) => !nelVillaggio(x, z) && mondo.impianti.every((i) => i.piloni.every((p) => lontano(x, z, [p.x, p.z], 9)) && lontano(x, z, i.valle, 24) && lontano(x, z, i.monte, 24) && i.annessi.every((a) => lontano(x, z, [a.x, a.z], Math.max(a.D.w, a.D.d) / 2 + 6))) && mondo.cannoni.every((c) => c.lista.every((p) => lontano(x, z, [p.x, p.z], 4))) && mondo.M.rifugi.every((r) => lontano(x, z, r.p, r.raggio ?? 16))
   const giochi = new Giochi(mondo) // percorsi segreti, pedane e cubi: per primi, modellano il terreno
   await calma(); const gare = new GareAperte({ scena: mondo.scena, altezza, piste, quota, libero, cime: mondo.impianti.map((i) => uscita?.(i) ?? i.monte) })
   await calma(); const sorprese = new Sorprese({ scena: mondo.scena, altezza, piste, vicina: (x, z) => mondo.piste.vicina(x, z), coperto: (x, z) => (giochi.percorsi.occupa(x, z) ? 1 : mondo.coperto(x, z)), rifugi: mondo.M.rifugi, libero, evita: gare.lista.map((g) => g.a), centro: mondo.impianti.find((i) => i.nome === 'Saxner')?.monte, salvate: stelleSalvate, alberi: (x0, z0, lato) => mondo.alberiRilevati?.(x0, z0, lato) ?? [] })
+  campoKrampus(mondo, sorprese) // i salti e i muri del villaggio nascosto
   const bosco = mondo.bosco.bind(mondo); mondo.bosco = (x, z, y, margine) => { const v = bosco(x, z, y, margine); return v > 0 && sorprese.corridoio(x, z) ? 0 : v }; mondo.corridoio = (x, z, largo) => sorprese.corridoio(x, z, largo) // davanti ai trampolini si arriva e si atterra
   const intere = discese(piste, quota), nomi = new Set(), rete = new Rete({ piste, impianti: mondo.impianti, quota, uscita })
   const guida = new Guida({ rete, piste: intere.filter((q) => q.nome && q.lunga > 380 && !nomi.has(q.nome) && nomi.add(q.nome)) })
@@ -69,7 +71,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   mondo.mezzi = new Mezzi(mondo) // motoslitte e gatti da rubare e guidare: src/guidare.js
   // niente massi addosso alle sorprese, sulle rincorse, sugli atterraggi e sui gatti
   senzaMassi(mondo, [
-    ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
+    ...SGOMBRI, ...festa.posti.map((q) => [q.x, q.z, q.w / 2 + 3]),
     ...sorprese.rampe.flatMap((r) => [-32, -26, -20, -14, -8, 0, 9, 18].map((d) => [r.x + r.tx * d, r.z + r.tz * d, d < 0 ? 3.5 : 5])),
     ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti?.tane ?? []).map((q) => [q.x, q.z, 7]), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
   ])
