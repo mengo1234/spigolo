@@ -1,9 +1,10 @@
 // La carne fresca nel gioco intero, con la camera e i comandi veri: PORTA=5410 USCITE=cartella node prove/spigolo-carne.mjs prima|dopo
 // Un cervo a terra: a piedi si prende la carne (strisce da dietro e di fianco, anche col sangue spento), si guarda nello zaino, si vende all'oste. Con «prima» non c'è niente da vedere: esce subito.
+// CASI=lepre-fianco,cervo-fianco-testa,cervo-fianco-schiena,cervo-fianco-pancia,cervo-fianco-coda,cervo-fianco-schiena-pendio,zaino,oste: tutte le scene; senza, le due più difficili.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env; if (process.argv[2] === 'prima') process.exit(0)
-const dove = E.USCITE ?? 'prove/uscite/carne', casi = (E.CASI ?? 'lepre-fianco,cervo-fianco-testa,cervo-fianco-schiena,cervo-fianco-pancia,cervo-fianco-coda,cervo-fianco-schiena-pendio').split(','); mkdirSync(dove, { recursive: true }); let male = 0; const via = Date.now(), tappa = (t) => E.SECCA && console.log(`· ${((Date.now() - via) / 1000).toFixed(0)} s ${t}`)
+const dove = E.USCITE ?? 'prove/uscite/carne', casi = (E.CASI ?? 'lepre-fianco,cervo-fianco-schiena-pendio').split(','); mkdirSync(dove, { recursive: true }); let male = 0; const via = Date.now(), tappa = (t) => E.SECCA && console.log(`· ${((Date.now() - via) / 1000).toFixed(0)} s ${t}`)
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${E.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--no-sandbox'] })
 try {
   const p = await b.newPage(), errori = []; p.setDefaultTimeout(240000); p.setDefaultNavigationTimeout(240000); await p.setViewport(E.SECCA ? { width: 480, height: 300 } : { width: 960, height: 600 }); p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 500))); p.on('console', (m) => { if (m.type() === 'error' && !/404|GL Driver/.test(m.text())) errori.push(m.text().slice(0, 500)) })
