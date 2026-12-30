@@ -97,7 +97,7 @@ export class Azione {
   /** Sei stato colpito: rallenti, il bordo della vista si sporca, passa da solo. */
   ferito(S, quanto, x, z, come = 'sparo') {
     const d = S.d, dx = d.x - x, dz = d.z - z, l = Math.hypot(dx, dz) || 1; this.ferite = limita(this.ferite + quanto, 0, 1); this.dolore = 1; this.daDove = Math.atan2(-dx, dz) - d.rotta; d.scossa = Math.min(1.3, (d.scossa ?? 0) + 0.6); if (!d.caduta) d.v *= 0.72
-    this.sangue.schizzo(d.x, (d.y ?? this.M.altezza(d.x, d.z)) + 1.1, d.z, dx / l, 0.1, dz / l, 0.6); this.tuaFerita(this.daDove); this.suoni.colpito(1); const giu = this.ferite > 0.72 && !d.caduta && cadi(d, 'colpo', Math.random() < 0.5 ? -1 : 1); if (giu) this.ferite = 0.5
+    this.sangue.schizzo(d.x, (d.y ?? this.M.altezza(d.x, d.z)) + 1.1, d.z, dx / l, 0.1, dz / l, 0.6); this.tuaFerita(this.daDove); this.suoni.colpito(1); const steso = this.M.pedone?.postura, giaGiu = d.piedi && steso?.q > 1.3; steso?.colpito(); const giu = this.ferite > 0.72 && !d.caduta && !giaGiu && cadi(d, 'colpo', Math.random() < 0.5 ? -1 : 1); if (giu) this.ferite = 0.5
     vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.1, z: d.z, vx: dx / l * 2, vz: dz / l * 2, come, giu: !!giu })
   }
 
@@ -123,6 +123,7 @@ export class Azione {
     this.armi.scalda(dt, this.scena)
     if (this.fatto) { this.mozzati.scalda(); this.armi.bloccate = this.carabinieri.occupato; this.armi.passo(S, dt, this.scena, this.carabinieri.lista); this.granate.passo(S, dt, this.scena, this, (!this.armi.arma || this.armi.uso === 'lancio' || this.armi.kk < 0.05) && !this.giochi.cubi.ho); if (this.armi.mirino && this.granate.k > 0.3) this.armi.mirino.visible = false }
     if (this.armi.troppo && !((this.fermati = (this.fermati ?? 0) - dt) > 0)) { this.fermati = 25; A.avviso?.('Fermati per usare l’ottica', 'info', 2000) }
+    { const q = this.M.pedone?.postura; if (q?.avviso) { A.avviso?.(q.avviso, 'info', 1800); q.avviso = null } else if (d.piedi && this.armi.fuoco?.ottica && !this.insegnato) { this.insegnato = true; A.avviso?.(`${this.G?.comandi?.segno?.('china') ?? ''} Un tocco: in ginocchio. Tieni premuto: sdraiato`, 'info', 4200) } }
     d.zoom = this.armi.zoom + (this.carabinieri.zoom ?? 0)
     // le tue ferite: gocce mentre scii, poi il fiato torna
     if (this.ferite > 0) { this.ferite = Math.max(0, this.ferite - dt * (this.ferite > 0.5 ? 0.03 : 0.05)); if (!d.caduta && d.v > 4) d.v -= d.v * this.ferite * 0.12 * dt; if (this.ferite > 0.15) { if (Math.random() < dt * 5 * this.ferite) this.sangue.gocciola({ x: d.x, y: (d.y ?? this.M.altezza(d.x, d.z)) + 0.8, z: d.z }, Math.sin(d.rotta) * d.v * 0.8, -Math.cos(d.rotta) * d.v * 0.8) } if (!this.ferite && this.tuta) this.sangue.pulisci(this.tuta) } this.dolore = Math.max(0, this.dolore - dt * 1.4)

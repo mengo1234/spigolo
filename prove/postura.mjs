@@ -1,52 +1,36 @@
-// Quanto è chino chi scia: node prove/postura.mjs [gente|tu] [--misura]. Gradi rispetto alla verticale del pendio, dal corpo vero.
-// busto = dal bacino alla base del collo; bacino = inclinazione dell'osso; collo = di quanto sporge rispetto al busto; viso = dove guarda (+ in basso); ginocchia = flessione.
-// mani = cm davanti al petto; peso = cm fra il baricentro (stimato dai segmenti) e la caviglia, + avanti.
+// Accovacciarsi e sdraiarsi: comando, tempi, posto, appoggi sulla neve, canna, fermezza, tracce e quanto ti vedono. node prove/postura.mjs
 import assert from 'node:assert/strict'
-import { Vector3, Quaternion } from 'three'
-const G = 180 / Math.PI, V = () => new Vector3(), quale = process.argv[2]?.startsWith('--') ? undefined : process.argv[2], misura = process.argv.includes('--misura')
-const PESI = [['Pelvis', .14], ['Spine1', .16], ['Spine2', .2], ['Head', .08], ['L_Thigh', .05], ['R_Thigh', .05], ['L_Calf', .08], ['R_Calf', .08], ['L_Foot', .05], ['R_Foot', .05], ['L_Forearm', .03], ['R_Forearm', .03]]
-/** p(osso) → punto, q(osso) → rotazione rispetto al riposo; avanti = +1 se il davanti è +z. */
-export function angoli(p, q, avanti = 1) {
-  const pelvi = p('Pelvis'), collo = p('Neck'), testa = p('Head'), incl = (a, b) => Math.atan2((b.z - a.z) * avanti, b.y - a.y) * G, guarda = V().set(0, 0, avanti).applyQuaternion(q('Head')), su = V().set(0, 1, 0).applyQuaternion(q('Pelvis'))
-  const gin = ['L_', 'R_'].map((l) => p(l + 'Calf').clone().sub(p(l + 'Thigh')).angleTo(p(l + 'Foot').clone().sub(p(l + 'Calf'))) * G), petto = p('Spine2'), M = (a) => a.reduce((x, y) => x + y, 0) / a.length
-  let c = 0, w = 0; for (const [o, k] of PESI) { c += p(o).z * k; w += k }
-  const busto = incl(pelvi, collo)
-  return { busto, bacino: Math.atan2(su.z * avanti, su.y) * G, collo: incl(collo, testa) - busto, viso: -Math.asin(guarda.y) * G, ginocchia: M(gin), mani: (M(['L_Hand', 'R_Hand'].map((o) => p(o).z)) - petto.z) * avanti * 100, peso: (c / w - (p('L_Foot').z + p('R_Foot').z) / 2) * avanti * 100 }
+import { Vector3 } from 'three'
+import { mondo, sotto } from './postura-nodo.mjs'
+import { tu } from './giocatore-nodo.mjs'
+import { vivo } from '../src/vivo.js'
+import { STRISCIA, TENUTO } from '../src/postura.js'
+const { Caccia: Inseguimento } = await import('../src/inseguimento.js'), tasto = (giu) => vivo.manda('comando', { che: 'china', giu }), ok = (s) => console.log('ok  ' + s)
+const chiudi = (w) => { w.a?.gruppo.removeFromParent(); vivo.orecchie.delete('comando') }
+{ // un solo comando
+  const w = mondo(null), { B, giro } = w; giro(.3); tasto(true); giro(.1); tasto(false); giro(.6); assert.equal(B.q, 1, 'un tocco accovaccia')
+  tasto(true); giro(.1); tasto(false); giro(.7); assert.equal(B.q, 0, 'un altro tocco rialza'); tasto(true); giro(TENUTO + .05); assert.equal(B.vuole, 2, 'tenuto sdraia'); tasto(false); giro(2); assert.equal(B.q, 2)
+  tasto(true); giro(.1); tasto(false); giro(1.4); assert.equal(B.q, 1, 'da sdraiato un tocco porta in ginocchio'); B.vai(2); giro(2); w.ped.passo({ passo: { x: 0, y: 0, salto: true } }, 1 / 60); assert.equal(B.vuole, 1, 'il salto alza, non salta'); assert(!w.d.aria); ok('un tocco in ginocchio, tenuto sdraiato, il salto rialza'); chiudi(w)
 }
-const media = (L) => Object.fromEntries(Object.keys(L[0]).map((k) => [k, Math.round(L.reduce((a, b) => a + b[k], 0) / L.length)]))
-export const CARATTERI = { imbranato: 0, prudente: 0, curioso: 1, tranquillo: 1, testardo: 1, giocoliere: 1, esperto: 2, garista: 2, velocista: 2, bimbo: 0 }, PASSI = [['ferma', 0], ['piano', 3], ['media', 7], ['veloce', 11]]
-export async function gente(quanti = 8) {
-  const { sciatore } = await import('./figurante-pista.mjs'), { arcoPista } = await import('./arco-pista.mjs'), { AltriSciatori } = await import('../src/gente-pista.js'), { INDICE } = await import('../src/persone-corpo.js'), A = AltriSciatori.prototype, finto = Object.assign(Object.create(A), { t: 0, gesti: () => {} }), leggi = (o) => angoli((s) => o.P.punto(V(), s), (s) => new Quaternion().fromArray(o.P.R, INDICE[s] * 4)), out = [], gobbi = []
-  for (const tavola of [false, true]) for (const [tipo, liv] of Object.entries(CARATTERI)) { if (tavola && !['tranquillo', 'esperto'].includes(tipo)) continue
-    for (const [nome, v] of PASSI) { const L = []; for (let i = 0; i < quanti; i++) {
-      const { o, n, vai } = sciatore(i * 7 + 3, liv, tavola, tipo === 'bimbo' ? 'bimbo' : 'sciatore'); n.tipo = tipo; n.vc = v; n.g.rotation.x = v ? .2 : 0; n.maglie.push(...[0, 1].map(() => ({ morphTargetInfluences: [] }))); if (!v) { n.stato = 'fermo'; n.forma = 'ferma'; n.fai = 'guarda'; n.fermo = true; n.pesi = new Float32Array(15); n.t = 9 }
-      const mio = []; for (let f = 0; f < 150; f++) { if (!v) { finto.muoviFermo(n, 1 / 30); vai(1 / 30); if (f > 60 && f % 6 === 0) mio.push(leggi(o)); continue } const uovo = v && liv === 2 ? (tipo === 'velocista' ? .95 : .55) * .4 * (v > 9 ? 1 : 0) : 0
-        if (v > 5 && !tavola) { const a = arcoPista(liv, f / 30 + i, .7); Object.assign(n, a.n, { vc: v, tipo }); const m = [...a.mosse]; m[3] = Math.max(m[3] ?? 0, uovo); A.muovi(n, ...m) } else A.muovi(n, 0, 0, liv === 0 && v ? .5 : 0, uovo, {}); vai(1 / 30); if (f > 60 && f % 6 === 0) mio.push(leggi(o)) }
-      const m = media(mio); L.push(m); gobbi.push({ tipo, nome, i, busto: m.busto, viso: m.viso }) }
-      const b = L.map((m) => m.busto); out.push({ chi: tipo + (tavola ? ' tavola' : ''), passo: nome, ...media(L), 'busto da-a': Math.min(...b) + '…' + Math.max(...b) }) } }
-  return { out, gobbi }
+for (const [pend, lato] of [[0, 0], [.35, 0], [-.3, 0], [.1, .25]]) { // il corpo segue il pendio, appoggia e non affonda
+  const w = mondo('cecchino', pend, lato); await w.a.gruppo.userData.pronto; w.giro(.4); w.B.vai(2); w.giro(2.2); w.a.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }); w.giro(2)
+  const L = sotto(w.suolo), g = w.a.gruppo, h = (p) => (p.y - w.suolo.altezza(p.x, p.z)) * 100, dove = (p) => h(tu.gruppo.localToWorld(p.clone())); let min = 99, qui = ''; for (const k in L) if (!k.startsWith('arma') && L[k] < min) { min = L[k]; qui = k }
+  const go = tu.atleta.braccia.map((b) => dove(b.gomito)), bacino = dove(tu.punti.anche), canna = [0, -.3, -.6, -.85].map((z) => h(g.localToWorld(new Vector3(0, .056, z)))), arma = Math.min(...Object.entries(L).filter(([k]) => k.startsWith('arma')).map(([, v]) => v)), oc = g.worldToLocal(tu.gruppo.localToWorld(tu.atleta.W.Head.p.clone().add(new Vector3(.075, .085, -.032).applyQuaternion(tu.atleta.W.Head.q))))
+  assert.equal(w.B.q, 2, `si sdraia con pendenza ${pend} ${lato}`); assert(min > -8, `affonda ${min} (${qui})`); for (const q of go) assert(q > 2 && q < 17, 'gomito a ' + q); assert(bacino < 20, 'bacino a ' + bacino); assert(Math.min(...canna) > 5, 'canna nella neve ' + canna); assert(arma > (lato ? -7.5 : -6) && arma < 2, 'il bipiede tocca: ' + arma); assert(Math.abs(oc.x) < .06 && Math.abs(oc.y - .108) < .025, 'occhio fuori dall’ottica ' + oc.toArray())
+  assert(w.B.fermezza === .2); ok(`pendio ${pend} di lato ${lato}: gomiti ${go.map((v) => v.toFixed(0))} cm, bacino ${bacino.toFixed(0)}, canna almeno ${Math.min(...canna).toFixed(0)}, piedi del bipiede ${arma.toFixed(1)}, più giù ${min.toFixed(1)}`); chiudi(w)
 }
-/** Chi gioca con le levette: comandi veri, anima vera, scheletro vero. proposte = con le righe di prove/spigolo-cadute-agganci.mjs. */
-export async function tua(proposte) {
-  if (proposte) { const { registerHooks } = await import('node:module'), { aggancia } = await import('./spigolo-cadute-agganci.mjs'); registerHooks({ load(url, o, next) { const r = next(url, o); return /\/src\/anima\.js$/.test(url) ? { ...r, source: aggancia('anima.js', r.source.toString()) } : r } }) }
-  const { tu } = await import('./giocatore-nodo.mjs'), { Anima } = await import('../src/anima.js'), { misura: comandi } = await import('../src/comandi.js'), { BRACCIA } = await import('../src/sciatore.js'), out = [], N = V().set(0, 1, 0), mondo = { altezza: () => 0, normale: () => N.clone() }
-  for (const [chi, L, altro] of [['dritto', { x: 0, y: 0 }], ['curva', { x: .7, y: 0 }], ['levetta avanti', { x: 0, y: 1 }], ['uovo', { x: 0, y: 1 }, { uovo: 1 }], ['frena', { x: 0, y: -.7 }]]) for (const [nome, v] of PASSI) { if (chi !== 'dritto' && v < 5) continue
-    const anima = new Anima(), mio = [], d = { v, spigolo: 0, attrezzo: 'sci', gradi: 15, raccolto: altro?.uovo ?? 0, racchette: { forza: 0, moto: 0 } }; anima.gioco = true
-    for (let f = 0; f < 90; f++) { const m = comandi(L, d, { t: f / 30, ...altro }); d.spigolo += (m.gambe * 1.5 - d.spigolo) * .1
-      const p = { ...anima.passo({ leva: true, spigolo: d.spigolo, piega: (m.piegaS + m.piegaD) / 2, angolazione: m.angolazione, bustoAvanti: m.bustoAvanti, giroSpalle: 0, avanti: 0, base: 1, braccia: BRACCIA }, d, 1 / 30), rotta: 0, spazza: chi === 'frena' ? .7 : 0 }
-      tu.applica(p); tu.colloca(0, 0, mondo, 0); if (f > 50 && f % 6 === 0) { const W = tu.atleta.W; mio.push(angoli((o) => W[o].p, (o) => W[o].D, -1)) } }
-    out.push({ chi: 'tu, ' + chi, passo: nome, ...media(mio) }) }
-  return out
+{ // striscia piano e lascia la traccia
+  const w = mondo(null); w.giro(.3); w.B.vai(2); w.giro(2); const n = w.premute.length, z = w.d.z; assert(n >= 5, 'nessuna impronta del corpo'); let peggio = 9; w.giro(4, { x: 0, y: 1 }, (k) => { if (k % 12 === 0) peggio = Math.min(peggio, ...Object.values(sotto(w.suolo))) }); const fatti = Math.hypot(w.d.z - z)
+  assert(w.d.v <= STRISCIA + .02 && fatti > 1.2, `striscia ${w.d.v} m/s, ${fatti} m`); assert(w.premute.length > n + 20); assert(peggio > -9, 'strisciando affonda ' + peggio); ok(`striscia a ${w.d.v.toFixed(2)} m/s, ${fatti.toFixed(1)} m, ${w.premute.length} segni, più giù ${peggio.toFixed(1)} cm`); chiudi(w)
 }
-const tabella = (out) => { console.log('| ' + Object.keys(out[0]).join(' | ') + ' |'); for (const r of out) console.log('| ' + Object.values(r).join(' | ') + ' |') }
-if (process.argv[1]?.endsWith('postura.mjs')) {
-  if (quale === 'tu') tabella(await tua(!process.argv.includes('--comera')))
-  else {
-    const { out, gobbi } = await gente(); tabella(out); if (!misura) {
-      const { gobbo } = await import('../src/stile-pista.js'); let g = 0; for (let i = 0; i < 800; i++) if (gobbo({ i, tipo: 'tranquillo' })) g++
-      console.log('gobbi per stile:', (g / 8).toFixed(1) + '%'); assert(g > 40 && g <= 100, 'gobbi per stile: al massimo uno su otto')
-      for (const r of out) { const sci = !r.chi.includes('tavola'); if (r.passo === 'ferma') assert(r.busto < 14, r.chi + ' fermo è chino'); if (sci && r.passo === 'piano') assert(r.busto < 17, r.chi + ' piano è chino'); if (r.passo === 'media') assert(r.busto < 22, r.chi + ' è chino'); assert(r.busto < 34 && r.viso < 14 && r.mani > 5 && Math.abs(r.peso) < 12, r.chi + ' ' + r.passo) }
-      console.log('Postura in pista: tutti dritti quanto basta')
-    }
-  }
+{ // dove non si può
+  const w = mondo(null), { B, d } = w; w.giro(.3); w.suolo.altezza = (x, z) => .9 * z; w.ped.M.altezza = w.suolo.altezza; assert.notEqual(B.vai(2), 2, 'troppo ripido'); w.ped.M.altezza = (x, z) => 0; w.ped.M.lago = { vale: true, aperta: () => true, quota: (x, z, h) => h }; B.vuole = 0; assert.notEqual(B.vai(2), 2, 'acqua'); w.ped.M.lago = null; const P = d.piedi; P.terreno = (x, z) => Math.floor(z / .3) * .17; P.duro = true; B.vuole = 0; assert.notEqual(B.vai(2), 2, 'scale'); assert(B.avviso); P.terreno = null; P.duro = false; P.muro = () => true; B.vuole = 0; assert.notEqual(B.vai(2), 2, 'muro'); P.muro = null
+  d.piedi = null; d.v = 0; B.vuole = 0; B.premuto = false; tasto(true); B.passo(TENUTO + .1); assert.equal(B.vuole, 1, 'con gli sci solo accovacciati'); tasto(false); d.v = 9; B.passo(.1); assert.equal(B.vuole, 0, 'in corsa ci si rialza'); d.piedi = P; ok('niente sdraiato su ripido, acqua, scale, muri; con gli sci solo accovacciato e da fermo'); chiudi(w)
 }
+{ // colpito da sdraiato resta giù
+  const w = mondo(null); w.giro(.3); w.B.vai(2); w.giro(2); w.B.colpito(); w.B.vai(0); w.giro(1.2); assert(w.B.q > 1.95, 'si rialza di scatto'); w.giro(4); assert.equal(w.B.q, 0); ok('colpito da sdraiato resta giù un momento'); chiudi(w)
+}
+{ // chi cerca ti vede da meno lontano
+  const I = Object.create(Inseguimento.prototype); I.t = 0; I.T = { altezza: () => 0, coperto: () => 0 }; const fin = (basso) => { let l = 1; while (I.vista({ x: 0, z: 0, tipo: 'sci' }, { x: l, z: 0, basso })) l++; return l - 1 }, [a, b, c] = [0, 1, 2].map(fin); assert(a > b && b > c && c > 25); ok(`ti vedono da ${a} m in piedi, ${b} accovacciato, ${c} sdraiato`)
+}
+console.log('Postura: tutto a posto'); process.exit(0)

@@ -90,7 +90,7 @@ export class ArmaInMano {
     if (nome === 'avanti') return { avanti: true }
     if (nome === 'pugno') return { pugno: true }
     const cosa = presaDi(P), lungo = (a) => new THREE.Quaternion().setFromUnitVectors(GIU, v3(a).normalize()), nel = (p, q, presa) => ({ M: new THREE.Matrix4().compose(v3(p).applyQuaternion(g.quaternion).add(g.position), g.quaternion.clone().multiply(q), UNO), presa })
-    if (nome === 'tasca') return { M: new THREE.Matrix4().compose(C.petto.clone().addScaledVector(C.assS, -.19).addScaledVector(C.su, -.36).addScaledVector(C.fronte, .19 + C.corpo.onda.z * .2), new THREE.Quaternion().setFromUnitVectors(GIU, C.fronte.clone().multiplyScalar(.8).addScaledVector(C.su, .6).normalize()), UNO), presa: cosa }
+    if (nome === 'tasca') return { M: new THREE.Matrix4().compose(C.petto.clone().addScaledVector(C.assS, -.19 - .23 * (C.corpo.steso ?? 0)).addScaledVector(C.su, -.36 + .60 * (C.corpo.steso ?? 0)).addScaledVector(C.fronte, (.19 + C.corpo.onda.z * .2) * (1 - (C.corpo.steso ?? 0))) /* da sdraiati la tasca è sotto la pancia: il caricatore pronto sta di fianco alla spalla */, new THREE.Quaternion().setFromUnitVectors(GIU, C.fronte.clone().multiplyScalar(.8).addScaledVector(C.su, .6).normalize()), UNO), presa: cosa }
     if (nome === 'dentro') return nel(this.stretta(U).dentro, lungo(P.asse), cosa)
     if (nome === 'da') return nel(this.stretta(U).da, lungo(P.asse), cosa)
     const k = nome === 'leva1' ? 1 : 0, o = U.pezzi[P.pezzoLeva], L = v3(P.leva).sub(o.userData.casa); muovi(g, P.pezzoLeva, k); L.applyQuaternion(o.quaternion).add(o.position) // la leva sta dove la porta il pezzo
