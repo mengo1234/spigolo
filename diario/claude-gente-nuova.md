@@ -10,6 +10,7 @@ Ramo `claude/spigolo-gente-nuova`. Ordine delle unioni: visi, barbe, chiome-folt
 - **media-distanza** · `corpi-pista.js`: figura media insieme a capelli scoperti e testa vera. L'unione automatica aveva scritto `conMedie` due volte: copia tolta.
 - **consegna** · `corpi-pista.js`: zaini nuovi insieme alla figura media. `persone-guardaroba.js`: il petto torna nella corporatura e l'abito di chi serve al banco resta.
 - **luce dei visi** (dodici-meglio bf14fa54) · `persone-corpo.js`: vale la formula nuova, il viso prende solo la luce della scena; resta che le parti con la barba rasata non si arrossano al confine dell'ombra.
+- **capelli votati** (chiome-folte 665797fd) · `persone-corpo.js`: resta la formula della luce; dei capelli entra la fascia chiara del cielo più forte.
 
 ## Difetti nati dall'unione, corretti
 - Lo zaino ora si cuce sulla giacca di chi lo porta e senza giacca non nasce: la figura a media distanza cadeva. Usa quello rigido (`zainoGente`).
