@@ -9,7 +9,7 @@
 import * as THREE from 'three'
 import { seMosso } from './luce.js'
 import { Banco, caso } from './banco.js'
-import { sostanza, tipografia } from './sostanze.js'
+import { sostanza, treTinte } from './sostanze.js'
 import { fiamma } from './marche.js'
 import { pelleTesta } from './pelle.js'
 import { asole, cursore, fermo, guarnizione, lucidaLente, risvolto, padiglione, imbottitura, molletta, deflettori, ventilazione, cerniera, bordoVisiera } from './caschi-inserti.js'
@@ -511,14 +511,14 @@ function sulCasco(F, a, y, e) {
 function elastico(B, P, O, C, F, dove, su, sopra = 0, lana = null) {
   const h = O.elastico / 2, alto = dove === 'casco' ? P.y0 ?? 0.062 : YC, giro = P.giro ?? 1, linea = lineaFascia(dove, lana, P, O), a0 = O.tonde ? 0.292 + O.tonde / 0.12 : O.lato, n = B.tondo(36)
   const fuori = (a, y) => dove === 'collo' ? P(a, y - YC, 0.1, 0) : su ? sulCasco(F, a, y, 0.0036) : lana ? (() => { const r = lana.giro(a, y) - 0.0012; return [Math.sin(a) * r, y, -Math.cos(a) * r] })() : (() => { const r = testa(a, y) + 0.004 + sopra * (1 - 0.26 * Math.max(0, -Math.cos(a))); return [Math.sin(a) * r, y, -Math.cos(a) * r] })()
-  const fascia = tipografia().zona(`fascia:${O.nome}${C.fascia}${C.scritta}${C.filo}`, 512, 48, (x, w, H) => {
-    x.fillStyle = C.fascia; x.fillRect(0, 0, w, H); if (O.cuoio) { x.strokeStyle = '#e6cd98'; x.setLineDash([7, 5]); x.lineWidth = 1.6; for (const y of [5, H - 5]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke() } x.setLineDash([]); return }
-    x.fillStyle = C.filo; x.fillRect(0, 5, w, 3); x.fillRect(0, H - 8, w, 3); x.fillStyle = C.scritta; x.font = 'italic 800 27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; for (const u of [0.17, 0.5, 0.83]) x.fillText(O.nome, w * u, H / 2 + 1, w * .235)
-    for (let i = 0; i < w; i += 2) { x.fillStyle = i % 4 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.05)'; x.fillRect(i, 0, 1, H) } // la trama
-  })
+  // una stampa per modello: i colori di chi la porta stanno sulla maglia. Con una stampa per ogni terna di colori la tela si riempiva in due minuti di paese
+  const fascia = treTinte(`fascia:${O.cuoio ? 'cuoio' : O.nome}`, 512, 48, (x, w, H, T) => {
+    x.fillStyle = T.fondo; x.fillRect(0, 0, w, H); if (O.cuoio) { x.strokeStyle = T.segno; x.setLineDash([7, 5]); x.lineWidth = 1.6; for (const y of [5, H - 5]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke() } x.setLineDash([]); return }
+    x.fillStyle = T.filo; x.fillRect(0, 5, w, 3); x.fillRect(0, H - 8, w, 3); x.fillStyle = T.segno; x.font = 'italic 800 27px "Barlow Condensed", sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; for (const u of [0.17, 0.5, 0.83]) x.fillText(O.nome, w * u, H / 2 + 1, w * .235)
+  }, O.cuoio ? { scuro: 0, chiaro: 0 } : undefined)
   for (const l of [1, -1]) {
     const via = (u, w) => { const a = (a0 - 0.035) * giro + (PI - (a0 - 0.035) * giro) * u, k = sfuma(0, O.sale ?? 0.13, u) /* sul casco piccolo sale prima: se no l'imbottitura della tempia la bucava */, y = linea(a) + w * h * (0.82 + 0.18 * k), da = P(l * a / giro, y - alto, 0.8, 0), A = fuori(l * a, y); return da.map((q, i) => q + (A[i] - q) * k) }
-    B.con('#ffffff', 'tessuto'); B.griglia(n, B.grado===2 ? 3 : 2, (u, v) => via(u, 1 - 2 * v), { zona: fascia, stampa: (u, v) => [l > 0 ? 1 - u : u, 1 - v], metri: [0.33, h * 2], rovescia: l < 0 })
+    B.con('#ffffff', 'tessuto', 0, { tre: [C.fascia, O.cuoio ? '#e6cd98' : C.scritta, C.filo] }); B.griglia(n, B.grado===2 ? 3 : 2, (u, v) => via(u, 1 - 2 * v), { zona: fascia, stampa: (u, v) => [l > 0 ? 1 - u : u, 1 - v], metri: [0.33, h * 2], rovescia: l < 0 })
     risvolto(B,via,n,h,O.cuoio)
     if (!B.grado) continue
     // l'attacco snodato al telaio e il passante per regolarla
