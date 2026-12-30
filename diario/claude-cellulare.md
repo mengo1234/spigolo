@@ -25,3 +25,17 @@ Emulato, non misurato su un telefono vero: Chrome senza scheda video su Linux, s
 ## Prove
 `prove/ritmo.mjs`, `prove/qualita.mjs`, `prove/impostazioni.mjs`, `prove/ombre-magre.mjs`; dopo `vite build`: `prove/telefono-offline.mjs`, `aggiorna-offline`, `voci-offline`, `tute-offline`.
 Emulata: `bash strumenti/cellulare-qui.sh dopo`. Sul telefono di Fabio: indirizzo del gioco con `?provatelefono` in fondo, un minuto, si fotografa la tabella (`&minuti=15` per il caldo).
+
+## Il sarto acceso anche sul telefono
+Tagliare e cucire i vestiti della gente sono 10,7 secondi di conti sul PC di Fabio (`vestiti` 4,6, `scoperti` 6,1), con un picco di 178 MB. Sui telefoni l'operaio era spento per risparmiare memoria, e quei conti cadevano sul filo principale mentre si sciava: nel profilo del Mac virtuale 72 ms per fotogramma in pista. Acceso, tiene una ventina di MB e dà le stesse 126 maglie, numero per numero (`prove/sarto-fuori.mjs`). Il suo file ora è anche in `sw.js`: prima ne era escluso, e senza rete si sarebbe tornati a cucire sul filo principale.
+
+## Da dove parte ogni telefono (`indovina` in `src/qualita.js`)
+- Buono (Pixel 10, iPhone, Adreno 740 e oltre, Immortalis, Xclipse 9xx): Media piena.
+- Medio: Media con meno punti (1,75). Debole, o con 2 GB: Leggera (1,5).
+- Nessuno parte da Alta: se non la regge scende mentre si scia. Chi ha agio ci sale da solo.
+- I tablet Android ora contano come telefoni: il browser dice `mobile: false`.
+
+## Numeri da non usare
+- **«Prova di Fabio» sui Mac di GitHub prima del giro 52662538049**: la sonda si presentava solo col nome da Android, il gioco si credeva su un computer e disegnava 358 × 720. Le quattro scene della sonda invece erano giuste (`telefono true`). Ora la pagina scrive «Telefono» o «Computer».
+- I fps dei Mac virtuali ballano molto da un giro all'altro (in Pista il processore è passato da 29 a 53 ms con codice quasi uguale): servono a capire chi pesa, non quanto va un telefono.
+- Fino a qui **nessuna misura su un telefono vero**.
