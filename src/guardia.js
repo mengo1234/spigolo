@@ -40,6 +40,8 @@ export class Guardia {
     this.saltati = this.mancano = this.nuovi = 0
     this.ripresa = true
   }
+  /** Manca ancora qualcosa di chi gioca, o il materiale m (la neve)? Il resto può comparire dopo, questi no. */
+  manca(m) { return [this.fila, this.corso].some((L) => L.some((q) => q.m === m || q.o.material === m || this.miei(q.o))) }
   get libera() { return !this.persa && !this.fila.length && !this.corso.length && !(this.piano && this.saltati) }
   /**
    * Sull'iPhone, dietro al sipario: un programma pronto costa ancora molto al primo disegno, e tutti insieme tenevano ferma la scheda per decine di secondi, finché il telefono non la staccava.
