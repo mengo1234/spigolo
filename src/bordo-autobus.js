@@ -17,9 +17,12 @@ const asse = (Z) => (Z > -0.9 ? -0.18 : -0.05)
 export class Bordo {
   constructor(io) { this.io = io; this.dentro = []; this.fila = []; this.bus = null; this.posti = []; this.saliti = this.scesi = 0; this.rastrelliera = 0 }
   // ───────── Dove
-  fuori(c, X, Z) { return [c.x + c.fx * Z + c.fz * X, c.z + c.fz * Z - c.fx * X] }
-  nel(c, x, z) { const a = x - c.x, b = z - c.z; return [a * c.fz - b * c.fx, a * c.fx + b * c.fz] }
-  quota(c, X, Z, y) { const e = c.posa?.m?.elements; return e ? e[13] + e[1] * X + e[5] * y + e[9] * Z : (c.y ?? 0) + y }
+  /** L'autobus com'è disegnato in questo quadro. Il traffico lo sposta dopo, e le persone si siedono dopo ancora: con c.x starebbero un fotogramma avanti (a 30 km/h anche 27 cm davanti allo schienale). */
+  fissa(c) { const q = this.qui ??= { e: new Float64Array(16) }; q.c = c; q.x = c.x; q.z = c.z; q.fx = c.fx; q.fz = c.fz; q.y = c.y; const e = c.posa?.m?.elements; q.m = !!e; if (e) q.e.set(e) }
+  dove(c) { return this.qui?.c === c ? this.qui : c }
+  fuori(c, X, Z) { c = this.dove(c); return [c.x + c.fx * Z + c.fz * X, c.z + c.fz * Z - c.fx * X] }
+  nel(c, x, z) { c = this.dove(c); const a = x - c.x, b = z - c.z; return [a * c.fz - b * c.fx, a * c.fx + b * c.fz] }
+  quota(c, X, Z, y) { const q = this.dove(c), e = q === c ? c.posa?.m?.elements : q.m && q.e; return e ? e[13] + e[1] * X + e[5] * y + e[9] * Z : (c.y ?? 0) + y }
   /** La gente del paese passa di qui: le mosse dell'autobus sono nostre, il resto della giornata è suo. */
   adatta(G) {
     this.G = G; const piano = G.piano?.bind(G); if (piano) G.piano = (p) => { const L = []; for (const s of piano(p)) if (s.k === 'assente' && s.da === 'bus') L.push({ k: 'bordo' }); else L.push(s); return L }
@@ -38,6 +41,7 @@ export class Bordo {
   veste(p) { const c = p.corpo; if (c.aBordo) return; c.aBordo = true; const s = c.suolo; c.suolo = (x, z) => { const b = this.bus; if (p.m.bus && b) { const [X, Z] = this.nel(b, x + this.G.ox, z + this.G.oz), h = pavimento(X, Z); if (h) return this.quota(b, X, Z, h) - (this.G.oy ?? 0) } return s(x, z) } }
   // ───────── A ogni fotogramma
   segui(c, dt, d) {
+    if (c) this.fissa(c); else if (this.qui) this.qui.c = null
     const G = this.io.M.paese.gente; if (!G?.gruppo?.pronto) return; if (this.G !== G || this.gruppo !== G.gruppo) { if (this.G !== G) this.adatta(G); else for (const p of G.gruppo.gente) this.veste(p); this.gruppo = G.gruppo; this.dentro = []; this.fila = [] }
     if (this.bus !== c) { for (const p of [...this.dentro, ...this.fila]) { const b = p.m.bus; p.m.bus = null; if (b && p.rif.stato === 'festa') G.sparisce(p) } this.dentro = []; this.fila = []; this.bus = c; this.posti = (this.io.vive?.mezzi.bus?.posti ?? []).filter((q) => q.corridoio).map((q) => ({ ...q, chi: null })); this.aperto = 0; if (c) this.porta(c, d) } if (!c) return
     for (const L of [this.dentro, this.fila]) for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (!p.m.bus || p.rif.stato !== 'festa' && p.rif.stato !== 'via') { if (p.m.bus?.posto) p.m.bus.posto.chi = null; p.m.bus = null; L.splice(i, 1) } }
@@ -86,7 +90,7 @@ export class Bordo {
   /** Il posto in fila: lungo la fiancata dietro la porta davanti, poi una seconda riga più in fuori, mai davanti alla porta di chi scende. */
   coda(n) { return n === 0 ? [LATO - 0.62, DAVANTI] : n < 3 ? [LATO - 0.86 - 0.10 * (n % 2), DAVANTI - 0.1 - 0.82 * n] : [LATO - 1.72 - 0.10 * (n % 2), DAVANTI + 0.4 - 0.82 * (n - 3)] }
   passo(p, c, dt) {
-    const m = p.m, G = this.G, corpo = p.corpo; if (!c) { this.via(p); return } if (!m.bus) this.prendi(p); const b = m.bus, avanti = Math.atan2(c.fx, c.fz), dentro = Math.atan2(c.fz, -c.fx); b.t += dt
+    const m = p.m, G = this.G, corpo = p.corpo; if (!c) { this.via(p); return } if (!m.bus) this.prendi(p); const b = m.bus, Q = this.dove(c), avanti = Math.atan2(Q.fx, Q.fz), dentro = Math.atan2(Q.fz, -Q.fx); b.t += dt
     if (b.f === 'fila') {
       if (!c.porte) { this.lascia(p); return this.sta(p, dt) } let n = this.fila.indexOf(p); if (n < 0) { this.fila.push(p); n = this.fila.length - 1 }
       if (p.d.sci && !b.senzaSci) { if (!b.gira) { b.gira = true; b.k = 0 } const giu = [[LATO - 0.75, CODA + 0.3], [LATO - 0.55, CODA - 0.62], [-0.55, CODA - 0.78]]; if (!b.la && this.strada(p, c, dt, giu)) { b.la = true; b.t = 0 } if (b.la) { this.sta(p, dt, avanti); this.posa(p, liscio(b.t / 0.8) * (1 - liscio((b.t - 1.2) / 0.6))); if (b.t > 1.0) { b.senzaSci = true; b.torna = [[LATO - 0.55, CODA - 0.62], [LATO - 0.75, CODA + 0.3], [LATO - 1.3, -1.0]]; b.k = 0; b.t = 0 } } return } // prima gli sci nella gerla, dietro
