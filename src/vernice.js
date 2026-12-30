@@ -173,7 +173,7 @@ export class Vernice {
     for (let i = 0; i < m; i++) { let a = fra(-1, 1), b = fra(-1, 1), c = fra(-1, 1); const k = a * n[0] + b * n[1] + c * n[2], w = fra(0.10, 0.34) * v, su = fra(0.05, 0.30) * Math.abs(vn); a -= k * n[0]; b -= k * n[1]; c -= k * n[2]; const l = Math.hypot(a, b, c) || 1; this.nasce(x, y, z, a / l * w + n[0] * su + tx * 0.3, b / l * w + n[1] * su + ty * 0.3, c / l * w + n[2] * su + tz * 0.3, q.r * fra(0.10, 0.30), q.c, { figlia: true }) }
   }
   terra(q, y) {
-    if (this.vietato(q.x, y, q.z)) return; this.batte?.('neve', q); const v = Math.hypot(q.vx, q.vy, q.vz), h = Math.hypot(q.vx, q.vz), raso = h / (Math.abs(q.vy) + 0.5)
+    if (this.vietato(q.x, y, q.z)) return; this.batte?.('neve', q); const v = Math.hypot(q.vx, q.vy, q.vz), e = 0.15, nx = (this.quota(q.x - e, q.z) - this.quota(q.x + e, q.z)) / (2 * e), nz = (this.quota(q.x, q.z - e) - this.quota(q.x, q.z + e)) / (2 * e), vn = Math.abs(q.vx * nx + q.vy + q.vz * nz) / Math.hypot(nx, 1, nz), raso = Math.sqrt(Math.max(0, v * v - vn * vn)) / (vn + 0.5) /* radente rispetto al pendio, non al piano */
     const grossa = q.r > 0.013 && !q.figlia; if (grossa && q.getto && this.scia?.cade(q, y, this.t)) { if (Math.random() < 0.3) this.schizza(q, q.x, y + 0.02, q.z, [0, 1, 0], v * 0.7); return } // tante palle in fila sono una striscia, non tante macchie
     const R = q.r * (grossa ? 3.6 : 3.2) * (0.8 + v * 0.025); if (R < 0.012) return; const tira = limita(1 + raso * 0.28, 1, 2.1)
     if (grossa && q.getto) { // il getto tenuto fermo: chi cade su una macchia fresca la allarga, se no ne comincia un'altra
