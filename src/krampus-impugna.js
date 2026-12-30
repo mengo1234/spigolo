@@ -112,3 +112,14 @@ export function matrice(K, out = K.mArma ??= new Float32Array(16)) {
 }
 /** Un punto dell'arma nel mondo. */
 export const puntoArma = (M, p, o = {}) => { o.x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12]; o.y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13]; o.z = M[2] * p[0] + M[6] * p[1] + M[10] * p[2] + M[14]; return o }
+/** La catena appesa al pugno: nove nodi con un peso, che restano indietro quando la mano parte e frustano quando si ferma. passo() dà i punti nel sistema dell'oggetto, pronti per `catena.stendi`. */
+export class Penzola {
+  constructor(lunga = 1.38, nodi = 9) { this.l = lunga / (nodi - 1); this.n = nodi; this.P = null }
+  passo(dt, M, terra = 0) {
+    const n = this.n, l = this.l; if (!this.P) this.P = Array.from({ length: n }, (_, i) => [M[12], M[13] - i * l, M[14], M[12], M[13] - i * l, M[14]]); const P = this.P, giri = Math.max(1, Math.ceil(dt * 120)), h = dt / giri, da = P[0].slice(0, 3)
+    for (let g = 1; g <= giri; g++) { for (let i = 1; i < n; i++) { const p = P[i], f = Math.exp(-1.6 * h); for (let j = 0; j < 3; j++) { const v = (p[j] - p[j + 3]) * f; p[j + 3] = p[j]; p[j] += v - (j === 1 ? 9.81 * h * h : 0) } }
+      for (let j = 0; j < 3; j++) P[0][j] = lerp(da[j], M[12 + j], g / giri)
+      for (let k = 0; k < 10; k++) for (let i = 1; i < n; i++) { const a = P[i - 1], b = P[i], x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], d = hypot(x, y, z) || 1e-6, e = (d - l) / d, w = i === 1 ? 0 : .5; a[0] += x * e * w; a[1] += y * e * w; a[2] += z * e * w; b[0] -= x * e * (1 - w); b[1] -= y * e * (1 - w); b[2] -= z * e * (1 - w); if (b[1] < terra + .02) { b[1] = terra + .02; b[3] += (b[0] - b[3]) * .3; b[5] += (b[2] - b[5]) * .3 } } }
+    return P.map((p) => { const x = p[0] - M[12], y = p[1] - M[13], z = p[2] - M[14]; return [x * M[0] + y * M[1] + z * M[2], x * M[4] + y * M[5] + z * M[6], x * M[8] + y * M[9] + z * M[10]] })
+  }
+}
