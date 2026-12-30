@@ -16,9 +16,13 @@ for f in I:
     if abs(d)<1e-9 or p[:,2].max()<0: continue
     gx,gy=np.meshgrid(np.arange(x0,x1+1),np.arange(y0,y1+1)); B=((gx-e[0,0])*(e[2,1]-e[0,1])-(e[2,0]-e[0,0])*(gy-e[0,1]))/d; K=((e[1,0]-e[0,0])*(gy-e[0,1])-(gx-e[0,0])*(e[1,1]-e[0,1]))/d; A=1-B-K; m=(A>-.02)&(B>-.02)&(K>-.02); h=np.cross(p[1]-p[0],p[2]-p[0]); h/=np.linalg.norm(h)+1e-12; Y[y0:y1+1,x0:x1+1][m]=(A[...,None]*p[0]+B[...,None]*p[1]+K[...,None]*p[2])[m]; M[y0:y1+1,x0:x1+1][m]=h; C[y0:y1+1,x0:x1+1]|=m
 d,i=albero.query(Y[C],k=6,workers=-1); v=np.maximum((NN[i]*M[C][:,None]).sum(2),0)**2/(d+2e-4)+1e-9; v/=v.sum(1,keepdims=True); s=lambda k:(k[i]*v[...,None]).sum(1); x=abs(Y[C][:,0]); y=Y[C][:,1]; z=Y[C][:,2]; an=np.arctan2(x,z-.012)
-W=sm(.005,.0025,d[:,0])*sm(1.545,1.565,y)*sm(1.40,1.10,an)*np.where(z<.04,sm(.074,.069,x),1); n1,n2=s(n1),s(n2); piu=((n1[:,:2]*2-1)*1.3+(n2[:,:2]*2-1)*.75)*W[:,None]
+W=sm(.005,.0025,d[:,0])*sm(1.545,1.565,y)*sm(1.40,1.10,an)*np.where(z<.04,sm(.074,.069,x),1); n1,n2=s(n1),s(n2); fronte=sm(1.690,1.705,y); piu=((n1[:,:2]*2-1)*1.3+(n2[:,:2]*2-1)*(.75+.2*fronte)[:,None])*W[:,None] # sulla fronte le righe pesano come nel viso cucito
 def largo(a): # dal foglio 1024 a quello della foto, coi bordi riempiti
     o=np.zeros((L,L,a.shape[1])); o[C]=a; ii=edt(~C,return_distances=False,return_indices=True); o=o[ii[0],ii[1]]*(edt(~C)<4)[...,None]; return np.stack([np.asarray(Image.fromarray(o[...,k].astype('f4')).resize((2048,2048),Image.BICUBIC)) for k in range(a.shape[1])],-1)
 e=apri(PRIMA+'/nonno_n.jpg')*2-1; Wb=largo(W[:,None]); p=largo(piu); o=e.copy(); o[...,:2]=e[...,:2]*(1-.15*Wb)+p; l=np.linalg.norm(o[...,:2],axis=2,keepdims=True); o[...,:2]*=np.minimum(1,.80/np.maximum(l,1e-6)); o[...,2]=np.sqrt(np.maximum(.1,1-(o[...,:2]**2).sum(2))); Image.fromarray(((o*.5+.5).clip(0,1)*255+.5).astype('u1')).save(G+'teste/nonno_n.jpg',quality=88,subsampling=0)
-occ=largo((W*(1-n1[:,2]))[:,None]); f=lin(apri(PRIMA+'/nonno_c.jpg')); k=f*(1-occ*np.array([.70,.80,.82])); Image.fromarray((srgb(k.clip(0,1))*255+.5).astype('u1')).save(G+'teste/nonno_c.jpg',quality=88,subsampling=2)
+occ=largo((W*(1-n1[:,2]))[:,None]); f=lin(apri(PRIMA+'/nonno_c.jpg')); k=f*(1-occ*np.array([.70,.80,.82]))
+# le occhiaie e il fianco del naso nella foto sono arancio e scuri, nel viso cucito no: tinta della guancia e un po' di luce
+oc=np.exp(-((x-.033)/.022)**2-((y-1.684)/.016)**2)*W; ti=largo(np.maximum(oc*.75,W*.55*np.maximum(sm(1.622,1.632,y),sm(.034,.044,x)))[:,None]); oc=largo(oc[:,None])
+ga=(abs(x-.045)<.012)&(abs(y-1.645)<.012)&(z>.05); yy,xx=np.where(C); g0=k[yy[ga]*2,xx[ga]*2].mean(0); lu=(k@[.3,.5,.2])[...,None]; k=(k*(1-ti)+lu*g0/(g0@[.3,.5,.2])*ti)*(1+.35*oc)
+Image.fromarray((srgb(k.clip(0,1))*255+.5).astype('u1')).save(G+'teste/nonno_c.jpg',quality=88,subsampling=2)
 gu=(abs(x-.045)<.012)&(abs(y-1.645)<.012)&(z>.05); yy,xx=np.where(C); print('guancia prima e dopo',f[yy[gu]*2,xx[gu]*2].mean(0).round(3),k[yy[gu]*2,xx[gu]*2].mean(0).round(3))
