@@ -84,7 +84,7 @@ const COLORE = /* glsl */`
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
 `
 function materiale() {
-  const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: .75 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.DoubleSide; m.polygonOffset = false
+  const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.DoubleSide; m.polygonOffset = false
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uGrana: { value: grana() } }, { ossaT: K.comune.ossaT, viviT: { value: vivi } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
