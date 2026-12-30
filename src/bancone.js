@@ -117,11 +117,18 @@ export class Bancone {
     const richiesta = this.richiestaArredo = {} // distingue anche due arrivi A → B → A
     if (this.pronta === n) return
     const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
-    for (const _ of costruisci(n, U, fine)) { await calma(); if (this.richiestaArredo !== richiesta) return }
+    for (const _ of costruisci(n, U, fine)) { await calma(this.coperto() ? 45 : 8); if (this.richiestaArredo !== richiesta) return }
     const legno = U.casa.index.count; for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } this.casa.geometry.userData.neveDa = legno // da qui in poi è neve (chiosco-rotto.js)
     this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, this.nomeLavagna)
     this.carte.material.needsUpdate = true; this.pronta = n
   }
+
+  /** Lo schermo è coperto (il caricamento, o il nero di quando si entra): si può lavorare a pezzi grandi, nessuno vede uno scatto. */
+  coperto() { const D = globalThis.document; return !!D?.body && (D.body.classList.contains('sipario') || !!D.getElementById('nero')?.classList.contains('su')) }
+  /** Il chiosco del rifugio dove siamo è finito, e non è ancora quello di prima? */
+  get finito() { return this.pronta >= 0 && this.pronta === this.arredo }
+  /** Dietro al caricamento: il banco più vicino si costruisce prima di partire, non davanti agli occhi. Torna vero quando è finito, con chi serve, o se è lontano. */
+  prepara(x, z) { const [, D] = this.vicino(x, z); if (D > 160) return true; this.passo(0, x, z, { segno: false }); return this.finito && (!this.mondo.persone || !!this.oste.gruppo?.pronto) }
 
   /** gesto: 'calmo', 'saluta', 'aspetta'. Servire e brindare: src/oste.js. */
   fai(gesto) { this.oste.fai(gesto) }
