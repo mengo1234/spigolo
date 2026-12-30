@@ -40,7 +40,7 @@ export const LUCE_DENTRO = `
   if(inB>.5){ float faB=0.; for(int i=0;i<2;i++){ vec3 d=vec3((i==0?1.15:-1.15)-vB.x,1.78-vB.y,0.); float l=length(d)+.02; faB+=max(0.,dot(normalize(vNB),d/l)*.8+.2)/(1.+1.1*l*l); }
     float dzB=max(0.,4.-vB.z); faB+=max(0.,normalize(vNB).z*.7+.3)*.9/(1.+.7*dzB*dzB);
     vec3 alB=max(diffuseColor.rgb*(1.-metalnessFactor),vec3(.004)), irB=reflectedLight.indirectDiffuse/alB; float luB=dot(irB,vec3(.3,.59,.11)); irB=mix(irB,luB*vec3(1.05,1.,.93),.66)*(.20+1.55*faB);
-    irB+=vec3(1.,.93,.80)*uAcceso.z*(.10+.42*clamp(.35+.65*vNB.y,0.,1.)+.10*(1.-abs(vNB.y))); reflectedLight.indirectDiffuse=irB*alB; reflectedLight.indirectSpecular*=.30+.9*faB; }`
+    irB+=vec3(1.,.93,.80)*(min(uAcceso.z,.35)+.35*max(0.,uAcceso.z-.35))*(.10+.42*clamp(.35+.65*vNB.y,0.,1.)+.10*(1.-abs(vNB.y))); reflectedLight.indirectDiffuse=irB*alB; reflectedLight.indirectSpecular*=.30+.9*faB; }`
 
 // ───────── I cartelli: una tavola sola, tutti in una maglia
 const W = 2048, H = 1024, FO = '"Arial Narrow", system-ui, sans-serif'

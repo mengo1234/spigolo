@@ -70,3 +70,11 @@ Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro mac
 - `cabina-gatto.js`: il foglio del turno con la molletta, lo straccio, il raschietto, l'appunto sullo schermo.
 - L'autobus ha i suoi segni in `autobus-dentro.js`.
 - Viste nuove nello studio: `plancia50`, `sedili50`, `tappeto50`, e `schermo50` per il gatto.
+
+- Il rumore dell'usura sta in una tabella 3D (`rumore()` in `src/vissuto.js`) e non più in conti: i programmi di auto e gatto si preparano senza attese sulla Radeon 890M, quelli dell'autobus in meno di 13 s. Quello che restava in attesa per più di 48 s era il materiale delle persone.
+- `strumenti/autobus.py`: il taglio della cornice nera di parabrezza e lunotto può non riuscire e coprire i vetri. Lo script ora controlla coi raggi e riprova; `prove/autobus-viaggio.mjs` lo ricontrolla sul modello, insieme al soffitto (il condizionatore sul tetto sbucava dentro).
+- Di sera le strisce facevano grigi i sedili neri: oltre 0,35 la luce cresce solo di un terzo.
+- Chi dorme si appoggia allo schienale: chinato in avanti metteva il viso nella maniglia del posto davanti.
+- Visto in partita (Mac, ultra): autobus di giorno e di sera, prima dei due ritocchi qui sopra.
+- Difetti piccoli: di sera la gente a bordo è più scura dei sedili (aspetta il valore «interno» nel materiale delle persone); bordo della neve sul tetto un po' seghettato.
+- `MS=1` con `prove/spigolo-autobus.mjs` misura il costo dell'autobus a bordo e da 40 m; `ATTESA=1` con `prove/mezzi-studio.mjs` elenca i programmi ancora in preparazione.
