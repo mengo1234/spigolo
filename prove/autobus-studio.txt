@@ -1,1 +1,1 @@
-autobus:indietro,paratia,davanti2
+autobus:indietro

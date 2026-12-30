@@ -3,6 +3,7 @@
 //   volanteVero(W, luce)  → { g (gira col volante), fermo (piantone e leve), togli() }   W: { volante: { o, y, z, r, pende } }
 import * as THREE from 'three'
 import { Bozza, COSA, materiaFine } from './materie-dentro.js'
+import { direzioneLeva } from './presa-volante.js'
 
 export const TUBO = 0.0155
 const PI = Math.PI, R0 = PI / 180, lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, camp = (x, s) => Math.exp(-((x / s) ** 2))
@@ -57,6 +58,33 @@ function ruota(B, R) {
   // ── la razza di sotto: due bracci satinati che si aprono verso la corona
   for (const s of [-1, 1]) { const L = Array.from({ length: 13 }, (_, i) => { const t = i / 12; return [s * mix(0.021, 0.036, t * t), -mix(0.058, Math.sqrt(R * R - 0.036 ** 2) - 0.003, t), mix(0.010, 0.001, sm(0, 1, t))] }); B.tubo(L, (t) => mix(0.0088, 0.0068, sm(0, 0.7, t)) + 0.0022 * sm(0.85, 1, t), 14, { colore: SATIN, cosa: COSA.satinato, piatto: 0.55 }); B.tubo(L.slice(1, -1).map(([x, y, z]) => [x, y, z + 0.0042]), 0.0016, 6, { colore: PIANO, cosa: COSA.nero }) }
 }
+/** Il volantino da lavoro del gatto delle nevi: gomma liscia con le tacche sotto, tre razze di lamiera coi fori, coperchio col clacson e il pomello per girarlo in fretta. */
+function volantino(B, R) {
+  const giri = 20, gomma = (a, w) => { const tacca = Math.max(0, Math.cos(a * 60)) ** 4 * Math.max(0, -Math.sin(w)) * 0.0010, r = TUBO - tacca, t = R + Math.cos(w) * r; return [Math.sin(a) * t, Math.cos(a) * t, Math.sin(w) * r] }
+  B.foglio((u, v) => gomma(u * 2 * PI, v * 2 * PI), 300, giri, { chiusa: [true, true], colore: [0.028, 0.029, 0.031], cosa: COSA.gomma, uv: (u, v) => [u * 2 * PI * R, v * 2 * PI * TUBO], rovescia: true })
+  for (const g of [62, 180, 298]) { const a = g * R0, e = [Math.sin(a), Math.cos(a)], n = [-e[1], e[0]], r0 = 0.026, r1 = R - 0.006, largo = (t) => mix(0.021, 0.0145, sm(0, 0.9, t)), alto = (t) => mix(-0.010, 0, sm(0.15, 0.95, t))
+    const banda = (z) => (u, v) => { const r = mix(r0, r1, u), q = (v - 0.5) * 2 * largo(u); return [e[0] * r + n[0] * q, e[1] * r + n[1] * q, alto(u) + z * (1 - Math.abs(v - 0.5) ** 6 * 20)] }
+    for (const [z, rov] of [[0.0021, false], [-0.0021, true]]) B.foglio(banda(z), 14, 8, { colore: SATIN, cosa: COSA.satinato, rovescia: rov }); for (const [t, l] of [[0.42, 0.0076], [0.62, 0.0062], [0.79, 0.0048]]) { const r = mix(r0, r1, t); B.piastra(squadro(l, l, 2), 24, { alto: 0.0004, orlo: 0.0003, fondo: -0.0002, giri: 2, cuore: 2, colore: [0.004, 0.004, 0.005], cosa: COSA.gomma, posa: ([x, y, z]) => [e[0] * r + x, e[1] * r + y, alto(t) + 0.0022 + z] }); B.tubo(Array.from({ length: 25 }, (_, i) => [e[0] * r + Math.cos(i / 12 * PI) * l, e[1] * r + Math.sin(i / 12 * PI) * l, alto(t) + 0.0026]), 0.0007, 5, { colore: SATIN, cosa: COSA.satinato }) } }
+  B.piastra(squadro(0.043, 0.043, 2.3), 64, { alto: 0.010, orlo: 0.007, fondo: -0.026, giri: 6, cuore: 4, colore: SCURA, cosa: COSA.morbida }); B.piastra(squadro(0.0315, 0.0315, 2), 56, { alto: 0.0165, orlo: 0.004, bomba: 0.0025, fondo: 0.006, giri: 5, cuore: 6, colore: [0.022, 0.022, 0.024], cosa: COSA.gomma }); simbolo(B, 'clacson', 0.026, ([x, y]) => [x, y, 0.0192 - (x * x + y * y) * 2.2], [0.022, 0.022, 0.024])
+  for (let i = 0; i < 3; i++) { const a = (i * 120 + 2) * R0; B.piastra(squadro(0.0032, 0.0032, 2), 12, { alto: 0.0022, orlo: 0.0008, fondo: 0, giri: 2, cuore: 2, colore: SATIN, cosa: COSA.satinato, posa: ([x, y, z]) => [Math.sin(a) * 0.0375 + x, Math.cos(a) * 0.0375 + y, 0.0088 + z] }) }
+  const p = [Math.sin(42 * R0) * R, Math.cos(42 * R0) * R]; B.tubo([[p[0], p[1], 0.010], [p[0], p[1], 0.030]], 0.0062, 14, { colore: SATIN, cosa: COSA.satinato, asse: [1, 0, 0] }); B.tubo(Array.from({ length: 15 }, (_, i) => [p[0], p[1], 0.028 + i * 0.0026]), (t) => 0.0195 * Math.sqrt(Math.max(0.03, 1 - (t * 1.75 - 0.80) ** 2)), 28, { colore: [0.024, 0.024, 0.026], cosa: COSA.morbida, tappi: true, asse: [1, 0, 0] })
+}
+/** Sotto il volantino: il soffietto e la levetta che lo inclina. */
+function colonna(B) {
+  B.tubo(Array.from({ length: 41 }, (_, i) => [0, 0, -0.024 - i * 0.0019]), (t) => 0.031 + 0.006 * t + 0.0032 * Math.cos(t * 2 * PI * 7), 32, { colore: [0.018, 0.018, 0.02], cosa: COSA.gomma, asse: [1, 0, 0] })
+  B.tubo([[0.03, -0.012, -0.075], [0.07, -0.02, -0.078], [0.098, -0.022, -0.074]], 0.0046, 10, { colore: SATIN, cosa: COSA.satinato }); B.tubo([[0.092, -0.022, -0.075], [0.104, -0.0225, -0.073], [0.122, -0.023, -0.071]], (t) => 0.0078 + 0.0014 * Math.sin(t * PI), 14, { colore: [0.30, 0.035, 0.02], cosa: COSA.morbida, tappi: true })
+}
+/** La leva della lama: z lungo la leva dal perno, y verso chi guida, x alla sua destra. Asta, impugnatura liscia dove chiude la mano, testa coi pulsanti e il bilanciere sotto il pollice. */
+function manopolaLama(B) {
+  const D = (z) => [0, 0, z], tondo = { asse: [1, 0, 0] }, nera = { colore: [0.022, 0.023, 0.025], cosa: COSA.morbida, ...tondo }
+  B.tubo([D(0.006), D(0.075)], 0.0098, 16, { colore: SATIN, cosa: COSA.satinato, ...tondo }); B.tubo(Array.from({ length: 9 }, (_, i) => D(0.058 + i * 0.0022)), (t) => 0.0125 + 0.0125 * Math.sin(Math.min(1, t * 1.5) * PI / 2), 28, { ...nera, tappi: true })
+  B.tubo(Array.from({ length: 13 }, (_, i) => D(0.072 + i * 0.0078)), 0.0188, 28, { ...nera, cosa: COSA.gomma }); for (let i = 0; i < 9; i++) B.tubo([D(0.083 + i * 0.0078), D(0.0852 + i * 0.0078)], 0.0191, 28, { colore: [0.014, 0.014, 0.015], cosa: COSA.gomma, ...tondo })
+  const testa = (t) => mix(0.0188, 0.0262, sm(0, 0.35, t)) * Math.sqrt(Math.max(0.02, 1 - Math.max(0, (t - 0.62) / 0.40) ** 2.4)), L = Array.from({ length: 19 }, (_, i) => { const t = i / 18; return [0.002 * t, -0.006 * t * t, 0.164 + 0.052 * t] }); B.tubo(L, testa, 32, { ...nera, piatto: 0.92, tappi: true })
+  // la faccia verso il pollice, coi comandi della lama e della fresa
+  const su = ([x, y, z]) => [x, 0.0215 + z - 0.004 + y * -0.30, 0.190 + y]; B.piastra(squadro(0.0185, 0.0165, 3), 40, { alto: 0.0062, orlo: 0.0016, fondo: -0.006, giri: 3, cuore: 4, colore: PIANO, cosa: COSA.nero, posa: su, rovescia: true })
+  const tasto = (x, y, a, b, c, h = 0.0098) => B.piastra(squadro(a, b, 2.6), 24, { alto: h, orlo: 0.0011, bomba: -0.0006, fondo: 0.005, giri: 3, cuore: 3, colore: c, cosa: [0.4, 0, 0], posa: ([u, v, z]) => su([x + u, y + v, z]), rovescia: true })
+  tasto(-0.0098, 0.0072, 0.0046, 0.0046, [0.62, 0.32, 0.02]); tasto(0.0098, 0.0072, 0.0046, 0.0046, [0.30, 0.31, 0.32]); tasto(0, -0.0082, 0.0046, 0.0046, [0.42, 0.03, 0.02]); tasto(0, 0.0052, 0.0036, 0.0078, [0.05, 0.052, 0.056], 0.0115); tasto(-0.0108, -0.0078, 0.0030, 0.0030, [0.05, 0.30, 0.10]); tasto(0.0108, -0.0078, 0.0030, 0.0030, [0.30, 0.31, 0.32])
+}
 /** Piantone e leve: stanno fermi mentre il volante gira. */
 function piantone(B) {
   const giro = (u, v) => { const w = u * 2 * PI, k = sm(0, 0.25, v), n = 3.2, c = Math.cos(w), s = Math.sin(w); return [Math.sign(c) * Math.abs(c) ** (2 / n) * mix(0.046, 0.062, k) * (1 + 0.012 * v), Math.sign(s) * Math.abs(s) ** (2 / n) * mix(0.040, 0.050, k) - 0.004 - 0.03 * v * v, -0.027 - v * 0.2] }
@@ -72,6 +100,9 @@ function piantone(B) {
 const CASA = new THREE.Matrix4()
 export function volanteVero(M, luce) {
   const W = M.volante, c = Math.cos(W.pende), s = Math.sin(W.pende), m = materiaFine(luce); luce.u.tStampe.value = simboli(); CASA.makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, c, s), new THREE.Vector3(0, s, -c)).setPosition(W.o, W.y, W.z)
-  const A = new Bozza(), B = new Bozza(); ruota(A, W.r); piantone(B); const g = A.maglia(m), fermo = B.maglia(m); for (const o of [g, fermo]) { o.matrixAutoUpdate = false; o.matrix.copy(CASA); o.name = 'volante-vero' }
-  return { g, fermo, m, togli() { for (const o of [g, fermo]) { o.removeFromParent(); o.geometry.dispose() } m.dispose() } }
+  const A = new Bozza(), B = new Bozza(); if (M.leva) { volantino(A, W.r); colonna(B) } else { ruota(A, W.r); piantone(B) } const g = A.maglia(m), fermo = B.maglia(m); for (const o of [g, fermo]) { o.matrixAutoUpdate = false; o.matrix.copy(CASA); o.name = 'volante-vero' }
+  let leva = null, muovi = () => {}
+  if (M.leva) { const D = new Bozza(), L = M.leva, X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(); manopolaLama(D); leva = D.maglia(m); leva.matrixAutoUpdate = false; leva.name = 'leva-lama'
+    muovi = (l) => { direzioneLeva(L, l?.a, l?.b, Z); Y.set(0, 0, -1).addScaledVector(Z, Z.z).normalize(); X.crossVectors(Y, Z); leva.matrix.makeBasis(X, Y, Z).setPosition(...L.perno); leva.matrixWorldNeedsUpdate = true }; muovi() }
+  return { g, fermo, leva, muovi, m, togli() { for (const o of [g, fermo, leva]) if (o) { o.removeFromParent(); o.geometry.dispose() } m.dispose() } }
 }

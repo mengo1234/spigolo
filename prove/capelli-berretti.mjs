@@ -90,7 +90,7 @@ const {m,d}=K.materiale()
 for(const materiale of [m,d]){
   const shader={vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>',uniforms:{}}
   materiale.onBeforeCompile(shader)
-  assert.match(shader.vertexShader,/floor\(chi.z \/ 16.\) \/ 15./)
+  assert.match(shader.vertexShader,/floor\(chiV?.z \/ 16.\) \/ 15./)
   assert.match(shader.vertexShader,/\+ soffia\(\)|\+= soffia\(\)/)
 }
 let errori=0
