@@ -36,6 +36,7 @@ import { SCHEDA } from './persone-corpo.js'
 import { unaCopia } from './una-copia.js'
 import { bordiPC } from './bordi-rgb.js'
 import { primoVertice } from './primo-vertice.js'
+import { ricorda } from './memoria-gl.js'
 import { ombreNude } from './ombre-nude.js'
 import { OmbreMagre } from './ombre-magre.js'
 import { disegnaMagri } from './magri.js'
@@ -66,7 +67,7 @@ import { bracciaTavola, armadio, casaTavola, inTavola, posaDi, sciaTavola, togli
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
-    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' }); primoVertice(this.r)
+    this.r = new THREE.WebGLRenderer({ canvas: tela, antialias: /android|iphone|ipad|mobile/i.test(navigator.userAgent), powerPreference: 'high-performance' }); ricorda(this.r); primoVertice(this.r)
     this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap
     this.r.toneMapping = THREE.CustomToneMapping; this.r.toneMappingExposure = 0.76
     this.r.debug.checkShaderErrors = import.meta.env.DEV // in produzione non si aspetta il compilatore per leggere errori che non ci sono
