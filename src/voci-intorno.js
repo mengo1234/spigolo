@@ -36,11 +36,11 @@ export class VociIntorno {
   prepara() { return (this.chiesto ??= this.indice ? Promise.resolve() : import('./voci-gente-indice.json').then((m) => { this.indice = apri(m.default); this.dialoghi(); return import('./visemi-gente.js').then((v) => altriDati(v.default)).catch(() => {}) }).catch(() => { this.chiesto = null })) }
   /** Quando un Krampus ti affronta si parla in un dialogo vero: le sue frasi si fanno trovare anche lì. */
   dialoghi() { for (const k of KRAMPUS) for (const [t, L] of this.indice[k] ?? []) this.prima[k + '/' + t] ??= L }
-  /** Un Krampus ha detto qualcosa in giro ('krampus:dice'). k: lui, se chi manda lo passa: la voce lo segue e la bocca di legno si muove. */
-  krampus({ chi, testo, forza = 'normale', x, z, k = null }) {
+  /** Un Krampus ha detto qualcosa in giro ('krampus:dice'). k: lui, se chi manda lo passa: la voce lo segue e la bocca di legno si muove. poi: { chi, testo } di chi risponde subito dopo, così è già pronto. */
+  krampus({ chi, testo, forza = 'normale', x, z, k = null, poi = null }) {
     if (!KRAMPUS.includes(chi)) return null; const C = this.campo ??= { gruppo: {}, chi: new Map() }; let n = C.chi.get(chi)
     if (!n) C.chi.set(chi, (n = { krampus: chi, vivo: true, gruppo: C.gruppo, qui: { x, z }, k: null, get x() { return (this.k ?? this.qui).x }, get z() { return (this.k ?? this.qui).z }, get parlante() { return this.k?.detto ?? this } }))
-    n.qui = { x, z }; n.k = k; const q = this.fumetto(n, testo, 'krampus'); if (q) { q.forza = forza; q.scade += 1.7; if (forza === 'grido') q.subito = true } return q
+    n.qui = { x, z }; n.k = k; const q = this.fumetto(n, testo, 'krampus'); if (q) { q.forza = forza; q.scade += 1.7; if (forza === 'grido') q.subito = true } if (poi) { const t = this.indice?.[poi.chi]?.get(nudo(poi.testo))?.[0]; if (t) this.banca.carica(t[0]) } return q
   }
   /** Una lettura della frase con questa voce, mai la stessa di prima se ce n'è un'altra. */
   presa(voce, testo) {
@@ -80,7 +80,7 @@ export class VociIntorno {
   }
   /** Il fumetto resta finché la persona ha finito di parlare. */
   aTempo(n, dura) {
-    if (n.krampus) { const d = n.k?.detto; if (d) d.dura = Math.max(d.dura, (d.t ?? 0) + dura + .2); return }
+    if (n.krampus) { const d = n.k?.detto; if (d) d.dura = /…$/.test(d.testo) ? (d.t ?? 0) + dura : Math.max(d.dura, (d.t ?? 0) + dura + .2); return } // una frase lasciata a metà finisce con la voce: l'altro la chiude subito
     const a = parlata.attivi.find((q) => q.n === n), manca = a ? a.fino - parlata.t : n.parla ?? 0, piu = dura + .2 - manca; if (piu <= 0) return
     if (a) a.fino += piu; if (n.parla > 0) n.parla += piu; if (Number.isFinite(n.fino)) n.fino += piu; if (n.auto && n.t > 0) n.t += piu; const f = n.fum?.userData; if (f?.fino > 0) f.fino += piu
   }
