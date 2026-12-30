@@ -89,3 +89,16 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - Un pezzo della cabina per fotogramma: la scheda regge e i 75 fotogrammi da dentro ci sono (mediano 58 ms, il peggiore 206). Tutti i programmi nati entrando sono passati dalla guardia, nessuno a metà disegno.
 - Ma le fermate non sono scese: otto sopra 0,25 s, la più lunga 0,75. Vista accesa dopo 3,9 s: l'attesa si contava solo dopo l'ultimo pezzo, corretto (si conta da quando ci si siede). Da misurare quale pezzo pesa: la prova ora lo scrive.
 - Processore in media: gioco 4,1 nuclei su 24, altri programmi 5,7. Punte al 100%.
+
+## Specchietti sui Mac: causa confermata (30 dicembre, giro 52704278445)
+
+- Con gli stessi campioni della scena 7 entrate su 7 senza perdere la scheda (prima 4 perse su 8). Quadro più lungo entrando 1,6-3,9 s; con campioni diversi, stesso giro, 12,3 s. Una perdita è capitata fuori, prima di entrare e prima degli specchi: causa ignota, dati passati alla chat schermo.
+- Per scendere sotto 1 secondo: la prima volta quattro modi di disegnare nuovi per quadro a specchio spento, e niente sotto 0,7 punti nella ripresa. Giro 52712367466.
+- Di corsa sul Mac: una fermata da 1,7 s, le altre fino a 0,4; vista accesa dopo 4,1 s (prima della correzione dell'attesa).
+
+## Edifici e stazioni da lontano: numeri dai Mac (giro 52703000666), foto non ancora viste
+
+- Fermi, a occhio nudo: al massimo 240 punti su 921.600 cambiano di oltre 3 su 255 (il rumore da solo ne dà fino a 60). Col cannocchiale a 14 gradi fino a 1.025; col mirino a 5 gradi torna l'elenco intero, zero differenze.
+- In avvicinamento: tremolio in più al massimo 0,05, contro 3-17 che cambiano comunque muovendosi. Il punto più diverso dall'intero è a 350-390 m con l'elenco da 20 cm (17.900 valori di colore su 2,76 milioni): va guardato in foto.
+- Ombre: nessun elenco corto usato. Memoria: da 2,7 a 3 MB, di cui 1-1,9 sulla scheda.
+- Triangoli di quelle maglie: da 912 a 90 mila in discesa, da 1.038 a 91 mila in terrazza. I ms mancano ancora.
