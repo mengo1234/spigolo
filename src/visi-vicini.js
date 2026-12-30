@@ -92,6 +92,7 @@ const COLORE = /* glsl */`
 `
 function materiale() {
   const m = new THREE.MeshPhysicalMaterial({ roughness: .5, specularIntensity: 1 }); m.name = 'viso-vicino'; m.customProgramCacheKey = () => 'viso-vicino'; m.side = THREE.DoubleSide; m.polygonOffset = false
+  m.userData.insieme = [1, 0] // si muove: non legge le orme sul legno. Senza, le immagini erano 17 e una scheda ne tiene 16: la testa non si collegava (prove/gente-compila.mjs)
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, { uGrana: { value: grana() } }, { ossaT: K.comune.ossaT, viviT: { value: vivi } })
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
