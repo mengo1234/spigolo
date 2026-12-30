@@ -2,7 +2,7 @@
 // I punti di riferimento (punta del naso, occhi, angoli della bocca) si leggono dalla testa stessa. Pelle, barba, sopracciglia e capelli si spostano insieme, quindi niente si stacca.
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (d, r) => Math.exp(-((d / r) ** 2))
 
-/** Millimetri, tutti facoltativi. mandibola e zigomi: larghezza per lato (+ più larga); mento: [giù, avanti, largo]; naso: { largo, lungo, punta (+ in su), gobba, dorso (largo), ponte }; labbra: [piene, larghe]; guance: + piene, − scavate; fronte: + sporgente; arcata: l'osso sopra gli occhi; occhi: [+ in su, l'angolo di fuori]; storto: il naso piegato da una parte; tempie: larghezza del cranio sopra gli occhi; collo: quanto è grosso, 0..1. */
+/** Millimetri, tutti facoltativi. mandibola e zigomi: larghezza per lato (+ più larga); mento: [giù, avanti, largo]; naso: { largo, lungo, punta (+ in su), gobba, dorso (largo), ponte }; labbra: [piene, larghe]; guance: + piene, − scavate; fronte: + sporgente; arcata: l'osso sopra gli occhi; occhi: [+ in su, l'angolo di fuori]; storto: il naso piegato da una parte; tempie: larghezza del cranio sopra gli occhi; collo: quanto è grosso, 0..1; colletto: di quanto scende davanti quello della giacca, in metri (chi ha il mento grosso). */
 export const TRATTI = {
   // Rudi, il maestro: viso lungo e asciutto, naso importante con la gobba, un po' storto, mento lungo
   rudi: { tempie: -2.0, zigomi: 2.0, mandibola: -5.0, mento: [6.0, 2.0, -2.0], naso: { lungo: 2.4, gobba: 2.6, largo: -.8, punta: -1.4 }, storto: 1.6, guance: -4.2, labbra: [-.8, 0], arcata: 1.6, occhi: [0, -.6], collo: .42 },
@@ -11,7 +11,7 @@ export const TRATTI = {
   // Milo, il ragazzo: viso stretto e liscio, naso piccolo e all'insù, mento appuntito, occhi più aperti
   milo: { tempie: -1.6, zigomi: -.8, mandibola: -6.5, mento: [-1.0, -1.4, -4.0], naso: { lungo: -1.6, gobba: -1.4, largo: -1.4, punta: 2.2, dorso: -.8 }, guance: -.6, labbra: [.8, -.6], arcata: -1.8, occhi: [.2, .6], collo: .22 },
   // Kassian: grosso e quadrato, arcata pesante, naso largo e dritto, mandibola larga
-  kassian: { tempie: 2.6, zigomi: 2.4, mandibola: 6.0, mento: [1.6, 2.6, 4.0], naso: { lungo: .6, gobba: .6, largo: 1.8, punta: -.8, dorso: 1.6 }, guance: -1.0, labbra: [-1.0, .8], arcata: 2.8, occhi: [-.4, -.5], collo: .72 },
+  kassian: { tempie: 2.6, zigomi: 2.4, mandibola: 6.0, mento: [1.6, 2.6, 4.0], naso: { lungo: .6, gobba: .6, largo: 1.8, punta: -.8, dorso: 1.6 }, guance: -1.0, labbra: [-1.0, .8], arcata: 2.8, occhi: [-.4, -.5], collo: .72, colletto: .014 },
   // Volpe, il rivale: atletico e affilato, zigomi alti, guance scavate, naso sottile, mento avanti
   volpe: { tempie: -1.6, zigomi: 3.4, mandibola: -3.6, mento: [2.2, 3.4, -1.4], naso: { lungo: 1.0, gobba: -.6, largo: -2.0, punta: .8, dorso: -1.0 }, guance: -4.4, labbra: [-1.0, .8], arcata: 1.2, occhi: [.1, .8], collo: .40 },
   // Cardamone, il maresciallo: testa larga, guance pesanti, naso grosso e aquilino, arcata forte
