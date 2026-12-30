@@ -16,6 +16,8 @@ export async function congela(n, massimo = 30000) {
   const attese = globalThis.__attese45?.splice(0) // quanto la scheda ha tenuto fermi tutti (di solito programmi in cottura), in ms
   return { secondi: Math.round((performance.now() - t0) / 1000), quieti, triangoli: era, attese, inFila: S.guardia.fila.length + S.guardia.corso.length }
 }
+/** Il quadro di partenza: la mediana di sette, in ms di scheda. */
+export async function polso() { const L = []; for (let i = 0; i < 7; i++) L.push((await quadro()).gpu); return +meta(L)[3].toFixed(1) }
 export function scongela() { fermata?.(); fermata = null }
 
 const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
