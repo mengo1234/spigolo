@@ -193,7 +193,10 @@ function abitacolo(m, C, D) {
   // ── davanti al parabrezza: alette parasole e specchietto
   { const sof = C.soffitto, xa = Math.min(0.31, W(yB + 0.2, zS - 0.1) - 0.12), za = zS - 0.115, y1 = (x) => Math.min(sof(x, za - 0.07), sof(x, za + 0.05), sof(x - 0.15, za), sof(x + 0.12, za)), giu = (x) => Math.atan2(sof(x, za - 0.07) - sof(x, za + 0.05), 0.12) // le alette seguono il cielo, che verso il vetro scende
     for (const s of [-1, 1]) { const q = posto(s * xa, Math.max(y1(s * xa) - 0.011, yS - 0.012), za, stringi(giu(s * xa), 0, 0.5)); posa(s > 0 ? 'aletta' : 'alettaDestra', q) } posa('cielo', posto(0, Math.min(sof(0, zS - 0.26), sof(0, zS - 0.12)) - 0.004, zS - 0.19, stringi(giu(0), 0, 0.4)))
-    const d = Math.atan2(zP - zS, yS - yP); posa('sensori', posto(0, yS - 0.075 * Math.cos(d) , zS + 0.075 * Math.sin(d) - 0.003, -d)) }
+    const d = Math.atan2(zP - zS, yS - yP); posa('sensori', posto(0, yS - 0.075 * Math.cos(d) , zS + 0.075 * Math.sin(d) - 0.003, -d))
+    // la maniglia sopra la porta di chi non guida: dove il cielo comincia a scendere verso il fianco, storta come lui
+    const zm = mix(zS - 0.1, m.montanti?.[0] ?? zV - 0.75, 0.5), storto = (x) => Math.atan2(sof(x - 0.025, zm) - sof(x + 0.025, zm), 0.05); let xm = 0.30; for (let x = 0.30; x < W(yB + 0.2, zm) - 0.03; x += 0.01) if (storto(x) < 0.55 && [-0.09, 0, 0.09].every((e) => sof(x, zm + e) > yT - 0.16)) xm = x
+    posa('maniglia', posto(-xm, Math.min(...[-0.085, 0, 0.085].map((e) => sof(xm, zm + e))) - 0.003, zm, 0, 0, stringi(storto(xm), 0, 0.6))) }
   D.ricco(() => {
   for (const s of [-1, 1]) D.metti(scatola(0.36, 0.13, 0.014, 0.006, [4, 2, 1]), posto(s * 0.29, yS - 0.015, zS - 0.20, 1.54), STOFFA, G(0.5)); { const q = posto(0, Math.min(yS - 0.09, yT - 0.05), zS - 0.02, 0.05, -0.2); posa('specchio', q); D.metti(scatola(0.225, 0.062, 0.026, 0.012, [6, 2, 1]), q, PLASTICA, G(0.02)); D.metti(griglia(8, 3, (u, v) => [(0.5 - u) * 0.206, (v - 0.5) * 0.047, -0.0136]), q, SPECCHIO, G(0.9)); D.metti(tubo([[0, Math.min(yS - 0.09, yT - 0.05), zS - 0.008], [0, yS - 0.03, zS + 0.03]], 0.008), null, PLASTICA, G(0.02)) }
   })
