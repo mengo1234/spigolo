@@ -5,9 +5,20 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
 
-const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, caso = (a, b) => a + Math.random() * (b - a), V = new THREE.Vector3()
+const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, caso = (a, b) => a + Math.random() * (b - a), V = new THREE.Vector3(), D = new THREE.Vector3()
 /** Quanto trema: un miscuglio di onde fra 7 e 12 al secondo, a scatti; k 0..1. */
 export const brivido = (t, i = 0) => (Math.sin(t * 47 + i * 1.7) * 0.55 + Math.sin(t * 71 + i * 3.1) * 0.45) * (0.45 + 0.55 * Math.max(0, Math.sin(t * 1.9 + i * 0.4)))
+
+/** Da dove cola l'acqua: polsini, orlo della giacca, gomiti, casco, orlo dei pantaloni. Ogni goccia ha il suo punto fisso e il suo ritmo: prima quasi un filo, poi una ogni tanto. peso: quanta ne arriva lì; tardi: quando finisce prima. */
+export const FONTI = [...[0, 1].flatMap((i) => [['polso', i, 0, 1.5, 0.05], ['polso', i, 2.4, 1.1, 0.12], ['gomito', i, 0, 0.5, 0.4], ['caviglia', i, 0.6, 1.1, 0.08], ['caviglia', i, 2.5, 0.9, 0.1], ['caviglia', i, 4.4, 1.0, 0.1]]), ...[0.4, 1.3, 2.1, 3.0, 3.9, 4.7, 5.6].map((a, k) => ['orlo', 0, a, 0.7 + 0.5 * ((k * 0.37) % 1), 0.06]), ['casco', 0, 1.2, 0.5, 0.45], ['casco', 0, 4.9, 0.6, 0.4]]
+/** Gocce al secondo di quella fonte: l'acqua c'è ancora (bagno) e non è gelata lì (brina). */
+export const cola = (F, bagno, brina) => F[3] * 3.4 * liscio(F[4], 1, bagno) ** 1.4 * (1 - liscio(0.25, 0.75, brina)) + (bagno > F[4] ? 0.12 * F[3] * (1 - liscio(0.2, 0.6, brina)) : 0)
+/** Quel punto, nel sistema del corpo. U: i punti di sciatore.js. */
+export function fonte(F, U, p) {
+  const [n, i, a] = F, s = Math.sin(a), c = Math.cos(a)
+  if (n === 'polso') return p.copy(U.manine[i]).lerp(U.gomiti[i], 0.22).add(D.set(s * 0.025, -0.045, c * 0.025)); if (n === 'gomito') return p.copy(U.gomiti[i]).y -= 0.06, p
+  if (n === 'caviglia') return p.copy(U.ank[i]).add(D.set(s * 0.085, 0.02, c * 0.1)); if (n === 'casco') return p.copy(U.testa).add(D.set(s * 0.12, -0.02, c * 0.13)); return p.copy(U.anche).add(D.set(s * 0.2, -0.13, c * 0.16))
+}
 
 export class Gelo {
   constructor(L) { this.L = L; this.azzera(); vivo.su('rifugio', (e) => { this.alCaldo = !!e.dentro; if (!e.dentro) this.scalda(60) }) }
@@ -33,15 +44,21 @@ export class Gelo {
     const che = this.brina > 0.25 ? 'brina' : this.attivo ? this.detto : 'passato'; if (che !== this.detto) { this.detto = che; vivo.manda('gelo', { che, quanto: this.brina }) }
     const sc = S?.R?.extra?.inGiro?.scena; if (sc && !d.mezzo) this.addosso(sc, d, dt)
     if (d.piedi && !N) d.piedi.corto = Math.max(d.piedi.corto ?? 0, 0.2 * this.freddo) // il respiro corto: la nuvoletta e il petto li fa già chi cammina (fiato.js)
-    if (d.vesti && d.vesti !== this.mia) { const prima = d.vesti; this.mia = d.vesti = (p) => { prima(p); this.posa(p, d) } }
+    if (d.vesti && d.vesti.gelo !== this) { const prima = d.vesti; d.vesti = Object.assign((p) => { prima(p); this.posa(p, d) }, prima, { gelo: this }) } // i segni degli altri si copiano: se no freddo e montagna-mani.js si avvolgono a vicenda a ogni quadro, e in una bufera il gioco si rompe
   }
   /** Sulla stoffa: la brina è la stessa neve di neve-addosso.js, il bagnato scurisce le tinte della tuta e gocciola. */
   addosso(sc, d, dt) {
     const tu = sc.tu, N = tu.neve, b = this.brina, q = liscio(0, 0.4, b); if (N && b > 0.02) { // si vede presto e dappertutto: anche giacca, maniche e guanti, non solo i pantaloni
       N.testa = Math.max(N.testa, 0.3 * q); N.mani = Math.max(N.mani, 0.3 * q) } if (N) N.brina = q /* sulla stoffa è un velo suo (atleta.js), non grumi di neve: sfuma, non fa macchie */; if (N) N.bagnato = Math.max(N.bagnato, this.bagno)
     if (N && this.sua !== N) { this.sua = N; const passo = N.passo; N.passo = (...o) => { const r = passo.apply(N, o); if (this.brina > 0.02 && N.persa < 0.004) N.persa = 0; return r } } // la brina è incollata: non cade a grumi come la neve, se non cadendo o scrollandosi
-    this.colora(this.bagno, sc); const sp = this.L.gocce; this.gocce += dt * 26 * liscio(0.12, 0.8, this.bagno) * (this.L.nuoto ? 0 : 1)
-    for (; this.gocce > 1; this.gocce--) { const q = V.set(caso(-0.24, 0.24), caso(0.35, 1.3), caso(-0.16, 0.16)); tu.gruppo.localToWorld(q); sp.goccia(q.x, q.y, q.z, 0, -0.4, 0, caso(0.004, 0.008), (d.y ?? q.y - 1) - 0.02) }
+    this.colora(this.bagno, sc); if (!this.L.nuoto) this.gocciola(tu, d, dt, sc)
+  }
+  /** L'acqua che cola dai punti veri del corpo, con la corsa di chi la perde; la brina già presa si crepa sui gomiti e sulle ginocchia di chi si muove, e cade a scagliette. */
+  gocciola(tu, d, dt, sc) {
+    const U = tu.punti, sp = this.L.gocce; if (!U?.manine || !(dt > 0)) return; const v = d.v ?? 0, a = d.corsa ?? d.rotta ?? 0, vx = Math.sin(a) * v, vz = -Math.cos(a) * v, suolo = d.y ?? tu.gruppo.position.y, C = this.colme ??= FONTI.map(() => Math.random())
+    if (this.bagno > 0.02) for (let k = 0; k < FONTI.length; k++) if ((C[k] += dt * cola(FONTI[k], this.bagno, this.brina)) >= 1) { C[k] = caso(0, 0.25); fonte(FONTI[k], U, V); tu.gruppo.localToWorld(V); sp?.goccia(V.x, V.y, V.z, vx * 0.9, -0.15, vz * 0.9, caso(0.0035, 0.0065), suolo - 0.02); this.cadute = (this.cadute ?? 0) + 1 }
+    const fx = sc?.fxAp; if (this.bagno > 0.05 && d.piedi && (this.sosta = (this.sosta ?? 0) + dt) > 0.5) { this.sosta = 0; for (const P of tu.piedi) { P.getWorldPosition(V); fx?.scarponi?.bagna(V.x, V.z, this.bagno * (1 - 0.7 * this.brina)) } } // sotto chi sta fermo i buchi delle gocce crescono
+    if (this.brina > 0.3 && v > 0.4 && (this.scaglie = (this.scaglie ?? 0) + dt * 7 * this.brina * liscio(0.4, 3, v)) > 1) { this.scaglie = 0; const k = Math.random() * 4 | 0; V.copy(k < 2 ? U.gomiti[k] : U.ginocchia[k - 2]); tu.gruppo.localToWorld(V); for (let n = 0; n < 2; n++) fx?.sp?.lancia(V.x + caso(-0.04, 0.04), V.y, V.z + caso(-0.04, 0.04), vx * 0.7 + caso(-0.2, 0.2), caso(-0.1, 0.2), vz * 0.7 + caso(-0.2, 0.2), caso(0.003, 0.006), 0, suolo, 0.85, 0.8) }
   }
   /** Le quattro tinte della tuta, più scure quanto più sono zuppe; se l'armadio le cambia si riparte da quelle nuove. */
   colora(k, sc = this.sc) {
