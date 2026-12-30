@@ -47,15 +47,21 @@
 - Auto in paese, gatto e motoslitta da 2, 5 e 15 m: zero errori (giri 52692519357, 52697865938 e 52744390798), sul ramo di prima coi visi vecchi.
 - Furto completo, con salita, guida, inseguimento e tirato fuori: zero errori (giro 52678400891).
 - Nella scena con sei auto la scheda del Mac a volte cade («Metal command buffer execution failed»). Succede anche coi conducenti spenti, due volte su due nel giro 52697865938: non viene da qui.
-- Appena si arriva di colpo in paese alcune carrozzerie mancano per qualche istante e si vedono solo ruote e vetri. C'era già.
+- Appena si arriva di colpo in paese alcune carrozzerie mancano per qualche istante: ora manca tutta l’auto, vedi in fondo.
 
 **Consegna**
 - Ramo `claude/spigolo-conducenti-consegna`, rifatto da `claude/spigolo-consegna-3012`: visi, capelli, corpi e teste sono quelli della consegna.
 
 **Restano**
 - Con più di cinque auto vicine, quelle in più tengono il pupazzo di prima.
-- Il filo della radio del gatto tocca l'orecchio di chi guida (`cabina-gatto.js`).
 - A luci tutte spente orecchie, mani e bordo del casco danno ancora un filo di rosso, e il viso si accende di rosso col sole dal finestrino. La correzione è 596e68b8 su claude/spigolo-dodici-meglio: quando arriva su main vanno rifatte le foto.
 - Il nastro scuro sulla giacca scura dei carabinieri si distingue appena.
 - Il pilota dell'aereo è ancora fuso nel modello.
 - **Da misurare sul PC** quando Fabio non lo usa: `MISURA=1 node strumenti/turno-pc.mjs conducenti-ms --minuti 12 -- node prove/ferma-costo.mjs`, tetto 1 ms. Dopo l'alleggerimento non è mai stato misurato.
+
+## 30 dicembre, pomeriggio: auto intere o niente
+- Le foto del giro 52763025864 mostravano due pupazzi seduti per aria, con ruote e vetri ma senza carrozzeria. Ora, finché la scheda non può disegnare la carrozzeria, l'auto in marcia non mostra né ruote, né abitacolo, né ombra, né persone (`intera` in `muovi`, `auto.js`).
+- Restava un parabrezza da solo: lamiera e vetri hanno due programmi, e quello dei vetri poteva essere pronto prima. Ora i vetri aspettano (`aspettano`). Ogni maglia ha i suoi gruppi: chi misura il parabrezza dal modello (`vetro-vivo.js`) non cambia.
+- Il filo e il microfono della radio del gatto non passano più nei capelli di chi guida (`cabina-gatto.js`).
+- **Prove**: Mac 52779679743 bene, zero errori, `carrozzerieInRitardo.resti` 0 su 671 quadri (189 con la carrozzeria ancora in arrivo); nuvola 52779701420 verde (costruzione, protetti-urti, bambini-salvi, gente-ferma, occupanti-auto, furto-auto, gente-compila su Windows). Foglio: `prove/fogli/conducenti-consegna-3012.jpg`.
+- **Difetti**: arrivando di colpo in paese la strada resta senza qualche auto finché le carrozzerie non sono pronte (37 s sui Mac online, sul PC da vedere). Nelle foto le ruote sembrano un po' staccate dall'ombra: questo ramo non tocca le ombre, da guardare. Una caduta della scheda grafica nel primo tentativo del giro Mac di prima (52774081683), non ripetuta nell'ultimo.
