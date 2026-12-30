@@ -25,3 +25,14 @@ Ramo `claude/spigolo-gente-nuova`. Ordine delle unioni: visi, barbe, chiome-folt
 
 ## Prove Node verdi
 testa-nuova-conti, facce-gente, barbe-bocca, barbe-luce, spigolo-chiome-conti, spigolo-chiome-forma, capelli-vicini, visi-passanti-conti, gente-media, protetti-urti, zaino-gente-misure, guscio-gente, gambe-dritte, bastoni-corpo, cambio-presa, carne-fresca, occhiali-misure, scansa, capelli-berretti, bc7-conti.
+
+## 30 dicembre, dopo il primo foglio delle facce
+- **Difetto dell'unione:** in `capelli-donne.js` mancava `dietroOrecchio`, e i capelli raccolti da vicino facevano cadere la cucitura. Ora `prove/tagli-cuciti.mjs` cuce tutti i 26 tagli ai tre livelli.
+- **Chi gioca e il maestro** come su main: tolto `chioma-mia.js`. Li rifà claude/spigolo-viso-bomba.
+- **Bambini:** unito 47be812a.
+- **Labbra aperte:** la forma degli anni (1,05 mm) e la testa di piero (0,91 mm) staccavano le labbra fino a 2 mm. `src/labbra-chiuse.js` le riporta a contatto quando la testa nasce; `prove/labbra-chiuse.mjs` lo misura (massimo 0,2 mm).
+- **Nonni:** una seconda testa vera conta di più e i tratti si staccano dal mezzo (`visi-donne.js`).
+- **Capelli chiari:** meno lustri al sole, bianchi più bassi, ciocche dei tagli corti più sottili (820 guide invece di 520).
+- **Ombre nere dei ciuffi:** erano dello studio, 1 mm per punto d'ombra contro i 2,7 cm del gioco in Ultra. `luci-visi.html` ora usa la finezza del gioco (`?ombre=fini` per quella di prima).
+- **Foglio secco sul PC:** `node prove/luci-visi.mjs <cartella> 'tipo#seme=Nome,…' secco`, con `ANGOLO=gl` e `PROFILO=<cartella>`: due minuti. Con D3D11 tre minuti non bastano per la prima persona.
+- **Restano:** il collo del nonno sfuma a puntini nel maglione; la macchia rossa sulla guancia delle donne c'è anche su main. In partita non è ancora stato visto niente.
