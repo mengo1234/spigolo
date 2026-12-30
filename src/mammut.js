@@ -25,8 +25,8 @@ function nastri() {
   const t = new THREE.DataTexture(d, W, L); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return (_nastri = t)
 }
 /** Pelle (0), gusci di pelo (1), ciocche (2), parti dure (3). U: { uPelo, uDentro, uVento } di quel mammut. */
-export function materiale(tipo, U, solo = false) { // solo: niente colore, segna la profondità con gli stessi buchi del pelo
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: tipo === 2 ? THREE.DoubleSide : THREE.FrontSide }); if (tipo === 2) { m.map = nastri(); m.alphaTest = 0.34 } if (solo) { m.colorWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = 0.5; m.polygonOffsetUnits = 2 }
+export function materiale(tipo, U) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0, side: tipo === 2 ? THREE.DoubleSide : THREE.FrontSide }); if (tipo === 2) { m.map = nastri(); m.alphaTest = 0.34 }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uOcchi: { value: 0 }, uScala: { value: 1 }, uNudo: { value: 0 } }, U, { uCio: { value: tramaPelo() }, uGiornoP: LUCE.uGiorno, uSoleV: LUCE.uSoleV })
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${tipo < 2 ? 'attribute vec4 pelo; attribute vec3 verso; varying vec4 vPelo; varying vec3 vVerso;' : ''} ${tipo === 1 ? 'attribute float guscio;' : ''} ${tipo === 3 ? 'attribute float ruvido; varying float vRuvido;' : ''} varying vec3 vQui, vNq; varying float vSu; uniform float uPelo, uLargo, uNudo; uniform vec4 uVento; uniform vec3 uSoleV;`)
@@ -46,14 +46,9 @@ export function materiale(tipo, U, solo = false) { // solo: niente colore, segna
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${tipo === 1 ? '{ vec3 T=normalize(vVerso-normal*dot(vVerso,normal)+1e-5), B=cross(normal,T); normal=normalize(normal+B*((cio.g-.5)*.95+(largo-.5)*.9)+T*(cio.b-.5)*.35); }' : tipo === 0 ? '{ float lP=length(vViewPosition), hP=(cio3(1.7).b*1.4+.10*sin(vQui.y*120.+16.*cio3(.9).b+14.*abs(vQui.x)))*(1.-eP)*.0022*(1.+.8*vPelo.y)*(1.-smoothstep(2.5,7.,lP)); vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float det=dot(sx,r1); normal=normalize(abs(det)*normal-sign(det)*(dFdx(hP)*r1+dFdy(hP)*r2)); }' : ''}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${tipo < 3 ? `material.specularColor*=${tipo === 2 ? '.25' : '.35'}; material.specularF90=${tipo === 2 ? '.12' : '.25'};` : tipo === 3 ? 'if(vRuvido>.45){ material.specularColor*=.35; material.specularF90=.25; }' : ''}`) // pelle asciutta: di striscio non diventa uno specchio
       .replace('#include <opaque_fragment>', `{ float vv=clamp(dot(normal,normalize(vViewPosition)),0.,1.); vec3 w=(vec4(normal,0.)*viewMatrix).xyz; outgoingLight+=diffuseColor.rgb*uDentro*(.45+.55*w.y)*(.75+.5*(1.-vv)); ${tipo === 3 ? 'float palpebra=vRuvido<.1&&uChiusi>.01?smoothstep(-.03,.03,vNq.y-(1.04-2.1*uChiusi)):0.; if(palpebra>.5) outgoingLight=outgoingLight*.2+vec3(.150,.082,.046)*(.7+.3*w.y)*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse*.3+uDentro)*1.2; else if(vRuvido<.1){ vec3 R=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz; outgoingLight+=(vec3(.55,.70,.85)*smoothstep(-.1,.8,R.y)*(.012+.26*pow(1.-vv,3.))+vec3(1.)*smoothstep(.978,.990,dot(R,normalize(vec3(.3,.85,.4)))))*(.25+.75*uGiornoP.x)+diffuseColor.rgb*uOcchi; }' : 'outgoingLight+=diffuseColor.rgb*pow(1.-vv,4.)*(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse+uDentro*.4)*.4*(.3+1.4*cio.g);'} }\n#include <opaque_fragment>`)
-    if (solo) { const T = s.fragmentShader, cio = T.slice(T.indexOf('vec4 cio3('), T.indexOf('return c; }') + 11); s.fragmentShader = `#include <common>\n#include <uv_pars_fragment>\n#include <map_pars_fragment>\n#include <logdepthbuf_pars_fragment>\n${tipo < 2 ? 'varying vec4 vPelo;' : ''} varying vec3 vQui, vNq; varying float vSu; uniform sampler2D uCio; uniform float uScala; ${cio}
-      void main(){ ${tipo === 1 ? 'if(vPelo.x<.035) discard; float r=cio3(3.6).r; if(r*1.17<vSu-.04) discard; if(r*(.62+.55*cio3(.55).a)<vSu-.04) discard;' : tipo === 2 ? 'if(texture2D(map,vMapUv).a<.34) discard;' : ''}\n#include <logdepthbuf_fragment>\ngl_FragColor=vec4(0.); }` }
   }
-  m.customProgramCacheKey = () => 'mammut' + tipo + (solo ? 'p' : ''); return m
+  m.customProgramCacheKey = () => 'mammut' + tipo; return m
 }
-
-/** Prima di una maglia di pelo, la sua sola profondità: il colore, che costa molto di più, si calcola una volta per punto e non per ogni strato. */
-export function primaIlFondo(m, tipo, U, sk, lega) { const p = new THREE.SkinnedMesh(m.geometry, materiale(tipo, U, true)); p.frustumCulled = p.castShadow = p.receiveShadow = false; p.renderOrder = -3; p.userData.senzaPiede = p.userData.fondo = true; m.add(p); p.updateMatrixWorld(true); p.bind(sk, lega ?? p.matrixWorld); return p }
 
 const A = V()
 /** Un mammut vivo. alto: metri alla spalla. Chi lo comanda scrive x, z, rotta (0 = −z, come chi scia), v; il resto lo fa passo(). */
@@ -65,7 +60,7 @@ export class Mammut {
     sta(0, [0, 0.62, 0]); sta(1, K.testa, 0); for (let i = 0; i < 7; i++) sta(TROMBA + i, K.tromba[i], i ? TROMBA + i - 1 : 1); sta(ORECCHIE, K.orecchio(1), 1); sta(ORECCHIE + 1, K.orecchio(-1), 1); K.zampe.forEach((z, i) => { sta(ZAMPE + i * 2, z.anca, 0); sta(ZAMPE + i * 2 + 1, z.ginocchio, ZAMPE + i * 2); sta(PIEDI + i, z.piede, ZAMPE + i * 2 + 1) }); sta(CODA, K.coda[0], 0); sta(CODA + 1, K.coda[1], CODA)
     o.updateMatrixWorld(true); const sk = this.sk = new THREE.Skeleton(b), gu = this.gu = new THREE.InstancedBufferGeometry(); for (const [n, a] of Object.entries(forme.rada.attributes)) gu.setAttribute(n, a); gu.setIndex(forme.rada.index); this.gusci = gusci; gu.setAttribute('guscio', new THREE.InstancedBufferAttribute(Float32Array.from({ length: gusci }, (_, i) => (gusci - i) / gusci), 1)); gu.instanceCount = gusci
     const ci = this.ci = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(forme.ciocche.attributes)) ci.setAttribute(n, a); ci.setIndex(forme.ciocche.index)
-    this.maglie = [forme.pelle, gu, ci, forme.duro].map((g, i) => { const m = new THREE.SkinnedMesh(g, materiale(i, U)); m.frustumCulled = false; m.castShadow = i !== 1; m.receiveShadow = true; o.add(m); m.updateMatrixWorld(true); m.bind(sk, m.matrixWorld); return m }); this.maglie[1].renderOrder = -1; this.fondi = [1, 2].map((i) => primaIlFondo(this.maglie[i], i, U, sk)); this.quanti = gusci // il pelo per primo e da fuori in dentro: quello coperto non si calcola
+    this.maglie = [forme.pelle, gu, ci, forme.duro].map((g, i) => { const m = new THREE.SkinnedMesh(g, materiale(i, U)); m.frustumCulled = false; m.castShadow = i !== 1; m.receiveShadow = true; o.add(m); m.updateMatrixWorld(true); m.bind(sk, m.matrixWorld); return m }); this.maglie[1].renderOrder = -1; this.quanti = gusci // il pelo per primo e da fuori in dentro: quello coperto non si calcola
     this.piedi = K.zampe.map(() => ({ y: 0 }))
   }
   /** Quanto si vede: da vicino tutti gli strati, poi tanti quanti se ne distinguono sullo schermo; oltre i 22 metri nessuno, e la pelle si gonfia e prende il colore del pelo. */
@@ -97,7 +92,7 @@ export class Mammut {
   }
   /** Dov'è la punta della proboscide, nel mondo. */
   punta(v = V()) { this.o.updateMatrixWorld(); return v.set(0, -0.05, 0.05).applyMatrix4(this.ossa[TROMBA + 6].matrixWorld) }
-  butta() { this.o.removeFromParent(); for (const m of [...this.maglie, ...this.fondi]) m.material.dispose(); this.gu.dispose(); this.ci.dispose(); this.sk.dispose() }
+  butta() { this.o.removeFromParent(); for (const m of this.maglie) m.material.dispose(); this.gu.dispose(); this.ci.dispose(); this.sk.dispose() }
 }
 /** Il verso dei cuccioli: due note di trombetta e un soffio. */
 export function voceCucciolo(R, forte = 1, f = 520) { const s = R.A?.suono; s?.nota?.(f, 0.16, 0.10 * forte); s?.nota?.(f * 1.5, 0.34, 0.12 * forte, 0.10); s?.nota?.(f * 1.36, 0.22, 0.07 * forte, 0.36); if (s?.buf) s.soffio(s.buf, 'bandpass', 1200, 0.06 * forte, 0.4) }
