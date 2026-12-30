@@ -83,3 +83,9 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - La differenza è quasi tutta rilettura delle tele, `pixel()` di `src/gente-media.js`: 12 e 18 secondi contro mezzo. Si rimisura con `prove/apertura.mjs` quando la correzione è su main.
 - Appena si gioca c'è un quadro da 5 a 8 secondi, anche nella versione online. Lo segue la chat della media distanza.
 - Immagini per materiale su a9587797: 18 passaggi su 18 senza niente sopra 16. I lanci alla festa non partivano, probabilmente perché la prova giocava coi primi passi accesi: giro Mac 52708524464.
+
+### Gatto sul PC, quarto passaggio (30 dicembre)
+
+- Un pezzo della cabina per fotogramma: la scheda regge e i 75 fotogrammi da dentro ci sono (mediano 58 ms, il peggiore 206). Tutti i programmi nati entrando sono passati dalla guardia, nessuno a metà disegno.
+- Ma le fermate non sono scese: otto sopra 0,25 s, la più lunga 0,75. Vista accesa dopo 3,9 s: l'attesa si contava solo dopo l'ultimo pezzo, corretto (si conta da quando ci si siede). Da misurare quale pezzo pesa: la prova ora lo scrive.
+- Processore in media: gioco 4,1 nuclei su 24, altri programmi 5,7. Punte al 100%.
