@@ -1,3 +1,3 @@
 c84c720b55cda8b37f319960cd60c6e194f553a6 krampus-dopo node
-c84c720b55cda8b37f319960cd60c6e194f553a6 1798630994
-krampus-compila gente-compila guardia-stadio guardia-chiave krampus-maschere krampus-difesa krampus-botte protetti-urti
+c84c720b55cda8b37f319960cd60c6e194f553a6 1798631568
+programma-gente krampus
