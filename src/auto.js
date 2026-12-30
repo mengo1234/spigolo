@@ -9,6 +9,7 @@ import { conGomme } from './guarnizioni.js'
 import { modellata, officina as O } from './folla.js'
 import { DINTORNI } from './disegni.js'
 import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
+import { serieNelCampo } from './fuori-dal-campo.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 /** Quante auto vicine hanno le ruote vere, e fin dove (metri). */
@@ -296,7 +297,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
       const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(g, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
       o.castShadow = o.ombra = l === 3; o.receiveShadow = true; if (l === 3) { o.onBeforeShadow = () => { o.count = o.quante }; o.onAfterShadow = () => { o.count = 0 } } o.count = 0; o.visible = false; this.gruppo.add(o); return o
     }))
-    this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.corpo = this.maglie[k][0]; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); if (d.base) d.g.setDrawRange(0, d.base); /* le cuciture solo sull'auto che si guida */ o.frustumCulled = false; o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
+    this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.corpo = this.maglie[k][0]; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); if (d.base) d.g.setDrawRange(0, d.base); /* le cuciture solo sull'auto che si guida */ serieNelCampo([o]); o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
     this.sotto = new THREE.InstancedMesh(...sotto(), this.posti.length + IN_MOTO); this.sotto.frustumCulled = false; this.sotto.visible = false; this.sotto.renderOrder = 1; this.gruppo.add(this.sotto)
   }
 }

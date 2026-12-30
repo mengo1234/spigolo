@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { qualita } from './qualita.js'
 import { Argini, sullArgine } from './argine-strada.js'
+import { serieNelCampo } from './fuori-dal-campo.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
 
@@ -69,7 +70,7 @@ export class Grumi {
   passo(a, b) { const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2, k = Math.floor(x / 16) * 8192 + Math.floor(z / 16); let c = this.celle.get(k); if (!c) this.celle.set(k, (c = [])); c.push([a, b, this.n++]) }
   monta() {
     this.maglie = [1, 2, 3].map((s) => { const g = zolla(s * 5.3); const n = g.attributes.position.count, u = new Float32Array(n * 2); for (let i = 0; i < n; i++) { u[i * 2] = 0.86; u[i * 2 + 1] = 0.3 } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3))
-      const m = new THREE.InstancedMesh(g, this.materiale, QUANTI / 3); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(QUANTI), 3); m.count = 0; m.frustumCulled = false; m.receiveShadow = m.castShadow = true; this.gruppo.add(m); return m })
+      const m = new THREE.InstancedMesh(g, this.materiale, QUANTI / 3); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(QUANTI), 3); m.count = 0; m.receiveShadow = m.castShadow = true; this.gruppo.add(serieNelCampo([m], { ordina: true })[0]); return m })
   }
   aggiorna(x, z) {
     this.argini.aggiorna(x, z, this.celle)

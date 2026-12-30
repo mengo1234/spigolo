@@ -103,19 +103,19 @@ const sfere = (o) => { // la palla di ogni istanza, nel mondo della maglia: si r
   u.v = o.instanceMatrix.version; u.n = o.count; o.userData.davanti = o.count; return a
 }
 const scambia = (a, n, i, j) => { for (let k = 0; k < n; k++) { const t = a[i * n + k]; a[i * n + k] = a[j * n + k]; a[j * n + k] = t } }
-/** Serie di cose sparse. largo: quanto la maglia può uscire dalla sua palla (stoffa, neve al piede), in volte e in metri; ordina: le istanze si possono rimescolare (nessuno si ricorda il numero della sua). */
-export function serieNelCampo(maglie, { largo = 1.15, piu = 0.4, ordina = false } = {}) {
+/** Serie di cose sparse. largo: quanto la maglia può uscire dalla sua palla (stoffa, neve al piede), in volte e in metri; ordina: le istanze si possono rimescolare (nessuno si ricorda il numero della sua); poche: sotto questo numero non vale la pena, o tutte o nessuna; care: poche e pesanti, si rimettono in fila appena una esce. */
+export function serieNelCampo(maglie, { largo = 1.15, piu = 0.4, ordina = false, poche = 8, care = false } = {}) {
   for (const o of maglie) {
     o.frustumCulled = true
     o.intersectsFrustum = (f) => {
       if (!o.count) return false
       if (!dellOcchio(f) || CAMPO.senzaSerie) { if (attivo && principale === f) o.userData.davanti = o.count; return true }
       const a = sfere(o), n = o.count, fermo = o.matrixWorld, dentro = (i, molto) => { const k = i * 4; S.center.set(a[k], a[k + 1], a[k + 2]); S.radius = a[k + 3] * largo + piu; S.applyMatrix4(fermo); if (molto) S.radius += 1.5 + 0.08 * S.center.distanceTo(qui.e); return f.intersectsSphere(S) }
-      if (!ordina || n < 8) { for (let i = 0; i < n; i++) if (dentro(i)) return true; CAMPO.serie++; return false }
+      if (!ordina || n < poche) { for (let i = 0; i < n; i++) if (dentro(i)) return true; CAMPO.serie++; return false }
       let visti = 0, fuori = false; const d = o.userData.davanti ?? n, u = o.userData; u.giri = (u.giri ?? 0) + 1
       for (let i = 0; i < n && !fuori; i++) if (dentro(i)) { visti++; if (i >= d) fuori = true }
       if (!visti) { CAMPO.serie++; return false }
-      if (!fuori && !(u.giri > 40 && visti * 2 < d)) return true // le prime bastano ancora
+      if (!fuori && !(care ? u.giri > 8 && visti < d : u.giri > 40 && visti * 2 < d)) return true // le prime bastano ancora
       u.giri = 0
       let p = 0; const A = [o.instanceMatrix, o.instanceColor, ...Object.values(o.geometry.attributes).filter((q) => q.isInstancedBufferAttribute)].filter(Boolean); let mosse = 0
       for (let i = 0; i < n; i++) if (dentro(i, true)) { if (i !== p) { for (const q of A) scambia(q.array, q.itemSize, i, p); scambia(a, 4, i, p); mosse++ } p++ }
