@@ -197,3 +197,6 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - I 127 salti nel negozio: in Node, quattro volte 90 s in paese, se ne trovano solo 27, tutti di 0,6 m, nei primi quattro secondi: chi accompagna compare addosso all'altro e al fotogramma dopo va al suo fianco. Non spiega i 127: causa ancora ignota.
 - **Partita sul PC, 30 dicembre 04:52** (c1fcf208, Ultra, fermata a 6 minuti: il caricamento ne ha presi oltre quattro). Visto in partita: chi porta gli sci ti guarda, si sposta e passa a 0,85 e 0,87 m; sci in mano e mano piena; nessun salto, cambio di forma o comparsa. Difetto: fermo davanti a te aveva le code degli sci sul tuo petto. `dritti` guardava solo la gente, ora guarda anche chi gioca. Da rivedere in partita.
 - Piste in Ultra: chi scia per conto suo da 38 a 45, in tutto al massimo 100 (tetto riferito dal tema media distanza).
+- **Di taglio mentre ci si affianca:** la spalla tornava dritta proprio nel momento del passaggio (busto a 10-20°); ora resta di taglio finché non ti ha passato: a metà 45° in Node (`prove/spalla.mjs`, `spalla` in `strada-viva.js`).
+- **Se gli vai addosso la spalla cede** e torna come una molla, circa 16° in più (`cede` in `mostra`, `prossimita.js`), uguale a 30, 60 e 120 al secondo. In partita da vedere: scena `urta`.
+- La prova della strada scrive quanto dura ogni fase del caricamento.
