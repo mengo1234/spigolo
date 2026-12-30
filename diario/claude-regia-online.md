@@ -49,3 +49,10 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 3. Montare con `strumenti/pacchi-aggiungi.py CARTELLA=strumenti/battute-dispetti.json` per ogni parte, poi `node strumenti/allinea-parlato.mjs --nuove`.
 4. voci-tutte deve diventare verde; palle-corpo è rossa già su main.
 5. Partita sul Mac: `prove/spigolo-dispetti.mjs` (mai lanciata), tema dispetti. Tetto 83 MB.
+
+## Passaggio della regia online, 15:25
+- La regia continua online su questo ramo. Partita di controllo: `strumenti/regia/caduta.mjs` e `partita.mjs`, erano file di lavoro della copia sul PC (`prove/uscite`). Le importazioni partono da due cartelle più in alto.
+- Giro 52767927701 su 7803ac872: tutte le prove Linux e la costruzione verdi, Windows compila ancora in corso quando la regia è passata online. Se è verde: partita di controllo sui Mac, poi main e sito.
+- Chat online aperte: fluidità, telefono e stoffe, voci mute, Krampus, tunnel e armi, paese mezzi e interni, gente capelli e cappelli. Consegnano coi commit «PRONTO: …», anche su un ramo col nome dato dall'ambiente online: guardare i rami recenti.
+- `claude/spigolo-festa-lenta` riaccende gli edifici magri: prima di portarlo guardare le foto di Rinner e della terrazza, e tenere un modo per spegnerli.
+- Da togliere sul PC quando si può: copie di lavoro pv-gente, pv-senza-gente, pv-tre; tag `consegna-senza-gente`; `.git/pv-*`, `.git/da-provare*`; ramo online `claude/spigolo-bagno-win`.

@@ -61,7 +61,9 @@ export class Guardia {
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
-      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return }
+      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return
+        const f = camera.userData.foto; if (f?.prova) { // le prove in piccolo prima della fotografia: solo chi non ci è mai entrato, pochi per volta. Il primo disegno di un programma su un'immagine nuova la scheda lo prepara lì per lì
+          const k = specie(oggetto); let v = f.visti.get(materiale); if (!v) f.visti.set(materiale, (v = new Set())); if (v.has(k) || f.nuovi >= f.tetto) return; f.nuovi++; v.add(k) } }
       if (this.viva) {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove) && !(this.ultimo.has(oggetto) && this.miei(oggetto))) return
