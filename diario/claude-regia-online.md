@@ -72,3 +72,6 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Unione a mano in `negozio-stanza.js`: stanza a gradini e foto dei riflessi una faccia per volta.
 - Berlina «per aria»: secondo la chat della gente le ruote toccano (metà a +6 mm, uguale su main); manca lo scuro sotto le gomme, in correzione in conducenti-consegna.
 - Sito 04b947946f4d aperto su un Mac: verde, 29,5 s; fotocamera non provata lì (manca attore.y4m).
+- **Rifugi spariti, trovato prima di pubblicare** (chat della gente): con l'unione di cellulare `m.ombra` voleva dire due cose e sul PC l'operaio non mandava gli edifici. Corretto con 6bbe9734, `prove/edifici-arrivano.mjs` 15 su 15 anche su Windows. La partita di controllo era verde lo stesso: ora è rossa se un edificio non arriva. Da provare sul telefono emulato (chiesto).
+- Dentro anche le 426 voci (ramo `claude/magical-lamport-swaibs`). Giro 52852583513 su 282a0a4a tutto verde; partita Mac 52852565377 da leggere.
+- La versione online 04b947946f4d ha perso la scheda una volta su un Mac, a «veloce» (giro 52848886103); in altri due giri no.
