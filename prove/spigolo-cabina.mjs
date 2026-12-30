@@ -12,9 +12,10 @@ const { spiaScheda } = await import(existsSync(fileURLToPath(new URL('./scheda-s
 /** m: il mezzo; via: che cosa si toglie; diviso: la scheda finisce gli specchi prima di cominciare il fotogramma; corto: niente 75 fotogrammi da fuori; vero: si entra come fa chi gioca, senza chiedere niente alla scheda, e si segnano le fermate. */
 const CASI = {
   intero: { m: 'gatto0' }, 'dal vero': { m: 'gatto0', vero: true, corto: true }, 'senza specchi': { m: 'gatto0', via: 'specchi' }, 'specchi divisi': { m: 'gatto0', diviso: true }, 'senza ombre dentro': { m: 'gatto0', via: 'ombre' }, moto: { m: 'motoslitta' }, 'moto senza specchi': { m: 'motoslitta', via: 'specchi' },
+  'campioni uguali': { m: 'gatto0' }, 'campioni uguali 2': { m: 'gatto0' }, 'campioni uguali 3': { m: 'gatto0', corto: true }, 'campioni uguali 4': { m: 'gatto0' }, 'moto campioni uguali': { m: 'motoslitta' }, 'moto campioni uguali 2': { m: 'motoslitta' }, 'campioni diversi': { m: 'gatto0', campioni: 0 }, 'moto campioni diversi': { m: 'motoslitta', campioni: 0 },
   'senza vetro': { m: 'gatto0', via: 'vetro' }, 'senza strumenti': { m: 'gatto0', via: 'strumenti' }, 'intero bis': { m: 'gatto0' }, 'senza attesa fuori': { m: 'gatto0', corto: true }, 'solo camera': { m: 'gatto0', via: 'corredo' },
 }
-const U = E.USCITE ?? 'prove/uscite/spigolo', t0 = Date.now(), nomi = chiesti.length ? chiesti : versione === 'prima' ? ['intero', 'moto'] : Object.keys(CASI); mkdirSync(U, { recursive: true })
+const U = E.USCITE ?? 'prove/uscite/spigolo', t0 = Date.now(), nomi = chiesti.length ? chiesti : versione === 'prima' ? ['intero', 'moto'] : ['campioni uguali', 'campioni diversi', 'moto campioni uguali', 'campioni uguali 2', 'campioni uguali 3', 'moto campioni diversi', 'moto campioni uguali 2', 'campioni uguali 4']; mkdirSync(U, { recursive: true })
 if (!E.CASO) {
   // SERVER=1 (sul PC): apre da sé il server di questa cartella e lo richiude
   if (E.COSTRUITA || E.SERVER) E.PORTA = await portaLibera()
@@ -77,7 +78,7 @@ try {
   })
   const spia = await spiaScheda(p, b, `${U}/cabina-${nome}-scheda.jsonl`, () => null)
   await p.evaluate(async (K) => {
-    const g = T.sc.r.getContext(), v = new Uint8Array(4), I = T.sc.r.info, Specchietti = K.vero ? null : (await import('/src/specchietti.js')).Specchietti; T.R = []; T.specchio = null
+    const g = T.sc.r.getContext(), v = new Uint8Array(4), I = T.sc.r.info, pezzi = K.vero ? null : await import('/src/specchietti.js'), Specchietti = pezzi?.Specchietti; if (K.campioni !== undefined) pezzi.RIPRESA.campioni = K.campioni; T.R = []; T.specchio = null
     T.errore = () => { const L = []; for (let e, k = 0; k < 8 && (e = g.getError()); k++) L.push('0x' + e.toString(16)); return L }
     T.sosta = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, v)
     const passo = Specchietti?.prototype.passo; if (Specchietti) Specchietti.prototype.passo = function (...a) {
@@ -114,6 +115,7 @@ try {
   if (vivo) { await p.evaluate(async () => { T.torna(); await T.giro('fermo', 24) }); vivo = await di('fermo') }
   const nera = await p.evaluate(() => { T.sc.disegna(0); return T.nera() }).catch(() => 'pagina persa'); console.log(`▪ ESITO ${E.CASO}: ${vivo && nera === false ? 'regge' : 'CADE'} (foto nera: ${nera})`)
   if (vivo && nera === false && !K.vero) { const f = await p.evaluate(() => { T.guarda('foto dentro'); return { livello: T.sc.scelta ?? T.sc.qualita?.livello, dentro: !!T.Z.vista.dentro, ...T.foto() } }); writeFileSync(`${U}/cabina-${nome}.jpg`, Buffer.from(f.jpg.split(',')[1], 'base64')); console.log(`▪ foto da dentro: cabina-${nome}.jpg, livello ${f.livello}, vista da dentro ${f.dentro}, nera ${f.nera}`) }
+  if (vivo && nera === false && !K.vero) { const f = await p.evaluate((moto) => moto ? T.foto([0, 1.45, -0.55], [0.425, 1.07, 0.248], 22) : T.foto([0.35, 2.3, 0.45], [1.163, 2.26, 1.3155], 32), K.m === 'motoslitta'); writeFileSync(`${U}/cabina-${nome}-specchio.jpg`, Buffer.from(f.jpg.split(',')[1], 'base64')) } // lo specchio da vicino, sempre dallo stesso punto
   const P = await p.evaluate(() => ({ nati: __programmi45.filter((q) => q.leva).map((q) => ({ fase: q.leva, tipo: q.tipo ?? q.nome, righe: q.righe, come: q.come, cotto: q.cotto, usa: q.usa, testa: q.testa })), grandi: __byte.nate.filter((q) => q[0] !== 'avvio') })).catch(() => null)
   if (P) { console.log('▪ programmi nati durante la prova:', P.nati.length); for (const q of P.nati.slice(0, 40)) console.log('▪   ', JSON.stringify(q).slice(0, 420)); console.log('▪ memoria sopra 4 MB chiesta durante la prova [quando, che, MB]:', JSON.stringify(P.grandi.slice(0, 40))) }
   writeFileSync(`${U}/cabina-${nome}.json`, JSON.stringify({ caso: E.CASO, log, P }, null, 1)); spia()

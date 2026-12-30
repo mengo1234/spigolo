@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 import { specchioDiMezzo } from './interni-veri.js'
 
-export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000 }
+export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000, campioni: null /* null = quanti ne ha la foto della scena; un numero solo nelle prove */ }
 const Q = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), M3 = new THREE.Matrix4()
 const VERT = 'attribute float curvo; varying vec3 vP, vN; varying float vC; varying vec4 vE; uniform mat4 uCasa; void main(){ vP=position; vN=normal; vC=curvo; vE=uCasa*vec4(cameraPosition,1.); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'
 const FRAG = /* glsl */`uniform sampler2D tDietro; uniform vec4 uLunotto, uCampo; uniform float uPronto, uFianco; varying vec3 vP, vN; varying float vC; varying vec4 vE;
@@ -51,6 +51,8 @@ export class Specchietti {
     if (!this.o) return; this.casa.updateWorldMatrix(true, false); this.u.uCasa.value.copy(this.casa.matrixWorld).invert(); if (this.n++ % RIPRESA.ogni) return
     const r = sc.r, T = this.casa.matrixWorld, spenti = [], via = (o) => { if (o?.visible) { o.visible = false; spenti.push(o) } }
     occhio.position.set(...this.da).applyMatrix4(T); this.casa.getWorldQuaternion(occhio.quaternion).multiply(Q.setFromEuler(new THREE.Euler(-0.06, 0, 0))); occhio.updateMatrixWorld(true) // il mezzo guarda +z e una camera −z: senza girarla guarda già dietro
+    // gli stessi campioni della foto della scena: se no su Mac la scheda deve preparare da capo ogni materiale che si vede dietro, tutti in un fotogramma solo
+    const quanti = RIPRESA.campioni ?? sc.finitura?.foto?.samples ?? 4; if (bersaglio.samples !== quanti) { bersaglio.dispose(); bersaglio.samples = quanti }
     const prima = r.getRenderTarget(), tono = LUCE.uLineare.value, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, passi = scena.matrixWorldAutoUpdate, info = r.info.autoReset
     via(this.q.visto.g); via(sc.tu.gruppo); scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false
     LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; scena.matrixWorldAutoUpdate = false; r.info.autoReset = false
