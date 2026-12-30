@@ -1,0 +1,20 @@
+// SECCA: la scheda rifà un programma al primo disegno se i numeri dei vertici arrivano in un formato diverso da quello previsto?   SECCA=1 node …/turno-pc.mjs <tema> --minuti 3 -- node prove/formati-vertice.mjs
+// Uno shader dei vertici pesante, quattro formati per lo stesso attributo: virgola, byte normalizzati, byte grezzi, interi veri. Si aspetta che il programma sia pronto, poi si misura il primo disegno e il secondo.
+import puppeteer from 'puppeteer-core'
+const E = process.env, b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 170000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--disable-gpu-shader-disk-cache'] })
+try {
+  const p = await b.newPage(); await p.goto('about:blank'); const R = await p.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('webgl2'), K = g.getExtension('KHR_parallel_shader_compile'), D = g.getExtension('WEBGL_debug_renderer_info'), out = [], dormi = (ms) => new Promise((r) => setTimeout(r, ms)), px = new Uint8Array(4), fine = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); let seme = Date.now() % 100000
+    const F = { virgola: [g.FLOAT, false, () => new Float32Array(12).fill(3), 16], 'byte normalizzati': [g.UNSIGNED_BYTE, true, () => new Uint8Array(12).fill(3), 4], 'byte grezzi': [g.UNSIGNED_BYTE, false, () => new Uint8Array(12).fill(3), 4], 'corti grezzi': [g.UNSIGNED_SHORT, false, () => new Uint16Array(12).fill(3), 8], 'byte interi (uvec4)': [g.UNSIGNED_BYTE, null, () => new Uint8Array(12).fill(3), 4] }
+    const pezzi = (n) => Array.from({ length: n }, (_, i) => `if (a.x > ${i}.5) { for (int j = 0; j < 5; j++) { p = p.yzx * ${(1.1 + i * 0.013).toFixed(3)} + sin(p * ${(0.3 + i * 0.07).toFixed(3)} + a.wzy * ${i}.1); if (p.x > float(j)) p = normalize(p + a.xyz) * length(p.xy); } }`).join('\n')
+    for (let giro = 0; giro < 3; giro++) for (const [nome, [tipo, norma, dati, passo]] of Object.entries(F)) {
+      const k = (seme++ * 1.37).toFixed(2), intero = norma === null, s = (t, x) => { const q = g.createShader(t); g.shaderSource(q, x); g.compileShader(q); return q }
+      const V = s(g.VERTEX_SHADER, `#version 300 es\nprecision highp float; in ${intero ? 'uvec4' : 'vec4'} b; out vec3 v; void main(){ vec4 a = vec4(b)${norma ? ' * 255.' : ''}; vec3 p = a.xyz + ${k};\n${pezzi(60)}\n v = p; gl_Position = vec4(fract(p.xy), 0., 1.); gl_PointSize = 2.; }`), W = s(g.FRAGMENT_SHADER, `#version 300 es\nprecision highp float; in vec3 v; out vec4 o; void main(){ o = vec4(v * ${k}, 1.); }`), P = g.createProgram(); g.attachShader(P, V); g.attachShader(P, W); g.bindAttribLocation(P, 0, 'b')
+      const t0 = performance.now(); g.linkProgram(P); while (!g.getProgramParameter(P, K.COMPLETION_STATUS_KHR) && performance.now() - t0 < 30000) await dormi(4); const pronto = performance.now() - t0; if (!g.getProgramParameter(P, g.LINK_STATUS)) return { errore: g.getProgramInfoLog(P) + g.getShaderInfoLog(V) }
+      const B = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, B); g.bufferData(g.ARRAY_BUFFER, dati(), g.STATIC_DRAW); g.enableVertexAttribArray(0); if (intero) g.vertexAttribIPointer(0, 4, tipo, passo, 0); else g.vertexAttribPointer(0, 4, tipo, norma, passo, 0); g.useProgram(P); fine()
+      const disegna = () => { const t = performance.now(); g.drawArrays(g.POINTS, 0, 3); fine(); return performance.now() - t }, uno = disegna(), due = disegna(); out.push([nome, Math.round(pronto), +uno.toFixed(1), +due.toFixed(1), g.getError()]); await dormi(50)
+    }
+    return { scheda: g.getParameter(D.UNMASKED_RENDERER_WEBGL), parallelo: !!K, out }
+  })
+  if (R.errore) console.log('ERRORE', R.errore.slice(0, 600)); else { console.log(R.scheda, 'parallelo', R.parallelo); console.log('formato | pronto ms | primo disegno ms | secondo ms | errore'); for (const o of R.out) console.log(o.join(' | ')) }
+} finally { await b.close() }
