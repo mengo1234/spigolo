@@ -11,6 +11,7 @@ import * as NUOVE from './krampus-case.js'
 import * as FATTORIA from './krampus-fattoria.js'
 import * as SALTI from './krampus-salti.js'
 import * as FARI from './krampus-faro.js'
+import * as REGGIA from './krampus-villone.js'
 import { POSTI, SCALA, quotaPark, nelMondo, versoLocale, pavimento, sullaScala, nellaScala } from './krampus-posti.js'
 
 const QUALE = { est: 'dente', ovest: 'schiena', sud: 'lingua', tubo: 'costola', pallet: 'bara', seggiolino: 'forca' }
@@ -21,7 +22,7 @@ export function pezzi(alt) {
   for (const c of POSTI.capanne) metti(c.id, c, pavimento(c, alt), (C, K, s) => (CASE[c.id] ?? NUOVE[c.id] ?? ALTRI[c.id])(C, K, c, s))
   metti('piazza', { x: POSTI.fuoco.x, z: POSTI.fuoco.z, giro: 0 }, alt(POSTI.fuoco.x, POSTI.fuoco.z), (C, K, s) => vie(C, K, s))
   metti('vita', { x: POSTI.fuoco.x, z: POSTI.fuoco.z, giro: 0 }, alt(POSTI.fuoco.x, POSTI.fuoco.z), (C, K, s) => fuori(C, K, s, PARK.maschera))
-  for (const c of POSTI.altre) metti(c.id, c, c.w && c.dentro ? pavimento(c, alt) : alt(c.x, c.z), (C, K, s) => (STRANE[c.id] ?? ALTRI[c.id] ?? FATTORIA[c.id] ?? FARI[c.id])(C, K, c, s))
+  for (const c of POSTI.altre) metti(c.id, c, c.w && c.dentro ? pavimento(c, alt) : alt(c.x, c.z), (C, K, s) => (STRANE[c.id] ?? ALTRI[c.id] ?? FATTORIA[c.id] ?? FARI[c.id] ?? REGGIA[c.id])(C, K, c, s))
   { const V = { x: 236, z: 1345, giro: 0 }; metti('sentieri', V, alt(V.x, V.z), (C, K, s) => viePezzo(C, K, s, V)) }
   for (const r of POSTI.rampe) metti(QUALE[r.id], r, alt(r.x, r.z), (C, K, s, q) => PARK[QUALE[r.id]](C, K, r, s, q))
   for (const r of SCALA.pezzi) metti(r.id, r, alt(r.x, r.z), (C, K, s, q) => SALTI[r.id](C, K, r, s, q)) // la fila di salti sulla parete nord
