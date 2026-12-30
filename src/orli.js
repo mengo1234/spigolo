@@ -98,7 +98,9 @@ ${FAMIGLIA}
   else if (strato > 6.5 && strato < 7.5 && chi.x > 44.5 && chi.x < 49.5) { float su = cella(221).x, s = clamp((uvp.x - ${U0}) / ${LARGO}, 0., 1.), q = clamp((uvp.y - ${V0}) / ${FONDO}, 0., 1.); m = cella(217); // alzato: il bordo sbatte, la nuca si gonfia, al colletto è cucito
     w = mix(smoothstep(-.03, -.17, position.z), (.16 + .60 * smoothstep(.34, 0., q) + .42 * smoothstep(.22, .55, q)) * smoothstep(1., .72, q) * sin(3.14159 * s), su); if (su > .5) giro = m.w * smoothstep(1., .6, q); onda = mix(.35, 1.05, su); dentro = mix(.008, .0035, su); testa = su > .5; }
   else return;
-  if (w < .002) return; vec3 n = normalize(nn), aria = nostro(vento) + cella(207).xyz, r = t - (testa ? osso(13, int(chi.y + .5), vec3(0., 1.6, 0.)) : osso(0, int(chi.y + .5), vec3(0., .9, 0.))); float f = min(length(aria), 16.), an = strato > 2.5 && strato < 3.5 ? atan(x - .11, position.z) : atan(position.x, position.z);
+  // la fodera del cappuccio guarda dall'altra parte, ma al vento va dove va il fuori: coi versi opposti lo attraversava
+  float verso = strato > 6.5 && strato < 7.5 && chi.x > 44.5 && chi.x < 49.5 && mod(floor(chi.x + .5), 5.) > .5 ? -1. : 1.;
+  if (w < .002) return; vec3 n = normalize(nn) * verso, aria = nostro(vento) + cella(207).xyz, r = t - (testa ? osso(13, int(chi.y + .5), vec3(0., 1.6, 0.)) : osso(0, int(chi.y + .5), vec3(0., .9, 0.))); float f = min(length(aria), 16.), an = strato > 2.5 && strato < 3.5 ? atan(x - .11, position.z) : atan(position.x, position.z);
   vec3 d = m.xyz * w * vec3(1., .5, 1.) + giro * min(w, 1.) * vec3(r.z, 0., -r.x) + aria * w * .0007;
   // al vento l'orlo sbatte: due onde che corrono intorno
   float e = w * onda * min(.0095, .0004 + f * .00085), p1 = an * 4. + ora * (3. + f * .75) + chi.y * 1.7, p2 = an * 7. - ora * (4.5 + f * 1.1) + chi.y, h = e * (sin(p1) + .55 * sin(p2)), dh = e * (4. * cos(p1) + 3.85 * cos(p2));
@@ -113,5 +115,5 @@ ${FAMIGLIA}
     nn = normalize(n - vec3(dot(a.xyz,tang),dot(b.xyz,tang),dot(c.xyz,tang)) * dh / (calzone ? .09 : .18));
     return;
   }
-  float dn = dot(d, n); t += d - n * dn + n * max(dn + h, -dentro); vec3 g = vec3(cos(an), 0., -sin(an)); nn = normalize(n - vec3(dot(a.xyz, g), dot(b.xyz, g), dot(c.xyz, g)) * dh / (strato > 2.5 && strato < 3.5 ? .09 : .18)); }
+  float dn = dot(d, n); t += d - n * dn + n * max(dn + h, -dentro); vec3 g = vec3(cos(an), 0., -sin(an)); nn = verso * normalize(n - vec3(dot(a.xyz, g), dot(b.xyz, g), dot(c.xyz, g)) * dh / (strato > 2.5 && strato < 3.5 ? .09 : .18)); }
 `
