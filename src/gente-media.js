@@ -7,7 +7,7 @@ import * as K from './persone-corpo.js'
 import { Posa } from './persone-ossa.js'
 import { GIACCHE } from './giacche-pista.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
-import { sera } from './lanterne.js'
+import { conSole } from './luce-pelle.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
 
 /** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro. */
@@ -136,7 +136,7 @@ const DOVE = /* glsl */`
   vec3 posato = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)), nPosata = vec3(dot(oA.xyz, normal), dot(oB.xyz, normal), dot(oC.xyz, normal)); float che = mod(ossa4.w + .1, 16.) - .1;`
 const FRAG = /* glsl */`
 varying vec4 vTinta; varying vec2 vUvp; varying vec3 vRest; flat varying float vTipo; flat varying float vRiga; flat varying float vCop;
-uniform highp sampler2D mediaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray pelli; uniform float seraLume;
+uniform highp sampler2D mediaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray pelli;
 float gStoffa, gRuvido, gOcc, gVello, gAlt; vec3 gLente;
 float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(i), caso(i + vec2(1, 0)), f.x), mix(caso(i + vec2(0, 1)), caso(i + vec2(1, 1)), f.x), f.y); }
@@ -165,15 +165,15 @@ const COLORE = /* glsl */`
 const LUCE = /* glsl */`
   luceStoffa(reflectedLight, normal, vViewPosition, gStoffa, roughnessFactor, gVello); reflectedLight.indirectDiffuse *= gOcc; reflectedLight.indirectSpecular *= gOcc * gOcc;
   #if NUM_DIR_LIGHTS > 0
-  { vec3 su = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float alto = max(0., dot(directionalLights[0].direction, su)), giu = .5 - .5 * dot(normal, su); reflectedLight.indirectDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * vec3(.86, .85, .84) * alto * giu * (tipo == 3 ? .95 : .26) * mix(1., gOcc, .6);
-    if (tipo == 3) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * directionalLights[0].color * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), smoothstep(1.57, 1.49, vRest.y)) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } } // come nel corpo vero: al confine dell'ombra la pelle è rossa
+  if (tipo == 3) { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse += diffuseColor.rgb * RECIPROCAL_PI * gSole * mix(vec3(.30, .075, .035), vec3(.105, .036, .020), smoothstep(1.57, 1.49, vRest.y)) * smoothstep(-.32, .02, nl) * smoothstep(.55, .08, nl) * gOcc; } // come nel corpo vero: al confine dell'ombra la pelle è rossa
   #endif
+  { float bordo = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); if (tipo == 3) reflectedLight.directDiffuse += (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) * vec3(.10, .025, .012) * bordo * 2.; }
 `
 function materiali(uniformi) {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1, metalness: 0 }), d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })
   const testa = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', '') }
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, uniformi, { rilievo: K.comune.rilievo, pelli: K.comune.pelli, seraLume: sera }); testa(s)
+    Object.assign(s.uniforms, uniformi, { rilievo: K.comune.rilievo, pelli: K.comune.pelli }); testa(s)
     s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', DOVE + ' vec3 objectNormal = nPosata; vTinta = tinta; vUvp = uvp; vRest = pR.xyz; vTipo = ossa4.w; vRiga = pesi4.w; vCop = mt(' + (MONDO + 3) + ').x;')
       .replace('#include <begin_vertex>', `vec3 transformed = posato; if (abs(che - 7.) < .4) { float l = distance(cameraPosition, vec3(w0.w, w1.w, w2.w)); transformed += normalize(nPosata) * max(0., .42 * uPunto * l - .006); } // un bastone più stretto di un punto si spezzava in trattini`)
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -182,9 +182,9 @@ function materiali(uniformi) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG).replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(gRuvido, .05, 1.);')
       .replace('#include <normal_fragment_maps>', `if (gStoffa > 0. && strato < 6) { vec2 n2 = (gNorm.xy * 2. - 1.) * 1.25; vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(vUvp), s1 = dFdy(vUvp); vec3 p1 = cross(q1, normal), p0 = cross(normal, q0), T = p1 * s0.x + p0 * s1.x, B = p1 * s0.y + p0 * s1.y; float de = max(dot(T, T), dot(B, B)), sc = de == 0. ? 0. : inversesqrt(de); normal = normalize(T * sc * n2.x + B * sc * n2.y + normal * sqrt(max(.05, 1. - min(1., dot(n2, n2))))); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .62, .32) * seraLume * 1.05 * (.55 + .45 * dot(normal, normalize((viewMatrix * vec4(.35, .8, .3, 0.)).xyz)));
       if (tipo == 6) { vec3 V = normalize(vViewPosition), R = inverseTransformDirection(reflect(-V, normal), viewMatrix); float fr = pow(1. - saturate(dot(V, normal)), 3.); vec3 r = mix(vec3(.95, .97, 1.), mix(vec3(.62, .78, 1.), vec3(.12, .27, .64), smoothstep(.15, .9, R.y)), smoothstep(.10, .22, R.y)); totalEmissiveRadiance += r * gLente * .85 * (.62 + .38 * fr) + r * fr * .35; }`)
       .replace('#include <aomap_fragment>', LUCE)
+    s.fragmentShader = conSole(s.fragmentShader)
   }
   d.onBeforeCompile = (s) => { Object.assign(s.uniforms, uniformi); testa(s); s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', DOVE + ' vec3 transformed = posato - nPosata * .012;') }
   m.customProgramCacheKey = () => 'genteMedia'; d.customProgramCacheKey = () => 'genteMediaOmbra'; return { m, d }
