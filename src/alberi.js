@@ -1,6 +1,7 @@
 // Il bosco di Racines d'inverno: abete rosso (tre forme), larice spoglio, cirmolo, latifoglia spoglia (src/latifoglia.js) e alberelli.
 // Tre livelli di dettaglio che si sfumano uno nell'altro, tutti nati dallo stesso albero: modelli veri vicino, gli stessi con un quarto delle facce a media distanza,
 // lontano un cartello per albero con la foto di quello vero da otto lati (src/alberi-lontani.js).
+import { piantaLibera } from './pianta-libera.js'
 import { PROFILO, tintaBosco } from './bosco-specie.js'
 import { SGOMBRA } from './davanti.js'
 import { alleSpalle } from './alle-spalle.js'
@@ -710,6 +711,8 @@ export class Bosco {
     dividi([...this.modelli, ...this.ricchi, ...this.leggeri, this.sotto[0]]) // lame e cuscini col loro programma, più corto: src/alberi-divisi.js
   }
 
+  /** Quanto è largo un albero per ogni metro d'altezza: serve a chi ci si posa (src/uccelli-appigli.js). */
+  stazza(tipo, x, z) { return stazza(tipo, x, z) }
   /** Rilegge le distanze di src/natura.js. */
   distanze() {
     fasce(); const { quasi, abeti, bimbi, la, giu } = this.materiali, metti = (m, a, b) => { if (a) m.userData.u.uEntra.value.set(...a); m.userData.u.uEsce.value.set(...b) }
@@ -732,13 +735,13 @@ export class Bosco {
   /** Lo stesso lavoro, una fila per volta. */
   * semina(i, j) {
     const k = j * 100 + i
-    const M = this.M, out = [], tipi = [], giovani = [], cespi = [], legna = [], zolle = [], x0 = M.min[0] + i * TASS, z0 = M.min[1] + j * TASS, p = {}
+    const M = this.M, vieta = this.vieta ??= piantaLibera(M), out = [], tipi = [], giovani = [], cespi = [], legna = [], zolle = [], x0 = M.min[0] + i * TASS, z0 = M.min[1] + j * TASS, p = {}
     for (let cz = Math.floor(z0 / PASSO); cz * PASSO < z0 + TASS; cz++, yield) for (let cx = Math.floor(x0 / PASSO); cx * PASSO < x0 + TASS; cx++) {
       const x = (cx + caso(cx, cz)) * PASSO, z = (cz + caso(cz + 17, cx)) * PASSO
       if (x < x0 || z < z0 || x >= x0 + TASS || z >= z0 + TASS || x >= M.max[0] || z >= M.max[1]) continue
       M.piste.vicina(x, z, p); const h = M.grezza(x, z), den = M.bosco(x, z, h, p.margine)
       if (den < 0.1 && p.margine < -8) { const q = this.ventata(cx, cz, x0, z0); if (q) zolle.push(...q) }
-      if (den <= 0) continue
+      if (den <= 0 || vieta(x, z)) continue
       const gruppo = smooth(0.2, 0.72, rumore(x / 17 + 11, z / 17)), pieno = Math.max(den, 0.96 * smooth(0.14, 0.46, den)), fitto = pieno * (0.84 + 0.4 * gruppo) // macchie fitte e varchi, non una piantagione
       const c = caso(cx + 91, cz + 3), c2 = caso(cx + 37, cz + 53)
       if (c >= fitto + 0.13 * smooth(0.05, 0.4, den)) { // dove non cresce un albero: a volte un cespuglio che buca la neve, un ceppo, un tronco caduto
@@ -756,7 +759,7 @@ export class Bosco {
     for (const [x, z, rilevato, specie] of lista) {
       if (x < x0 || z < z0 || x >= x0 + TASS || z >= z0 + TASS) continue
       if (++n % 24 === 0) yield
-      M.piste.vicina(x, z, p); if (p.margine > -1.5 || giu(x, z) || M.paese?.occupato(x, z) || sottoTorre(x, z) || M.battuto?.(x, z) > 0.1 || (Math.abs(x - M.paesaggio.centro[0]) < 110 && M.paesaggio.riva(x, z) < 6)) continue
+      M.piste.vicina(x, z, p); if (p.margine > -1.5 || giu(x, z) || M.paese?.occupato(x, z) || sottoTorre(x, z) || vieta(x, z) || M.battuto?.(x, z) > 0.1 || (Math.abs(x - M.paesaggio.centro[0]) < 110 && M.paesaggio.riva(x, z) < 6)) continue
       const h = M.grezza(x, z), gx = (M.grezza(x + 3, z) - h) / 3, gz = (M.grezza(x, z + 3) - h) / 3; if (Math.hypot(gx, gz) > 1.5) continue
       const cx = Math.round(x * 8), cz = Math.round(z * 8), tinta = 0.78 + 0.36 * caso(cx + 2, cz + 9)
       // la specie la dicono la foto all'infrarosso e la carta dei boschi (strumenti/specie-laser.py): 0 abete, 1 larice, 2 cirmolo, 3 latifoglia, 4 secco, 5 cespuglio d'ontano
@@ -767,7 +770,7 @@ export class Bosco {
     }
     // in paese, gli alberi dove stanno davvero (src/alberi-paese.js)
     for (const [x, z, tipo, alto] of alberiVeri(x0, z0, TASS)) {
-      M.piste.vicina(x, z, p); if (p.margine > -4 || !M.paese?.perPiante(x, z) || M.coperto(x, z) > 0.45 || M.impianti.some((q) => Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || lungoFune(q, x, z) < 7)) continue
+      M.piste.vicina(x, z, p); if (p.margine > -4 || !M.paese?.perPiante(x, z) || M.coperto(x, z) > 0.45 || M.impianti.some((q) => Math.hypot(x - q.valle[0], z - q.valle[1]) < 26 || lungoFune(q, x, z) < 7) || vieta(x, z)) continue
       const h = M.grezza(x, z); out.push(x, M.quotaNeve(x, z, p.margine) - 0.25, z, alto, caso(x, z) * 6.283); tipi.push(tipo === 3 && this.ciSta(x, z, alto) ? LATIFOGLIA : tipo /* sulle rive e nelle siepi sono ontani e aceri */, 0.78 + 0.36 * caso(z, x), (M.grezza(x + 3, z) - h) / 3, (M.grezza(x, z + 3) - h) / 3)
     }
     this.foreste.set(k, new Float32Array(out)); this.piante.set(k, { tipi: new Float32Array(tipi), giovani: new Float32Array(giovani), cespi: new Float32Array(cespi), legna: new Float32Array(legna), zolle: new Float32Array(zolle) })

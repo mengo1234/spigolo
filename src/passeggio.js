@@ -77,13 +77,23 @@ export class Passeggio {
     const o = { nome, x, z, D }; this.campi.set(nome, o); return o
   }
   campo(nome) { return this.campi.get(nome) }
+  /** Quanto costa andare dritti da a a b: Infinity se c'è un muro in mezzo. */
+  dritto(a, b) {
+    const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(l * 2)); let s = 0; for (let k = 0; k <= n; k++) { const i = this.i(a[0] + dx * k / n, a[1] + dz * k / n), c = i < 0 ? Infinity : this.costo[i]; if (!isFinite(c)) return Infinity; s += c } return s / (n + 1) * l
+  }
+  /** Tira il filo: dalla scaletta della griglia ai tratti dritti che costano uguale, poi un punto ogni 80 centimetri. Le strisce e i marciapiedi restano, perché di lì costa meno. */
+  tira(P) {
+    const C = [0]; for (let k = 1; k < P.length; k++) { const d = this.dritto(P[k - 1], P[k]); C.push(C[k - 1] + (isFinite(d) ? d : 9)) }
+    const T = [0]; for (let i = 0; i < P.length - 1;) { let j = i + 1; for (let s = Math.min(48, P.length - 1 - i); s > 1; s = s > 8 ? s - 4 : s - 1) if (this.dritto(P[i], P[i + s]) <= (C[i + s] - C[i]) * 1.03 + .05) { j = i + s; break } T.push(i = j) }
+    const R = [P[0]]; for (let k = 1; k < T.length; k++) { const a = P[T[k - 1]], b = P[T[k]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / .8)); for (let q = 1; q <= n; q++) R.push([a[0] + (b[0] - a[0]) * q / n, a[1] + (b[1] - a[1]) * q / n]) } return R
+  }
   /** La strada a piedi da (x, z) alla meta: punti ogni mezzo metro circa, lisciati; null se di lì non ci si arriva. `lato` la sposta un filo, così due persone non fanno la stessa riga. */
   via(nome, x, z, lato = 0) {
     const F = this.campi.get(nome); if (!F) return null; const { w, h, x0, z0 } = ZONA; let i = this.i(x, z); if (i < 0) return null
     if (!isFinite(F.D[i])) { let m = Infinity, n = -1; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const j = this.i(x + a, z + b); if (j >= 0 && F.D[j] + 6 * Math.hypot(a, b) < m) { m = F.D[j] + 6 * Math.hypot(a, b); n = j } } if (n < 0) return null; i = n }
     let P = [[x, z]]; for (let k = 0; k < 600 && F.D[i] > 0; k++) { const u = i % w, v = (i - u) / w; let m = 0, n = -1; for (const [a, b, l] of V8) { const p = u + a, q = v + b; if (p < 0 || q < 0 || p >= w || q >= h) continue; const j = q * w + p, giu = (F.D[i] - F.D[j]) / l; if (giu > m && isFinite(F.D[j])) { if (a && b && (!isFinite(F.D[v * w + p]) || !isFinite(F.D[q * w + u]))) continue; m = giu; n = j } } if (n < 0) break; i = n; P.push([x0 + i % w, z0 + Math.floor(i / w)]) }
-    P.push([F.x, F.z]); const n = P.length
-    for (let g = 0; g < 5; g++) P = P.map((p, k) => (k && k < n - 1 ? [(P[k - 1][0] + 2 * p[0] + P[k + 1][0]) / 4, (P[k - 1][1] + 2 * p[1] + P[k + 1][1]) / 4] : p))
+    P.push([F.x, F.z]); P = this.tira(P); const n = P.length
+    for (let g = 0; g < 14; g++) P = P.map((p, k) => (k && k < n - 1 ? [(P[k - 1][0] + 2 * p[0] + P[k + 1][0]) / 4, (P[k - 1][1] + 2 * p[1] + P[k + 1][1]) / 4] : p))
     if (lato) P = P.map((p, k) => { if (!k || k === n - 1) return p; const [ax, az] = P[k - 1], [bx, bz] = P[k + 1], l = Math.hypot(bx - ax, bz - az) || 1, o = [p[0] - (bz - az) / l * lato, p[1] + (bx - ax) / l * lato], t = this.tipo(...o); return t === 0 || (t === 2 && this.tipo(...p) !== 2) ? p : o })
     return P
   }

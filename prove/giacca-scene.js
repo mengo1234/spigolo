@@ -1,0 +1,18 @@
+// La giacca di chi gioca, vista in partita: in curva accucciati e seduti in seggiovia. Si usa con prove/atterraggi-film.mjs (SCENE_IN_PIU).
+const { posto, via, passi, scatto, comando } = SCENE, D = SCENE.D, V3 = () => __s.scena.pos.clone().set(0, 0, 0)
+/** Una foto da vicino: `da` e `a` nel riferimento del corpo, [lato, su, avanti]. */
+function vicino(da, a, dice, fov = 34) {
+  const s = __s.scena, G = s.tu.gruppo; G.updateMatrixWorld(true); const w = ([x, y, z]) => G.localToWorld(V3().set(x, y, z)), p = w(da), q = w(a), c = s.c, prima = c.fov
+  c.position.copy(p); c.up.set(0, 1, 0); c.lookAt(q); c.fov = fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); window.__scatta = true; s.disegna(1 / 60); window.__scatta = false
+  const foto = s.r.domElement.toDataURL('image/jpeg', 0.92); c.fov = prima; c.updateProjectionMatrix(); return { foto, dice }
+}
+const giro = function* (nome, y) { for (const [n, a] of [['0', 0], ['40', 0.7], ['90', 1.57], ['140', 2.45], ['180', 3.14], ['220', 3.84]]) yield vicino([Math.sin(a) * 2.5, y + 0.45, Math.cos(a) * 2.5], [0, y, 0], `${nome} ${n}`) }
+SCENE.altre['giacca-curva'] = function* () {
+  const P = posto('pista', [0.2, 0.42], 70); for (const verso of [1, -1]) {
+    via(P, 14); comando({}); passi(30); comando({ gambe: 16 * verso, angolazione: 14 * verso, piegaS: 82, piegaD: 82, base: 1.2, bustoAvanti: 38 }); passi(34); yield scatto('curva, camera di gioco'); yield* giro('curva', 0.95)
+  }
+}
+SCENE.altre['giacca-seduto'] = function* () {
+  const S = __s.S, i = __s.scena.ap.impianti.find((q) => q.tipo !== 'cabinovia'); via([i.valle[0] + 9, i.valle[1] + 6, Math.atan2(-9, 6)], 3); passi(20); if (!S.giro.salita) S.giro.sali(i); passi(900); yield scatto('seggiovia, camera di gioco'); yield* giro('seduto', 0.75)
+}
+window.TRICK_PRONTI = true

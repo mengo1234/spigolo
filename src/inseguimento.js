@@ -1,4 +1,5 @@
 import {squadra,passaggioLibero} from './squadra-pista.js'
+import { VISTA } from './vista-fumo.js'
 // La testa dell'inseguimento: quanto ti cercano, dove ti hanno visto, chi va dove. Senza grafica: gira uguale nel gioco e nelle prove (prove/armi.mjs).
 // Regole: si può sempre scappare (bosco, vie segrete, seggiovia, tempo, tuta nuova) e non ci si blocca mai: presi, si riparte da valle.
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -34,8 +35,9 @@ export class Caccia {
 
   /** Da qui ti vede? Il bosco e i dossi coprono. */
   vista(u, d) {
+    if (u.cieca > this.t) return false // un'accecante: src/abbaglio.js
     const R = u.tipo === 'eli' ? 170 : 85, l = Math.hypot(d.x - u.x, d.z - u.z); if (l > R || d.nascosto === 'su') return false; if (d.nascosto && l > 22) return false
-    const T = this.T, sotto = T.coperto(d.x, d.z); if (u.tipo === 'eli') return sotto < 0.35 && !d.nascosto
+    const T = this.T, sotto = T.coperto(d.x, d.z); if (l > 2.5 && VISTA.copre?.(u.x, T.altezza(u.x, u.z) + (u.tipo === 'eli' ? 25 : 1.7), u.z, d.x, T.altezza(d.x, d.z) + 1.2, d.z)) return false; if (u.tipo === 'eli') return sotto < 0.35 && !d.nascosto
     if (l < 6) return true; if (sotto > 0.4 && l > 34) return false; const y0 = T.altezza(u.x, u.z) + 1.7, y1 = T.altezza(d.x, d.z) + 1.2, n = Math.ceil(l / 7); let fitto = 0
     for (let k = 1; k < n; k++) { const q = k / n, x = u.x + (d.x - u.x) * q, z = u.z + (d.z - u.z) * q; if (T.altezza(x, z) > y0 + (y1 - y0) * q) return false; fitto += T.coperto(x, z) * l / n; if (fitto > 7) return false }
     return true
@@ -126,7 +128,7 @@ export class Caccia {
     if(u.varco) v=Math.min(5,Math.max(0,Math.hypot(px-u.x,pz-u.z)-3))
     v = Math.min(v, tetto); if (u.mira > 0) v = Math.min(v, Math.max(3, d.v * 0.8)); if (l < 1.3) v = Math.min(v, d.v * 0.9)
     u.v += limita(v - u.v, -9 * dt, (moto ? 6.5 : 4.2) * dt); const g = limita(verso(u.yaw, meta), -1, 1) * (moto ? 2.1 : 2.9) * Math.min(1, 7 / (3 + u.v)) * 1.5; u.curva += (g - u.curva) * Math.min(1, dt * 7); u.yaw += u.curva * dt
-    const nx = u.x + Math.sin(u.yaw) * u.v * dt, nz = u.z + Math.cos(u.yaw) * u.v * dt, q = T.urto(nx, nz); if (q) { const a = Math.atan2(u.x - q[0], u.z - q[1]); u.v *= 0.86; u.x += Math.sin(a) * dt * 2.5; u.z += Math.cos(a) * dt * 2.5; u.yaw += verso(u.yaw, meta) > 0 ? dt * 2 : -dt * 2; u.incastro = (u.incastro ?? 0) + dt } else { u.x = nx; u.z = nz; u.incastro = Math.max(0, (u.incastro ?? 0) - dt) }
+    const nx = u.x + Math.sin(u.yaw) * u.v * dt, nz = u.z + Math.cos(u.yaw) * u.v * dt, q = T.urto(nx, nz); if (q) { let a = Math.atan2(u.x - q[0], u.z - q[1]); u.v *= 0.86; const dentro = !!T.urto(u.x, u.z); if (dentro) cerca: for (let r = 0.4; r < 3; r += 0.4) for (let k = 0; k < 8; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 4; if (!T.urto(u.x + Math.sin(b) * r, u.z + Math.cos(b) * r)) { a = b; break cerca } } /* finito dentro qualcosa: esce dalla parte più vicina */ const ex = u.x + Math.sin(a) * dt * (dentro ? 5 : 2.5), ez = u.z + Math.cos(a) * dt * (dentro ? 5 : 2.5); if (dentro || !T.urto(ex, ez)) { u.x = ex; u.z = ez } /* scostandosi da un albero non entra in quello accanto */ u.yaw += verso(u.yaw, meta) > 0 ? dt * 2 : -dt * 2; u.incastro = (u.incastro ?? 0) + dt } else { u.x = nx; u.z = nz; u.incastro = Math.max(0, (u.incastro ?? 0) - dt) }
     u.pend = pend; if ((u.incastro > 2.5 && l > 25) || (l > 210 && this.stato === 'insegue') || (this.stato === 'cerca' && l > 260)) { u.finito = true; return } // resta indietro: ne arriva un altro
     // il placcaggio, dal terzo livello; e gli spari, dal quarto, dopo l'avviso
     if (L.placca && u.tipo === 'sci' && u.carica > 0 && l < 1.7 && !d.caduta && !(d.immune > 0) && this.t - (this.placcato ?? -9) > 11) { this.placcato = this.t; u.carica = 0; if (this.caso() < 0.38) this.manda('placca', { u }) }
