@@ -80,6 +80,8 @@ function coppia(m) {
   c.onBeforeCompile = (s, r) => { m.onBeforeCompile(s, r); s.fragmentShader = conPiede(s.fragmentShader) ?? (console.warn('[krampus] la neve al piede è cambiata: resta quella comune'), s.fragmentShader); const f = svelto(s.fragmentShader); if (f) { s.uniforms.uSorteggi = { value: sorteggi() }; s.fragmentShader = ramiVeri(f) ?? f } else console.warn('[krampus] il materiale delle case è cambiato: resta quello di prima') }
   c.customProgramCacheKey = () => m.customProgramCacheKey() + 'lieve'; q = [m, c]; coppie.set(m, q); coppie.set(c, q); return q
 }
+/** Un botto (breccia.js) o il fuoco (krampus-rogo.js) ci hanno messo mano: bordi nuovi, o triangoli tolti dall'elenco. */
+const rotta = (s) => s.m.children.length > 0 || s.h.index.version > 0
 const piena = (m) => m.userData.tipo === 'muratura' && !m.material.transparent
 
 /** Monta le parti di un pezzo e torna { passo(a, b, chiuso) }: la chiama il villaggio con dove si è, nelle coordinate del pezzo. */
@@ -109,12 +111,12 @@ export function* snellisci(R) {
         const d = this.lontano(s, a, b), D = s.dentro ? DENTRO : DA; if (s.minuzia) s.m.visible = !chiuso && d < (s.dentro ? 6 : MINUZIE) + (s.m.visible ? 1 : 0); else s.m.visible = !s.dentro || (!chiuso && d < BUIO + (s.m.visible ? 2 : 0)); s.d = d; s.m.renderOrder = FORME.su ? POI + Math.min(d, 900) / 1000 : 0; if (!s.m.visible) continue
         s.m.vicina = d < SAGOMA; let i = 0; for (let j = 0; j < D.length; j++) if (d > D[j] * FORME.presto - (s.i > j ? (1 + j) * FORME.presto : 0)) i = j + 1; if (chiuso) i = Math.max(i, d > 11 ? 4 : 3); i = s.m.children.length ? 0 /* aperta da un botto (breccia.js attacca qui i bordi del buco): le copie leggere il buco non ce l'hanno */ : Math.min(i, s.V.length - 1); if (i !== s.i) { s.i = i; s.h.setDrawRange(...s.V[i]) }
       }
-      for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; G.m.vicina = d < SAGOMA; if (insieme) for (const s of G.L) s.m.visible = false; const una = FORME.fusi && !!G.o && !G.L.some((s) => s.m.children.length); if (G.o) { G.o.visible = una; G.vista = Math.max(0, i - INTERA + 1) } G.m.castShadow = !una && !!G.L[0]?.ombra; for (const s of G.L) s.m.castShadow = !una && s.ombra }
+      for (const G of gruppi) { let i = 9; let d = 900; for (const s of G.L) { if (s.i < i) i = s.i; if (s.d < d) d = s.d } G.m.renderOrder = FORME.su ? POI + d / 1000 : 0; const insieme = i >= INTERA; if (insieme && i - INTERA !== G.i) { G.i = i - INTERA; G.h.setDrawRange(...G.V[G.i]) } G.m.visible = insieme; G.m.vicina = d < SAGOMA; if (insieme) for (const s of G.L) s.m.visible = false; const una = FORME.fusi && !!G.o && !G.L.some(rotta); if (G.o) { G.o.visible = una; G.vista = Math.max(0, i - INTERA + 1) } G.m.castShadow = !una && !!G.L[0]?.ombra; for (const s of G.L) s.m.castShadow = !una && s.ombra }
       for (const s of soli) s.m.castShadow = s.ombra
     },
     conto: () => L.filter((s) => !s.minuzia).map((s) => s.V.map((v) => v[1] / 3)), pezzi: L, gruppi,
     /** Qualcosa si è rotto o ha cambiato materiale: la copia fusa non lo sa. */
-    toccato: () => L.some((s) => s.m.children.length || (vesti.has(s.m) && !vesti.get(s.m).includes(s.m.material))),
+    toccato: () => L.some((s) => rotta(s) || (vesti.has(s.m) && !vesti.get(s.m).includes(s.m.material))),
     /** Quello che la copia fusa sostituisce: [geometria, triangoli all'errore di tre centimetri, triangoli a quello di sette]. */
     fondi: () => { const F = []; for (const G of gruppi) if (vesti.has(G.m)) F.push([G.h, G.V[Math.min(G.V.length - 1, FONDO - INTERA)], G.V.at(-1)]); for (const s of soli) if (vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.h, s.V[Math.min(s.V.length - 1, FONDO)], s.V.at(-1)]); return F },
     nascondi: () => { for (const G of gruppi) if (vesti.has(G.m)) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) if (vesti.has(s.m)) s.m.visible = false }, veste: () => [...vesti.values()][0],
