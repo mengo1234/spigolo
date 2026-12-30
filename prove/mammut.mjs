@@ -5,7 +5,7 @@ import { scolpisciMammut } from '../src/mammut-forma.js'
 let ko = 0; const ok = (c, t) => { if (!c) ko++; console.log(c ? '  ok ' : '  NO ', t) }
 for (const e of [0, 1]) {
   const G = scolpisciMammut(e); let r, tot = 0, lunga = 0; do { const t = performance.now(); r = G.next(); const q = performance.now() - t; tot += q; lunga = Math.max(lunga, q) } while (!r.done); const Fo = r.value, n = Fo.pelle.attributes.position.count, w = Fo.pelle.attributes.skinWeight.array; let rotti = 0, peso = 0
-  for (const g of [Fo.pelle, Fo.ciocche, Fo.duro]) for (const a of Object.values(g.attributes)) for (const x of a.array) if (!Number.isFinite(x)) rotti++; for (let i = 0; i < n; i++) peso = Math.max(peso, Math.abs(w[i * 4] + w[i * 4 + 1] + w[i * 4 + 2] + w[i * 4 + 3] - 1))
+  for (const g of [Fo.pelle, Fo.rada, Fo.ciocche, Fo.duro]) for (const a of Object.values(g.attributes)) for (const x of a.array) if (!Number.isFinite(x)) rotti++; for (let i = 0; i < n; i++) peso = Math.max(peso, Math.abs(w[i * 4] + w[i * 4 + 1] + w[i * 4 + 2] + w[i * 4 + 3] - 1))
   ok(!rotti && peso < 1e-3, `${e ? 'adulto' : 'cucciolo'}: ${n} punti, ${Fo.pelle.index.count / 3 | 0} triangoli, ciocche ${Fo.ciocche.index.count / 3}, ${tot.toFixed(0)} ms, fetta ${lunga.toFixed(0)}, numeri rotti ${rotti}`)
   // il piede a terra resta fermo mentre cammina in discesa, e non affonda né vola
   const quota = (x, z) => 0.25 * z, M = new Mammut(Fo, { alto: e ? 3 : 1, quota }); M.rotta = 0; M.v = e ? 1.8 : 1.2; let striscia = 0, storto = 0, nT = 0; const v = new THREE.Vector3(), era = []
@@ -18,6 +18,7 @@ for (const e of [0, 1]) {
     M.guarda = null; M.v = 0; M.siede = 0; M.alza = 0; for (let i = 0; i < 90; i++) M.passo(1 / 60); M.o.updateMatrixWorld(true); const fermo = giri(M.maglie[0], Fo.pelle, true), duro = giri(M.maglie[3], Fo.duro, false); M.v = 1.2 * M.alto; let peggio = 0; for (let k = 0; k < 6; k++) { for (let i = 0; i < 17; i++) M.passo(1 / 60); M.o.updateMatrixWorld(true); peggio = Math.max(peggio, giri(M.maglie[0], Fo.pelle, true)) }
     const S = Fo.pelle.attributes.skinIndex; let or = 0; for (let i = 0; i < S.count; i++) if (S.getX(i) === 9 || S.getX(i) === 10) or++
     ok(fermo < 0.004 && peggio < 0.03 && duro < 0.01 && or / S.count < 0.09, `la pelle non si ripiega: rovesciata ${(fermo * 100).toFixed(2)}% da fermo, ${(peggio * 100).toFixed(2)}% al passo, zanne e occhi ${(duro * 100).toFixed(2)}%; le orecchie tirano ${(or / S.count * 100).toFixed(1)}% dei punti`) }
+  { M.lontano(3); const da = (d) => { M.lontano(d); return Math.round(M.maglie.reduce((s, m) => s + (m.visible ? Math.min(m.geometry.index.count, m.geometry.drawRange.count) / 3 * (m.geometry.instanceCount ?? 1) : 0), 0) / 1000) }, L = [3, 10, 18, 32].map(da), T = Fo.rada.index.count / 3; ok(T > 4000 && T < 10000 && L[0] < 230 && L[3] < 95, `pelo su una maglia rada di ${T} triangoli; in tutto a 3, 10, 18 e 32 m: ${L.join(', ')} mila`) }
   M.butta()
 }
 console.log(ko ? `\n${ko} NO` : '\ntutto bene'); process.exit(ko ? 1 : 0)
