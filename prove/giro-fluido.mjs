@@ -54,7 +54,7 @@ const NELLA_PAGINA = async () => {
   }
   // dentro un rifugio, davanti al banco; e davanti a un animale ferito che resta lì
   const { dentro: vita } = await import('/src/sopravvivi.js')
-  posti.rifugio = () => { const V = vita(), q = V.posti.find((o) => !o.rotto && M.altezza(o.x, o.z) > 0); S.giro.vai(q.tu[0], q.tu[1], q.rotta); S.pilota = fermo; setTimeout(() => V.locanda.entra({ S, A: V.A, scena: s, io: __s.io, posto: q }), 2500) }
+  posti.rifugio = () => { if (S.passi) S.passi = null; const V = vita(); if (!V) { setTimeout(posti.rifugio, 300); return } /* nasce al primo quadro senza lezione */ const q = V.posti.find((o) => !o.rotto && M.altezza(o.x, o.z) > 0); S.giro.vai(q.tu[0], q.tu[1], q.rotta); S.pilota = fermo; setTimeout(() => V.locanda.entra({ S, A: V.A, scena: s, io: __s.io, posto: q }), 2500) }
   posti.ferito = () => { const A = M.animali ?? S.R.extra.animali ?? S.R.extra.vivi?.animali, b = [...(A?.vivi ?? [])].filter((o) => o.vivo && o.nome !== 'cane' && !o.magica).sort((x, y) => y.S.peso - x.S.peso)[0]; if (!b) throw Error('nessun animale'); window.__ferito = b; guarda(b.x, b.z, 4, 0.5); S.pilota = fermo; A.colpito({ rif: b, x: b.x, y: b.y + b.S.raggio, z: b.z, vx: 60, vz: 0, giu: true }) }
   let ogni = null; { const passo = S.giro.passo.bind(S.giro); S.giro.passo = (m, dt) => { const r = passo(m, dt); ogni?.(dt); return r } }
   F.vai = async (n) => {
