@@ -7,10 +7,12 @@ import { appendFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { execFile, execFileSync, spawn } from 'node:child_process'
 import { LIBRO } from './libro-memoria.js'
 import { SPEGNI } from './spigolo-spia-scheda.mjs'
+import { freemem } from 'node:os'
+import { spiaScheda } from './scheda-spia.mjs'
 const E = process.env; if (process.argv[2] === 'prima') { console.log('qui non c’è un prima'); process.exit(0) }
 const U = `${E.USCITE ?? 'prove/uscite/spigolo'}/terrazza`, MAC = process.platform === 'darwin', PORTA = +(E.PORTA ?? 5410), VOLTE = +(E.VOLTE ?? 3), T0 = Date.now(), LIMITE = +(E.LIMITE ?? 0), TX = +(E.TX ?? 256), TZ = +(E.TZ ?? -1346) /* la terrazza; chi gioca arriva da (268, -1322) */; mkdirSync(U, { recursive: true })
 const dice = (...q) => console.log(((Date.now() - T0) / 1000).toFixed(1).padStart(7), ...q), scrivi = (f, r) => appendFileSync(`${U}/${f}`, `${new Date().toISOString().slice(11, 23)} ${r}\n`), comando = (c, a) => { try { return execFileSync(c, a, { encoding: 'utf8', timeout: 8000, stdio: ['ignore', 'pipe', 'ignore'] }) } catch (e) { return String(e.stdout ?? '') } }
-const figli = []; let server = null, b = null, male = 0; const esiti = []
+let smetti = null; const figli = []; let server = null, b = null, male = 0; const esiti = []
 if (MAC) { // Metal scrive il motivo nel registro: memoria finita o disegno troppo lungo
   const g = spawn('log', ['stream', '--style', 'compact', '--predicate', '(eventMessage CONTAINS[c] "command buffer") OR (eventMessage CONTAINS[c] "IOAccel") OR (eventMessage CONTAINS[c] "GPU" AND eventMessage CONTAINS[c] "restart") OR (eventMessage CONTAINS[c] "jetsam") OR (eventMessage CONTAINS[c] "memory pressure") OR (process CONTAINS "MTLCompiler" AND messageType >= 16) OR (process CONTAINS "Chrome" AND messageType >= 16) OR (process CONTAINS "ReportCrash")'], { stdio: ['ignore', 'pipe', 'ignore'] }); figli.push(() => g.kill()); let detti = 0
   g.stdout.on('data', (d) => { for (const r of String(d).split('\n')) if (r.trim()) { scrivi('sistema.txt', r); if (/command buffer|GPU.*restart/i.test(r) && detti++ < 20) dice('SISTEMA', r.slice(0, 420)) } })
@@ -22,7 +24,7 @@ const rapporti = () => { if (!MAC) return; for (const c of [`${E.HOME}/Library/L
   try { const q = JSON.parse(t.slice(t.indexOf('\n') + 1)), n = q.usedImages ?? [], filo = q.threads?.[q.faultingThread]; dice('RAPPORTO', f, JSON.stringify(q.termination ?? {}).slice(0, 300), JSON.stringify(q.asi ?? {}).slice(0, 600)); for (const x of (filo?.frames ?? []).slice(0, 22)) dice('    ', n[x.imageIndex]?.name, x.symbol ?? '+' + x.imageOffset) } catch { dice('RAPPORTO', f, t.slice(0, 700)) } } }, visti = new Set()
 // i programmi che Metal tiene da parte fra un avvio e l'altro: solo sulle macchine di passaggio di GitHub si buttano, così ogni avvio è come il primo di un giocatore
 const daZero = () => { if (!MAC || !E.GITHUB_ACTIONS || E.CALDO) return; const c = comando('getconf', ['DARWIN_USER_CACHE_DIR']).trim(); if (!c.startsWith('/var/folders/')) return; for (const f of comando('find', [c, '-type', 'd', '-name', 'com.apple.metal*', '-prune']).split('\n').filter((f) => f.startsWith(c) && /chrome/i.test(f))) { dice('riparte da zero', f.slice(c.length)); rmSync(f, { recursive: true, force: true }) } }
-const chiudi = async () => { await b?.close().catch(() => {}); for (const f of figli) f(); await server?.close() }
+const chiudi = async () => { smetti?.(); await b?.close().catch(() => {}); for (const f of figli) f(); await server?.close() }
 // dentro la pagina: ogni blocco di memoria, ogni carico e ogni programma col momento e la riga che l'ha voluto
 const CONTA = () => {
   const P = WebGL2RenderingContext.prototype, V = window.__conta = { nati: [], saliti: [], prog: [], quadri: [], persa: null }, ora = () => performance.now(), peso = (x) => (typeof x === 'number' ? 0 : x?.byteLength ?? (x?.width ? x.width * (x.height ?? 1) * 4 : 0))
@@ -32,12 +34,13 @@ const CONTA = () => {
   addEventListener('webglcontextlost', (e) => { V.persa ??= Math.round(ora()); console.log('SPIA SCHEDA PERSA ' + JSON.stringify(e.statusMessage)) }, true); addEventListener('webglcontextrestored', () => console.log('SPIA SCHEDA TORNATA'), true)
 }
 async function apri(caso) {
-  await b?.close().catch(() => {}); daZero(); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? (MAC ? 'metal' : 'd3d11')), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--enable-logging=stderr'] })
+  smetti?.(); smetti = null; await b?.close().catch(() => {}); daZero(); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 900000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? (MAC ? 'metal' : 'd3d11')), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--enable-logging=stderr'] })
   b.process().stderr.on('data', (d) => { for (const r of String(d).split('\n')) if (/metal|angle|context|gpu|memory|lost/i.test(r)) scrivi('chrome.txt', r.slice(0, 600)) })
   const p = await b.newPage(); p.setDefaultTimeout(400000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: +(E.LARGO ?? 1920), height: Math.round(+(E.LARGO ?? 1920) * 9 / 16) }); p.on('pageerror', (e) => dice('ERRORE', String(e.stack ?? e).slice(0, 300))); p.on('console', (m) => { const t = m.text(); if (/^SPIA/.test(t)) dice(t) })
   if (!E.LIBERO) { await p.evaluateOnNewDocument(LIBRO); await p.evaluateOnNewDocument(CONTA) } else await p.evaluateOnNewDocument(() => { window.__conta = { nati: [], saliti: [], prog: [], quadri: [], persa: null }; addEventListener('webglcontextlost', () => { __conta.persa ??= Math.round(performance.now()); console.log('SPIA SCHEDA PERSA') }, true) })
   await p.evaluateOnNewDocument(() => { let s = 4711; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', monete: 120 })) })
   await p.goto(`http://127.0.0.1:${PORTA}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.vivo && document.body.dataset.schermo === 'casa'"); await p.evaluate((l) => { __s.scena.scegli(l); __s.scena.bloccaQualita = true; document.querySelector('#aperta').click() }, E.LIVELLO ?? 'ultra')
+  smetti = await spiaScheda(p, b, U + '/scheda.jsonl', () => Math.round(freemem() / 1048576)) // chi, quando, con quanta memoria e quali programmi in preparazione
   await p.waitForFunction("__s.S?.fase === 'scia' && __s.S.gente?.pronti && __s.S.R?.extra?.giochi && !document.body.classList.contains('sipario')"); await new Promise((r) => setTimeout(r, 8000))
   await p.evaluate(() => {
     const S = __s.S, sc = __s.scena, r = sc.r, C = window.__conta; S.durata = 1e9; if (S.passi) S.passi = null; let via = null; const passo = S.giro.passo.bind(S.giro); S.giro.passo = (m, dt) => { const q = passo(m, dt); via?.(dt); return q }
