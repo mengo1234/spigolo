@@ -71,7 +71,7 @@ function materia(u, dentro = false) {
         if(cheB==6.){ float on=subB<.15?uAcceso.x*3.2:subB<.25?.9+2.*uAcceso.x:subB<.35?uAcceso.w*2.4:subB<.45?uAcceso.y*.35+uFrena*2.6:subB<.55?uAcceso.z*1.15:0.; totalEmissiveRadiance+=diffuseColor.rgb*on; if(subB>.55){ vec2 q=vB.xy*vec2(60.,90.); totalEmissiveRadiance+=vec3(.10,.42,.55)*step(.55,hB(vec3(floor(q),1.)))*step(.3,fract(q.y))*.35; } }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${LUCE_DENTRO}\nfloat occB=vCosa.w; reflectedLight.indirectDiffuse*=occB; reflectedLight.indirectSpecular*=occB*occB; reflectedLight.directDiffuse*=mix(.55,1.,occB); reflectedLight.directSpecular*=mix(.3,1.,occB);`)
   }
-  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-4' + dentro; return m
+  if (dentro) m.defines = { ...m.defines, DENTRO: '' }; m.customProgramCacheKey = () => 'autobus-5' + dentro; return m
 }
 /** I vetri: appena bruniti, più opachi di taglio, sporchi in basso; di sera si vede dentro. */
 function cristallo() {
