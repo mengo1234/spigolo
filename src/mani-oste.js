@@ -45,6 +45,7 @@ export class ManiOste extends ManiAddosso {
     if (!this.pelle) {
       this.pelle = pelle(tinta); this.pelle.defines = { ...this.pelle.defines, RIMBALZO: 1 }; this.pelle.userData.condivisa = true; LANA ??= lana(); this.matLana = ricco()
       for (const q of this.pezzi) { q.nuda = q.vera = new Mano(q.lato, 'nuda', this.pelle, 0, q); q.lana = new THREE.Mesh(LANA, this.matLana); q.lana.castShadow = q.lana.receiveShadow = true; q.polso.add(q.lana); if (q.P) q.vera.metti(q.P) }
+      this.tutte = this.pezzi.flatMap((q) => [q.nuda.maglia, q.lana]); this.corpi = () => { const p = this.chi; return p && (p.liv < 2 ? p.maglie : p.gruppo.maglia) }; for (const o of this.tutte) o.userData.corpi = this.corpi // la guardia le disegna solo col loro corpo
       this.pronte = true
     }
     // la stessa pelle del suo corpo, che toglie un po' d'arancio per la luce fredda
@@ -60,7 +61,7 @@ export class ManiOste extends ManiAddosso {
   vuole(i, che, svelta = 13) { super.vuole(i, che, svelta) }
   va(i, O, w = 9) { const m = this.mani[i]; m.vP.copy(O.p); m.vQ.copy(O.q); m.w = w }
   /** Da adesso la cosa è in mano: ci arriva in un decimo di secondo da dov'era. */
-  stringe(i, cosa, nome) { const m = this.mani[i]; if (m.cosa === cosa && m.nome === nome) return; m.cosa = cosa; m.nome = nome; m.da = this.t; this.dove(i, nome, N).decompose(A, Q, S); m.dp.copy(cosa.position).sub(A); m.dq.copy(cosa.quaternion).premultiply(Q.invert()); this.vuole(i, nome) }
+  stringe(i, cosa, nome) { const m = this.mani[i]; if (m.cosa === cosa && m.nome === nome) return; m.cosa = cosa; m.nome = nome; m.da = this.t; if (this.corpi) cosa.traverse((o) => { if (o.isMesh) o.userData.corpi = () => (this.mani.some((q) => q.cosa === cosa) ? this.corpi() : null) }) /* né la brocca resta su da sola */; this.dove(i, nome, N).decompose(A, Q, S); m.dp.copy(cosa.position).sub(A); m.dq.copy(cosa.quaternion).premultiply(Q.invert()); this.vuole(i, nome) }
   lascia(i) { const m = this.mani[i], c = m.cosa; m.cosa = null; return c }
 
   /** Il braccio va dove serve: niente molle in mezzo, il filtro è questo. */
