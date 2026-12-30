@@ -90,9 +90,10 @@ const SOLE = { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() }
 const materiali = new Map()
 /** serie: esemplari uguali in una maglia sola (tinta, stampa e pendenza di ognuno). pieghe: i pali delle porte che si piegano. */
 /** `addosso`: la neve che si attacca a un mezzo che cammina. Vec4: quanta (0 … 1), fin dove sale, dove comincia la coda, dove comincia il muso. Il materiale non è condiviso: ogni mezzo ha la sua. */
-export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = null } = {}) {
-  const chiave = `${serie}${pieghe}${forte}${!!addosso}`, gia = addosso ? null : materiali.get(chiave); if (gia) return gia
+export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = null, mio = false } = {}) {
+  const chiave = `${serie}${pieghe}${forte}${!!addosso}${mio ? 'mio' : ''}`, gia = addosso ? null : materiali.get(chiave); if (gia) return gia
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: tipografia().mappa, roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); if (serie) m.defines = { ...m.defines, SERIE: 1 }; if (pieghe) m.defines = { ...m.defines, PIEGHE: 1 }
+  if (mio) m.userData.insieme = [1, 0] // le parti di chi gioca: un materiale solo suo, se no la neve e le plafoniere che ha addosso finivano anche sugli arredi
   if (addosso) m.defines = { ...m.defines, ADDOSSO: 1 }
   if (ARREDO.sfuma) m.defines = { ...m.defines, SFUMA: 1 }; if (ARREDO.nitide) m.defines = { ...m.defines, NITIDE: 1 }
   // Banco.v assegna il centro della zona bianca a ogni vertice senza stampa. Con UV costanti
