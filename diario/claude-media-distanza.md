@@ -52,3 +52,8 @@ Memoria 35,5 MB sulla scheda, fissa, più altrettanti in memoria normale. Le pos
 **In paese la gente sta al livello 2 a 15-25 metri** non per la distanza, che in Ultra arriva a 60 metri, ma perché i corpi si cuciono uno alla volta e la coda è lunga. Da misurare quanto dura sul PC.
 
 **Al massimo 16 immagini per programma.** Il programma della gente è vicino al limite: con due immagini in più non si collega e la gente sparisce, senza errori nella pagina. Una prova che non legge gli errori della scheda esce verde lo stesso.
+
+## 30 dicembre 2026, dopo il programma unico della gente
+- **Sangue nello svelto**: lo porta già su main fluido-45 (rumore in tabella, un solo programma vero con le ferite). La mia versione (`claude/spigolo-gente-sangue-svelto`) costava +0,69 s di preparazione su Windows (3,11 → 3,80) e resta fuori.
+- **Festa in paese** (`claude/spigolo-gente-paese-coda`, non su main): chi si cuce in anticipo non supera i tetti di sempre, e chi si sta per incontrare è l'ultimo a perdere il corpo. In Alta, in Node: passando in auto i corpi medi scendono da 36 a 25 (tetto 25). Girata improvvisa e ritorno: niente buttato né rifatto. Prova: `prove/turno-cucito.mjs`. Tempi sul PC ancora da misurare.
+- **Primo disegno** (`claude/spigolo-primo-disegno`, non su main): sul Mac i tre casi passano; `programmi-attesi` rossa con 23 programmi, confronto con main in corso.
