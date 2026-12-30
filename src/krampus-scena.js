@@ -8,7 +8,7 @@ import { KrampusCorpo, KRAMPUS } from './krampus-corpo.js'
 import { Mosse } from './krampus-mosse.js'
 import { Guida } from './krampus-guida.js'
 import { sobrio } from './krampus-sobrio.js'
-import { scosta, congeda, coperto } from './krampus-distanza.js'
+import { scosta, congeda, coperto, occhioVero } from './krampus-distanza.js'
 import { Corpo } from './movimenti.js'
 import { villaggio, POSTI, CENTRO, quotaPark, versoLocale, pavimento } from './krampus-villaggio.js'
 import { protetti } from './bambini-salvi.js'
@@ -135,7 +135,7 @@ export class KrampusScena {
   }
   corpi(dt, camera) {
     if (this.vivi.size) (this.armeria ??= new Armeria(compilaPrima)).passo() // mazze e catene pronte prima che servano
-    const p = camera.position, nati = this.nati ??= []; nati.length = 0; let manca = !!this.nasce; for (const k of this.K.L) {
+    const p = occhioVero(camera, this.H.dialogo, this.palco.regia), nati = this.nati ??= []; nati.length = 0; let manca = !!this.nasce; for (const k of this.K.L) {
       const l = Math.hypot(k.x - p.x, k.z - p.z), v = this.vivi.get(k.id), vicino = !k.nascosto && l < (v?.corpo.gruppo.visible ? LONTANO.via : LONTANO.corpo)
       // dietro un dosso non si disegna. Si riguarda ogni otto quadri, uno diverso per ciascuno
       if (v?.vero && vicino && l > 30) { if (((v.occhiata = (v.occhiata ?? k.i) + 1) & 7) === 0 || v.coperto === undefined) v.coperto = coperto((x, z) => this.M.altezza(x, z), p, k) } else if (v) v.coperto = false
