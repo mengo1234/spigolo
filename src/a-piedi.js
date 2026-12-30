@@ -91,7 +91,7 @@ export class Pedone {
   passo(m, dt) {
     if (this.nuoto) return this.nuoto.passo(m, dt) // src/nuoto.js
     if (this.modo) return this.modo.passo(m, dt) // coi pattini (pattini.js), al tiro del birillo (birilli-ghiaccio.js)
-    const d = this.d, M = this.M; dt = Math.min(dt, 0.05); if (M.lago?.vale && !this.volo && !this.porta && M.lago.aperta(d.x, d.z) && M.lago.tuffa(d, { v: d.v, da: d.caduta ? 'caduta' : 'piedi', giu: this.botta * 5 })) return this.nuoto.passo(m, dt)
+    this.pugni?.difesa.leva(m.passo); const d = this.d, M = this.M; dt = Math.min(dt, 0.05); if (M.lago?.vale && !this.volo && !this.porta && M.lago.aperta(d.x, d.z) && M.lago.tuffa(d, { v: d.v, da: d.caduta ? 'caduta' : 'piedi', giu: this.botta * 5 })) return this.nuoto.passo(m, dt)
     this.t += dt; d.immune = Math.max(d.immune ?? 0, 0.6); d.derapata = d.sbando = d.giro = d.piega = d.spazza = 0; d.spigolo = 0; d.corsa = undefined; d.raccolto = 0; d.aria = 0
     M.paesaggio?.sagome?.prepara(d.x, d.z)
     const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, STIVALE); const gelido = M.lago?.gelo.attivo ? M.lago.gelo.lento : 1; let x0 = d.x, z0 = d.z
@@ -198,7 +198,7 @@ export class Pedone {
     if (legno) { const P = this.M.nevicata.posata; for (let n = Math.round(MIE.granelli * 0.4 * P); n > 0; n--) fx.sp.lancia(f.x + tra(-0.07, 0.07), y + 0.02, f.z + tra(-0.07, 0.07), this.vx * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.15, 0.6), this.vz * tra(0.1, 0.5) + tra(-0.4, 0.4), tra(0.006, 0.014), GRANELLO, y); return } // sul legno l'orma la fa src/orme-legno.js
     if (this.suolo && !legno) { if (v > 1.4) fx.sp.lancia(f.x, this.neve(f.x, f.z) + 0.02, f.z, this.vx * 0.2 + tra(-0.3, 0.3), tra(0.2, 0.5), this.vz * 0.2 + tra(-0.3, 0.3), 0.007, GRANELLO, this.neve(f.x, f.z)); return } // sul legno e sulla pietra cade solo la neve attaccata alle suole
     const fonda = MIE.orme && fx.impronta && ((d.affondo ?? 0) > 0.05 || fx.impronta.quota(f.x, f.z) - y > 0.04) // o dentro un cumulo; nella neve fonda la conca scavata; in pista la suola incisa (passi-neve.js), a ogni livello di qualità
-    if (!fonda && !this.M.paese?.asfalto?.has(Math.floor(f.x / 4) * 8192 + Math.floor(f.z / 4)) && fx.scarponi?.metti(f.x + sx * 0.02, f.z + sz * 0.02, sx, sz, 1 - 0.7 * duro) && this.M.persone?.orme) this.M.persone.orme.fatte++
+    if (!fonda && !this.M.paese?.asfalto?.has(Math.floor(f.x / 4) * 8192 + Math.floor(f.z / 4)) && fx.scarponi?.metti(f.x + sx * 0.02, f.z + sz * 0.02, sx, sz, 1 - 0.7 * duro, { umida: this.M.lago?.gelo?.attivo ? this.M.lago.gelo.bagno * (1 - 0.7 * this.M.lago.gelo.brina) : 0 }) && this.M.persone?.orme) this.M.persone.orme.fatte++
     if (fonda && duro < 0.7) { fx.impronta.premi(f.x - sx * 0.085, y + 0.055, f.z - sz * 0.085, f.x + sx * 0.13, y + 0.055, f.z + sz * 0.13, 0.062, giu * (1 - 0.8 * duro), giu + 0.01); fx.impronta.aggiorna() }
     for (let n = Math.round(MIE.granelli * (0.25 + 0.3 * Math.min(v, 5) + 1.4 * d.fresca) * (1 - 0.6 * duro)); n > 0; n--) fx.sp.lancia(f.x + tra(-0.06, 0.06) + sx * 0.1, y + 0.03, f.z + tra(-0.06, 0.06) + sz * 0.1, this.vx * tra(0.1, 0.6) + tra(-0.5, 0.5), tra(0.2, 0.7 + 0.22 * v), this.vz * tra(0.1, 0.6) + tra(-0.5, 0.5), tra(0.008, 0.02), GRANELLO, y - 0.05)
     if (d.fresca > 0.25) fx.sp.lancia(f.x, y + 0.06, f.z, this.vx * 0.3, 0.35, this.vz * 0.3, 0.13 + 0.08 * d.fresca, NUVOLA, y - 0.05, 0.5)

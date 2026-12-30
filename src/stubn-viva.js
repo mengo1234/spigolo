@@ -26,11 +26,12 @@ const V = new THREE.Vector3(), W = new THREE.Vector4(), S = new THREE.Sphere(), 
 
 // ───────── La stanza
 /** Il file di strumenti/stubn.py, da numeri stretti a geometria. */
-export function leggi(b) {
+/** Nel file i numeri di un punto stanno in fila, 28 byte: qui ogni cosa va in un elenco suo. Cinque viste sullo stesso file three.js le mandava alla scheda come cinque copie intere (95 MB invece di 27 per il negozio). Un elenco per volta, per non fermare chi scia. */
+export async function leggi(b) {
   const n = new DataView(b).getUint32(0, true), testa = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), da = 4 + n, { punti, indici } = testa, g = new THREE.BufferGeometry()
-  const I = (T) => new THREE.InterleavedBuffer(new T(b, da, punti * 28 / T.BYTES_PER_ELEMENT), 28 / T.BYTES_PER_ELEMENT), a = (T, q, o) => new THREE.InterleavedBufferAttribute(I(T), q, o / T.BYTES_PER_ELEMENT, true)
-  g.setAttribute('position', a(Int16Array, 3, 0)); g.setAttribute('materia', a(Uint8Array, 2, 6)); g.setAttribute('normal', a(Int8Array, 3, 8)); g.setAttribute('posto', a(Int16Array, 3, 12)); g.setAttribute('luce', a(Uint16Array, 3, 20))
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, da + punti * 28, indici), 1)); const [X, Y, Z] = testa.stanza; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Z / 2, -Y / 2), Math.hypot(X, Y / 2, Z / 2)); return { g, testa }
+  const a = async (T, q, o) => { const k = T.BYTES_PER_ELEMENT, da_ = new T(b, da, punti * 28 / k), v = new T(punti * q), s = 28 / k; for (let i = 0, j = o / k, n = 0; i < punti; i++, j += s) for (let c = 0; c < q; c++) v[n++] = da_[j + c]; await new Promise((f) => setTimeout(f)); return new THREE.BufferAttribute(v, q, true) }
+  for (const [nome, ...q] of [['position', Int16Array, 3, 0], ['materia', Uint8Array, 2, 6], ['normal', Int8Array, 3, 8], ['posto', Int16Array, 3, 12], ['luce', Uint16Array, 3, 20]]) g.setAttribute(nome, await a(...q))
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(b.slice(da + punti * 28, da + punti * 28 + indici * 4)), 1)) /* copiato, così il file intero si può buttare */; const [X, Y, Z] = testa.stanza; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, Z / 2, -Y / 2), Math.hypot(X, Y / 2, Z / 2)); return { g, testa }
 }
 const apri = async (quale) => { const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/stubn-${quale}.bin`); if (!r.ok) throw new Error('manca la stanza ' + quale); let b = await r.arrayBuffer(); const q = new Uint8Array(b, 0, 2); if (q[0] === 0x1f && q[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return leggi(b) } // chi serve i file a volte li apre da solo
 
@@ -192,7 +193,7 @@ export class StubnViva {
     }
     return P
   }
-  svuota(P) { for (const g of P.gruppi) { if (g.pronto) g.spegni(); else g.via = true; g.G.removeFromParent() } P.gruppi = P.gruppi.filter((g) => g.monta); P.ordine.length = P.coda.length = 0; P.fetta = null; this.nuovi = null }
+  svuota(P) { for (const g of P.gruppi) { if (g.pronto) g.spegni(); else g.via = true; g.G.removeFromParent() } P.gruppi = P.gruppi.filter((g) => g.monta); P.ordine.length = P.coda.length = 0; P.fette.length = 0; this.nuovi = null }
   disegna(F, r, scena, c, d) {
     this.luci(scena); this.casa.matrix.copy(this.R.matrixWorld); this.casa.matrixWorldNeedsUpdate = true; const P = this.gente(F), ora = performance.now(), dt = Math.min(0.1, Math.max(0.001, (ora - (this.ora ?? ora - 16)) / 1000)); this.ora = ora
     // il riquadro dei vetri sullo schermo, coi bordi arrotondati perché l'immagine non cambi misura a ogni passo

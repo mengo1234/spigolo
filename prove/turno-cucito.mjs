@@ -1,21 +1,26 @@
 // node prove/turno-cucito.mjs   Quanto aspetta ognuno il suo corpo in una piazza piena, da fermi, arrivando con gli sci e passando in auto, coi tempi di cucitura misurati.
-import { piuUrgente, inArrivo, LONTANO } from '../src/turno-cucito.js'
+import { piuUrgente, inAnticipo, tetto, LONTANO } from '../src/turno-cucito.js'
 let no = 0; const ok = (n, v, x = '') => { console.log(v ? 'ok ' : 'NO ', n, x); if (!v) no++ }
-const COSTO = [.514, .031], Q = { d0: 24, d1: 60, vicini: 26, medi: 60 }, DT = 1 / 30 // secondi per un intero e per un medio, in Node sul PC; soglie di Ultra (persone.js)
+const COSTO = [.514, .031], ULTRA = { d0: 24, d1: 60, vicini: 26, medi: 60 }, ALTA = { d0: 7.5, d1: 20, vicini: 7, medi: 16 }, DT = 1 / 30 // secondi per un intero e per un medio, in Node sul PC; soglie di Ultra (persone.js)
 const era = (coda) => { let m = 0; const u = (q) => q.p.dist * (q.l ? 1 : 2.5); for (let i = 1; i < coda.length; i++) if (u(coda[i]) < u(coda[m])) m = i; return m }
 const piazza = () => Array.from({ length: 79 }, (_, i) => { const a = i * 2.39996, r = 1.5 + 13 * Math.sqrt(i / 78); return { corpo: { x: Math.cos(a) * r, z: Math.sin(a) * r }, maglie: [0, 0] } })
 /** via(t) dà dove si è; torna quanto tempo ognuno è stato male: entro 25 m senza corpo, entro 5 m senza quello intero (dopo il primo secondo e mezzo da quando ci si è). */
-function giro(scegli, via, durata) {
-  const G = piazza(), coda = [], g = { gente: G }, nuovo = scegli === piuUrgente; let lavoro = null, corpo25 = 0, medio5 = 0, peggio5 = 0
+function giro(scegli, via, durata, Q = ULTRA) {
+  const G = piazza(), coda = [], g = { gente: G }, nuovo = scegli === piuUrgente; let lavoro = null, corpo25 = 0, medio5 = 0, peggio5 = 0, giri = 0, rifatti = 0, buttati = 0; const cuciti = new Map(), massimo = [0, 0]
   for (let t = 0; t < durata; t += DT) {
-    const [x, z] = via(t); for (const p of G) p.dist = Math.hypot(p.corpo.x - x, p.corpo.z - z); let n0 = 0, n1 = 0; const chiedi = (p, l) => { if (!p.maglie[l] && !coda.some((q) => q.p === p && q.l === l) && !(lavoro?.p === p && lavoro.l === l)) coda.push({ p, l }) }
-    if (nuovo) { g.loc = { x, z }; for (const p of inArrivo(g, t)) for (const l of [1, 0]) chiedi(p, l); for (const p of G) if (p.diPassaggio < Infinity && p.dist < LONTANO) chiedi(p, 1) }
-    for (const p of [...G].sort((a, b) => a.dist - b.dist)) { const v = p.dist < Q.d0 && n0 < Q.vicini ? 0 : p.dist < Q.d1 && n1 < Q.medi ? 1 : 2; if (!v) n0++; else if (v === 1) n1++; if (v < 2 && !p.maglie[v]) for (const l of v ? [1] : [1, 0]) chiedi(p, l) }
-    if (lavoro && t >= lavoro.fine) { lavoro.p.maglie[lavoro.l] = 1; lavoro = null } else if (!lavoro && coda.length) { const [q] = coda.splice(scegli(coda, t), 1); if (q.p.dist < (q.p.diPassaggio < Infinity ? LONTANO : Q.d1 * 1.4) && !q.p.maglie[q.l]) lavoro = { ...q, fine: t + COSTO[q.l] } }
+    let nato = null; const [x, z] = via(t); for (const p of G) p.dist = Math.hypot(p.corpo.x - x, p.corpo.z - z); let n0 = 0, n1 = 0; const chiedi = (p, l) => { if (!p.maglie[l] && !coda.some((q) => q.p === p && q.l === l) && !(lavoro?.p === p && lavoro.l === l)) coda.push({ p, l }) }
+    if (nuovo) { g.loc = { x, z }; for (const [p, l] of inAnticipo(g, t, G, coda, lavoro, Q)) chiedi(p, l) }
+    for (const p of [...G].sort((a, b) => a.dist - b.dist)) { const v = p.dist < Q.d0 && n0 < Q.vicini ? 0 : p.dist < Q.d1 && n1 < Q.medi ? 1 : 2; p.liv = v < 2 && p.maglie[v] ? v : v === 0 && p.maglie[1] ? 1 : 2; if (!v) n0++; else if (v === 1) n1++; if (v < 2 && !p.maglie[v]) for (const l of v ? [1] : [1, 0]) chiedi(p, l) }
+    if (lavoro && t >= lavoro.fine) { lavoro.p.maglie[lavoro.l] = 1; const k = lavoro.l + ':' + G.indexOf(lavoro.p); if (cuciti.has(k)) rifatti++; cuciti.set(k, 1); if (nuovo) nato = lavoro.p; lavoro = null } else if (!lavoro && coda.length) { const [q] = coda.splice(scegli(coda, t), 1); if (q.p.dist < (q.p.diPassaggio < Infinity ? LONTANO : Q.d1 * 1.4) && !q.p.maglie[q.l]) lavoro = { ...q, fine: t + COSTO[q.l] } }
+    for (const l of [0, 1]) { let n = G.filter((p) => p.maglie[l]).length; if (giri % 90 === 89 || nato) for (const presto of [false, true]) for (const p of [...G].sort((a, b) => b.dist - a.dist)) if (n > tetto(Q, l) && p !== nato && p.maglie[l] && (p.diPassaggio < Infinity) === presto && p.liv !== l) { p.maglie[l] = 0; n--; buttati++ } n = G.filter((p) => p.maglie[l]).length; massimo[l] = Math.max(massimo[l], n) } giri++
     if (G.some((p) => p.dist < 25 && !p.maglie[0] && !p.maglie[1])) corpo25 += DT; for (const p of G) { p.a5 = p.dist < 5 ? (p.a5 ?? 0) + DT : 0; if (p.a5 && !p.maglie[0]) { medio5 += DT; peggio5 = Math.max(peggio5, p.a5) } }
-  } return { corpo25, medio5, peggio5 }
+  } return { corpo25, medio5, peggio5, massimo, rifatti, buttati }
 }
 const VIE = { 'da fermi a 12 m': [() => [0, 14], 30], 'con gli sci a 12 m/s, poi fermi a un passo': [(t) => [0, Math.max(9, 220 - 12 * t)], 45], 'in auto a 10 m/s, di fianco': [(t) => [-200 + 10 * t, 16], 32], 'a piedi in mezzo, 1,5 m/s': [(t) => [0, 40 - 1.5 * t], 50] }
 for (const [nome, [via, durata]] of Object.entries(VIE)) { const a = giro(era, via, durata), b = giro(piuUrgente, via, durata), s = (r) => `qualcuno senza corpo entro 25 m per ${r.corpo25.toFixed(1)} s; al medio entro 5 m: il peggiore ${r.peggio5.toFixed(1)} s`; console.log(nome + '\n   prima:', s(a), '\n   ora:  ', s(b)); ok(nome + ': corpi prima o uguale', b.corpo25 <= a.corpo25 + .2); ok(nome + ': a 5 m non si aspetta di più', b.peggio5 <= a.peggio5 + .2) }
 { const r = giro(piuUrgente, VIE['con gli sci a 12 m/s, poi fermi a un passo'][0], 40); ok('con gli sci nessuno al medio entro 5 m per più di 2 secondi', r.peggio5 <= 2, r.peggio5.toFixed(1)) }
+// i corpi non crescono oltre i tetti di sempre, e nessuno si cuce due volte. In Alta il tetto è più basso della festa: è lì che si rischia
+for (const [liv, Q] of [['Ultra', ULTRA], ['Alta', ALTA]]) for (const [nome, [via, durata]] of Object.entries(VIE)) { const a = giro(era, via, durata, Q), r = giro(piuUrgente, via, durata, Q); ok(`${liv}, ${nome}: sotto i tetti`, r.massimo[0] <= Math.max(a.massimo[0], tetto(Q, 0)) && r.massimo[1] <= Math.max(a.massimo[1], tetto(Q, 1)), `interi ${a.massimo[0]} → ${r.massimo[0]} (${tetto(Q, 0)}), medi ${a.massimo[1]} → ${r.massimo[1]} (${tetto(Q, 1)})`); ok(`${liv}, ${nome}: non si ricuce quasi mai`, r.rifatti <= a.rifatti + 3 /* un medio costa tre centesimi, e in Alta il tetto è stretto */, `${a.rifatti} → ${r.rifatti}`) }
+// girando di colpo il lavoro fatto resta: dopo la svolta nessun corpo si butta, e tornando indietro non si rifà
+{ const svolta = (t) => (t < 9 ? [0, 220 - 12 * t] : t < 19 ? [12 * (t - 9), 112] : [120 - 12 * (t - 19), 112]); const r = giro(piuUrgente, svolta, 29); ok('girata improvvisa e ritorno: niente si butta né si rifà', !r.buttati && !r.rifatti, `buttati ${r.buttati}, rifatti ${r.rifatti}, interi ${r.massimo[0]}, medi ${r.massimo[1]}`) }
 process.exit(no ? 1 : 0)
