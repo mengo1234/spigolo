@@ -48,6 +48,7 @@ export const SCENE = {
   brule: async () => { await ordina('brule', 2.5); await mano(1, [-0.4, 0.05, -0.32]) },
   tazza: async () => { await ordina('cioccolata', 1.65); await mano(1, [-0.25, 0.14, -0.4]) },
   canederli: async () => { await ordina('canederli', 1.46); await banco([0.14, 1.12, 0.12], [-0.24, 1.42, -0.22]) },
+  canederli2: async () => { await ordina('canederli', 5.5); await banco([0.14, 1.1, 0.12], [-0.02, 1.36, 0.36]) },
   mangia: async () => { await ordina('canederli', 1.9); await mano(1, [-0.42, 0.1, -0.34]) },
   strudel: async () => { await ordina('strudel', 2.58); await banco([0.12, 1.12, 0.12], [-0.24, 1.42, -0.22]) },
   speck: async () => { await ordina('tagliere', 1.9); await mano(1, [-0.4, 0.06, -0.34]) },

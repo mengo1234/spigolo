@@ -240,6 +240,7 @@ export class Persone {
     if (D[o] !== p.liv || D[o + 1] !== p.prima || D[o + 2] !== Math.fround(p.mix) || D[o + 3] !== 1) {
       D[o] = p.liv; D[o + 1] = p.prima; D[o + 2] = p.mix; D[o + 3] = 1; manda(p.riga)
     }
+    K.interno(p.riga, p.interno ?? 0) // le plafoniere di chi è a bordo (bordo-autobus.js)
     for (const l of [0, 1]) if (p.maglie[l]) { p.maglie[l].visible = p.davanti && (p.liv === l || p.mix < 1 && p.prima === l); p.maglie[l].userData.veste = p.veste }
     for (const o of p.maglie) if (o?.visible) fascia(o.geometry, this.punti / Math.max(.3, p.dist - .6))
     p.t += dt
