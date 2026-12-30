@@ -126,6 +126,11 @@ async function prova() {
       if (c && serve('banco')) for (const [n, P, T, f] of [['50cm', [0.75, 1.45, 0.72], [0.6, 1.12, 0.25], 50], ['mensole-50cm', [-0.35, 1.7, -0.8], [-0.5, 1.62, -1.4], 60], ['spina-50cm', [-0.55, 1.5, 0.75], [-0.85, 1.25, 0.05], 55], ['fronte-50cm', [0.2, 0.75, 0.85], [0, 0.55, 0.27], 55], ['tetto-50cm', [1.75, 2.15, 1.3], [1.45, 2.35, 0.8], 55], ['2m', [0.5, 1.65, 2.2], [0, 1.3, 0], 60], ['lato-2m', [2.9, 1.7, 1.6], [0.5, 1.3, -0.3], 60], ['dietro-2m', [-2.2, 1.7, -3.4], [0, 1.3, -1.4], 60], ['gioco', [-1.8, 2.4, 6], [0, 1.4, 0], 60], ['10m', [3.6, 2.3, 9.4], [0, 1.4, 0], 40]]) await provaci('banco-' + n, () => daBanco(P, T, f), monta)
       if (c && serve('cibi')) for (const id of ['te', 'bombardino', 'grappa', 'brule', 'cioccolata', 'strudel', 'canederli', 'tagliere', 'stecca', 'barretta', 'panino', 'thermos', 'birra']) await provaci('cibi-' + id, () => daBanco([0.27, 1.36, 0.62], [0.12, 1.1, 0.2], 32, id), monta)
     }
+    // il bosco lungo una pista, per le ombre dei rami sulla neve: guardando avanti, indietro e a terra
+    if (serve('bosco')) for (const [i, [metri, lato, giu, verso]] of [[300, 0, -1.2, 1], [300, 3, -2.2, -1], [620, -3, -1.4, 1], [620, 0, -3.5, 1]].entries()) await provaci(`bosco-${i + 1}`, () => p.evaluate(async (s, lato, giu, verso) => {
+      const M = window.__s.scena.ap, q = window.__s.S.R.extra.vivi.H.storia.dove({ pista: 'Waldabfahrt', s, lato }), P = [q.x, M.altezza(q.x, q.z) + 1.7, q.z], T = [q.x + q.tx * 8 * verso, 0, q.z + q.tz * 8 * verso]; T[1] = P[1] + giu + (M.altezza(T[0], T[2]) + 1.7 - P[1]) * .8
+      return window.__scatta(P, T, 60, true)
+    }, metri, lato, giu, verso))
     // il paese: tre case, uno steccato, una palina, la strada
     for (const nome of ALTRI.slice(2)) if (serve(nome)) for (const [i, d] of [0.5, 2, 6, 10].entries()) await provaci(`${nome}-${NOMI[i]}`, () => p.evaluate(async (nome, d) => {
       const M = window.__s.scena.ap, Q = M.paese; if (!Q) return null
