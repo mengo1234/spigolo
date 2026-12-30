@@ -80,7 +80,7 @@ export class Scena {
     this.modo = 'casa'; this.t = 0; this.scala = 1; this.media = 16
     this.pos = V(); this.mira = V(); this.gradi = 13; this.anima = new Anima(); this.salta = true; this.casa = 210; this.evid = { parte: null, f: 0 }
     this.scegli(scelta.livello ?? 'auto'); this.ingrandimento(this.ingrandisce); yield
-    apriOfficina(); apriSarto(this.macchina.telefono); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s).then((l) => this.carica(l)))
+    apriOfficina(); apriSarto(); chiCompila((o) => this.compila([o], this.scenaAp ?? this.s).then((l) => this.carica(l)))
     addEventListener('resize', () => { this.scala = this.finezza(); this.dimensiona() })
   }
 
@@ -419,7 +419,7 @@ export class Scena {
       if (R.passo(ms, { gpu, corpo: this.corpoMs ?? 0, sali: libero || this.modo === 'sci' }) !== prima) this.applica(false)
       if (this.scelta === 'auto' && R.sicura !== this.ultimaSicura) { this.ultimaSicura = R.sicura; this.suTacca?.(R.sicura) }
     }
-    this.lavori.shift()?.(); if (this.magre) { this.magre.punto ||= 2 * qualita.ora.raggio / qualita.ora.ombra; this.magre.passo(calmo ? 1 : 6) }
+    this.lavori.shift()?.(); if (this.magre) { this.magre.punto ||= 2 * qualita.ora.raggio / qualita.ora.ombra; this.magre.passo(this.modo === 'casa' || document.body.classList.contains('sipario') ? 6 : 1) } // tanto solo dove non si vede: mentre si gioca un millesimo
     if (!this.bloccaQualita) this.crono.via()
     r.info.autoReset = false; r.info.reset()
     const G = this.guardia, sipario = document.body.classList.contains('sipario')
