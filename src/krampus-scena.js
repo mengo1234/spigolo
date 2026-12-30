@@ -88,11 +88,17 @@ export class KrampusScena {
   }
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
-    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d); if (g) v.M.chiedi(g[0], { tu, ...g[1] }); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
+    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.preso && d.botta) this.addosso(d); if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d); if (g) v.M.chiedi(g[0], { tu, ...g[1] }); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
+  }
+  /** Il colpo di uno di loro arriva addosso a chi gioca: a piedi reagisce il suo corpo (lotta.js), sugli sci è una botta che rallenta. Il danno e la fine della lite li conta krampus-lite.js. */
+  addosso({ chi, botta }) {
+    const S = this.H.S, d = S?.d; if (!d || d.caduta) return; const { da, ...e } = botta, k = this.K.L.find((q) => q.id === chi) ?? d, T = this.M.lotta?.tu, punto = (n, o = {}) => Object.assign(o, { x: k.x, z: k.z, y: (d.y ?? 0) + (n === 'testa' ? 1.7 : n === 'petto' ? 1.35 : 1.1) }) // `da` è chi mena: lotta.js con quel nome vuole un punto
+    e.che = { mani: 'spinta', fucile: 'mazza' }[e.che] ?? e.che /* le altre armi hanno il loro peso in reazione.js */; if (T?.L.P.attivo) { T.prende(e, { punto }); return }
+    d.scossa = Math.max(d.scossa ?? 0, .7); d.v = (d.v ?? 0) * .8; vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.2, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu: false })
   }
   succede(v, n, d) {
     vivo.manda('krampus:corpo', { chi: v.k.id, che: n, x: v.k.x, z: v.k.z, ...d }); const S = this.H.S, q = S?.d; if (!q) return
-    if (n === 'spintone' && this.lontanoDa(v) < 2.2) { q.scossa = .8; const g = v.c.giro; if (!this.H.dialogo && S.passi) { q.x += Math.sin(g) * .25; q.z += Math.cos(g) * .25 } } else if (n === 'testata') q.scossa = .4
+    if (n === 'spintone' && this.lontanoDa(v) < 2.2 && !this.M.lotta?.tu.attivo /* se no lo sposta già il suo corpo */) { q.scossa = .8; const g = v.c.giro; if (!this.H.dialogo && S.passi) { q.x += Math.sin(g) * .25; q.z += Math.cos(g) * .25 } } else if (n === 'testata') q.scossa = .4
   }
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
@@ -107,7 +113,7 @@ export class KrampusScena {
   // ───────── a ogni quadro
   fotogramma(camera, dove, t) {
     const dt = lim(t - (this.t ?? t), 0, .05); this.t = t; if (!dt) return; const H = this.H, S = H.S, d = S?.d ?? dove, lont = Math.hypot(d.x - OX, d.z - OZ); this.camera = camera; camera.getWorldDirection(DIR); this.monta(d, lont)
-    const C = this.M.cielo, luce = luceDi(C?.ora?.() ?? 12), bufera = C?.meteo?.() === 'bufera' ? 1 : 0, p = camera.position, tu = { x: d.x, z: d.z, v: d.v ?? 0, rotta: d.rotta }; const testa = this.palco.tu; { const q = this.tuM; q.x = d.x - OX; q.z = d.z - OZ; q.y = this.M.altezza(d.x, d.z); testa.occhio(A); Object.assign(q.testa, { x: A.x - OX, y: A.y, z: A.z - OZ }); Object.assign(q.petto, { x: q.x, y: A.y - .33, z: q.z }) }
+    const C = this.M.cielo, luce = luceDi(C?.ora?.() ?? 12), bufera = C?.meteo?.() === 'bufera' ? 1 : 0, p = camera.position, tu = { x: d.x, z: d.z, v: d.v ?? 0, rotta: d.rotta, terra: !!d.caduta || !!this.M.lotta?.tu.occupato, giu: !!d.caduta || !!(this.M.lotta?.tu.giu && this.M.lotta.tu.R.vita <= 0) }; const testa = this.palco.tu; { const q = this.tuM; q.x = d.x - OX; q.z = d.z - OZ; q.y = this.M.altezza(d.x, d.z); testa.occhio(A); Object.assign(q.testa, { x: A.x - OX, y: A.y, z: A.z - OZ }); Object.assign(q.petto, { x: q.x, y: A.y - .33, z: q.z }) }
     if (H.dialogo && H.dialogo === this.mio) congeda(this.mio, d) // te ne vai a metà discorso: finisce lì, non ti insegue per la montagna
     if (this.dopo && (this.dopo[0] -= dt) < 0) { const f = this.dopo[1]; this.dopo = null; f() } const con = this.K.con; if (con?.fase === 'faccia' && !this.dopo && !(this.mio && H.dialogo === this.mio)) { if ((this.solo = (this.solo ?? 0) + dt) > .6) { this.solo = 0; this.mio = null; this.K.fa(con, 'pace', { n: 0 }) } } else this.solo = 0
     this.bimbiQui.length = 0; if (lont < 1100) for (const q of protetti(this.M, this.gente(), d.x, d.z, 24)) this.bimbiQui.push({ x: q.x - OX, z: q.z - OZ, y: this.tuM.y, bimbo: true })
