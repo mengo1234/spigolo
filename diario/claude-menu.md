@@ -72,3 +72,13 @@ Segnalato da Fabio: al banco si vedeva la ragazza senza camicetta. Il vestito cu
 Il banco (`src/bancone.js`, regola in `src/sopravvivi.js`) sta ad almeno 3,4 m da rastrelliere e attrezzi della pista: prima gli sci coprivano chi ordina.
 **File d’altri toccati:** `src/guardia.js`, `src/persone.js`, `src/sopravvivi.js` (una riga ciascuno), `src/abito-oste.js` (due).
 **Visto in partita** sui Mac (giro 52607371347, PC, qualità media): prima svestita per 8 fotogrammi, dopo 0; tre rifugi senza sci davanti al banco. A 7-13 fps chi serve può comparire in ritardo o sfumando.
+
+### Camere cinematografiche più indietro (30 dicembre, visto in partita sui Mac)
+Fabio: «io arretrerei la telecamera così si vedono meno difetti, in tutte». Voto 8 della regia sul foglio del PC.
+- **PC:** nei dialoghi si sceglie l'angolo come prima e poi si arretra (`LONTANO` in `inquadrature.js`): primi piani 1,28, gli altri 1,17; mai a meno di 2,25 m. Il viso va dal 21% al 16-18% dello schermo. Arretrano anche arresto, finale, seggiovia, valanga, scelta dell'attrezzo e testa e occhiali in negozio.
+- **Telefono in piedi:** le distanze sono quelle di prima, se no il viso scendeva all'8%. Restano i quadri nuovi dove prima erano sbagliati: cabinovia (la testa era tagliata), «in due» e «dalle spalle».
+- **Quadro pulito:** si evitano cane, bastoni e persone tagliate a metà. Per farlo la camera può girarsi di lato, ma mai fino al profilo (`u` non scende sotto 0,45): Cardamone sembrava guardare fuori dal quadro.
+- Righe in file altrui: `finale.js`, `fermo-scena.js`, `salita.js`, `tavola-scena.js`, `valanga-scena.js`, `negozio.js`.
+- Prove: `braccio-dentro`, `inquadrature`, `inquadrature-dialoghi`, `inquadrature-vicini`, `cabina-giocatore`; foto con `prove/spigolo-scene-camera.mjs` (un browser nuovo ogni poche scene, se no la scheda dei Mac cade e le foto escono nere).
+- **Ritocchi visti in partita sui Mac** (giro 52673396839, 76 foto): Cardamone parla verso Bomba e non si vede di profilo; sul telefono i visi restano grandi, anche in cabinovia. Una foto (Gatta, Bomba al rifugio) è uscita nera due volte: stessa distanza e stesso viso dei tre giri in cui era giusta, quindi non è la camera; probabile scheda dei Mac persa, non misurato.
+- Aperto: nel negozio di sci il terreno sta sopra il pavimento, da 0,2 m alla porta a 2 m in fondo, e si vede neve nella stanza. Misurato in partita, c'era anche prima.

@@ -22,6 +22,13 @@ Le crepe, le bolle e i graffi del ghiaccio si calcolavano in ogni punto della ne
 - **Neve dopo case e persone:** 2-5 ms in più. Il pendio copre più cose di quante lo coprano, e disegnarlo presto conviene.
 - **Tasselli dal più vicino al più lontano:** −0,2 e +0,4 ms, dentro il rumore.
 
+- **Roccia, gobbe, dossi, sassi, bosco del materiale:** tolti uno per uno nello studio, nessuno arriva a 2 ms (i più grossi circa 1,2). La neve a tutto schermo costa circa 7 ms, e toglierne quasi tutto ne risparmia 3,3 ma si vede. Il materiale è chiuso.
+
+## La scheda che si stacca durante le misure
+Successo due volte alla Rinner. La memoria della scheda era ferma (3,7 GB circa) e non cresceva con le leve: non sembra memoria piena. La seconda volta la pagina è rimasta bloccata circa 97 secondi e poi Chrome ha chiuso il processo grafico. Quale programma stesse cuocendo non si sa: la spia non lo segnava ancora. Nel giro dopo non è ricapitato.
+Difetto del banco, corretto: le leve disegnavano senza la guardia accesa, e un programma mai visto si cuoceva a metà disegno. `prove/scheda-spia.mjs` ora segna memoria, ms, programmi nati e chi li chiede.
+Aperto: in partita, dopo uno spostamento, dieci programmi piccoli delle ombre nascono ancora a metà disegno. Lo guarda chi tiene `guardia.js`. `prove/spigolo-programmi.mjs` conta sui Mac quelli nati in dieci minuti di gioco.
+
 ## Per chi misura
 Un materiale nuovo ha un numero più alto, e three.js a parità d'ordine lo disegna per ultimo: ogni variante si portava dietro 2-5 ms finti. Ora la leva mette la neve allo stesso posto, e la copia identica (`gemella`) dà −0,2 e +0,4 ms. Provarla sempre insieme alle altre.
 `node prove/neve-materiale.mjs` mostra il materiale vero su un pendio finto, senza aprire il gioco.

@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { VARIANTI, cambiato } from '/prove/neve-varianti.js'
 const dormi = (ms) => new Promise((f) => setTimeout(f, ms))
 // nel gioco si cucinano solo queste: con diciannove insieme la preparazione dura tre minuti, e la pagina si è ricaricata. Le altre si provano in prove/neve-materiale.mjs
-const SOLO = ['gemella', 'ghiaccio di prima']
+const SOLO = ['gemella']
 const mats = new Map(), esito = {}
 const variante = (M, nome, cambia) => { const m = M.materialeNeve(), prima = m.onBeforeCompile; m.defines = { ...m.defines, ['LEVA_' + mats.size]: 1 }; m.onBeforeCompile = function (s, r) { prima.call(this, s, r); const manca = []; s.fragmentShader = cambiato(s.fragmentShader, cambia, manca); esito[nome] = manca.length ? 'NON TROVATI ' + manca.join(' | ') : 'ok' }; mats.set(nome, m); return m }
 const metti = (M, m) => { const era = M.matNeve, L = [...M.gruppoNeve.children], ord = L.map((o) => o.renderOrder); M.matNeve = m; for (const o of L) { o.material = m; o.renderOrder = -0.001 } return () => { M.matNeve = era; L.forEach((o, i) => { o.material = era; o.renderOrder = ord[i] }) } } // il materiale nuovo ha un numero più alto: senza l'ordine a mano finirebbe dopo tutte le cose piene, e costa 2-5 ms

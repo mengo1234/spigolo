@@ -21,8 +21,10 @@ export async function polso() { const L = []; for (let i = 0; i < 7; i++) L.push
 export function scongela() { fermata?.(); fermata = null }
 
 const aspetta = async (q) => { const G = gl(), t = performance.now(); while (!G.getQueryParameter(q, G.QUERY_RESULT_AVAILABLE)) { if (performance.now() - t > 90000) throw Error('cronometro fermo'); await dormi(1) } if (performance.now() - t > 1000) (globalThis.__attese45 ??= []).push(Math.round(performance.now() - t)); const v = G.getParameter(X.GPU_DISJOINT_EXT) ? 0 : G.getQueryParameter(q, G.QUERY_RESULT) / 1e6; G.deleteQuery(q); return v }
+/** Come nel gioco (Scena.disegna): senza la guardia accesa un materiale mai visto si cuoce a metà disegno, e la pagina resta ferma finché il browser non chiude la scheda. */
+const ritrai = (S) => { const Z = S.guardia; Z.ora = S.scenaAp; Z.viva = true; try { S.ritrae() } finally { Z.viva = false } }
 async function quadro() {
-  const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); S.ritrae(); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); G.flush()
+  const S = s(), G = gl(), I = S.r.info, q = G.createQuery(); I.autoReset = false; I.reset(); G.beginQuery(X.TIME_ELAPSED_EXT, q); const t = performance.now(); ritrai(S); const cpu = performance.now() - t; G.endQuery(X.TIME_ELAPSED_EXT); G.flush()
   const gpu = await aspetta(q); (globalThis.__ms45 ??= []).push([gpu, cpu]) // li legge scheda-spia.mjs, accanto alla memoria
   return { gpu, cpu, tr: I.render.triangles, ch: I.render.calls }
 }
@@ -35,14 +37,16 @@ export async function fette(quanti = 8, perOggetto = false, soloVertici = false)
   const chi = (o, m) => { if (vicini.has(o)) return 'alberi vicini'; if (medi.has(o)) return 'alberi medi'; if (lontani.has(o)) return 'alberi lontani'; if (o === M.volta) return 'cielo'; let q = o, su = null, dentro = null; while (q && q !== M.scena) { if (q === M.gruppoNeve) return 'neve'; if (q === S.tu.gruppo) return 'chi scia'; if (gente.has(q)) dentro = 'gente'; su = q; q = q.parent } if (dentro || o.isSkinnedMesh) return 'gente'; return (m.transparent ? 'trasp. ' : '') + (su?.name || o.name || m.name || m.type) }
   // per oggetto: la strada dei nomi fino alla scena, il materiale, quanti punti ha la forma
   const strada = new WeakMap(), chiE = (o, m) => { let k = strada.get(o); if (!k) { const L = []; let q = o; while (q && q !== M.scena && L.length < 5) { const u = Object.keys(q.userData).filter((x) => typeof q.userData[x] !== 'function').slice(0, 3).join('+'); L.push((q.name || q.type) + (u ? `{${u}}` : '')); q = q.parent } strada.set(o, k = L.reverse().join('/') + `#${o.geometry?.attributes.position?.count}`) } return `${chi(o, m)} ‹${k} ${m.name || m.type}${o.isInstancedMesh ? ' ist' : ''}›` }
+  let mosse = new Map(); const mani = []; // quanto ci mette il processore a dare gli ordini, famiglia per famiglia
   const disegna = R.renderBufferDirect, fai = F.fai, risolvi = G.blitFramebuffer
   const nomi = new Map(Object.entries(F).filter(([k, v]) => /^m[A-Z]/.test(k) && v?.isMaterial).map(([k, v]) => [v, k]))
-  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(perOggetto ? chiE : chi)(o, [o.material ?? m].flat()[0])}` : (perOggetto ? chiE : chi)(o, m)); if (!soloVertici || dentroPassata) return disegna.call(this, c, sc, g, m, o, gr); G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { disegna.call(this, c, sc, g, m, o, gr) } finally { G.disable(G.SCISSOR_TEST) } } // un punto solo: resta il costo dei vertici
+  R.renderBufferDirect = function (c, sc, g, m, o, gr) { if (!dentroPassata) via(c.isOrthographicCamera ? `ombra${c.right > 200 ? ' lontana' : ''} · ${(perOggetto ? chiE : chi)(o, [o.material ?? m].flat()[0])}` : (perOggetto ? chiE : chi)(o, m)); if (!soloVertici || dentroPassata) { const t = performance.now(), v = disegna.call(this, c, sc, g, m, o, gr), k = dentroPassata ? 'passate' : ora.k; mosse.set(k, (mosse.get(k) ?? 0) + performance.now() - t); return v } G.enable(G.SCISSOR_TEST); G.scissor(0, 0, 1, 1); try { disegna.call(this, c, sc, g, m, o, gr) } finally { G.disable(G.SCISSOR_TEST) } } // un punto solo: resta il costo dei vertici
   let dentroPassata = false; F.fai = function (m, d) { via('passata ' + (nomi.get(m) ?? '?')); dentroPassata = true; try { return fai.call(this, m, d) } finally { dentroPassata = false } }
   G.blitFramebuffer = function (...a) { via('unione dei campioni'); return risolvi.apply(G, a) }
-  try { for (let i = 0; i < quanti; i++) { coda = []; R.info.autoReset = false; R.info.reset(); via('inizio'); S.ritrae(); via(null); G.flush(); const U = {}
+  try { for (let i = 0; i < quanti; i++) { coda = []; mosse = new Map(); mani.push(mosse); R.info.autoReset = false; R.info.reset(); via('inizio'); ritrai(S); via(null); G.flush(); const U = {}
     for (const c of coda) { const v = await aspetta(c.q); U[c.k] = (U[c.k] ?? 0) + v; if (i === quanti - 1) { const p = peso.get(c.k) ?? [0, 0]; p[0] += c.tr; p[1] += c.ch; peso.set(c.k, p) } } for (const k in U) { const L = T.get(k) ?? []; T.set(k, L); L.push(U[k]) } } }
   finally { R.renderBufferDirect = disegna; F.fai = fai; delete G.blitFramebuffer }
+  { const K = new Set(mani.flatMap((q) => [...q.keys()])); globalThis.__mani45 = [...K].map((k) => [k, +meta(mani.map((q) => q.get(k) ?? 0))[mani.length >> 1].toFixed(2), ...(peso.get(k) ?? [])]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > .1) }
   return [...T].map(([k, L]) => [k, +(meta(L)[L.length >> 1]).toFixed(2), ...(peso.get(k) ?? [])]).sort((a, b) => b[1] - a[1]).filter((q) => q[1] > 0.05)
 }
 
@@ -72,9 +76,9 @@ const pesanti = new Set(['un campione'])
 /** Stesso istante: senza, con, senza. Quanti punti cambiano con la leva e quanti rifacendo la stessa foto. */
 export async function foto(nome) {
   const S = s(), G = gl(), R = S.r, W = R.domElement.width, H = R.domElement.height, leva = (await leve())[nome], ora = performance.now(), conta = S.conta; performance.now = () => ora; R.info.autoReset = false
-  const scatta = () => { S.conta = conta; S.ritrae(); S.conta = conta; S.ritrae(); const v = new Uint8Array(W * H * 4); G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, W, H, G.RGBA, G.UNSIGNED_BYTE, v); return v }, url = () => R.domElement.toDataURL('image/png')
+  const scatta = () => { S.conta = conta; ritrai(S); S.conta = conta; ritrai(S); const v = new Uint8Array(W * H * 4); G.bindFramebuffer(G.FRAMEBUFFER, null); G.readPixels(0, 0, W, H, G.RGBA, G.UNSIGNED_BYTE, v); return v }, url = () => R.domElement.toDataURL('image/png')
   const diversi = (a, b) => { let n = 0, n3 = 0, max = 0, somma = 0; for (let i = 0; i < a.length; i += 4) { const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2])); if (d) { n++; somma += d; if (d > 3) n3++; if (d > max) max = d } } return { punti: n, oltre3: n3, max, medio: +(somma / (a.length / 4)).toFixed(5) } }
-  try { S.ritrae(); S.ritrae(); const a = scatta(), ua = url(), torna = leva(); let b, ub; try { b = scatta(); ub = url() } finally { torna() } const c = scatta(); return { su: W * H, con: diversi(a, b), rumore: diversi(a, c), foto: [ua, ub] } } finally { delete performance.now }
+  try { ritrai(S); ritrai(S); const a = scatta(), ua = url(), torna = leva(); let b, ub; try { b = scatta(); ub = url() } finally { torna() } const c = scatta(); return { su: W * H, con: diversi(a, b), rumore: diversi(a, c), foto: [ua, ub] } } finally { delete performance.now }
 }
 
 /** Quanti oggetti visita three.js per rifare le matrici, quanti sono in rami invisibili, quali rami pesano, e quanto tempo costa il giro. */

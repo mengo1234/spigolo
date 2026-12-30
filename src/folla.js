@@ -421,6 +421,7 @@ import { dorsoSagoma, sezioniGiacca } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
 import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
 import { taglioCalzoni, accentoCalzoni } from './calzoni-pista.js'
+import { SCARPONE, giaccaLontana } from './colori-lontani.js'
 import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
@@ -797,6 +798,14 @@ const colore = (hex) => { let c = COLORI.get(hex); if (!c) COLORI.set(hex, (c = 
 const scuro = (hex, k) => { const chiave = hex + k; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color(hex).multiplyScalar(k))); return c }
 /** La stoffa antitaglio in fondo ai calzoni: quella di src/tute-tessuto.js. */
 const ghetta = (hex) => { const chiave = 'g' + hex; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color().setRGB(.029, .033, .042).lerp(new THREE.Color(hex), .12))); return c }
+/** Il colore di una zona sulla figura lontana: la media di quello che il corpo vero ha lì (colori-lontani.js). */
+function tintaLontana(P, zona) {
+  const parte = zona >> 6, k = zona & 63; if (P.divisa || !(P.fantasia >= 0 && P.fantasia < 7)) return tinta(P, zona)
+  if (parte === PARTE.busto || parte === PARTE.braccio) return giaccaLontana(P.fantasia, parte === PARTE.busto ? k : 12 + k, [colore(P.giacca), colore(P.secondo), colore(P.terzo)], new THREE.Color())
+  if (parte === PARTE.imbottito) { const q = k & 31, t = q >= 9 && q <= 11 ? q - 4 : q; if (t <= 4) return tintaLontana(P, Z('braccio', t)) }
+  if (parte === PARTE.scarpa && k > 0 && k < 4) return colore(k === 3 ? P.giacca : SCARPONE[k])
+  return tinta(P, zona)
+}
 /** Il colore di una zona per quella persona. */
 function tinta(P, zona) {
   const parte = zona >> 6, k = zona & 63, A = P.giacca, B = P.secondo, f = P.fantasia
@@ -1048,7 +1057,7 @@ function indicizza(g) {
 }
 function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
-  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
+  const uTinte = { value: ZONE.map((z) => tintaLontana(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.userData.uViso = uViso // chi da vicino ha la barba la tiene anche da lontano: corpi-pista.js
   m.onBeforeCompile = (s) => {
     preparaSagoma(s)
@@ -1177,7 +1186,7 @@ function* conMosseAdagio(C, mosse, lod) {
 }
 
 /** Il sarto: chi è la persona, come si muove e di che colore è ogni pezzo, per chi la rifà con un corpo vero (src/corpi-pista.js). */
-export const sarto = { SUOLA, BIANCO, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
+export const sarto = { SUOLA, BIANCO, PARTE, PELLI, vestito, tinta, tintaLontana, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
 
 let banca = null
 /** { persona(posa, i), muoviti(), animata(i, lod) } — si prepara una volta sola, la prima volta che serve. */

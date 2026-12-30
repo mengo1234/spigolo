@@ -1,5 +1,6 @@
 // Chi consegna il lavoro al sarto (sarto.worker.js): sul filo principale tagliare i vestiti sono secondi di conti, e cucire una persona da vicino decine di millesimi, mentre si gioca.
-// Se qualcosa non va si cuce qui a fettine, come prima. Sui telefoni resta tutto com'era: un operaio in più è memoria in più.
+// Se qualcosa non va si cuce qui a fettine, come prima.
+// Anche sui telefoni: tiene una ventina di MB, e toglie dal filo principale dieci secondi di conti di un computer, che lì cadevano mentre si sciava.
 import { cartella, chiCuce, cuciPiano, maglia } from './persone-corpo.js'
 import { FOLTO } from './chiome.js'
 import { forgia } from './gusci.js'
@@ -15,8 +16,8 @@ let aperto = false
 /** Vero sui computer, quando gli operai lavorano. */
 export const sartoAperto = () => aperto && !rotto
 /** L'operaio parte solo quando qualcuno chiede i corpi. */
-export function apriSarto(telefono = false) {
-  if (aperto || telefono || typeof Worker === 'undefined') return; aperto = true
+export function apriSarto() {
+  if (aperto || typeof Worker === 'undefined') return; aperto = true
   chiCuce((passo) => chiedi({ passo }).catch((e) => { console.warn('[sarto]', e); return null }))
 }
 /** Il guscio di un oggetto (gusci.js), a passi come forgia: è fatto di conti puri, e per un casco sono decine di millesimi. */
@@ -28,10 +29,10 @@ export function* forgiaFuori(T, come) {
 /** Quello che del capo si può mandare; la foggia è una funzione e resta qui. */
 const manda = (c) => { if (!c.foggia) return c; const { foggia, ...resto } = c; return { ...resto, foggiato: true } }
 /** Come cuciPiano, ma cuce l'operaio: finché non ha finito ogni passo torna la promessa da aspettare. */
-export function* cuciFuori(persone, livello, lontane = false) { // lontane: anche gli elenchi corti della persona intera (fasce-lontane.js)
+export function* cuciFuori(persone, livello) {
   if (!aperto || rotto) return yield* cuciPiano(persone, livello)
   let r, attesa
-  try { attesa = chiedi({ lavoro: { persone: persone.map(({ capi, forma, riga }) => ({ capi: capi.map(manda), forma, riga })), livello, folto: FOLTO.k, lontane } }).then((v) => { r = v }, (e) => { console.warn('[sarto]', e); r = null }) } catch (e) { console.warn('[sarto]', e); r = null } // qualcosa che non si può mandare
+  try { attesa = chiedi({ lavoro: { persone: persone.map(({ capi, forma, riga }) => ({ capi: capi.map(manda), forma, riga })), livello, folto: FOLTO.k } }).then((v) => { r = v }, (e) => { console.warn('[sarto]', e); r = null }) } catch (e) { console.warn('[sarto]', e); r = null } // qualcosa che non si può mandare
   while (r === undefined) yield attesa
   if (!r) return yield* cuciPiano(persone, livello)
   const p = [0, 0, 0], { pos } = r.m
