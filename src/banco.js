@@ -2,7 +2,7 @@
 // Gli spigoli sono sempre arrotondati: è la riga di luce sullo smusso che fa sembrare vera una cosa. `grado`: 2 da vicino, 1 a media distanza, 0 sagoma.
 import { primoDavanti } from './primo-vertice.js'
 import * as THREE from 'three'
-import { SOSTANZE, TAGLIA, sostanza, tipografia } from './sostanze.js'
+import { SOSTANZE, TAGLIA, TRE, sostanza, tipografia } from './sostanze.js'
 
 const PI2 = Math.PI * 2, C = new THREE.Color(), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), N = new THREE.Vector3(), U = new THREE.Vector3(), W = new THREE.Vector3()
 export const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
@@ -13,10 +13,10 @@ const lin = (c) => { let q = colori.get(c); if (!q) { C.set(c); colori.set(c, (q
 export class Banco {
   constructor(grado = 2, suolo = () => 0) {
     this.grado = grado; this.suolo = suolo; this.n = 0; this.k = 0; this.cap = 4096; this.P = new Float32Array(this.cap * 3); this.N = new Int8Array(this.cap * 4); this.T = new Float32Array(this.cap * 2); this.G = new Float32Array(this.cap * 4); this.C = new Uint8Array(this.cap * 4); this.O = new Int8Array(this.cap * 4); this.I = new Uint32Array(this.cap * 3)
-    this.M = new THREE.Matrix4(); this.pila = []; this.t = { colore: '#ffffff', s: 'liscio', brina: 0, segni: 0, peso: 0, vento: null }; this.rgb = lin('#ffffff'); this.so = 0; this.scarto = 0; this.bianco = tipografia().bianco; this.bu = (this.bianco.u0 + this.bianco.u1) / 2; this.bv = (this.bianco.v0 + this.bianco.v1) / 2
+    this.M = new THREE.Matrix4(); this.pila = []; this.t = { colore: '#ffffff', s: 'liscio', brina: 0, segni: 0, peso: 0, vento: null, tre: null }; this.rgb = lin('#ffffff'); this.so = 0; this.scarto = 0; this.bianco = tipografia().bianco; this.bu = (this.bianco.u0 + this.bianco.u1) / 2; this.bv = (this.bianco.v0 + this.bianco.v1) / 2
   }
-  /** Da qui in poi: colore, sostanza, neve che ci si ferma sopra (0–1), segni, vento (x, y, z) → [dx, dy, dz, fase] in metri. */
-  con(colore, s = 'liscio', brina = 0, { segni = 0, peso = 0, vento = null } = {}) { Object.assign(this.t, { colore, s, brina, segni, peso, vento }); this.rgb = lin(colore); this.so = SOSTANZE[s]; this.taglia = TAGLIA[this.so]; return this }
+  /** Da qui in poi: colore, sostanza, neve che ci si ferma sopra (0–1), segni, vento (x, y, z) → [dx, dy, dz, fase] in metri; tre: [fondo, scritta, filo], i colori di una stampa a tre tinte (sostanze.js). */
+  con(colore, s = 'liscio', brina = 0, { segni = 0, peso = 0, vento = null, tre = null } = {}) { Object.assign(this.t, { colore, s, brina, segni, peso, vento, tre: tre && tre.map((c) => new THREE.Color(c).getHex()) }); this.rgb = lin(colore); this.so = SOSTANZE[s]; this.taglia = TAGLIA[this.so]; return this }
   /** Sposta il banco: posizione, giro (x, y, z) e, dentro f, tutto sta in quelle coordinate. */
   qui([x = 0, y = 0, z = 0], giro, f, scala = 1) { const [a = 0, b = 0, c = 0] = giro ?? []; this.pila.push(this.M); this.M = this.M.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(a, b, c, 'YXZ')), typeof scala === 'number' ? new THREE.Vector3(scala, scala, scala) : new THREE.Vector3(...scala))); f(this); this.M = this.pila.pop(); return this }
   /** Come qui(), ma per un pezzo di generatore: yield* B.dentro(pos, giro, function* () { … }). */
@@ -33,6 +33,7 @@ export class Banco {
     this.G[i * 4] = gu / this.taglia + this.scarto; this.G[i * 4 + 1] = gv / this.taglia + this.scarto * 1.7; this.G[i * 4 + 2] = this.so + 16 * t.segni; this.G[i * 4 + 3] = t.peso
     const q = this.rgb; this.C[i * 4] = q[0] + 0.5; this.C[i * 4 + 1] = q[1] + 0.5; this.C[i * 4 + 2] = q[2] + 0.5; this.C[i * 4 + 3] = t.brina * 255
     if (o) { a = e[0] * o[0] + e[4] * o[1] + e[8] * o[2]; b = e[1] * o[0] + e[5] * o[1] + e[9] * o[2]; c = e[2] * o[0] + e[6] * o[1] + e[10] * o[2]; this.O[i * 4] = a * 254; this.O[i * 4 + 1] = b * 254; this.O[i * 4 + 2] = c * 254; this.O[i * 4 + 3] = (((o[3] ?? 0) % 1 + 1) % 1) * 127 }
+    if (t.tre && u !== undefined) { const [f, c, n] = t.tre; this.G[i * 4 + 2] += 16 * TRE; this.G[i * 4 + 3] = c; for (const [k, su] of [16, 8, 0].entries()) { this.C[i * 4 + k] = f >> su & 255; this.O[i * 4 + k] = Math.round((n >> su & 255) / 255 * 254) - 127 } }
     return i
   }
   tri(a, b, c) { if (this.k + 3 > this.I.length) { const v = new Uint32Array(this.I.length * 2); v.set(this.I); this.I = v } this.I[this.k++] = a; this.I[this.k++] = b; this.I[this.k++] = c }

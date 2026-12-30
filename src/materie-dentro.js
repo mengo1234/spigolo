@@ -5,20 +5,24 @@
 import * as THREE from 'three'
 import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { FINESTRE, finestre } from './abitacolo.js'
+import { tutto, aPassi } from './a-passi.js'
 
 let T = null
 /** Celle irregolari che si richiudono ai bordi: pianori morbidi divisi da solchi. */
-function celle(n, lato, seme, orlo) {
+function* celle(n, lato, seme, orlo) {
   const caso = (i, j, k) => { const s = Math.sin((((i % n) + n) % n) * 127.1 + (((j % n) + n) % n) * 311.7 + k * 74.7 + seme) * 43758.5453; return s - Math.floor(s) }, P = new Float32Array(n * n * 2), H = new Float32Array(lato * lato)
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { P[(j * n + i) * 2] = 0.12 + 0.76 * caso(i, j, 0); P[(j * n + i) * 2 + 1] = 0.12 + 0.76 * caso(i, j, 1) }
-  for (let y = 0; y < lato; y++) for (let x = 0; x < lato; x++) { const u = x / lato * n, v = y / lato * n, i = u | 0, j = v | 0; let a = 9, b = 9; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = (((j + q + n) % n) * n + (i + p + n) % n) * 2, d = (i + p + P[c] - u) ** 2 + (j + q + P[c + 1] - v) ** 2; if (d < a) { b = a; a = d } else if (d < b) b = d } const k = Math.min(1, (Math.sqrt(b) - Math.sqrt(a)) / orlo); H[y * lato + x] = k * (2 - k) - 0.25 * a }
+  for (let y = 0; y < lato; y++) { if (y % 16 === 0) yield; for (let x = 0; x < lato; x++) { const u = x / lato * n, v = y / lato * n, i = u | 0, j = v | 0; let a = 9, b = 9; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = (((j + q + n) % n) * n + (i + p + n) % n) * 2, d = (i + p + P[c] - u) ** 2 + (j + q + P[c + 1] - v) ** 2; if (d < a) { b = a; a = d } else if (d < b) b = d } const k = Math.min(1, (Math.sqrt(b) - Math.sqrt(a)) / orlo); H[y * lato + x] = k * (2 - k) - 0.25 * a } }
   return H
 }
-export function grana() {
-  if (T) return T; const L = 512, A = celle(38, L, 3, 0.42), B = celle(84, L, 11, 0.7), D = new Uint8Array(L * L * 4)
-  for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const o = (y * L + x) * 4, xp = y * L + (x + 1) % L, xm = y * L + (x + L - 1) % L, yp = ((y + 1) % L) * L + x, ym = ((y + L - 1) % L) * L + x, m = (v, k) => Math.max(0, Math.min(255, 127.5 + v * k)); D[o] = m(A[xm] - A[xp], 190); D[o + 1] = m(A[ym] - A[yp], 190); D[o + 2] = m(B[xm] - B[xp], 170); D[o + 3] = m(B[ym] - B[yp], 170) }
-  T = new THREE.DataTexture(D, L, L); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T
+export function* tesseGrana() {
+  const L = 512, A = yield* celle(38, L, 3, 0.42), B = yield* celle(84, L, 11, 0.7), D = new Uint8Array(L * L * 4)
+  for (let y = 0; y < L; y++) { if (y % 32 === 0) yield; for (let x = 0; x < L; x++) { const o = (y * L + x) * 4, xp = y * L + (x + 1) % L, xm = y * L + (x + L - 1) % L, yp = ((y + 1) % L) * L + x, ym = ((y + L - 1) % L) * L + x, m = (v, k) => Math.max(0, Math.min(255, 127.5 + v * k)); D[o] = m(A[xm] - A[xp], 190); D[o + 1] = m(A[ym] - A[yp], 190); D[o + 2] = m(B[xm] - B[xp], 170); D[o + 3] = m(B[ym] - B[yp], 170) } }
+  if (T) return T; T = new THREE.DataTexture(D, L, L); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.magFilter = THREE.LinearFilter; T.minFilter = THREE.LinearMipmapLinearFilter; T.generateMipmaps = true; T.anisotropy = 8; T.needsUpdate = true; return T
 }
+export const grana = () => T ?? tutto(tesseGrana())
+/** La stessa trama preparata a passi: in un colpo solo sono un decimo di secondo di gioco fermo. */
+export const preparaGrana = async () => T ?? aPassi(tesseGrana())
 
 /** Sostanze: [ruvido, metallo, trama]. trama: 1 pelle, 2 pelle forata, 3 plastica morbida, 4 stampa, 5 lucina accesa, 0 liscio. Sotto l'intero, fino a −0,49, l'ombra cotta delle fessure. */
 export const COSA = { pelle: [0.5, 0, 1], forata: [0.56, 0, 2], morbida: [0.7, 0, 3], nero: [0.13, 0, 0], satinato: [0.3, 1, 0], cromo: [0.12, 1, 0], filo: [0.75, 0, 0], gomma: [0.82, 0, 3], stampa: [0.45, 0, 4] }
