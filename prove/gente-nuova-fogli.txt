@@ -1,2 +1,1 @@
-svelto sciatore#ricci~svelto=Uomo corpo svelto=25=2,sciatore#ricci=Uomo corpo intero=25=2,tirolese#5~svelto=Anziano corpo svelto=25=2,tirolese#5=Anziano corpo intero=25=2
-sveltodue nonno#41739~svelto=Nonno corpo svelto=25=2,nonno#41739=Nonno corpo intero=25=2,bambino#4~svelto=Bambino corpo svelto=25=2,bambino#4=Bambino corpo intero=25=2
+donne dirndl#raccolti=Dirndl coi raccolti,dirndl#raccolti=Raccolti di lato=85,dirndl#lunghi=Dirndl coi lunghi,dirndl#5=Dirndl 5
