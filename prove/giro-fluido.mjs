@@ -38,10 +38,10 @@ const NELLA_PAGINA = async () => {
     saxner: () => { S.giro.parti(imp('Saxner')); S.d.v = 8 },
     bosco: () => { S.giro.vai(-538, -500, 60 * Math.PI / 180); S.pilota = fermo; return gira(0.1) },
     paese: () => { const P = M.paese?.macchine?.posti?.[0]; const c = M.case.filter((q) => q.p).map((q) => q.p); const [x, z] = window.__paese ?? (P ? [P.x, P.z] : c[0]); S.giro.vai(x, z, 0); S.pilota = fermo; return gira() },
-    // i tre punti del paese, fissi: a quaranta metri dalla fermata guardando l'autobus fermo; la via con più case attorno; in testa al parcheggio grande. In traffico.js i punti sono [x, quota, z]
-    fermata: () => { S.giro.vai(228, -1383, Math.atan2(263 - 228, 1366 - 1383)); S.pilota = fermo; return () => { S.d.v = 0; const c = M.paese?.traffico?.auto.find((q) => q.bus); if (c?.ferma) c.ferma.t = Math.min(c.ferma.t, 2) } },
+    // i tre punti del paese, fissi: a quaranta metri dalla fermata guardando l'autobus fermo; la via con più case attorno; il parcheggio davanti alla sala, il più pieno in centro. In traffico.js i punti sono [x, quota, z]
+    fermata: () => { S.giro.vai(228, -1383, Math.atan2(263 - 228, 1366 - 1383)); S.pilota = fermo; return () => { S.d.v = 0; const T = M.paese?.traffico, c = T?.auto.find((q) => q.bus); if (c?.ferma) c.ferma.t = Math.min(c.ferma.t, 2); else if (!c && T?.bus) T.nasciBus(S.d.x, S.d.z, true, M.paese.macchine) /* non si aspetta il prossimo passaggio */ } },
     centro: () => { S.giro.vai(829, -1508, 4.19); S.pilota = fermo; return gira(0) },
-    parcheggio: () => { S.giro.vai(-186, -1305, Math.PI / 2); S.pilota = fermo; return gira(0) },
+    parcheggio: () => { S.giro.vai(278, -1361, 1.39); S.pilota = fermo; return gira(0) },
     terrazza: () => { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith('Kalcher')) ?? S.R.extra.festa.posti[1]; guarda(q.x, q.z, 13, 0.6); S.pilota = fermo; return gira(0.08) },
     stazione: () => { const i = imp('Saxner'); guarda(i.valle[0], i.valle[1], 19, Math.atan2(i.valle[0] - i.monte[0], -(i.valle[1] - i.monte[1])) + 0.5); S.pilota = fermo; S.giro.riposo = 1e9; return gira(0.08) },
     seggiovia: () => { S.giro.sali(imp('Saxner')); document.body.classList.add('seggiovia') },
