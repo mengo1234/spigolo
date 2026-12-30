@@ -66,10 +66,12 @@ export class Guardia {
    * Un pezzo che si vedeva già non sparisce, e a chi gioca mai: finché il programma nuovo non è pronto si disegna com'era. Restava senza testa, casco e scarponi appena qualcosa gli ritoccava i materiali.
    * Forma o materiale cambiati: si usano quelli di prima. Lo stesso materiale ritoccato: three.js tiene ancora il programma vecchio, e glielo si rimette sotto per questo disegno solo.
    */
-  tiene(m, o, disegna) {
+  tiene(m, o, chiama) {
     const m0 = this.ultimo.get(o), g0 = this.forma.get(o); if (!m0 || !g0 || g0.morphAttributes.position && !o.morphTargetInfluences) return false
     if (!((m0 === m && g0 === o.geometry && this.prima.get(m)?.una) || this.miei(o))) return false // degli altri solo i materiali ritoccati, e solo se servono a una specie di maglie sola: se no three.js ne preparerebbe un altro lì per lì
     const V = this.prima.get(m0), P = this.r.properties.get(m0); if (m0 !== m && !P.currentProgram) return false // buttato
+    // three.js sceglie il programma guardando la forma dell'oggetto e lo riempie con quella passata: finché si disegna la vecchia, l'oggetto deve avere la vecchia. Se una sola delle due ha le forme mobili la scheda rifiutava il disegno
+    const disegna = (g, q) => { const nuova = o.geometry; o.geometry = g; try { chiama(g, q) } finally { o.geometry = nuova } }
     if (this.stati.get(m0)?.get(specie(Object.create(o, { geometry: { value: g0 } }))) === 2 && m0.version === this.stati.get(m0).versione) { disegna(g0, m0); return true }
     if (!V?.P.currentProgram) return false
     const nuovo = { ...P }, versione = m0.version, suo = Object.getOwnPropertyDescriptor(m0, 'customProgramCacheKey'); Object.assign(P, V.P); m0.version = V.versione; m0.customProgramCacheKey = () => V.chiave
