@@ -36,6 +36,7 @@ Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipe
 - Corvo più nero: pigmento dimezzato e riflessi larghi quasi tolti.
 - Una nocciolaia scendendo entrava in una chioma: ora la curva d'arrivo si controlla ogni 30 cm, su tutta la sua larghezza.
 - Nelle foto da un metro chi sta su un ramo sembra sospeso: il gioco toglie i rami a meno di 1,8 metri dall'occhio (`src/davanti.js`). I ritratti si fanno da 2,8 metri con lo zoom.
+- Troppo pesanti alla prima misura sul PC: sedici schierati a 3-9 metri costavano 9-11 ms di disegno. I gusci del pelo disegnavano tutta la maglia, quattordici volte per ognuno dei quattro più vicini, ma il pelo sta solo sulle zampe. Ora si disegnano solo quei triangoli (`soloPelo` in `src/animali-disegno.js`): foto identiche punto per punto. Chi è alle spalle di chi guarda non muove le ossa. La nuova misura è ancora da fare.
 - Costo: `node strumenti/turno-pc.mjs uccelli --minuti 5 -- node prove/uccelli-costo.mjs`, sedici uccelli schierati, con e senza, alternati.
 
 ## Prove
