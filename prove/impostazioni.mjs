@@ -15,7 +15,7 @@ for (const rotto of [undefined, null, 7, 'x', [], {}, { upscaling: true }, { ups
 // senza toccare niente: si disegna come prima, e quello che si disegna è quello che si mostra
 const schermi = [{ dpr: 3, w: 412, h: 915, telefono: true }, { dpr: 2.6, w: 915, h: 412, telefono: true }, { dpr: 1, w: 1920, h: 1080 }, { dpr: 1, w: 3840, h: 2160 }, { dpr: 2, w: 1512, h: 982 }]
 for (const s of schermi) for (const n of NOMI) for (const k of [0.8, 1]) {
-  const Q = LIVELLI[n], q = misura({ Q, k, ...s }), largo = Math.max(0.6, Math.min(s.telefono ? s.dpr : Math.max(s.dpr, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (s.w * s.h))) * k)
+  const Q = LIVELLI[n], q = misura({ Q, k, ...s }), largo = s.telefono ? Math.min(s.dpr, Q.mano[k < 1 ? 0 : 1]) /* in mano: mai sotto 1,5 punti per punto della pagina, se no si vede sgranato */ : Math.max(0.6, Math.min(Math.max(s.dpr, Q.oltre ?? 0), Q.scala, Math.sqrt(Q.punti * 1e6 / (s.w * s.h))) * k)
   const prima = n === 'ultra' && !s.telefono ? Math.min(s.dpr, largo) : largo // Ultra sul PC: i punti dello schermo e non di più
   assert(Math.abs(q.disegna - prima) < 1e-9 && q.mostra === q.disegna, `${n} ${k}`)
   let era = Infinity

@@ -13,7 +13,7 @@ perLivello(AFFOLLA, {
   leggera: { soli: 15, compagnia: 12, gruppi: 4, classi: 1, allievi: 4, vicino: 35, medio: 80 },
   media: { soli: 20, compagnia: 18, gruppi: 5, classi: 2, allievi: 5, vicino: 55, medio: 120 },
   alta: { soli: 26, compagnia: 24, gruppi: 7, classi: 2, allievi: 6, vicino: 60, medio: 140 },
-  ultra: { soli: 38, compagnia: 34, gruppi: 10, classi: 3, allievi: 6, vicino: 90, medio: 200 },
+  ultra: { soli: 45, compagnia: 34, gruppi: 10, classi: 3, allievi: 6, vicino: 90, medio: 200 },
 })
 export const VEDE = 260, SVANISCE = 14 // fin dove si disegna la gente (per qualita.ora.gente), e in quanti metri cresce da niente
 const PESO = { blu: 1.5, rossa: 1, nera: 0.3 }, PASSO = 2, giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), limita = (x, a, b) => Math.min(b, Math.max(a, x))

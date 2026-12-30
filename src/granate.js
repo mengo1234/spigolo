@@ -22,11 +22,11 @@ const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumo
 export const LANCI = {
   granata: { nome: 'Granata', quante: 2, peso: 0.03, miccia: 2.6, raggio: 7.5 },
   granataNeve: { nome: 'Bomba di neve', quante: 3, peso: 0.04, miccia: 1.9, raggio: 7 },
-  // peso 0: non escono ancora dai cubi. La fumogena finché non sta nei 2 ms sul PC di Fabio, le altre finché l'effetto non è visto in foto e in partita (poi 0.03, 0.03, 0.025, 0.025)
-  fumogena: { nome: 'Fumogena', quante: 2, peso: 0, miccia: 1.5, raggio: 6, fumo: true },
-  accecante: { nome: 'Accecante', quante: 2, peso: 0, miccia: 1.4, raggio: 8 },
-  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0, miccia: 9, raggio: 3 },
-  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0, miccia: 12, raggio: 5.5 },
+  // peso 0: non esce dai cubi. Le altre le ha accese Fabio il 30 dicembre 2026
+  fumogena: { nome: 'Fumogena', quante: 2, peso: 0.03, miccia: 1.5, raggio: 6, fumo: true },
+  accecante: { nome: 'Accecante', quante: 2, peso: 0.03, miccia: 1.4, raggio: 8 },
+  incendiaria: { nome: 'Incendiaria', quante: 2, peso: 0.025, miccia: 9, raggio: 3 },
+  appiccicosa: { nome: 'Appiccicosa', quante: 2, peso: 0.025, miccia: 12, raggio: 5.5 },
   granataVernice: { nome: 'Granata di vernice', quante: 3, peso: 0, miccia: 12, raggio: 4, tinta: 0xe0246c }, // peso 0 finché la vernice non è su main e vista in partita (poi 0.03)
   botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }
@@ -209,8 +209,8 @@ export class Granate {
       const q = P[i]; q.t += dt; let fine = q.t > 4
       if (Math.random() < dt * 70) scena.fxAp?.sp.lancia(q.x, q.y, q.z, q.vx * 0.25 + caso(-0.4, 0.4), q.vy * 0.2 + caso(-0.3, 0.5), q.vz * 0.25 + caso(-0.4, 0.4), caso(0.012, 0.03), GRANELLO, this.alt(q.x, q.z)) // perde farina per strada
       for (let k = 0; k < 4 && !fine; k++) { const h = dt / 4, x0 = q.x, y0 = q.y, z0 = q.z; q.vy -= G * h; q.x += q.vx * h; q.y += q.vy * h; q.z += q.vz * h
-        for (const b of az.armi.bersagli(S, az.carabinieri?.lista)) if (!b.vietato && Math.hypot(b.x - q.x, b.z - q.z) < b.r + 0.24 && q.y > b.y - 0.1 && q.y < b.y + b.alto + 0.15) { fine = true; const l = Math.hypot(q.vx, q.vz) || 1; if (b.tipo === 'cubo' || b.tipo === 'pupazzo') az.armi.rompi(b.tipo, b.o, V(q.vx / l, 0, q.vz / l)); else az.travolto(S, b.tipo, b.o, { x: q.x, y: q.y, z: q.z, vx: q.vx / l * 3.2, vy: 1, vz: q.vz / l * 3.2, come: 'palla', forza: 0.7, k: 0.5 }); break }
-        if (!fine) { const p = this.M.persone?.mira?.(x0, y0, z0, (q.x - x0) / (Math.hypot(q.x - x0, q.y - y0, q.z - z0) || 1), (q.y - y0) / (Math.hypot(q.x - x0, q.y - y0, q.z - z0) || 1), (q.z - z0) / (Math.hypot(q.x - x0, q.y - y0, q.z - z0) || 1), Math.hypot(q.x - x0, q.y - y0, q.z - z0) + 0.2); if (p) { fine = true; az.travolto(S, 'festa', p.rif, { x: q.x, y: q.y, z: q.z, vx: q.vx * 0.1, vy: 1, vz: q.vz * 0.1, come: 'palla', forza: 0.7, k: 0.5 }) } }
+        for (const b of az.armi.bersagli(S, az.carabinieri?.lista)) if (!b.vietato && !(this.corpoVero && b.tipo === 'gente') && Math.hypot(b.x - q.x, b.z - q.z) < b.r + 0.24 && q.y > b.y - 0.1 && q.y < b.y + b.alto + 0.15) { fine = true; const l = Math.hypot(q.vx, q.vz) || 1; if (b.tipo === 'cubo' || b.tipo === 'pupazzo') az.armi.rompi(b.tipo, b.o, V(q.vx / l, 0, q.vz / l)); else az.travolto(S, b.tipo, b.o, { x: q.x, y: q.y, z: q.z, vx: q.vx / l * 3.2, vy: 1, vz: q.vz / l * 3.2, come: 'palla', forza: 0.7, k: 0.5 }); break }
+        if (!fine && !this.corpoVero) { const p = this.M.persone?.mira?.(x0, y0, z0, (q.x - x0) / (Math.hypot(q.x - x0, q.y - y0, q.z - z0) || 1), (q.y - y0) / (Math.hypot(q.x - x0, q.y - y0, q.z - z0) || 1), (q.z - z0) / (Math.hypot(q.x - x0, q.y - y0, q.z - z0) || 1), Math.hypot(q.x - x0, q.y - y0, q.z - z0) + 0.2); if (p) { fine = true; az.travolto(S, 'festa', p.rif, { x: q.x, y: q.y, z: q.z, vx: q.vx * 0.1, vy: 1, vz: q.vz * 0.1, come: 'palla', forza: 0.7, k: 0.5 }) } }
         if (!fine && (q.y < this.alt(q.x, q.z) || (k === 0 && q.y < this.alt(q.x, q.z) + 4 && this.M.urto(q.x, q.z)))) fine = true }
       if (fine) { this.sbuffo(scena, q.x, q.y + 0.05, q.z, 16); this.suoni.colpito(0.5 / (1 + Math.hypot(S.d.x - q.x, S.d.z - q.z) / 20)); P.splice(i, 1) }
     }
