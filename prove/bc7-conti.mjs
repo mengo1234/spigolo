@@ -1,0 +1,8 @@
+// La compressione delle foto della pelle: quanto sbaglia e quanto ci mette. node prove/bc7-conti.mjs <file.rgb grezzo RGBA 2048>... (li fa ffmpeg); senza file prova su colori finti.
+import { readFile } from 'node:fs/promises'
+import assert from 'node:assert'
+import { blocchi, apri, comprimi } from '../src/bc7.js'
+const psnr = (a, b) => { let e = 0, k = 0, peggio = 0; for (let i = 0; i < a.length; i++) if (i % 4 < 3) { const d = a[i] - b[i]; e += d * d; k++; peggio = Math.max(peggio, Math.abs(d)) } return [10 * Math.log10(65025 / Math.max(1e-9, e / k)), peggio] }
+const finti = new Uint8Array(64 * 64 * 4); for (let i = 0; i < 4096; i++) { const x = i % 64, y = i >> 6; finti.set([180 + 20 * Math.sin(x / 9), 120 + 15 * Math.sin(y / 7 + x / 20), 95 + 10 * Math.sin(x / 5), 255], i * 4) }
+{ const q = apri(blocchi(finti, 64, 64), 64, 64), [p] = psnr(finti, q); assert(p > 42, 'colori finti ' + p); assert(q.every((v, i) => i % 4 < 3 || v === 255), 'il quarto canale non è pieno'); const u = new Uint8Array(4 * 4 * 4).fill(255); assert(Math.max(...apri(blocchi(u, 4, 4), 4, 4).map((v) => 255 - v)) <= 1); const m = comprimi(finti, 64, 64, 'colore'); assert.equal(m.length, 7); assert.equal(m.at(-1).data.length, 16); console.log('ok finti', p.toFixed(1), 'dB') }
+for (const f of process.argv.slice(2)) { const px = new Uint8Array(await readFile(f)), w = Math.sqrt(px.length / 4), t = performance.now(), M = comprimi(px, w, w, /_n/.test(f) ? 'rilievo' : 'colore'), ms = performance.now() - t, [p, g] = psnr(px, apri(M[0].data, w, w)); console.log(f.split(/[\\/]/).pop(), p.toFixed(1), 'dB, errore massimo', g, ms.toFixed(0), 'ms', (M.reduce((a, m) => a + m.data.length, 0) / 1048576).toFixed(1), 'MB'); assert(p > 38, f) }

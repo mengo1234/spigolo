@@ -86,12 +86,14 @@ function cristallo() {
 }
 /** Un pannello scritto: tabellone a punti luminosi, o lettere adesive. */
 function scritta(testo, w, h, { fondo = null, colore = '#ffb52e', punti = false, px = 1024, peso = 700, lato = 'center' } = {}) {
-  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const x = c.getContext('2d'); if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height) } x.fillStyle = colore; x.textAlign = lato; x.textBaseline = 'middle'; x.font = `${peso} ${Math.round(c.height * 0.70)}px "Arial Narrow", system-ui, sans-serif`; x.fillText(testo, lato === 'center' ? c.width / 2 : 8, c.height * 0.54, c.width * 0.95)
+  const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * h / w); const x = c.getContext('2d', { willReadFrequently: punti }) /* i punti si rileggono: su una tela della scheda si aspetterebbe tutta la sua coda */; if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height) } x.fillStyle = colore; x.textAlign = lato; x.textBaseline = 'middle'; x.font = `${peso} ${Math.round(c.height * 0.70)}px "Arial Narrow", system-ui, sans-serif`; x.fillText(testo, lato === 'center' ? c.width / 2 : 8, c.height * 0.54, c.width * 0.95)
   if (punti) { const P = px / 128, d = x.getImageData(0, 0, c.width, c.height).data; x.fillStyle = fondo; x.fillRect(0, 0, c.width, c.height); for (let j = 0; j < c.height / P; j++) for (let i = 0; i < 128; i++) { const k = (Math.min(c.height - 1, Math.floor((j + 0.5) * P)) * c.width + Math.floor((i + 0.5) * P)) * 4; x.fillStyle = d[k] > 120 ? colore : '#15120c'; x.beginPath(); x.arc((i + 0.5) * P, (j + 0.5) * P, P * 0.40, 0, 7); x.fill() } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), punti ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshStandardMaterial({ map: t, transparent: !fondo, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2 })); m.name = 'scritta'; m.castShadow = false; return m
 }
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }, tra = (L, n) => L[Math.floor(n * L.length)]
 
+/** Quanto danno le plafoniere adesso: lo stesso numero per le pareti, i sedili e chi è a bordo. */
+export const plafoniere = () => Math.max(0.35, LUCE.uGiorno?.value?.w ?? 0)
 export class AutobusVero {
   constructor(g, modello) {
     this.g = g; this.modello = modello; this.radice = null; this.pronte = false
@@ -103,9 +105,12 @@ export class AutobusVero {
     const u = { uAcceso: { value: new THREE.Vector4(0, 0, 0, 0) }, uFrena: { value: 0 } }, R = new THREE.Group(), m = materia(u), v = cristallo(); R.name = 'autobus-vero'
     // da vicino il pezzo intero, da lontano quello con pochi triangoli: li cambia la distanza dalla camera
     const due = (nome, tinte, ombra, mat) => { const fai = (n) => { const o = new THREE.Mesh(forma(E, n, false, tinte), mat); o.name = n; o.castShadow = ombra; o.receiveShadow = true; return o }; if (!E.pezzi[nome + '_lontano']) return fai(nome); const L = new THREE.LOD(); L.name = nome; L.addLevel(fai(nome), 0); L.addLevel(fai(nome + '_lontano'), nome === 'corpo' ? 45 : 30, 0.06); return L }
+    // prima la sola profondità di scocca e interni, un pelo più in là: ogni punto si colora una volta sola invece di quattro o cinque. L'immagine è la stessa, a bordo costa metà
+    const cieco = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); cieco.userData.insieme = [0, 0]
+    const prima = (o) => { const vicino = o.isLOD ? o.levels[0].object : o, q = new THREE.Mesh(vicino.geometry, cieco); q.name = vicino.name + '-fondo'; q.renderOrder = -9; q.userData.senzaPiede = true; vicino.add(q); return o }
     const md = materia(u, true), pezzo = (nome, padre, tinte, ombra = true, mat = m) => { const o = due(nome, tinte, ombra, mat); padre.add(o); const gv = forma(E, nome, true); if (gv) { const w = new THREE.Mesh(gv, v); w.name = nome + '-vetro'; w.renderOrder = 2; w.receiveShadow = true; padre.add(w) } return o }
-    pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro(); R.add(cartelli(u)); await respiro()
-    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
+    prima(pezzo('corpo', R)); await respiro(); prima(pezzo('dentro', R, {}, false, md)); await respiro(); R.add(cartelli(u)); await respiro()
+    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); prima(pezzo('anta' + i, p)); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
     this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
     await respiro()
     // sci e bastoncini nella gerla
@@ -133,6 +138,6 @@ export class AutobusVero {
     for (const { p, s, x, z, l } of this.ante) { const a = 1.52 * k; p.rotation.y = -s * a; p.position.x = x - Math.max(0, l * Math.sin(a) + x + 0.95); p.position.z = z - s * 0.05 * liscio(0, 0.5, k) }
     for (const { p, o, s, davanti } of this.ruote) { o.rotation.x = c.giro * s; if (davanti) p.rotation.y = c.sterzo }
     this.sci.forEach((o, i) => (o.visible = i < sci))
-    const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), Math.max(0.35, buio), lampo); U.uFrena.value = c.frena ? 1 : 0
+    const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), plafoniere(), lampo); U.uFrena.value = c.frena ? 1 : 0
   }
 }

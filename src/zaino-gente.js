@@ -23,7 +23,7 @@ function* misura(m, G) {
 }
 /** La giacca cucita di una persona: solo la stoffa di sopra, senza il colletto alto e il cappuccio. */
 function stoffa(g) {
-  const A = g.attributes, chi = A.chi, O = A.ossa4, I = K.INDICE, L = []; for (let i = 0; i < chi.count; i++) { const c = chi.getX(i); if (c >= K.POSTO.sopra && c < K.POSTO.sotto && !(O.getY(i) === I.Neck && O.getZ(i) === I.Head)) L.push(i) }
+  const A = g.attributes, chi = A.chi, O = A.ossa4, I = K.INDICE, L = []; for (let i = 0; i < chi.count; i++) { const c = chi.array[i * 4]; if (c >= K.POSTO.sopra && c < K.POSTO.sotto && !(O.array[i * 4 + 1] === I.Neck && O.array[i * 4 + 2] === I.Head)) L.push(i) }
   const p = new Float32Array(L.length * 3), n = new Float32Array(L.length * 3), w = new Float32Array(L.length * 4), j = new Uint8Array(L.length * 4); L.forEach((i, k) => { for (let c = 0; c < 3; c++) { p[k * 3 + c] = A.position.array[i * 3 + c]; n[k * 3 + c] = A.normal.array[i * 4 + c] / 127 } for (let c = 0; c < 4; c++) { w[k * 4 + c] = A.pesi4.array[i * 4 + c] / 255; j[k * 4 + c] = O.array[i * 4 + c] } })
   const s = new THREE.BufferGeometry(); for (const [k, a, q] of [['position', p, 3], ['normal', n, 3], ['skinWeight', w, 4], ['skinIndex', j, 4]]) s.setAttribute(k, new THREE.BufferAttribute(a, q)); return new Giacca(s)
 }

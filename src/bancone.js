@@ -1,5 +1,6 @@
 // Il bancone dell'oste: una casetta di legno davanti a ogni rifugio, con le bottiglie, la lanterna e chi serve. È uno solo e si sposta
 // al rifugio più vicino, cambiando legni, insegna e arredo (src/chiosco.js): da lontano una maglia sola, da vicino altre cinque. Il cerchio d'ambra sulla neve dice dove fermarsi.
+import { alleggerisci, legaDistanza } from './gazebo-leggero.js'
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
 import { caso, fondiMaterie, ricco } from './scultura.js'
@@ -84,7 +85,7 @@ export class Bancone {
     const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
     // casa si vede da lontano; dentro, vetri, carte e vapore solo da vicino; fuoco è quello che brucia
     const ric = ricco({ lampade: chiarori() }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
-    this.casa = fai(ric); this.dentro = fai(ric); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
+    this.casa = fai(ric); this.dentro = fai(ric); legaDistanza(this.casa); legaDistanza(this.dentro); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
     this.segno = segnale(); this.segno.visible = false; mondo.scena.add(this.segno); this.rovina = mondo.chiosco = new Rovina(this)
     // chi scende addosso al banco si ferma, come con i gatti delle nevi
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => { for (const p of posti) { if (p.rotto) continue; const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > 9) continue; const s = Math.sin(p.rot), c = Math.cos(p.rot), u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) < 1.75 && v > -1.75 && v < 0.5) { const l = Math.hypot(dx, dz) || 1; return [p.x + dx / l * 0.4, p.z + dz / l * 0.4] } } return urto(x, z) }
@@ -117,17 +118,24 @@ export class Bancone {
     const richiesta = this.richiestaArredo = {} // distingue anche due arrivi A → B → A
     if (this.pronta === n) return
     const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
-    for (const _ of costruisci(n, U, fine)) { await calma(); if (this.richiestaArredo !== richiesta) return }
-    const legno = U.casa.index.count; for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } this.casa.geometry.userData.neveDa = legno // da qui in poi è neve (chiosco-rotto.js)
+    for (const _ of costruisci(n, U, fine)) { await calma(this.fetta()); if (this.richiestaArredo !== richiesta) return }
+    const legno = U.casa.index.count; for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } for (const o of [this.dentro, this.casa]) alleggerisci(o); this.casa.geometry.userData.neveDa = legno // da qui in poi è neve (chiosco-rotto.js)
     this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, this.nomeLavagna)
     this.carte.material.needsUpdate = true; this.pronta = n
   }
+
+  /** Quanti millesimi di lavoro per volta. Nel nero di quando si entra nessuno vede uno scatto: pezzi grandi. Dietro al caricamento un po' meno, che si muove. In gioco un quarto del fotogramma: un pezzo per fotogramma e sempre di 8 ms, sui computer lenti il banco non finiva mai. */
+  fetta() { const D = globalThis.document; if (D?.getElementById?.('nero')?.classList.contains('su')) return 250; return D?.body?.classList.contains('sipario') ? 45 : Math.min(30, Math.max(8, 250 * (this.quadro ?? 0))) }
+  /** Il chiosco del rifugio dove siamo è finito, e non è ancora quello di prima? */
+  get finito() { return this.pronta >= 0 && this.pronta === this.arredo }
+  /** Dietro al caricamento: il banco più vicino si costruisce prima di partire, non davanti agli occhi. Torna vero quando è finito, con chi serve, o se è lontano. */
+  prepara(x, z) { const [, D] = this.vicino(x, z); if (D > 160) return true; this.passo(0, x, z, { segno: false }); return this.finito && (!this.mondo.persone || !!this.oste.gruppo?.pronto) }
 
   /** gesto: 'calmo', 'saluta', 'aspetta'. Servire e brindare: src/oste.js. */
   fai(gesto) { this.oste.fai(gesto) }
 
   passo(dt, x, z, { segno = true, stanco = 0 } = {}) {
-    this.t += dt; const [p, D] = this.vicino(x, z); if (!p && !this.qui) return [null, 1e9]
+    this.t += dt; this.quadro = (this.quadro ?? dt) + (dt - (this.quadro ?? dt)) * 0.1; const [p, D] = this.vicino(x, z); if (!p && !this.qui) return [null, 1e9]
     if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) this.sposta(p)
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
     if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26 && STILI[this.pronta].paiolo !== false; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }

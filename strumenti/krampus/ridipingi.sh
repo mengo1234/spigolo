@@ -1,0 +1,3 @@
+# bash strumenti/krampus/ridipingi.sh <cartella di lavoro> nomi… : i volumi ci sono già, rifà solo superficie e trama
+K="$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)"; U="$K/../../public/krampus"; L="$(cd "$1" && pwd -W)"; shift; B="C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"; n=0
+for c in "$@"; do n=$((n+1)); [ $((n%4)) = 0 ] && wait; ( ("$B" -b --factory-startup -P "$K/pelle.py" -- "$L/$c-sopra.npz" "$L/$c-sopra-m.npz" 17000 & "$B" -b --factory-startup -P "$K/pelle.py" -- "$L/$c-sotto.npz" "$L/$c-sotto-m.npz" 9000 & wait) 2>&1 | grep -iE "error" ; python "$K/legno.py" $c "$L" "$U" ) & done; wait

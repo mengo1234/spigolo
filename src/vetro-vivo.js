@@ -26,6 +26,9 @@ function vetro(I, g, largo, basso = -9) {
     W.set(M.getX(I[i]), M.getY(I[i]), M.getZ(I[i])); if (N.dot(W) < 0) N.negate(); const davanti = N.z > 0.25 && Math.abs(N.x) < 0.62 && (A.z + B.z + C.z) > 0 && Math.min(A.y, B.y, C.y) > basso
     tri.push({ v: [A.toArray(), B.toArray(), C.toArray()], n: N.toArray(), davanti }); if (davanti) for (const p of [A, B, C]) { if (p.y < y0) { y0 = p.y; z0 = p.z } if (p.y > y1) { y1 = p.y; z1 = p.z } w = Math.max(w, Math.abs(p.x)) }
   }
+  { // agli angoli il parabrezza gira di lato: si segue il vetro da un triangolo al vicino, finché guarda ancora avanti
+    const lato = (p, q) => { const a = p.map((v) => Math.round(v * 400)).join(), b = q.map((v) => Math.round(v * 400)).join(); return a < b ? a + '|' + b : b + '|' + a }, di = new Map(); for (const t of tri) for (let i = 0; i < 3; i++) { const k = lato(t.v[i], t.v[(i + 1) % 3]); di.has(k) ? di.get(k).push(t) : di.set(k, [t]) }
+    const pila = tri.filter((t) => t.davanti); while (pila.length) { const t = pila.pop(); for (let i = 0; i < 3; i++) for (const o of di.get(lato(t.v[i], t.v[(i + 1) % 3]))) if (!o.davanti && o.n[2] > 0.12 && o.v[0][2] + o.v[1][2] + o.v[2][2] > 0 && Math.min(o.v[0][1], o.v[1][1], o.v[2][1]) > basso) { o.davanti = true; pila.push(o) } } }
   if (!(y1 > y0)) return null; const D = tri.filter((t) => t.davanti); { let b = 0, n = 0; for (const t of D) for (const p of t.v) if (p[1] < y0 + 0.05) { b = n++ ? Math.max(b, p[2]) : p[2] } z0 = b } w *= largo
   return { tri, y0, y1, z0, z1, w, k: Math.hypot(y1 - y0, z1 - z0) / (y1 - y0), perni: [w * 0.52, -w * 0.12], r: Math.min(w * 0.86, Math.hypot(y1 - y0, z1 - z0) * 0.96), davanti: D }
 }
@@ -66,18 +69,31 @@ export class Tergi {
   togli() { this.o.removeFromParent(); this.o.geometry.dispose() }
 }
 
+/** La fascia nera smaltata attorno al parabrezza: una curva morbida che sta sempre dentro il vetro vero, così gli spigoli della carrozzeria finiscono sul nero e non sul cielo.
+ *  { lato: [a, b, c] metà larghezza a + b t + c t² (t: 0 al piede, 1 in cima), cima: [d, e] quota d + e x², entra: quanto mangia al massimo }. */
+export function smalto(m) {
+  const H = m.y1 - m.y0, n = 40, largo = [1, -1].map(() => new Float64Array(n).fill(-1)), alto = new Float64Array(n).fill(-1)
+  for (const { v } of m.davanti) for (let i = 0; i < 3; i++) { const a = v[i], b = v[(i + 1) % 3]; for (let k = 0; k <= 60; k++) { const x = a[0] + (b[0] - a[0]) * k / 60, y = a[1] + (b[1] - a[1]) * k / 60, j = Math.min(n - 1, Math.floor((y - m.y0) / H * n)), q = Math.min(n - 1, Math.floor(Math.abs(x) / m.w * n)); if (j >= 0) { const L = largo[x > 0 ? 0 : 1]; L[j] = Math.max(L[j], Math.abs(x)) } if (q >= 0) alto[q] = Math.max(alto[q], y) } }
+  // minimi quadrati, poi la curva scende finché non sta tutta sul vetro
+  const adatta = (X, Y, basi) => { const k = basi.length, A = Array.from({ length: k }, () => new Float64Array(k + 1)); X.forEach((x, i) => { const f = basi.map((g) => g(x)); for (let a = 0; a < k; a++) { for (let b = 0; b < k; b++) A[a][b] += f[a] * f[b]; A[a][k] += f[a] * Y[i] } }); for (let a = 0; a < k; a++) { let p = a; for (let b = a + 1; b < k; b++) if (Math.abs(A[b][a]) > Math.abs(A[p][a])) p = b; [A[a], A[p]] = [A[p], A[a]]; if (Math.abs(A[a][a]) < 1e-12) return null; for (let b = 0; b < k; b++) if (b !== a) { const u = A[b][a] / A[a][a]; for (let c = a; c <= k; c++) A[b][c] -= u * A[a][c] } } const C = A.map((q, a) => q[k] / q[a]); let giu = 0, su = 0; X.forEach((x, i) => { const e = basi.reduce((o, g, a) => o + C[a] * g(x), 0) - Y[i]; giu = Math.max(giu, e); su = Math.max(su, -e) }); C[0] -= giu; return { C, entra: giu + su } }
+  const X = [], Y = []; for (let j = 1; j < n * 0.86; j++) { const w = Math.min(largo[0][j], largo[1][j]); if (w > m.w * 0.4) { X.push((j + 0.5) / n); Y.push(w) } } const U = [], Z = []; for (let j = 0; j < n * 0.7; j++) if (alto[j] > m.y0 + H * 0.6) { U.push((j + 0.5) / n * m.w); Z.push(alto[j]) }
+  const l = X.length > 6 && adatta(X, Y, [() => 1, (t) => t, (t) => t * t]), c = U.length > 6 && adatta(U, Z, [() => 1, (x) => x * x]); if (l && l.entra > 0.008) { l.C[0] -= 0.022; l.entra += 0.022 } // bordo a spigoli (compatta): la fascia si allarga finché non li inghiotte
+  return l && c ? { lato: [...l.C], cima: [...c.C], entra: Math.max(l.entra, c.entra) } : null
+}
 /** Triangoli piccoli con la distanza dal bordo del loro vetro. */
 function pelle(m) {
   const P = [], D = [], NO = [], lati = new Map(), ch = (p) => p.map((v) => Math.round(v * 400)).join()
   for (const t of m.tri) for (let i = 0; i < 3; i++) { const a = t.v[i], b = t.v[(i + 1) % 3], x = ch(a), y = ch(b); if (x === y) continue; const k = (x < y ? x + '|' + y : y + '|' + x) + (t.davanti ? 'd' : 'l'), q = lati.get(k); if (q) q.n++; else lati.set(k, { a, b, n: 1, d: t.davanti }) }
   const orli = [...lati.values()].filter((q) => q.n === 1), dist = (p, d) => { let min = 9; for (const { a, b, d: e } of orli) { if (e !== d) continue; const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], l = x * x + y * y + z * z, u = l ? limita(((p[0] - a[0]) * x + (p[1] - a[1]) * y + (p[2] - a[2]) * z) / l, 0, 1) : 0; min = Math.min(min, Math.hypot(p[0] - a[0] - x * u, p[1] - a[1] - y * u, p[2] - a[2] - z * u)) } return min }
   const memoria = new Map(), quanto = (p, d) => { const k = ch(p) + d; let v = memoria.get(k); if (v === undefined) memoria.set(k, (v = dist(p, d))); return v }, mezzo = (a, b) => a.map((v, i) => (v + b[i]) / 2), lungo = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-  for (const t of m.tri) { const pila = [t.v]; while (pila.length) { const [a, b, c] = pila.pop(), l = [lungo(a, b), lungo(b, c), lungo(c, a)], M = Math.max(...l); if (M > PASSO && D.length < 60000) { const i = l.indexOf(M), [p, q, r] = i === 0 ? [a, b, c] : i === 1 ? [b, c, a] : [c, a, b], h = mezzo(p, q); pila.push([p, h, r], [h, q, r]); continue } for (const p of [a, b, c]) { P.push(p[0] - t.n[0] * 0.006, p[1] - t.n[1] * 0.006, p[2] - t.n[2] * 0.006); NO.push(...t.n); D.push(t.davanti ? 1 : 0, quanto(p, t.davanti)) } } }
+  // si rientra lungo la normale media del punto, la stessa per tutti i triangoli che ci arrivano: ognuno per la sua, la pelle si accavallava e sul vetro si leggevano le righe dei triangoli
+  const medie = new Map(); for (const t of m.tri) for (const p of t.v) { const k = ch(p) + t.davanti, q = medie.get(k); if (q) for (let i = 0; i < 3; i++) q[i] += t.n[i]; else medie.set(k, [...t.n]) } for (const q of medie.values()) { const l = Math.hypot(...q) || 1; for (let i = 0; i < 3; i++) q[i] /= l }
+  for (const t of m.tri) { const pila = [t.v.map((p) => [...p, ...medie.get(ch(p) + t.davanti)])]; while (pila.length) { const [a, b, c] = pila.pop(), l = [lungo(a, b), lungo(b, c), lungo(c, a)], M = Math.max(...l); if (M > PASSO && D.length < 60000) { const i = l.indexOf(M), [p, q, r] = i === 0 ? [a, b, c] : i === 1 ? [b, c, a] : [c, a, b], h = mezzo(p, q); pila.push([p, h, r], [h, q, r]); continue } for (const p of [a, b, c]) { P.push(p[0] - p[3] * 0.006, p[1] - p[4] * 0.006, p[2] - p[5] * 0.006); NO.push(p[3], p[4], p[5]); D.push(t.davanti ? 1 : 0, quanto(p, t.davanti)) } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(NO, 3)); g.setAttribute('orlo', new THREE.Float32BufferAttribute(D, 2)); return g
 }
-const VERTICE = 'attribute vec2 orlo; varying vec3 vP, vV; varying vec2 vO; void main(){ vP=position; vO=orlo; vec4 w=modelMatrix*vec4(position,1.); vV=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; if(orlo.x<.5){ /* di lato la profondità è quella di un vetro 14 cm più in fuori: la manica gonfia che lo sfiora non si prende i fiocchi addosso */ vec4 f=projectionMatrix*viewMatrix*modelMatrix*vec4(position+normal*.14,1.); if(f.w>.02) gl_Position.z=max(gl_Position.z,f.z/f.w*gl_Position.w); } }'
+const VERTICE = 'attribute vec2 orlo; varying vec3 vP, vV; varying vec2 vO; void main(){ vP=position; vO=orlo; vec4 w=modelMatrix*vec4(position,1.); vV=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; if(orlo.x<.5){ /* di lato la profondità è quella di un vetro 16 cm più in fuori, presa lungo lo sguardo: la manica gonfia che lo sfiora non si prende i fiocchi addosso */ float lontanoV=abs(dot(vV,normalize(mat3(modelMatrix)*normal))); vec4 e=viewMatrix*w; e.xyz*=1.+.16/max(.05,lontanoV); vec4 f=projectionMatrix*e; if(f.w>.02&&gl_Position.w>.02) gl_Position.z=f.z/f.w*gl_Position.w; } }'
 const DISEGNO = GLSL_ARIA + /* glsl */`
-  uniform vec4 uPerni, uStato, uAngoli; uniform vec3 uPassate[3], uSoleV; uniform float uR, uTempo, uLargo, uSalta; varying vec3 vP, vV; varying vec2 vO;
+  uniform vec4 uPerni, uStato, uAngoli; uniform vec3 uPassate[3], uSoleV, uLato, uCima; uniform float uR, uTempo, uLargo, uSalta; varying vec3 vP, vV; varying vec2 vO;
   float cA(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
   vec3 cB(vec2 p){ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); q+=dot(q,q.yxz+33.33); return fract((q.xxy+q.yzz)*q.zyx); }
   float nu(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(cA(i),cA(i+vec2(1,0)),f.x),mix(cA(i+vec2(0,1)),cA(i+vec2(1,1)),f.x),f.y); }
@@ -107,13 +123,17 @@ const DISEGNO = GLSL_ARIA + /* glsl */`
     }
     // il fiato: ai bordi, a dita, e si ritira quando il riscaldamento lavora
     float largo=appanna*(davanti>.5?.15:.21)*(.65+.7*nu(q*5.+3.)), nebbia=smoothstep(largo,0.,b)*appanna*(davanti>.5?.62:.74)*(.82+.25*nu(q*140.)); sopra(mix(vec3(.80,.84,.88),vec3(.55,.60,.66),buio),clamp(nebbia,0.,.85));
+    // lo smalto nero, coi puntini che si diradano verso l'interno
+    if(davanti>.5&&uCima.z>0.){ float t=(vP.y-uPerni.x)*uCima.z, lx=uLato.x+t*(uLato.y+t*uLato.z)-abs(vP.x), ly=(uCima.x+uCima.y*vP.x*vP.x-vP.y)*uPerni.y, R=.07, d=lx<R&&ly<R?R-length(vec2(R-lx,R-ly)):min(lx,ly), w=max(fwidth(d),1e-5), pieno=1.-smoothstep(-w,w,d-.013);
+      vec2 c=(fract(mat2(.707,.707,-.707,.707)*vec2(vP.x,q.y)/.0042)-.5)*.0042; float r=.0021*sqrt(clamp(1.-(d-.013)/.015,0.,1.)), punti=d<.028?mix(1.-smoothstep(-w,w,length(c)-r),clamp(r*r*3.14/(.0042*.0042),0.,1.),smoothstep(.0012,.0035,w)):0.; sopra(vec3(.006,.0065,.0075),max(pieno,punti)*.985); }
     if(T_.a<.004) discard; gl_FragColor=vec4(ariaNeve(T_.rgb/max(T_.a,.001)),T_.a);
   }`
 const PELLI = new Map()
 export class Vetro {
   constructor(m, tergi, casa, q) {
     this.tergi = tergi; this.appanna = 0.6; this.posata = 0; this.tempo = 40; const k = q.auto ? q.m.nome : 'gatto'; let g = PELLI.get(k); if (!g) PELLI.set(k, (g = pelle(m)))
-    const u = this.u = { uPerni: { value: new THREE.Vector4(m.y0, m.k, m.perni[0], m.perni[1]) }, uStato: { value: new THREE.Vector4() }, uAngoli: { value: new THREE.Vector4(TERGE.da, TERGE.a, 0, 0) }, uPassate: { value: [0, 1, 2].map(() => new THREE.Vector3(1e3, 1, 1)) }, uSoleV: LUCE.uSoleV, uR: { value: m.r }, uTempo: { value: 0 }, uLargo: { value: m.w }, uSalta: { value: 0 } }
+    const u = this.u = { uPerni: { value: new THREE.Vector4(m.y0, m.k, m.perni[0], m.perni[1]) }, uStato: { value: new THREE.Vector4() }, uAngoli: { value: new THREE.Vector4(TERGE.da, TERGE.a, 0, 0) }, uPassate: { value: [0, 1, 2].map(() => new THREE.Vector3(1e3, 1, 1)) }, uSoleV: LUCE.uSoleV, uLato: { value: new THREE.Vector3() }, uCima: { value: new THREE.Vector3() }, uR: { value: m.r }, uTempo: { value: 0 }, uLargo: { value: m.w }, uSalta: { value: 0 } }
+    { const S = q.auto && smalto(m); if (S) { u.uLato.value.fromArray(S.lato); u.uCima.value.set(S.cima[0], S.cima[1], 1 / (m.y1 - m.y0)) } }
     this.o = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: u, vertexShader: VERTICE, fragmentShader: DISEGNO })); this.o.name = 'vetro-vivo'; this.o.renderOrder = 8; this.o.frustumCulled = false; this.o.userData.senzaPiede = this.o.userData.vetro = true; casa.add(this.o)
   }
   /** Appena ci si siede: il fiato è già sul vetro, e se nevica da un po' la neve c'è. */
@@ -129,6 +149,6 @@ export class Vetro {
 /** I fiocchi e i cristalli vicini all'occhio stanno fuori: finché si è in cabina quelli entro qualche passo non si disegnano. */
 export function fuoriDallaCabina(sc) {
   const M = sc?.meteoAp; for (const [m, era, ora] of [[M?.fiocchi?.m?.material, 'a=smoothstep(.25,.8,d)', 'a=smoothstep(.25+uCabina,.8+uCabina,d)'], [M?.m?.material, 'a=smoothstep(.8,3.,d)', 'a=smoothstep(.8+uCabina*.6,3.,d)']]) {
-    if (!m || m.uniforms.uCabina || !m.vertexShader.includes(era)) continue; m.uniforms.uCabina = fuoriDallaCabina.metri; m.vertexShader = 'uniform float uCabina;\n' + m.vertexShader.replace(era, ora); m.needsUpdate = true }
+    if (!m || m.uniforms.uCabina || !m.vertexShader.includes(era)) continue; m.uniforms.uCabina = fuoriDallaCabina.metri; m.vertexShader = 'uniform float uCabina;\n' + m.vertexShader.replace(era, ora); m.customProgramCacheKey = () => 'cabina' /* lo dice alla guardia: senza, credeva pronto il programma di prima e lo cuoceva a metà disegno */; m.needsUpdate = true }
 }
 fuoriDallaCabina.metri = { value: 0 }
