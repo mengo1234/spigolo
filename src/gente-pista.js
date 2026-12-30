@@ -172,7 +172,7 @@ export class AltriSciatori {
     const lod = new THREE.LOD(); maglie.forEach((o, k) => lod.addLevel(o, [0, 16, 60][k])); tronco.add(lod)
     g.add(tronco); g.visible = false; this.scena.add(g)
     const C = this.F.corporatura(i, corpo)
-    this.lista.push(new Scheda({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }))
+    this.lista.push(new Scheda({ g, corpo: tronco, maglie, i, taglia: corpo, forma: 'scia', stoffa: C, tavola: !!C.tavola, bimbo: !!C.bimbo, donna: !!C.donna, ruolo, stato: 'scia', vivo: false, attivo: true, giu: 0, q: null, pesi: new Float32Array(QUANTE_FERMO), t: 0, ritmo: 0.78 + ((i * 0.618) % 1) * 0.5, conto: 0, grato: 0, x: 0, z: 0, ...altro }))
     if (altro?.divisa) { const n = this.lista.at(-1); n.panni = inDivisa(i, altro.divisa); const m = stoffaDivisa(n.panni); for (const o of maglie) o.material = m }
     misuraSagoma(this.lista.at(-1), C)
     return true

@@ -253,7 +253,7 @@ export class GenteMedia {
   passo(lista, dt) {
     this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, dopo = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
     for (const n of lista) {
-      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!siVede(n)) { if (!o && !dopo && !n.ossuto && !ALTRI.has(n)) dopo = n; if (n.soloMedia) vela(n, false); if (!o && n.prepara && vicino > 200) { vicino = 200; attesa = n } if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
+      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!siVede(n)) { if (!o && !dopo && n.stoffa && !n.ossuto && !ALTRI.has(n)) dopo = n; if (n.soloMedia) vela(n, false); if (!o && n.prepara && vicino > 200) { vicino = 200; attesa = n } if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
       const p = posto(n), l = O.c ? Math.hypot(p.x - O.x, p.y + 1 - O.y, p.z - O.z) : 50
       if (!o) { if (n.stoffa && l < vicino && !n.ossuto) { vicino = l; attesa = n } continue }
       const suo = n.soloMedia && n.ossuto, strano = n.ossuto && !suo || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
@@ -271,7 +271,7 @@ export class GenteMedia {
     }
     fila.sort((a, b) => b[0] - a[0]); let q = 0; for (const [, o, vuole] of fila) { if (q >= MEDIA.pose && !(o.quando < 0 && q < MEDIA.pose * 3)) break; q++; this.posa(o, vuole) } this.conto.pose = q
     // Chi deve ancora comparire si cuce quando nessuno in vista aspetta: nasce già con la figura sua e la leggera non si vede mai. Trenta caselle restano a chi arriva.
-    if (!attesa && dopo && this.libere.length > MEDIA.riserva) { attesa = dopo; dopo.stoffa ??= this.pezzi.corporatura(dopo) }
+    if (!attesa && dopo && this.libere.length > MEDIA.riserva) attesa = dopo
     if (attesa && !this.libere.length) for (const q of this.di.keys()) if (!q.vivo && !ALTRI.has(q) && !this.inCorso.has(q)) { this.togli(q); break } // cassetto pieno: chi non si vede lascia il posto a chi si vede
     if (!this.lavoro && attesa && this.libere.length && this.guasti < 4) { const n = attesa; this.lavoro = this.cuoci(n).catch((e) => { this.guasti++; console.warn('[gente media]', e) }).finally(() => { this.lavoro = null }) }
   }
