@@ -4,9 +4,9 @@ import puppeteer from 'puppeteer-core'
 import { createServer } from 'vite'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, dir = `${E.USCITE ?? 'prove/uscite'}/granate-partita`, chiesti = process.argv.slice(2), errori = [], t0 = Date.now(), ora = () => ((Date.now() - t0) / 1000).toFixed(0) + ' s'; mkdirSync(dir, { recursive: true })
-// quanti secondi dopo il lancio si guarda, e da dove: metri indietro, di lato, in alto
+// quanti secondi dopo il lancio si guarda ('scoppio' il quadro dello scoppio, '+0.1' un decimo dopo la foto prima), e da dove: metri indietro, di lato, in alto
 const VISTE = {
-  accecante: [[1.36, 6, 2, 1.7], [1.45, 6, 2, 1.7], [1.7, 6, 2, 1.7]],
+  accecante: [['scoppio', 6, 2, 1.7], ['+0.1', 6, 2, 1.7], ['+0.5', 6, 2, 1.7]],
   incendiaria: [[0.8, 6, 2, 1.8], [2.5, 5, 2, 1.8], [5, 5, 2, 1.8]],
   appiccicosa: [[1.2, 0.5, 0.2, 0.35], [2, 9, 3, 2.2], ['scoppio', 9, 3, 2.2], ['dopo', 9, 3, 2.2]],
   fumogena: [[1, 0.6, 0.2, 0.4], [3.5, 9, 3, 1.8], [8, 9, 3, 1.8], [8.1, 2.5, 0.6, 1.7]],
@@ -26,11 +26,13 @@ try {
     const passo = () => { t += 1000 / 30; d.v = 0; d.caduta = null; if (M.festa) M.festa.prima = performance.now() - 1000 / 30; try { __ciclo(t) } catch (e) { console.error('CICLO ' + e.stack) } }, vai = async (s, stop) => { const q = sc.disegna; sc.disegna = () => {}; for (let i = 0; i < Math.round(s * 30) && !stop?.(); i++) { passo(); if (i % 4 === 0) await new Promise((r) => setTimeout(r, 2)) } sc.disegna = q }
     X.azione.crea(); G.crea(M.scena, M.scena); let fissa = null; const guarda = sc.c.lookAt.bind(sc.c); sc.c.lookAt = (...a) => { if (!fissa) return guarda(...a); sc.c.position.set(...fissa.da); guarda(...fissa.a) }
     const q = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = q.p(250), [u, v] = q.p(254), l = Math.hypot(u - x, v - z), a = [(u - x) / l, (v - z) / l]; S.giro.vai(x, z, Math.atan2(u - x, z - v)); sc.salta = true; sc.trAp?.azzera(); M.prepara(x, z); await M.pronto; await vai(2)
-    window.G = { async lancia(id) { G.cortina?.spegni(); this.t = 0; this.P = [x + a[0] * 9, z + a[1] * 9]; G.butta(id, { x: x + a[0] * 6, y: M.altezza(x + a[0] * 6, z + a[1] * 6) + 1.3, z: z + a[1] * 6, vx: a[0] * 4, vy: 2.2, vz: a[1] * 4 }); this.o = G.volo.at(-1) },
+    window.G = { async lancia(id) { fissa = null; G.cortina?.spegni(); this.t = 0; const w = { incendiaria: -5, appiccicosa: 5 }[id] ?? 0, X0 = x + a[0] * 6 - a[1] * w, Z0 = z + a[1] * 6 + a[0] * w; this.P = [X0 + a[0] * 3, Z0 + a[1] * 3]
+        G.trova(id); let giri = 0; for (; giri < 240 && (giri < 12 || !sc.guardia.libera || !M.mezzi?.danni?.inc_?.caldo); giri++) { passo(); await new Promise((r) => setTimeout(r, 4)) } this.pronti = giri // in mano, come chi gioca: è lì che fuoco e fumo si preparano
+        G.butta(id, { x: X0, y: M.altezza(X0, Z0) + 1.3, z: Z0, vx: a[0] * 4, vy: 2.2, vz: a[1] * 4 }); this.o = G.volo.at(-1) },
       async guarda(quando, [dietro, lato, su]) {
-        if (quando === 'scoppio') { await vai(9, () => !G.volo.includes(this.o)); await vai(0.12) } else if (quando === 'dopo') await vai(1); else { await vai(quando - this.t); this.t = quando }
+        if (quando === 'scoppio') { await vai(9, () => !G.volo.includes(this.o)); } else if (quando === 'dopo') await vai(1); else if (quando[0] === '+') await vai(+quando - 1 / 30); else { await vai(quando - this.t); this.t = quando }
         if (G.volo.includes(this.o)) this.P = [this.o.x, this.o.z]; const [px, pz] = this.P, h = M.altezza(px, pz), X1 = px - a[0] * dietro - a[1] * lato, Z1 = pz - a[1] * dietro + a[0] * lato
-        fissa = { da: [X1, Math.max(M.altezza(X1, Z1) + (dietro < 1 ? 0.2 : 1), h + su), Z1], a: [px, h + (dietro < 1 ? 0.05 : 0.8), pz] }; const f = this.fase; if (quando !== 'scoppio') { passo() } sc.disegna(0); const foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return { foto, volo: G.volo.length, pozze: G.pozze.length, volute: G.cortina.quante ?? 0, strati: +(G.cortina.strati ?? 0).toFixed(1), foglio: G.cortina.foglio?.acceso }
+        fissa = { da: [X1, Math.max(M.altezza(X1, Z1) + (dietro < 1 ? 0.2 : 1), h + su), Z1], a: [px, h + (dietro < 1 ? 0.05 : 0.8), pz] }; passo(); const F = M.mezzi?.danni?.inc_?.fuoco; const foto = sc.r.domElement.toDataURL('image/jpeg', 0.92); return { foto, volo: G.volo.length, pozze: G.pozze.length, volute: G.cortina.quante ?? 0, strati: +(G.cortina.strati ?? 0).toFixed(1), foglio: G.cortina.foglio?.acceso, fiamme: F?.visible ? F.geometry.instanceCount : 0, lampo: !!G.lampo?.visible, abbaglio: +(G.occhi?.resta ?? 0).toFixed(2), pronti: this.pronti }
       },
       costo(n) { const gl = sc.r.getContext(), px = new Uint8Array(4), me = (a) => a.sort((x, y) => x - y)[a.length >> 1], giro = (si) => { G.cortina.m.visible = si; const t = performance.now(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t }, C = [], Z = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); Z.push(giro(false)) } G.cortina.m.visible = true; return { fotogramma: +me(C).toFixed(1), fumo: +(me(C) - me(Z)).toFixed(2) } } }
   }, E.LIVELLO ?? 'ultra'); await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important }' }); console.log('gioco pronto', ora())
