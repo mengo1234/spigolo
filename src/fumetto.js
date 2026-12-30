@@ -2,7 +2,6 @@
 // Sono scritte vere sopra la scena, non disegni: sempre nitide, e una frase finita non lascia niente in memoria. Sulla testa sta solo un punto che non si vede e dice dove metterle.
 // Restano dentro lo schermo e non coprono mai la faccia di chi parla: sopra la testa, se no di fianco, se no sotto il mento. Il conto è `posto`, senza grafica: prove/fumetti.mjs.
 import * as THREE from 'three'
-import { parlata } from './parlata.js'
 import { urtoMuri } from './appoggio.js'
 
 export const DETTI = { insieme: 3, piena: 5, piccola: 0.76, sfuma: 21, via: 32 } // scritte insieme, metri entro cui sono grandi, quanto rimpiccioliscono, metri da cui svaniscono e a cui non ci sono più
@@ -68,7 +67,7 @@ function passa(ora) {
     if (E.S.userData.giro !== E.giro || (++E.salti > 2 && ora - E.visto > 120)) { chiudi(E); continue } // ha finito, o dice già un'altra cosa
     const v = E.S.userData.voce, attesa = v?.attesa > ora, suona = v?.da ? v : null
     if (attesa || (suona && !SOTTOTITOLI.accesi && !SOTTOTITOLI.muto)) { E.e.classList.remove('su'); E.da = 0; continue } // la voce sta arrivando, oppure basta quella
-    if (ora > E.guarda) { E.guarda = ora + 220; E.muro = E.m > 3 && dietro(parlata.d?.mondo, E.occhio, E.testa) } if (!E.muro && E.vede > 0.02) L.push(E); else E.e.classList.remove('su')
+    if (ora > E.guarda) { E.guarda = ora + 220; E.muro = E.m > 3 && dietro(E.mondo, E.occhio, E.testa) } if (!E.muro && E.vede > 0.02) L.push(E); else E.e.classList.remove('su')
     E.da ||= ora; const n = uscite(E.quante, ora, E.da, suona); if (n > E.uscite) { E.uscite = n; for (const q of E.parole) if (!q[2] && q[1] < n) { q[2] = true; q[0].className = 'si' } }
   }
   L.sort((a, b) => b.peso - a.peso || a.m - b.m).forEach((E, i) => E.e.classList.toggle('su', i < DETTI.insieme)); if (vive.size) gira = requestAnimationFrame(passa)
@@ -83,7 +82,7 @@ function metti(render, scena, camera) {
   const px = (P[5] * h) / 2, t = { x: w / 2 + (B.x * P[0] * w) / 2 / z, y: h / 2 - (B.y * px) / z, r: Math.max(5, (0.17 * px) / z) }
   if (t.x < -t.r || t.x > w + t.r || t.y < -t.r || t.y > h + t.r) return // chi parla non si vede: parole senza padrone non si capiscono
   const m = B.length(), V = lontano(m); if (V.a <= 0) return; let E = U.scritta; if (!E || E.via || E.giro !== U.giro) { if (E) chiudi(E); E = apri(this, w, h) } else if (E.w !== w || E.h !== h) misura(E, w, h)
-  const dt = E.visto ? ora - E.visto : 1e3; if (E.visto && dt < 2) return; E.salti = 0; E.visto = ora; E.m = m; E.vede = V.a; C.setFromMatrixPosition(camera.matrixWorld); E.occhio = { x: C.x, y: C.y, z: C.z }; E.testa = { x: A.x, y: A.y, z: A.z }
+  const dt = E.visto ? ora - E.visto : 1e3; if (E.visto && dt < 2) return; E.salti = 0; E.visto = ora; E.m = m; E.vede = V.a; C.setFromMatrixPosition(camera.matrixWorld); E.mondo = camera.userData.occhio(); E.occhio = { x: C.x, y: C.y, z: C.z }; E.testa = { x: A.x, y: A.y, z: A.z }
   const l = E.l * V.k, a = E.a * V.k, occupati = schermo(ora).slice(); for (const q of vive) if (q !== E && !q.via && q.R && q.e.classList.contains('su')) occupati.push(q.R)
   const q = posto({ w, h, l, a, testa: t, occupati, prima: E.lato, costo: E.stile === 'b' ? FIANCO : COSTO }); if (q.lato !== E.lato) { E.e.dataset.lato = E.lato = q.lato }
   // segue la testa morbido: i tremolii piccoli si perdono, i movimenti grandi no
