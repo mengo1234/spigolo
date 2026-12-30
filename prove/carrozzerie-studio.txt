@@ -1,0 +1,15 @@
+pickup:dietro2,targa50
+fuoristrada:fianco2
+compatta:fianco2
+berlina:fianco2
+due-volumi:dietro2
+suv:fianco2+neve
+compatta:maniglia50
+due-volumi:maniglia50
+berlina:maniglia50
+familiare:maniglia50
+suv:maniglia50
+furgoncino:maniglia50
+pickup:maniglia50
+fuoristrada:maniglia50
+furgoncino:fianco2

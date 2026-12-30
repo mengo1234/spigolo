@@ -74,8 +74,22 @@ Restano da vedere: luce dei lumi di notte, fluidità sui telefoni.
 
 Dopo, non in questo giro: sentieri a piedi e altre attività.
 
+## Rifinito dopo il voto 7 (`claude/spigolo-bivio-rifinito`)
+- **Labbro del salto**: riga arancio più larga, frecce a punta sulla rampa, una banderuola fuori dalla linea. Si legge anche in ombra, perché non dipende dal sole.
+- **Radura vissuta**: mangiatoia dei caprioli col fieno, catasta con ceppo, accetta e panca, orme di capriolo e lepre, otto larici giovani sull'orlo.
+- **Notte**: lanterne con luce vera al cartello, ai due cartelli del salto e alla catasta.
+- **Costo**: 241 mila triangoli in tutto; il tetto della prova è passato da 230 a 245 mila.
+- **Per guardarlo da solo**: `node strumenti/turno-pc.mjs bivio --minuti 5 -- node prove/bivio-studio.mjs [nome …]`. Neve e arredo veri, alberi a sagoma.
+
 ## Dove mi sono fermato
 - **Visto in partita, da fermo e in Ultra**: giro Mac 52408881788 (su `61be83c7`, con tre discese filmate) e foto sul PC (su `5a9ac659`). Insegna intera, alberi fra le linee, salto e passaggio basso leggibili arrivando, larice con lanterne nella radura senza più la costa di neve. Nelle tre discese dei Mac nessuna caduta, chi va piano non vola, 3 campanacci su 3; niente massi né persone sulle linee. Il giro risulta fallito solo perché nella parte "prima" il browser non si è aperto.
 - **Costo in Ultra**: il bivio pesa 163-183 mila triangoli e 23 chiamate, su 2,3-4,0 milioni e 318-525 della scena. I millisecondi misurati (50-340) ballano troppo, su macchine condivise, per dire quanto costi il bivio da solo.
 - **Fatto dopo le foto, non visto in partita**: il cartello del primo bivio, che da 30 m era piccolo e dietro allo sciatore, ora è 1,7 volte più grande e sopra la sua testa. Visto solo nel disegno di prova con Node.
 - **Prossimo passo**: rivedere il primo bivio col cartello nuovo. Restano da vedere le lanterne di notte e il gioco sul telefono.
+
+## Secondo giro nello studio (29 dicembre)
+Visto nello studio, non in partita (`node strumenti/turno-pc.mjs bivio --minuti 5 -- node prove/bivio-studio.mjs`): 18 foto, nessun errore.
+- Cartello: davanti non ci sono più alberi, si legge da 10 m e da 30 si vede dove sta. Di notte la lanterna sta sopra le frecce e le due scritte si leggono.
+- Salto: il labbro si distingue anche in ombra, con le righe arancioni e i rametti; di notte pure.
+- Radura: albero secco con le lanterne, mangiatoia, catasta con la panca, campana.
+- Restano: le lanterne si vedono accese ma non schiariscono la neve attorno; il fieno da 50 cm sembra ancora una palla pettinata; `radura-entrata` ha la camera dietro un palo (è la prova, non il gioco). Gli alberi delle foto sono segnaposto dello studio.

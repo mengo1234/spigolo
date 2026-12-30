@@ -8,6 +8,7 @@
 import * as THREE from 'three'
 import { qualita } from './qualita.js'
 import { impuntura, ricamo, spicchi } from './frontino.js'
+import { apriFili, sagomaPompon } from './pompon-rifugi.js'
 import { Banco, caso } from './banco.js'
 import { tipografia } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
@@ -22,11 +23,11 @@ export const QUALITA_CAPPELLI = { giri: [224, 112, 48], file: [44, 22, 9], pelur
 
 /** disegno: lo schema dei punti (vedi SCHEMI); alto: quanto resta morbido in cima; risvolto: altezza in metri; pompon: raggio. */
 export const CAPPELLI = {
-  pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.012, alto: 0.012, risvolto: 0.062, pompon: 0.036 },
-  trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.016, alto: 0.03, trecce: 14, risvolto: 0.058, pompon: 0.038 },
+  pompon: { nome: 'berretto col pompon', maglia: true, disegno: 'righe', cima: 0.009, alto: 0.006, risvolto: 0.062, pompon: 0.036 },
+  trecce: { nome: 'berretto alto a trecce', maglia: true, disegno: 'liscio', cima: 0.011, alto: 0.017, trecce: 14, risvolto: 0.058, pompon: 0.038 },
   marinaio: { nome: 'berretto da marinaio', maglia: true, disegno: 'liscio', cima: 0.006, risvolto: 0.052, corto: 0.022 },
-  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.008, alto: 0.014, dietro: 0.022, risvolto: 0 },
-  norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.014, risvolto: 0, orecchie: true, pompon: 0.026 },
+  morbido: { nome: 'berretto morbido', maglia: true, disegno: 'melange', cima: 0.007, alto: 0.006, dietro: 0.022, risvolto: 0 },
+  norvegese: { nome: 'berretto norvegese', maglia: true, disegno: 'fiocchi', cima: 0.008, risvolto: 0, orecchie: true, pompon: 0.026 },
   cappellino: { nome: 'cappellino' },
   fascia: { nome: 'fascia di maglia', maglia: true, disegno: 'greca' },
   cappuccio: { nome: 'cappuccio' },
@@ -34,11 +35,28 @@ export const CAPPELLI = {
 
 // ───────── La testa nuda, vista dal suo centro: quanto è lontana la pelle in ogni direzione (a attorno, 0 davanti; s dalla cima, in radianti)
 const NA = 72, NS = 60, S1 = PI * 0.8; let raggi = null
+// Il cranio vero della gente, in millimetri: una riga ogni 15 gradi dalla fronte alla nuca, un valore ogni 9 gradi dalla cima (prove/figure-cranio.mjs).
+// Prima qui c'era la testa sotto i caschi del protagonista, più larga di un centimetro: i berretti galleggiavano. Le differenze fra una testa e l'altra le fa calzaLana() in figure-forme.js.
+const CRANIO = [
+  [106.7, 107.3, 109.1, 111, 113, 114.5, 115.2, 115.1, 112.5, 113.4, 116.3, 117.6, 142.6, 143.3, 149.5, 162.4, 177.4],
+  [106.7, 107.4, 109.1, 111, 113, 114.5, 115.2, 115.1, 113.2, 113.7, 115.4, 104.4, 113.2, 123.4, 137.9, 156, 170.4],
+  [106.7, 107.5, 108.9, 110.6, 112.1, 113.2, 113.4, 112.9, 108.9, 105.8, 108.8, 107, 113.7, 122.1, 129.4, 139.8, 152.8],
+  [106.7, 107.3, 108.5, 109.6, 110.3, 110.2, 109.4, 107.3, 100.5, 93.9, 94.8, 96.5, 101.4, 109.8, 116.8, 126.5, 137.1],
+  [106.7, 107.3, 107.9, 108.3, 107.8, 106.5, 104.5, 101.8, 94.3, 87.6, 86.4, 87.3, 91.6, 97.9, 106.6, 116.5, 126.6],
+  [106.7, 107.2, 107.6, 107.2, 105.7, 103.5, 100.4, 97.2, 91.2, 87.6, 84.9, 83.3, 85.1, 91.6, 99, 106.5, 115.1],
+  [106.7, 107.1, 107.3, 106.7, 104.7, 102.2, 98.9, 94.1, 88.1, 84.8, 83.6, 84.1, 88.1, 89, 90, 113.5, 113.5],
+  [106.7, 107.1, 107.6, 107.3, 105.8, 103.8, 101.1, 96.7, 91.2, 87.8, 86.8, 87.8, 89.4, 97.4, 94.7, 101.6, 114.5],
+  [106.7, 107.2, 108.2, 108.5, 108.3, 107.1, 105.1, 102.9, 100.4, 98, 96.8, 97, 96.4, 96.4, 97.6, 103.3, 114.7],
+  [106.7, 107.5, 108.9, 110.1, 111, 111.2, 110.3, 109, 107.2, 105.7, 105.1, 105.8, 107.4, 105, 103.1, 105.9, 115.8],
+  [106.7, 107.7, 109.3, 111.4, 113, 114.3, 114.6, 114.1, 113.1, 111.7, 111.1, 111.8, 113.6, 114.9, 109, 110.6, 116.9],
+  [106.7, 107.6, 109.6, 111.7, 114, 115.7, 116.5, 116.5, 115.8, 114.7, 114, 114.7, 116.2, 117.1, 110.3, 112.7, 117.8],
+  [106.7, 107.7, 109.6, 111.8, 114, 115.7, 116.5, 116.4, 115.6, 114.5, 113.9, 114.6, 116.1, 116.6, 111.3, 114.6, 121.1],
+]
 function raggio(a, s) {
   if (!raggi) {
     raggi = new Float32Array((NA + 1) * (NS + 1)); const g = new Float32Array(raggi.length)
-    for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { const az = i / NA * PI2, q = j / NS * S1; let r0 = 0.03, r1 = 0.2; for (let k = 0; k < 22; k++) { const r = (r0 + r1) / 2, y = Math.cos(q) * r, o = y > 0.099 ? testa(az, 0.1) * Math.sqrt(Math.max(0, 1 - ((y - 0.099) / 0.006) ** 2)) : testa(az, y); Math.sin(q) * r < o ? r0 = r : r1 = r } g[i * (NS + 1) + j] = r0 }
-    for (let giro = 0; giro < 3; giro++) { for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { let t = 0, w = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) { const p = 1 / (1 + x * x + y * y); t += g[((i + x + NA) % NA) * (NS + 1) + lim(j + y, 0, NS)] * p; w += p } raggi[i * (NS + 1) + j] = Math.max(t / w, g[i * (NS + 1) + j]) } g.set(raggi) }
+    for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { const f = (180 - Math.abs(180 - i / NA * 360)) / 15, e = lim(j / NS * 144 / 9, 0, 16), k = Math.min(11, Math.floor(f)), h = Math.min(15, Math.floor(e)), u = f - k, v = e - h; raggi[i * (NS + 1) + j] = .001 * ((CRANIO[k][h] * (1 - v) + CRANIO[k][h + 1] * v) * (1 - u) + (CRANIO[k + 1][h] * (1 - v) + CRANIO[k + 1][h + 1] * v) * u) } g.set(raggi)
+    for (let giro = 0; giro < 2; giro++) { for (let i = 0; i <= NA; i++) for (let j = 0; j <= NS; j++) { let t = 0, w = 0; for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) { const p = 1 / (1 + x * x + y * y); t += g[((i + x + NA) % NA) * (NS + 1) + lim(j + y, 0, NS)] * p; w += p } raggi[i * (NS + 1) + j] = t / w } g.set(raggi) }
   }
   const x = ((a / PI2 % 1) + 1) % 1 * NA, y = lim(s / S1, 0, 1) * NS, i = Math.min(NA - 1, Math.floor(x)), j = Math.min(NS - 1, Math.floor(y)), u = x - i, v = y - j, k = i * (NS + 1) + j, h = k + NS + 1
   return (raggi[k] * (1 - v) + raggi[k + 1] * v) * (1 - u) + (raggi[h] * (1 - v) + raggi[h + 1] * v) * u
@@ -53,7 +71,7 @@ export const versoY = (a, y) => { // gli stessi conti di raggio(): la direzione 
 }
 export const davanti = (a) => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)))
 /** L'orlo dei berretti: sopra le sopracciglia, giù fino a metà orecchio, poi la nuca. */
-export const orlo = (a, su = 0) => { const q = davanti(a); return 0.017 + su - 0.052 * sfuma(0.55, 1.45, q) - 0.014 * sfuma(1.7, 2.9, q) }
+export const orlo = (a, su = 0) => { const q = davanti(a); return su * (.6 + .2 * Math.cos(q)) - .0065 + .0235 * Math.cos(q) }
 
 // ───────── La maglia
 const PUNTI = 112, FERRI = 64, FASCIA = 48 // punti in un giro, righe dello schema; dalla riga FASCIA in giù c'è il risvolto
@@ -92,7 +110,7 @@ const treccia = (x, y) => { const f = y / 8 * PI; let h = 0; for (const s of [0,
 function berretto(G, T, C, d, seme) {
   const Q = QUALITA_CAPPELLI, P = new Pelle(), corto = T.corto ?? 0, giri = Math.round(Q.giri[d] * (T.trecce && d < 2 ? 1.5 : 1)), nodo = (a, v) => T.trecce ? treccia((((a / PI2 + 0.5) * T.trecce) % 1) * 2 - 1, v * 47) * sfuma(0.02, 0.22, v) : 0
   // il sacco: aderente all'orlo, più lento salendo; in cima le otto diminuzioni e la stoffa che si raccoglie
-  const lento = (a, v) => { const su = 1 - v, dietro = Math.max(0, -Math.cos(a)); return 0.0042 - 0.006 * dietro * sfuma(0.7, 1, v) + T.cima * sfuma(0.12, 0.72, su) + (T.alto ?? 0) * sfuma(0.8, 0.12, v) + 0.0068 * nodo(a, v) + (T.risvolto ? 0 : 0.0042 * Math.max(0, Math.cos(a)) ** 0.6 * sfuma(0.3, 0.7, v)) + (T.dietro ?? 0) * dietro ** 1.5 * Math.exp(-(((v - 0.56) / 0.2) ** 2))
+  const lento = (a, v) => { const su = 1 - v, dietro = Math.max(0, -Math.cos(a)); return 0.0048 - 0.0008 * dietro * sfuma(0.7, 1, v) + T.cima * sfuma(0.12, 0.72, su) + (T.alto ?? 0) * sfuma(0.8, 0.12, v) + 0.0068 * nodo(a, v) + (T.risvolto ? 0 : 0.0042 * Math.max(0, Math.cos(a)) ** 0.6 * sfuma(0.3, 0.7, v)) + (T.dietro ?? 0) * dietro ** 1.5 * Math.exp(-(((v - 0.56) / 0.2) ** 2))
     + (0.0010 + 0.05 * (T.cima - 0.006)) * Math.sin(a * 5 + v * 5 + seme) * sfuma(0, 0.3, v) * sfuma(1, 0.6, v) + (T.dietro ? 0.0035 * Math.sin(v * 21 + 2 * Math.sin(a * 2)) * dietro * sfuma(0.1, 0.35, v) * sfuma(0.95, 0.6, v) : 0) - 0.0022 * (1 - Math.abs(Math.sin(a * 4))) ** 6 * sfuma(0.5, 0.15, v) * sfuma(0, 0.05, v) }
   // L'angolo del bordo è identico su ogni colonna di maglie. Calcolarlo una volta
   // permette di usare la stessa superficie per il tessuto e per la peluria.
@@ -123,11 +141,11 @@ function berretto(G, T, C, d, seme) {
     const p = v === 0 ? suTesta(0, 0, lento(0, 0) + e) : suTesta(a, v * lungo(angoli, a), lana - schiacciata + e)
     // La tensione del filato arrotonda la salita dalla tempia alla sommità.
     // Una cupola ellittica raccoglie la lana al di sopra delle ossa parietali.
-    const sommo = .109 + T.cima + (T.alto ?? 0)
+    const sommo = .1045 + T.cima + (T.alto ?? 0)
     const ascissa = p[0]/.111, ordinata = (p[2]-.005)/.133
     const calotta = sommo * Math.sqrt(Math.max(0, 1-ascissa*ascissa-ordinata*ordinata))
     const oltre = sfuma(.024,.092,p[1]) * sfuma(.96,.54,v)
-    p[1] += Math.max(-.002,Math.min(.012,calotta-p[1])) * oltre * .82
+    p[1] += Math.max(-.002,Math.min(.005,calotta-p[1])) * oltre * .82
     // La cima del modello morbido ricade sulla nuca. La piega laterale cambia
     // con chi lo porta, lasciando ferme la fronte e l'imboccatura.
     const cede = T.dietro ?? 0
@@ -173,11 +191,11 @@ function berretto(G, T, C, d, seme) {
   } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0038 + 0.003 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
   const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
-    const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const r = testa(az, Math.max(-0.075, y)) + e; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
+    const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e + .0022; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
     const lati = [24, 14, 8][d], file = [18, 12, 6][d]
-    const orlato = (u, v, s) => {
+    const orlato = (u, v, s) => { // da lontano manca la passamaneria: il paraorecchi ne prende lo spessore
       const bordo = Math.max(Math.abs(2 * u - 1), v)
-      return p(u, v, .0048 + s * .0024 * Math.sqrt(Math.max(0, 1 - bordo ** 8)))
+      return p(u, v, (d === 2 ? .0060 : .0048) + s * .0024 * Math.sqrt(Math.max(0, 1 - bordo ** 8)))
     }
     for (const [s, k] of [[1, 1], [-1, .55]]) {
       P.stendi(lati, file, (u, v) => orlato(u, v, s),
@@ -213,7 +231,17 @@ function berretto(G, T, C, d, seme) {
   if (T.pompon) { const cima = sacco(0, 0), O = [cima[0], cima[1] + T.pompon * 0.72, cima[2]], n = Q.pompon[d], palla = new Pelle(), col = lin(C.pompon ?? C.secondo)
     if (d < 2) G.userData.lanaMobile = { cima, r:T.pompon, nappe }
     ciuffo(peli, O, T.pompon * 1.08, n, [C.pompon ?? C.secondo, C.pompon ?? C.secondo, C.pompon ?? C.terzo].map(lin), d ? 0.0056 : 0.0021)
-    palla.stendi([20, 14, 12][d], [12, 8, 8][d], (u, v) => { const r = T.pompon * (n ? 0.66 : 0.98) * (1 + (n ? 0 : 0.34) * (caso(Math.round(u * 12) % 12, Math.round(v * 8)) - 0.5)); return [O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r, O[1] + Math.cos(v * PI) * r, O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r] }, undefined, (u, v) => col.map((x) => x * (n ? 0.4 : 0.62 + 0.3 * caso(Math.round(u * 12) % 12, Math.round(v * 8)))), { giro: true }); pezzo(G, palla.forma(), fibra()) }
+    if (n) {
+      apriFili(peli, n, T.pompon, seme)
+      const r = T.pompon * .66
+      palla.stendi([20, 14][d], [12, 8][d], (u, v) => [
+        O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r,
+        O[1] + Math.cos(v * PI) * r,
+        O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r
+      ], undefined, () => col.map(x => x * .4), { giro: true })
+    } else sagomaPompon(palla, O, T.pompon, col, seme)
+    pezzo(G, palla.forma(), fibra())
+  }
   peluria(peli, Q.peluria[d], (i) => { const a = (caso(i, 21) - .5) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => costa(a, h, .01245, e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => sacco(a, v, e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
   if (peli.length) pezzo(G, pelo(peli), fibra(), d === 0)
   // l'etichetta di stoffa cucita sul risvolto
@@ -240,7 +268,7 @@ function etichetta(B, p, n = 0) {
 
 // ───────── La fascia: due strati di maglia, più alta sulle orecchie
 function fascia(G, T, C, d, seme) {
-  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => 0.036 - 0.052 * sfuma(0.5, 1.5, davanti(a)) + 0.004 * sfuma(1.9, 2.9, davanti(a)), alto = (a) => 0.027 + 0.017 * Math.exp(-(((davanti(a) - 1.6) / 0.62) ** 2)), nv = [30, 18, 8][d]
+  const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => { const c = Math.cos(davanti(a)); return .0025 + (c > 0 ? .030 : .005) * c * c } /* il bordo di sopra è in piano, quello di sotto scende sulle orecchie: come pressioneLana() in filamenti.js */, alto = (a) => .022 + .016 * Math.exp(-(((davanti(a) - 1.6) / .7) ** 2)) + .004 * Math.max(0, Math.cos(davanti(a))), nv = [30, 18, 8][d]
   P.stendi(Q.giri[d], nv, (u, v) => {
     const a = (u - .5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g)
     const h = Math.sign(c) * Math.abs(c) ** .42, k = Math.sign(s) * Math.abs(s) ** .6
@@ -248,18 +276,18 @@ function fascia(G, T, C, d, seme) {
     // Due cordoncini di maglia ribattuti ai bordi e una ripresa dietro la nuca.
     const costa = .002 * Math.exp(-(((Math.abs(h) - .943) / .046) ** 2))
     const chiusura = -.0016 * Math.exp(-(((PI - Math.abs(a)) / .042) ** 2))
-    const r = .0052 + k * .0032 + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
+    const r = .0044 + .0036 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 - .0034 * sfuma(-.35, -1, h) * sfuma(.5, 1.1, davanti(a)) + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
     return suTesta(a, versoY(a, y), r)
   }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
   pezzo(G, P.forma(), lana(T.disegno, C, seme))
   const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin); peluria(peli, Q.peluria[d] >> 1, (i) => { const a = caso(i, 21) * PI2, v = caso(i, 22); return [(e) => suTesta(a, versoY(a, mezzo(a) + (1 - 2 * v) * alto(a)), 0.0084 * (1 - (2 * v - 1) ** 6) + e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * 21))]] }); if (peli.length) pezzo(G, pelo(peli), fibra(), false)
-  if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v, e) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), .0094 + e + .0007 * Math.sin(a * 9 + seme)) }, 1); G.add(finito(B.maglia(false))) }
+  if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v, e) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), .0094 + .0016 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + e + .0007 * Math.sin(a * 9 + seme)) }, 1); G.add(finito(B.maglia(false))) }
 }
 
 // ───────── Il cappellino: sei spicchi cuciti, visiera curva a doppio strato, dietro l'asola con la fibbia
 function cappellino(G, T, C, d) {
   const B = new Banco(2 - d), nu = [96, 60, 30][d], nv = [26, 16, 8][d], fondo = (a) => { const q = davanti(a); return 0.034 - 0.034 * sfuma(0.7, 1.7, q) - 0.012 * sfuma(1.8, 2.8, q) }, asola = (a) => { const q = PI - davanti(a); return q < 0.44 ? 0.05 * Math.sqrt(1 - (q / 0.44) ** 2) : 0 }
-  const cresce = (a, v) => 0.0055 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.007 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
+  const cresce = (a, v) => 0.0076 + 0.013 * Math.max(0, Math.cos(a)) ** 0.7 * sfuma(1, 0.6, v) * sfuma(0, 0.45, v) + 0.006 * sfuma(1, 0.5, v) - 0.0014 * Math.max(0, -Math.cos(a)) * sfuma(0.6, 1, v), solco = (a) => Math.abs(((a / PI2 * 6) % 1 + 1) % 1 - 0.5) * PI2 / 6 // distanza dalla cucitura
   const dove = (u) => (u - .5) * PI2
   const angolo = (a) => versoY(a, fondo(a) + asola(a))
   const su = (a, v, e = 0, s1 = angolo(a)) => {

@@ -8,6 +8,7 @@ const t0 = performance.now(), dopo = (che) => console.log(che, Math.round(perfor
 const { Banco } = await import('../src/banco.js'), { SOSTANZE } = await import('../src/sostanze.js')
 const [uscita, cosa, ...viste] = process.argv.slice(2), [nome, tipo, pezzo] = cosa.split(':'), S0 = pezzo || null, B = new Banco(+(process.env.GRADO ?? 2))
 const g = await { gatto: async () => (await import('../src/gatti.js')).gatto(B, tipo || 'pista', undefined, '4', S0), slitta: async () => (await import('../src/slitte.js')).slitta(B, tipo || 'sportiva', 0, S0), motoslitta: async () => (await import('../src/macchine.js')).motoslitta(B, undefined, S0), cannone: async () => (await import('../src/cannoni.js')).ventola(B, S0), lancia: async () => (await import('../src/cannoni.js')).lancia(B, S0), vecchio: async () => (await import('../src/macchine.js'))[tipo](B) }[nome]?.()
+if (nome === 'pronta') { const F = JSON.parse((await import('node:fs')).readFileSync(tipo.replace('|', ':'))); Object.assign(B, { P: Float32Array.from(F.P), N: Float32Array.from(F.N), C: Float32Array.from(F.C), G: Float32Array.from(F.G), I: Uint32Array.from(F.I), n: F.P.length / 3, k: F.I.length }) } // forme già pronte: anteprima-guida.mjs
 if (nome === 'auto') { // auto:suv[:dentro|fuori]: la carrozzeria senza foglio dei colori e l'abitacolo, dai binari di public/auto
   const { readFileSync } = await import('node:fs'), { forme } = await import('../src/abitacolo.js'), apri = (n) => { const b = readFileSync(new URL('../public/auto/' + n, import.meta.url)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }, P = [], N = [], C = [], G = [], I = []
   const metti = (p, n, c, che) => { P.push(...p); N.push(...n, 0); C.push(...c, 0); G.push(0, 0, che, 0) }
@@ -36,7 +37,7 @@ const buio = (x, y, z) => { let o = 0; const a = N / 2 + (x * s0 + y * s1 + z * 
 const S = +(process.env.FINE ?? 2), tutte = []
 for (const v of viste) {
   const [da, r] = v.split('>'), [a, gr = '45'] = r.split('@'), O = da.split(',').map(Number), M = a.split(',').map(Number), f = no(sub(M, O)), dx = no(cr(f, [0, 1, 0])), su = cr(dx, f), w = W * S, h = H * S, foc = h / 2 / Math.tan(+gr * Math.PI / 360), X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), zb = new Float32Array(w * h), id = new Float32Array(w * h * 3), im = new Float32Array(w * h * 3)
-  for (let i = 0; i < n; i++) { const p = sub([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], O), z = dot(p, f); X[i] = w / 2 + dot(p, dx) / z * foc; Y[i] = h / 2 - dot(p, su) / z * foc; Z[i] = z > 0.04 ? 1 / z : -1 } riempi(X, Y, Z, w, h, zb, id)
+  for (let i = 0; i < n; i++) { const p = sub([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], O), z = dot(p, f); X[i] = w / 2 + dot(p, dx) / z * foc; Y[i] = h / 2 - dot(p, su) / z * foc; Z[i] = z > +(process.env.VICINO ?? 0.04) ? 1 / z : -1 } riempi(X, Y, Z, w, h, zb, id)
   const [fx, fy, fz] = f, [ax, ay, az] = dx, [ux, uy, uz] = su, [Ox, Oy, Oz] = O, [lx, ly, lz] = SOLE, NN = B.N, CC = B.C, II = B.I
   for (let k = 0; k < w * h; k++) {
     const px = k % w - w / 2, py = (k / w | 0) - h / 2; let ex = fx * foc + ax * px - ux * py, ey = fy * foc + ay * px - uy * py, ez = fz * foc + az * px - uz * py; const el = 1 / Math.sqrt(ex * ex + ey * ey + ez * ez); ex *= el; ey *= el; ez *= el

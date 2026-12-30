@@ -18,6 +18,24 @@ export function tettoFermata(su = 0, meno = 0) {
   return [[[-x, y, z], [x, y, z], [r, c, 0], [-r, c, 0]], [[x, y, -z], [-x, y, -z], [-r, c, 0], [r, c, 0]], [[x, y, z], [x, y, -z], [r, c, 0], [r, c, 0]], [[-x, y, -z], [-x, y, z], [-r, c, 0], [-r, c, 0]]]
 }
 
+// Le travi del solaio passano sopra l'attesa, sul corpo chiuso emerge solo la testa.
+// Gli angoli dello sporto seguono la pianta dei displuvi a 45 gradi.
+function traviFermata(C, M) {
+  const seme = C.n, y = H - 0.01
+  const trave = (x, z, u, v) => C.smussa([x, y, z], [u, y, v], 0.15, 0.20, M.larice, 0.012)
+  const bordo = EZ - 0.012
+  for (let i = 1; i <= 5; i++) trave(i * 0.8, -bordo, i * 0.8, bordo)
+  for (const s of [-1, 1]) {
+    for (let i = -5; i <= 0; i++) trave(i * 0.8, s * (D / 2 - 0.06), i * 0.8, s * bordo)
+    for (let j = -2; j <= 2; j++) trave(s * (W / 2 - 0.1), j * 0.8, s * (EX - 0.012), j * 0.8)
+    for (const t of [-1, 1]) {
+      C.smussa([s * (W / 2 - 0.12), y, t * (D / 2 - 0.12)],
+        [s * (EX - 0.076), y, t * (EZ - 0.076)], 0.19, 0.23, M.vecchio, 0.014)
+    }
+  }
+  C.n = seme // conserva la variazione delle tinte del resto dell'isolato
+}
+
 export function* fermata(C) {
   const M = materiali(), legno = M.vecchio, base = [{ a: 0.42, m: M.pietraChiara, sp: 0.05 }, { a: null, m: M.panna }], muro = (w, x, z, g, ap = []) => C.entro(x, 0, z, g, () => faccia(C, M, { w, y0: -1.2, cima: [[-w / 2, H + 0.1], [w / 2, H + 0.1]], fasce: base, ap, angoli: true }))
   const a = -W / 2, lc = X - a, mc = (a + X) / 2
@@ -55,6 +73,7 @@ export function* fermata(C) {
     const x = W / 2 + 1.5, z = D / 2 + 0.7; C.tondo([x, -0.6, z], [x, 2.95, z], 0.03, M.zinco, 10); C.scatola(0.5, 0.5, 0.03, M.giallo, x, 2.62, z + 0.04); C.scatola(0.44, 0.44, 0.01, M.verdone, x, 2.62, z + 0.06); C.scritta('BUS', 0.34, x, 2.62, z + 0.07, { colore: '#f7d23c', alto: 0.5 }); C.scatola(0.5, 0.2, 0.025, M.bianco, x, 2.2, z + 0.04); C.scritta('Racines di Dentro', 0.46, x, 2.2, z + 0.056, { colore: '#22384a', alto: 0.17 })
   })
   C.impronta(-W / 2 + lc / 2, 0, lc, D); C.impronta((X + W / 2) / 2, -D / 2 + 0.2, W / 2 - X, 0.5); C.impronta(xm + 0.2, 0.5, W / 2 - X + 0.5, D + 0.9, 0, true, 0.07)
+  traviFermata(C, M)
 }
 
 /** Le bandiere delle nazioni di chi viene a sciare, nell'ordine in cui stanno sulla terrazza: le stampe sono in bandiere.js. */

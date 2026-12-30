@@ -1,7 +1,7 @@
 // Le cose delle missioni come si vedono: porte, torce e buio, la slitta, la festa sulla pista, il camoscio, la rastrelliera, il traguardo,
 // la valanga, le palle di neve, e la colonna di luce sopra chi ha qualcosa da chiederti. Legge le liste che fa imprese.js e non decide niente.
 import * as THREE from 'three'
-import { arco, fondi, gatto, metti, scatola, stampa, tinto, tubo } from './oggetti.js'
+import { arco, fondi, metti, scatola, stampa, tinto, tubo } from './oggetti.js'
 import { cosa, MATCOSE } from './attori.js'
 import { folla, materialeGente } from './folla.js'
 import { Nevischio } from './nevischio.js'
@@ -10,6 +10,7 @@ import { Notturna } from './notturna.js'
 import { posto } from './comparse.js'
 import { figuraScelta } from './figure.js'
 import { disegnaSegno, segnoDi } from './segno-persona.js'
+import { FAI, MUOVI, raffica, scotch } from './scenografia-storie.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), SU = new THREE.Vector3(0, 1, 0), N = new THREE.Vector3(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), M4 = new THREE.Matrix4(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3()
 const alone = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c) }
@@ -84,9 +85,9 @@ export class Scenografia {
       c.fuochi = []; const m = c.largo / 2; for (const l of [-1, 1]) { const x = c.x - c.tz * l * m, z = c.z + c.tx * l * m, p = copia('torcia'); this.posa(p, x, z, c.rotta); const f = new THREE.Sprite(this.matFuoco ??= this.notturna.tinta(new THREE.SpriteMaterial({ map: this.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.42, 0.08, 1.1)); f.position.set(x, p.position.y + 1.52, z); f.scale.set(0.42, 0.62, 1); const h = new THREE.Sprite(this.matAlone ??= this.notturna.tinta(new THREE.SpriteMaterial({ map: this.tex, blending: THREE.AdditiveBlending, depthWrite: false }), 1, 0.36, 0.07, 0.11)); h.position.copy(f.position); h.scale.set(4.6, 4.6, 1)
         const s = this.notturna.pozza(x, z); g.add(f, h, s); c.fuochi.push(f, h, s) }
     } else if (c.tipo === 'traguardo') { const solidi = [], teli = [], m = limita(c.largo / 2, 5, 9), q = [-1, 1].map((l) => this.mondo.altezza(c.x - c.tz * l * m, c.z + c.tx * l * m) - this.mondo.altezza(c.x, c.z)); arco({ solidi, teli }, { mezzo: m, alto: 5.8, piede: [q[1], q[0]], colore: '#b3161d', testo: 'RACINES', fondo: '#14181f' }); const o = new THREE.Group(); o.add(fondi(solidi)); if (teli.length) o.add(fondi(teli, stampa(), false)); this.posa(o, c.x, c.z, c.rotta); g.add(o) }
-    else if (c.tipo === 'slitta') { c.piega = 1; copia('slitta') } else if (c.tipo === 'rastrelliera') this.posa(copia('rastrelliera'), c.x, c.z, c.rotta, 1); else if (c.tipo === 'cassa') { this.posa(copia('cassa'), c.x, c.z, c.rotta + c.s, 1) }
-    else if (c.tipo === 'camoscio') g.add(c.o = camoscio()); else if (c.tipo === 'baracchino') { this.posa(copia('baracchino'), c.x, c.z, c.rotta) } else if (c.tipo === 'gatto') { const o = (this.gattoSuo ??= gatto('#e8761e')); this.posa(o, c.x, c.z, c.rotta, 1); g.add(o) }
-    else if (c.tipo === 'pubblico') c.gente = this.pubblico(c)
+    else if (c.tipo === 'slitta') { c.piega = 1; copia('slitta'); if (c.vecchia) g.add(scotch()) } else if (c.tipo === 'rastrelliera') this.posa(copia('rastrelliera'), c.x, c.z, c.rotta, 1); else if (c.tipo === 'cassa') { this.posa(copia('cassa'), c.x, c.z, c.rotta + c.s, 1) }
+    else if (c.tipo === 'camoscio') g.add(c.o = camoscio()); else if (c.tipo === 'baracchino') { this.posa(copia('baracchino'), c.x, c.z, c.rotta) }
+    else if (c.tipo === 'pubblico') c.gente = this.pubblico(c); else if (FAI[c.tipo]) FAI[c.tipo](c, this, g)
     else return null
     this.G.add(g); return g
   }
@@ -112,6 +113,7 @@ export class Scenografia {
       const g0 = this.fatte.get(c), r = c.x === undefined ? 0 : Math.hypot(c.x - d.x, c.z - d.z); if (r > 260) { if (g0) g0.visible = false; continue }
       const g = g0 ?? this.fai(c); if (!g) continue; this.fatte.set(c, g); g.visible = true; vive.add(c)
       if (c.tipo === 'slitta') { this.posa(g, c.x, c.z, c.rotta, 1) }
+      else if (MUOVI[c.tipo]) MUOVI[c.tipo](c, this, g, r)
       else if (c.tipo === 'cassa' && c.colpita) { g.position.y += dt * 3 * Math.max(0, 1 - c.colpita); g.rotation.y += dt * 3; c.colpita += dt; if (c.colpita > 1.8) g.visible = false }
       else if (c.tipo === 'camoscio') this.muovi(c, dt)
       else if (c.filo) this.stendi(c, d, camera)
@@ -122,8 +124,8 @@ export class Scenografia {
       else if (c.gente) { if (!c.D) c.D = this.balla(c.gente, g); else if (r < 120) this.anima(c.D, dt) }
     }
     if (ballerini.length) { if (this.festaDi !== ballerini[0]) { this.pulisciFesta(); this.festaDi = ballerini[0]; this.gFesta = new THREE.Group(); this.G.add(this.gFesta) } if (!this.D) this.D = this.balla(ballerini, this.gFesta); else this.anima(this.D, dt) } else if (this.festaDi) this.pulisciFesta()
-    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } this.fatte.delete(c) }
-    this.neve(dt, d); this.valanga(H.aria.valanga, dt, d); this.colonne(H, camera, d); this.fumo.passo(dt, d)
+    for (const [c, g] of this.fatte) if (!vive.has(c) && !H.cose.includes(c)) { this.G.remove(g); if (c.D) for (const { o } of c.D.B) o.dispose(); if (c.fuochi) for (const f of c.fuochi) f.isMesh && f.geometry.dispose(); if (c.filo) { c.filo.geometry.dispose(); c.filo.dispose() } if (c.spia) { c.spia.geometry.dispose(); c.spia.material.dispose() } g.traverse((o) => { if (o.userData.suo) { o.geometry.dispose(); o.material.dispose(); o.dispose?.() } }); for (const m of c.fascio ?? []) m.geometry.dispose(); this.fatte.delete(c) }
+    this.neve(dt, d); raffica(this, H.aria.bufera, dt, d); this.valanga(H.aria.valanga, dt, d); this.colonne(H, camera, d); this.fumo.passo(dt, d)
   }
   /** Il cavo: quello già posato resta sulla neve, l'ultimo pezzo sale fino alla vita di chi lo tira. Tutto arancio: a strisce era uguale ai paletti e sembrava un'asta. Da lontano si ingrossa quanto basta per non sparire. */
   stendi(c, d, camera) {
@@ -166,7 +168,7 @@ export class Scenografia {
   }
   /** Chi devi seguire, accompagnare o prendere ha una punta sopra la testa: rossa se ti sta guardando. */
   punta(H, d) {
-    const t = H.storia.ora?.t, C = t && ['scorta', 'pedina', 'caccia', 'gara', 'fianco', 'raggiungi', 'passaggio'].includes(t.q.tipo) ? t.C : null, r = C ? Math.hypot(C.x - d.x, C.z - d.z) : 0; if (!C || r > 400 || H.dialogo) { this.freccia.visible = false; return }
+    const t = H.storia.ora?.t, C = t && ['scorta', 'pedina', 'caccia', 'gara', 'fianco', 'raggiungi', 'passaggio', 'perdi', 'bufera', 'riprendi'].includes(t.q.tipo) ? t.C : null, r = C ? Math.hypot(C.x - d.x, C.z - d.z) : 0; if (!C || r > 400 || H.dialogo) { this.freccia.visible = false; return }
     const f = this.freccia, l = 0.55 + r * 0.028; f.visible = true; f.material.map = this.segno(segnoDi(t.q.tipo, C.scruta)); f.scale.set(l * 0.8, l, 1); f.position.set(C.x, (C.y ?? this.mondo.altezza(C.x, C.z)) + 2.1 + l * 0.5 + 0.06 * Math.sin(this.t * 5), C.z)
   }
   faro() {

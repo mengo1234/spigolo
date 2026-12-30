@@ -1,5 +1,6 @@
 // Il paese ai piedi della cabinovia (Racines di Dentro), i masi, le strade e i parcheggi, e dove stanno davvero i rifugi.
 // Posizioni, misure e versi letti dalle mappe viste dall'alto; le forme e i disegni sono nostri, nessuna immagine è copiata.
+import { STUBN } from './stubn-viva.js'
 import { iscrivi } from './breccia.js'
 import { STRATI } from './disegni-misure.js'
 import * as THREE from 'three'
@@ -282,6 +283,12 @@ function sterra(mondo) {
 /** Su un piazzale (con un po' di margine)? Lì la strada non ha mucchi di neve ai lati. */
 const inPiazza = (x, z, o = 1) => PIAZZE.some(([a, b, w, d, g]) => { const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), dx = x - a, dz = z - b; return Math.abs(dx * c - dz * s) < w / 2 + o && Math.abs(dx * s + dz * c) < d / 2 + o })
 
+const POSATO = 0.1 // l'asfalto di parcheggi e piazzali sta un palmo di mano sopra la neve battuta
+/** Quanto l'asfalto che si vede sta sopra la quota del terreno, sui parcheggi e sui piazzali: zero fuori, sale piano dove l'orlo sfuma nella neve. `capo(x, z)`: metri dalla stazione più vicina, dove l'asfalto non c'è. */
+export const sopraAsfalto = (x, z, capo = () => 99) => {
+  let alto = 0; for (const L of [PARCHI, PIAZZE]) for (const [a, b, w, d, g] of L) { const dx = x - a, dz = z - b; if (Math.abs(dx) + Math.abs(dz) > w + d) continue; const c = Math.cos(g * Math.PI / 180), s = Math.sin(g * Math.PI / 180), orlo = Math.min((w + 3) / 2 - Math.abs(dx * c - dz * s), (d + 3) / 2 - Math.abs(dx * s + dz * c)); if (orlo > 0.3) alto = Math.max(alto, Math.min(1, (orlo - 0.3) / 1.2)) }
+  return alto ? POSATO * alto * Math.min(1, Math.max(0, (capo(x, z) - 8) / 2)) : 0
+}
 /** Le impronte degli edifici del paese, dove finiscono davvero (le piste del gioco a volte li spostano: il meno possibile, mai su un'altra casa o sul piazzale di un rifugio). */
 function impronte(mondo) {
   if (mondo.improntePaese) return mondo.improntePaese
@@ -541,7 +548,7 @@ function abbaino(M, P, a, h, alzata, l, v, riga, hex, neve) {
 
 export class Paese {
   constructor(mondo) {
-    this.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
+    this.mondo = STUBN.mondo = mondo; this.gruppo = new THREE.Group(); this.edifici = []
     this.celle = new Set(); this.muri = new Map(); this._p = {}
     this.zone = new Map()
     // i contorni veri di OpenStreetMap; CASE (a occhio) serve a dare tipo e colori, vedi strumenti/edifici.mjs
@@ -588,6 +595,8 @@ export class Paese {
   zona(x, z) { const k = Math.round(x / 450) * 1000 + Math.round(z / 450); let q = this.zone.get(k); if (!q) this.zone.set(k, (q = { F: new Mucchio(), T: new Mucchio(), S: new Mucchio(), R: new Mucchio(), A: new Tela(), W: new Tela() })); return q }
   suolo(x, z) { return this.mondo.altezza(x, z) }
   margine(x, z) { return this.mondo.piste.vicina(x, z, this._p).margine }
+  /** Per chi va a piedi (a-piedi.js): su parcheggi e piazzali si sta sull'asfalto, non dentro. */
+  sopraAsfalto(x, z) { return sopraAsfalto(x, z, (a, b) => Math.min(99, ...this.mondo.impianti.flatMap((i) => [i.valle, i.monte]).map((q) => Math.hypot(a - q[0], b - q[1])))) }
 
   /** Le case vicine si montano strada facendo. */
   aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); this.steccati?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
@@ -855,7 +864,7 @@ export class Paese {
     const nodo = (i, j) => {
       const u = -W / 2 + W * i / nu, v = -D / 2 + D * j / nv, [a, , b] = P(u, 0, v), orlo = Math.min(W / 2 - Math.abs(u), D / 2 - Math.abs(v)) - 1.1 * onda(u * 1.7, v * 1.7), ripido = Math.max(Math.abs(this.suolo(a + 1.2, b) - this.suolo(a - 1.2, b)), Math.abs(this.suolo(a, b + 1.2) - this.suolo(a, b - 1.2))) / 2.4, al = Math.min(1, Math.max(0, orlo / (pulito ? 2.4 : 1.6))) * Math.min(1, Math.max(0, (0.42 - ripido) / 0.2)) * Math.min(1, Math.max(0, (capo(a, b) - 8 - 1.5 * onda(u * 1.3, v * 1.3)) / 2)) // sulla scarpata l'asfalto sfuma nella neve
       const t = Math.min(1, Math.max(0, 1.5 * onda(u, v) - (pulito ? 0.95 : 0.45) + 0.5 * (caso(i + j * 91, seme) - 0.5) + (Math.abs(Math.abs(v) - (d > 13 ? d / 2 - 2.6 : 0)) < 2.2 ? 0.28 : -0.12)))
-      return { p: [a, this.suolo(a, b) + 0.1, b], c: [asf.r + (neve.r - asf.r) * t, asf.g + (neve.g - asf.g) * t, asf.b + (neve.b - asf.b) * t, al * 0.96] }
+      return { p: [a, this.suolo(a, b) + POSATO, b], c: [asf.r + (neve.r - asf.r) * t, asf.g + (neve.g - asf.g) * t, asf.b + (neve.b - asf.b) * t, al * 0.96] }
     }
     const N = Array.from({ length: nv + 1 }, (_, j) => Array.from({ length: nu + 1 }, (_, i) => nodo(i, j)))
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = [N[j][i], N[j + 1][i], N[j + 1][i + 1], N[j][i + 1]]; if (this.margine(q[0].p[0], q[0].p[2]) > -4 || Math.max(...q.map((n) => n.p[1])) - Math.min(...q.map((n) => n.p[1])) > 1.4) continue; if (!(i % 4) && !(j % 4)) this.occupa(q[0].p[0], q[0].p[2], 5); for (const k of [0, 1, 2, 0, 2, 3]) { S.p.push(...q[k].p); S.c.push(...q[k].c) } }

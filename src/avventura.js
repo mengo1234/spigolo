@@ -1,7 +1,8 @@
 // Tiene insieme quello che succede oltre a sciare: gli altri sciatori, le gare in giro per Racines e le sorprese.
-import { FONTI } from './bambini-salvi.js' // UNITO: prossimità
 import { ghiaccio } from './neve.js'
 import { Mezzi } from './guidare.js'
+import { FONTI } from './bambini-salvi.js' // UNITO: prossimità
+import { partenza } from './partenza.js'
 import { AltriSciatori } from './gente-pista.js'
 import { GareAperte, PREMI, discese, percorso } from './gare-aperte.js'
 import { Sorprese } from './sorprese.js'
@@ -29,6 +30,7 @@ import { Urti } from './urti.js'
 import { neveCalpestata } from './neve-calpestata.js'
 import { deviaInPista } from './bambini-salvi.js'
 import { protetto } from './armi.js'
+import { Uccelli } from './uccelli.js'
 import { calca, tempoGioco } from './tempo-gioco.js'
 
 const scarto = (t) => `${t < 0 ? '−' : '+'}${Math.abs(t).toFixed(1).replace('.', ',')}`
@@ -48,7 +50,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
   mondo.mira = (x, z, rotta) => gare.attiva ? gare.mira(x, z, rotta) : giochi.percorsi.mira(x, z, rotta) ?? sorprese.mira(x, z, rotta) ?? guida.mira(x, z, rotta)
   // l'après-ski ai rifugi: segue il mondo aperto a ogni quadro (anche in seggiovia); in pausa non lo chiama nessuno e tace
   await calma(); const festa = new Festa(mondo), aggiorna = mondo.aggiorna.bind(mondo)
-  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore) }
+  mondo.aggiorna = (camera, sciatore, t) => { aggiorna(camera, sciatore, t); festa.passo(camera, sciatore); mondo.animali?.disegna(camera, t, sciatore); mondo.uccelli?.disegna(camera, t, sciatore) }
   const percorsi = intere.filter((q) => q.lunga > 150).map((q) => Object.assign(percorso(q.punti, q.w), { c: q.c, nome: q.nome, punti: q.punti, larghi: q.larghi }))
   // ci si ferma a bordo pista dove spiana: non sui trampolini, sulle partenze, davanti a pupazzi e stazioni
   const evita = [...gare.lista.map((g) => [...g.a, 40]), ...sorprese.rampe.map((r) => [r.x, r.z, 30]), ...sorprese.pupazzi.map((p) => [p.x, p.z, 8])]
@@ -72,6 +74,7 @@ export async function riempiRacines(mondo, mappa, stelleSalvate, uscita) {
     ...[...sorprese.stelle, ...sorprese.pupazzi].map((q) => [q.x, q.z, 4]), ...(sorprese.yeti?.tane ?? []).map((q) => [q.x, q.z, 7]), ...mondo.gatti.map(([x, z]) => [x, z, 6]), ...pista.tutti.map((q) => [q.x, q.z, 3]), ...giochi.percorsi.spazi(),
   ])
   mondo.animali = new Animali(mondo, { libero, occupa: (x, z) => giochi.percorsi.occupa(x, z), feste: festa.posti }) // caprioli, cervi, camosci, lupi…: src/animali.js
+  mondo.uccelli = new Uccelli(mondo, { libero, occupa: (x, z) => giochi.percorsi.occupa(x, z), feste: festa.posti }) // corvi, gipeto, pernici, cince: src/uccelli.js
   // bandierine delle gare sulla cartina
   const c = mappa.base.getContext('2d')
   for (const g of gare.lista) { const [x, y] = mappa.P(g.a); c.fillStyle = '#10233c'; c.fillRect(x - 1.5, y - 16, 3, 18); c.fillStyle = '#d3231f'; c.beginPath(); c.moveTo(x + 1.5, y - 16); c.lineTo(x + 15, y - 11); c.lineTo(x + 1.5, y - 6); c.fill() }
@@ -147,6 +150,7 @@ export function incontri(S, dt, A) {
   VENTO.value += dt; { const v = SOFFIO.value, k = 1 - Math.exp(-dt * 1.8); v.x += (Math.min(1.1, ARIA.brezza ?? 0.3) - v.x) * k; v.y += (Math.min(1, ARIA.qui ?? 0) - v.y) * k }
   tempoGioco(S, dt, A)
   S.R.mondo.animali?.passo(S, dt, A)
+  S.R.mondo.uccelli?.passo(S, dt, A)
   const { gare, sorprese, festa } = S.R.extra
   const corsa = gare.griglia?.g ?? gare.attiva?.g ?? null
   if (S.gente && corsa !== S.chiusa) { // in gara la pista è tua: chi ci scia sopra lascia il posto, chi arriva passa altrove
@@ -157,7 +161,7 @@ export function incontri(S, dt, A) {
   if (!S.demo && !S.passi && !corsa) festa.ospite(d, dt, A)
   for (const e of gare.passo(dt, d)) {
     if (e.tipo === 'conta') { A.avviso(String(e.n), 'conta', 800); A.suono.nota(523, 0.15) }
-    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); A.voce.di('Via!'); A.ombra?.(e.rif) }
+    else if (e.tipo === 'via') { A.avviso('Via!', 'bene', 1500); A.suono.nota(523, 0.12); A.suono.nota(1046, 0.3, 0.16, 0.14); if (!partenza.radio()) A.voce.di('Via!'); A.ombra?.(e.rif) }
     else if (e.tipo === 'intermedio') { const su = e.scarto <= 0; A.avviso(`${scarto(e.scarto)} s`, su ? 'bene' : 'occhio', 1700); if (su) A.suono.bene() }
     else if (e.tipo === 'porta') { if (e.ok) A.suono.nota(880, 0.1); else A.avviso('Porta saltata: +3 s', 'occhio', 1400) }
     else if (e.tipo === 'annullata') { A.avviso('Gara lasciata', 'info', 1800); A.ombra?.(null) }

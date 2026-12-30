@@ -1,0 +1,9 @@
+# Sagome della pista · fianchi, ginocchia, guanti e appoggio
+
+Ramo codex/mondo-forme da e3a1ea11, con cbba789f, 3b43f2a9 e ba6025cc. Conflitto in mondo-incroci risolto conservando il confronto a tre versioni di Jason con 390d9e29 e a8a2b11b.
+
+In src/folla.js solo le due spinte di posaSci riportano il rialzo di 30 mm di AltriSciatori.posa in discesa. La rotazione del braccio tiene conto del rialzo e src/aste-folla.js regola la direzione con la stessa quota. Invariata la regola per coda e altre pose. Motivo della modifica: sul Mac 52443198552 il puntale distava 9,54 mm dalla superficie analitica. Ora è a -30 mm sul riferimento locale invece di -20, da misurare dopo la rotazione sul terreno. La neve visibile è triangolata, resta da verificare la resa in movimento e su altre pendenze.
+
+Passano in serie mondo-postura-sagome, guanti-sagome, mondo-muffole, mondo-muffola-frontale, mondo-fianco-leggero, mondo-incroci (28 pose corrette su 528), mondo-ginocchia anche --piega, mondo-zip-npc in modalità POSTURA. Restano difetti posteriori sulla taglia 6 e triangoli invertiti nel cavo. Mac 52443447163 verde dopo aver corretto l'antenato di riferimento, nessun cambio al finale. Nelle 60 maglie aggregato di costruzione 3956 → 4871 ms e triangoli 180892 → 186232 rispetto a 01fb7b9e. Misura singola, non attribuibile a una modifica specifica.
+
+La prova estesa Mac 52443447163 conferma 0 incroci nelle 615 pose, 360 transizioni ordinarie e 189 spinte. Restano 704 coppie in 84 campioni su 420 tra pose di caduta, in esame da Jason. Aggiunte 15 riprese intermedie a mondo-zip-npc, fra 7 e 8 su tavola a metà e 5/8, fra 6 e 7 e fra 8 e 9 sugli sci a 3/8. Sono pose statiche con pesi interpolati, non una prova di fluidità. Verificare su Mac 66 viste e mani contro e3a1ea11, turchese contro main, controllare costo, foto e movimenti in Ultra. Nessuna pubblicazione.

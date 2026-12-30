@@ -22,10 +22,8 @@ export class DisegnoSfide {
   /** Il corpo a cui si attacca la neve; se non è ancora disegnato, un segnaposto nello stesso punto. */
   corpo(C) { const g = this.compagnia()?.attori.get(C.chi.id)?.s.gruppo; if (g?.visible) return g; const f = this.finto ??= new THREE.Group(); if (!f.parent) this.scena.add(f); f.position.set(C.x, this.altezza(C.x, C.z), C.z); f.rotation.y = -C.rotta; f.updateMatrixWorld(); return f }
   sbuffo(x, y, z, f) { this.cubi?.sbuffo(x, y, z, f) }
-  fumetto(C, testo) { this.zitto(); const s = this.f = fumetto(testo); s.di = C; s.t = 0; s.largo = Math.min(1, (testo.length * 19 + 70) / 640); this.scena.add(s) }
-  /** Il fumetto resta tutto nel vetro anche se chi parla è sul bordo. */
-  dentro(f) { const c = this.camera?.(); if (!c) return; const v = f.position.project(c), m = 1 - Math.min(0.96, f.scale.x * 0.5 * f.largo * c.projectionMatrix.elements[0]); v.x = Math.min(m, Math.max(-m, v.x)); v.unproject(c) }
-  zitto() { if (!this.f) return; this.f.removeFromParent(); this.f.material.map.dispose(); this.f.material.dispose(); this.f = null }
+  fumetto(C, testo) { this.zitto(); const s = this.f = fumetto(testo); s.di = C; s.t = 0; this.scena.add(s) }
+  zitto() { if (!this.f) return; this.f.removeFromParent(); this.f.material.dispose(); this.f = null }
 
   // ── la riga: un pezzo per metro
   riga(q) {
@@ -42,7 +40,7 @@ export class DisegnoSfide {
   pulisci() { this.zitto(); this.sfuma(); this.palle.count = 0; this.palle.visible = false }
 
   passo(dt, F) {
-    const f = this.f; if (f) { f.t += dt; const C = f.di; f.visible = f.t < 3.4 && C.visibile; if (f.t > 3.4) this.zitto(); else { f.position.set(C.x, (C.y ?? this.altezza(C.x, C.z)) + 2.45 * (C.chi.statura ?? 1), C.z); this.dentro(f) } }
+    const f = this.f; if (f) { f.t += dt; const C = f.di; f.visible = f.t < 3.4 && C.visibile; if (f.t > 3.4) this.zitto(); else { f.position.set(C.x, (C.y ?? this.altezza(C.x, C.z)) + 2.45 * (C.chi.statura ?? 1), C.z) } }
     if (this.spenta) { this.spenta += dt; this.mat.uniforms.k.value = Math.max(0, 1 - this.spenta / 2.5); if (this.spenta > 2.5) { this.n = 0; this.prima = null; this.spenta = 0; this.g.setDrawRange(0, 0); this.nastro.visible = false } }
     const P = F.palle, o = this.o; if (P.length || this.palle.count) { this.palle.count = Math.min(4, P.length); this.palle.visible = P.length > 0; for (let i = 0; i < this.palle.count; i++) { o.position.set(P[i].x, P[i].y, P[i].z); o.rotation.set(P[i].t * 9, P[i].t * 6, 0); o.updateMatrix(); this.palle.setMatrixAt(i, o.matrix) } this.palle.instanceMatrix.needsUpdate = true }
   }

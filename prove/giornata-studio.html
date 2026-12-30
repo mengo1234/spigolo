@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><base href="../"><style>body{margin:0;background:#889}canvas{display:block}</style><script type="module">
+// La giornata della gente guardata da sola: il paese con la sua pianta vera (senza case disegnate) o una terrazza, le persone vere, la luce dello studio. Vedi prove/giornata-studio.mjs
+import * as THREE from 'three'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { Persone } from '/src/persone.js'
+import { metti } from '/src/qualita.js'
+import { finito } from '/src/fabbrica.js'
+const W = innerWidth, H = innerHeight, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.8; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement)
+const scena = new THREE.Scene(), A = luceStudio({ r, scena }), camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 400), eroe = new THREE.Vector3(), dt = 1 / 60, respira = () => new Promise((f) => setTimeout(f))
+Object.assign(A.sole.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 60 }); A.sole.shadow.camera.updateProjectionMatrix()
+const caso = (n) => () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296
+const T = window.T = { THREE, r, scena, camera, eroe, t: 0, X: new THREE.Vector3() }
+const neve = (suolo, tinta) => { const g = new THREE.PlaneGeometry(90, 90, 180, 180).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { p.setY(i, suolo(p.getX(i), p.getZ(i)) - 0.005); c.set(tinta(p.getX(i), p.getZ(i)), i * 3) } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 })); m.receiveShadow = true; return m }
+/** Racines senza grafica: come prove/mondo-vero.mjs, ma nel browser. */
+async function racines() {
+  const usa = (n) => import('/src/' + n), { Aperto, Piste, scaricaRacines } = await usa('aperto.js'), { Paesaggio } = await usa('paesaggio.js'), { posaRifugi } = await usa('paese.js'), { Bosco } = await usa('alberi.js'), { costruisci } = await usa('officina-case.js'), { Terrazze } = await usa('terrazze-piedi.js')
+  const { M, vicino, bosco, piante, paesaggio } = await scaricaRacines(), ap = Object.assign(Object.create(Aperto.prototype), { M, q: vicino, selva: bosco, rilevate: piante, min: [M.x0, M.z0], max: [M.x0 + (M.w - 1) * M.passo, M.z0 + (M.h - 1) * M.passo], piste: new Piste(M.piste), _p: {}, mossa: { quanto: () => 0 }, scena: new THREE.Scene(), stazioni: [], cannoni: [] })
+  ap.nx = Math.ceil((ap.max[0] - ap.min[0]) / 160); ap.nz = Math.ceil((ap.max[1] - ap.min[1]) / 160); ap.impianti = M.impianti.map((d) => { const x = d.monte[0] - d.valle[0], z = d.monte[1] - d.valle[1], L = Math.hypot(x, z); return { ...d, L, ux: x / L, uz: z / L, piloni: [] } })
+  ap.paesaggio = new Paesaggio(ap, paesaggio); ap.piazzaAnnessi(); posaRifugi(M.rifugi); for (const _ of ap.paesaggio.ricuci()) void _; ap.spiana(); ap.paesaggio.scava(); { const g = ap.paesaggio.carta(); if (g?.next) for (const _ of g) void _ } ap.paesaggio.greti()
+  const B = ap.boschi = Object.assign(Object.create(Bosco.prototype), { M: ap, foreste: new Map(), piante: new Map(), carico: { spezzato: () => false } }); ap.foreste = B.foreste; ap.rifugi(); ap.terrazze = new Terrazze(ap)
+  ap.costruisciCasa = (c) => { if (c.terra) return c; const R = new THREE.Group(), y = ap.altezza(c.p[0], c.p[1]) - 0.15, d = costruisci({ tipo: 'rifugio', nome: c.n }); c.terra = d.terra; R.position.set(c.p[0], y, c.p[1]); R.rotation.y = c.rot; R.userData = { terra: d.terra }; const G = new THREE.Group(); G.add(R); G.updateMatrixWorld(true); c.o = G; c.neve = {}; return c }
+  return ap
+}
+T.paese = async (h, seme = 7) => {
+  Math.random = caso(seme); metti('ultra'); const M = T.M ??= await racines(); M.scena = scena; M.cielo = { h }; const { Paese } = await import('/src/paese.js'), { GentePaese } = await import('/src/gente-paese.js'), P = M.persone = T.P = new Persone(M, 'ultra'), paese = M.paese ??= new Paese(M), V = T.V = new GentePaese(paese); paese.gente = V; for (const _ of V.prepara()) void _; V.pronta = true
+  eroe.set(256, 0, -1348); T.X.set(256, 0, -1348); camera.position.set(256, 640, -1360); V.passa(0, eroe.x, eroe.z); T.X.copy(V.G.position)
+  const col = { 0: [0.33, 0.31, 0.30], 1: [0.80, 0.85, 0.93], 2: [0.10, 0.11, 0.13], 3: [0.10, 0.11, 0.13], 4: [0.42, 0.42, 0.44], 5: [0.20, 0.21, 0.23] }; const pav = neve((x, z) => V.P.quota(x + V.ox, z + V.oz) - V.oy, (x, z) => col[V.P.tipo(x + V.ox, z + V.oz)] ?? col[1]); V.G.add(pav)
+  T.passa = () => { eroe.y = V.P.quota(eroe.x, eroe.z); V.passa(T.t, eroe.x, eroe.z) }; T.gruppo = () => V.gruppo; await T.monta()
+}
+T.terrazza = async (nome, h, seme = 7) => {
+  Math.random = caso(seme); metti('ultra'); const { terrazza } = await import('/src/terrazza.js'), { RifugiOre } = await import('/src/rifugi-ore.js'), [w, d] = nome.includes('Stub') ? [15.5, 12.5] : [10.5, 8.5], M = { scena, cielo: { h }, altezza: () => 0, urto: () => null, piste: { vicina: () => ({ margine: 99 }) } }, P = M.persone = T.P = new Persone(M, 'ultra'), { G, S } = terrazza(nome, w, d, () => -0.36)
+  scena.add(G); G.updateMatrixWorld(true); scena.add(neve(() => -0.36, () => [0.80, 0.85, 0.93])); for (let i = 0; i < 3; i++) { S.distanza(1, 0, 0); await finito() }
+  const g = P.gruppo({ G, nome, gente: S.gente, suolo: () => 0, ostacoli: S.ostacoli, musica: true, seme: nome.length * 7, scene: S.scene ?? null, piani: S.piani }); g.porte = [[0, -d / 2 - 1.5, 0, 1], [3, -d / 2 - 1.5, 0, 1]]; g.porteFra = 1e9
+  for (const q of S.fermi) { const v = P.cose.prendi(q.tipo); if (v) P.cose.metti(v, new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(q.su ?? 0, q.giro ?? 0, q.rollio ?? 0, 'YXZ')).setPosition(q.x, q.y, q.z), q.pieno ?? 1) }
+  const O = new RifugiOre(M); eroe.set(0, 0, d / 2 + 5); camera.position.set(4, 3, d / 2 + 4); T.passa = () => O.passo(P, dt); T.gruppo = () => g; T.S = S; await T.monta()
+}
+/** Chi parla: Bomba coi bastoncini in pugno, o Toni accanto a Greta. Le frasi una dopo l'altra, come in un dialogo. */
+T.dialogo = async (chi, frasi) => {
+  Math.random = caso(5); metti('ultra'); const M = { scena, altezza: () => 0, normale: () => new THREE.Vector3(0, 1, 0), aggiorna() {}, cielo: { h: 11 }, urto: () => null, piste: { vicina: () => ({ margine: 99 }) } }, P = M.persone = T.P = new Persone(M, 'ultra'); scena.add(neve(() => 0, () => [0.80, 0.85, 0.93])); T.g = { G: scena, gente: [], pronto: true }; scena.updateMatrixWorld(true); eroe.set(0, 0, 0); let n = 0, ora = null, pausa = 0.6
+  if (chi === 'bomba') {
+    const { Sciatore, posaIdeale, BRACCIA } = await import('/src/sciatore.js'), { Tuo } = await import('/src/gesti-vivi.js'), s = new Sciatore('tu'), t = new Tuo('bomba'); await s.pronto; scena.add(s.gruppo)
+    T.passa = () => { if (ora && (ora.t += dt) > ora.dura) { ora = null; pausa = 1.4 } if (!ora && (pausa -= dt) < 0) { const f = frasi[n++ % frasi.length]; ora = { testo: f, t: 0, dura: f.length / 14 } } s.applica(t.posa({ ...posaIdeale(0), rotta: 0, piega: 14 }, 1, dt, { detto: ora, neutre: BRACCIA })); s.colloca(0, 0, M, 0); s.gruppo.visible = true }
+  } else {
+    const { Compagnia } = await import('/src/attori.js'), { Comparsa } = await import('/src/comparse.js'), { PERSONE, PASSANTI } = await import('/src/personaggi.js'), { caricaCorpi } = await import('/src/persone-corpo.js'); await caricaCorpi(); const C = [new Comparsa(PERSONE[chi] ?? PASSANTI.find((p) => p.id === chi), { x: 0, z: 0, rotta: Math.PI, guarda: 'tu' })], G = new Compagnia(M), tu = { x: 0, z: 2.4 }; T.chi = C[0]; T.tu = tu; const a = G.di(C[0].chi); await a.fatto; for (let i = 0; i < 400 && !a.pronto; i++) await new Promise((f) => setTimeout(f, 25))
+    T.passa = () => { const c = C[0]; if (c.detto && c.detto.t > c.detto.dura) { c.detto = null; pausa = 1.4 } if (!c.detto && !T.zitto && (pausa -= dt) < 0) { c.dice(frasi[n++ % frasi.length]) } c.passo(dt); G.passo(dt, C, camera, tu, 3) }; T.mano = () => a.g?.usata
+  }
+  T.gruppo = () => T.g; for (let i = 0; i < 30; i++) { T.passo(); r.render(scena, camera); await respira() }
+}
+T.passo = () => { T.t += dt; T.passa(); T.P.passo(dt, camera, eroe) }
+T.monta = async () => { for (let i = 0; i < 4000; i++) { T.passo(); if (T.gruppo()?.pronto) break; await new Promise((f) => setTimeout(f, 10)) } if (!T.gruppo()?.pronto) throw new Error('la gente non si monta'); T.g = T.gruppo(); for (let i = 0; i < 40; i++) { T.passo(); r.render(scena, camera); await respira() } }
+T.va = async (s, ogni) => { for (let i = Math.round(s * 60); i--;) { T.passo(); if (ogni?.() === false) return true; if (i % 200 === 0) await respira() } return false }
+/** Da vicino corpi e volti fini arrivano un po' alla volta: si aspettano a tempo fermo, se no la faccia cambia a metà striscia. */
+T.scalda = async (chi) => { const P = T.P, f = P.fretta; P.fretta = true; for (let i = 0; i < 160; i++) { P.passo(0, camera, eroe); r.render(scena, camera); await new Promise((f) => setTimeout(f, 15)); if (i > 8 && chi.every((p) => p.liv === 0 && p.mix >= 1)) break } P.fretta = f }
+T.guarda = (da, a, fov = 38) => { camera.fov = fov; camera.position.copy(da); camera.lookAt(a); camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); A.sole.target.position.copy(a); A.sole.position.copy(a).addScaledVector(SOLE, 28); A.sole.target.updateMatrixWorld(); A.volta.position.copy(da); A.volta.scale.setScalar(4) }
+/** L'angolo da cui si vede meglio chi conta: nessuno in mezzo, il più vicino possibile a quello voluto. a: punto del gruppo; chi: persone che contano. */
+T.vista = (a, chi, dist, alto, voluto) => { const g = T.g; let b = 1e9, o = voluto; for (let k = 0; k < 36; k++) { const z = k * Math.PI / 18, x = a[0] + Math.sin(z) * dist, y = a[2] + Math.cos(z) * dist; let v = Math.abs(Math.atan2(Math.sin(z - voluto), Math.cos(z - voluto))); for (const p of g.gente) { if (chi.includes(p) || p.rif.stato === 'via') continue; const c = p.corpo, dx = a[0] - x, dz = a[2] - y, t = Math.max(0, Math.min(1, ((c.x - x) * dx + (c.z - y) * dz) / (dx * dx + dz * dz))), l = Math.hypot(x + dx * t - c.x, y + dz * t - c.z); if (t < 0.95 && l < 0.7) v += (0.7 - l) * 5 } if (v < b) { b = v; o = z } } T.az = o; return T.da(a, dist, alto, o) }
+T.da = (a, dist, alto, z = T.az) => { const m = new THREE.Vector3(...a).applyMatrix4(T.g.G.matrixWorld), d = new THREE.Vector3(a[0] + Math.sin(z) * dist, a[1] + alto, a[2] + Math.cos(z) * dist).applyMatrix4(T.g.G.matrixWorld); T.guarda(d, m); return [d, m] }
+/** Una striscia: n fotogrammi ogni `passo` secondi su un foglio solo. mira(): il punto del gruppo da seguire. */
+T.striscia = async (n, passo, col = 4, mira) => { const F = document.createElement('canvas'), w = Math.round(W * 0.62), h = Math.round(H * 0.62); F.width = w * col; F.height = h * Math.ceil(n / col); const x = F.getContext('2d'); x.font = '15px sans-serif'; for (let k = 0; k < 3; k++) { r.render(scena, camera); await respira() }
+  for (let k = 0; k < n; k++) { for (let i = 0; i < Math.round(passo * 60); i++) T.passo(); if (mira) { const m = mira(); if (m) T.da(...m) } r.render(scena, camera); await respira(); r.render(scena, camera); const X = k % col * w, Y = (k / col | 0) * h; x.drawImage(r.domElement, X, Y, w, h); x.fillStyle = '#000a'; x.fillRect(X, Y, 62, 20); x.fillStyle = '#fff'; x.fillText(((k + 1) * passo).toFixed(1) + ' s', X + 6, Y + 15) } return F.toDataURL('image/jpeg', 0.88).split(',')[1] }
+T.foto = async () => { for (let k = 0; k < 6; k++) { T.P.cose.guarda(camera.position, T.P.Q.casco); r.render(scena, camera); await new Promise((f) => setTimeout(f, 60)) } return r.domElement.toDataURL('image/jpeg', 0.93).split(',')[1] }
+window.pronto = true
+</script>

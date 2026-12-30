@@ -99,3 +99,54 @@ Nessuna foto nera, agganci attivi, 43 controlli passati e 3 no (moto a 30/60/120
 - **30/60/120:** lo scarto è solo all'attacco della frase: a 30 quadri la bocca parte fino a 33 ms dopo e si riallinea in circa un decimo di secondo. Per chi ha la voce la prova ora lo misura a parte; per Bomba, che attacca a 0,35 s, il controllo segna ancora 0,065 contro 0,06.
 - **447 battute di `b9f78275`:** in una copia col ramo audio, `allinea-parlato.mjs --nuove` ne allinea 447 su 447 in 51 pacchetti, in circa 2 minuti; i 352 pacchetti di prima non cambiano. Contro l'onda, su 219 battute nuove: scarto mediano 38 ms, 90% entro 103 (le vecchie: 38 e 98). `parlato` suono, chiuse, scatti e `voci` passano. A cadenza 0,91, sulle sole battute nuove, la mediana è 40 ms su 37 chiusure e il limite è sotto 40: al pelo, non passa.
 - **A regia:** dopo aver unito audio e parlato va rilanciato `node strumenti/allinea-parlato.mjs --nuove`; senza, le battute nuove hanno la bocca coi tempi stimati. I due file già pronti sono in `parlato-storia26` nella cartella condivisa.
+
+## Volti vivi (ramo `claude/spigolo-volti-vivi`)
+- `src/volto-vivo.js` (solo numeri): l'umore del copione è un traguardo. Prima gli occhi, poi le sopracciglia, poi la bocca, e la faccia cambia ancora dentro la battuta secondo le parole. Chi ascolta reagisce dopo due o tre decimi, a modo suo (carattere per persona: caldo, duro, timido, ironico). Gli occhi saltano fra un occhio e l'altro, scappano quando si cercano le parole, tornano. Respiro, freddo e fatica.
+- `src/bocca-parla.js`: tre muscoli in più (mezzo sorriso da un lato solo, occhi socchiusi, sopracciglia alte al centro), naso guance e orecchie che arrossano. Riconosce la bocca nuova di Codex (`codex/mondo-canini`): usa la loro lingua, non monta la mia, e la loro mucosa segue le mie labbra. Senza Codex resta tutto come prima.
+- `src/inquadrature.js` (la camera dei dialoghi, prima dentro `regia.js`): si apre vedendo chi c'è, poi campo e controcampo sempre dalla stessa parte, più vicino quando la battuta pesa, taglio su chi ascolta alla fine di una frase. Se un muro, una palina o una persona copre, si sposta. Un piano scritto nel copione (`p:`) comanda sempre.
+- `src/alito.js`: vapore dalla bocca sul respiro e sulle parole. Ha nuvolette sue (una sola chiamata di disegno, solo quando qualcuno respira): quelle degli spruzzi svaniscono vicino all'obiettivo e da lì il fiato non si vedeva.
+- La camera sceglie il posto al taglio: scarta muri e pali, poi facce coperte, poi schiene che rubano il quadro.
+- Errore trovato in partita: `Tuo` vuole un umore con tutti e quattro i numeri; con `{}` il corpo di Bomba diventava NaN e lo schermo nero. Ora passa da `umoreDi()`, e `prove/volto-vivo.mjs` lo controlla.
+- Bomba: scaldacollo giù per tutto il dialogo, ascolta e reagisce, e si muove coi gesti di `Tuo` (aggancio chiesto da gesti in `palco.js`: fatto, con `voceTua`).
+- Prove: `node prove/volto-vivo.mjs` · `node prove/volti-studio.mjs cartella` (facce senza browser) · `prove/spigolo-volti-vivi.mjs prima|dopo` (in partita).
+
+**A gesti (`attori.js`):** ho riscritto `faccia()`, lo scarto degli occhi (`G2.sguardo` → quello del volto, `occhiVia` resta tuo) e chi si guarda quando parla un altro. Corpo, mani e testa non toccati. Nell'unione parlato + gesti, già prima di questo pezzo, la tua prova 3 dà 1,08 invece di 1,20 sulla velocità delle mani prima degli accenti (l'errore sui colpi scende da 39 a 30 ms): gli accenti ora vengono dalla voce e non dal testo, la soglia va rivista.
+**A chi tiene `prove/sguardo-gente.mjs`:** fallisce (3435 triangoli contro 2184) anche su `3402899a`, senza questo lavoro.
+**A Codex (`volti.js`, `bordo-labbra.js`, `commissure.js`):** niente da cambiare. Unione di prova senza conflitti; labbra tonde e guance chiuse arrivano da voi.
+**A chi tiene `src/una-copia.js`:** quando la scheda si perde, `bufferData` segna `buffer: null` e `togli()` si ferma con «Invalid value used as weak map key» (visto sul Mac, giro 52488253135). Proposta in `salita`: `if (!u?.buffer) return` subito dopo il controllo su `SALITA`. La perdita della scheda viene prima: l'errore è solo la conseguenza.
+
+**Consegna volti vivi.** Visto sul Mac, giro 52496012403 sul codice `4a01788c` (main compreso): facce che ascoltano, freddo, fiato corto, vapore a ultra e ad alta, 14 inquadrature con 4 tagli su chi ascolta, nessun quadro nero. Tempo di persone e camera nel dialogo: da 0,9 a 1,1–1,4 ms a fotogramma. Limiti: l'ultimo taglio su Bomba è di tre quarti da dietro; bocca di Codex vista insieme alla mia solo nello studio, non in partita; labbra da vicino mentre parlano non rifotografate in partita; il Mac ha perso la scheda video in un giro su sei dopo la correzione di Bomba; dialogo finale non ancora girato sul PC.
+
+## Portato su main (29/12) e pagina di prova
+Parlato, volti vivi, camera e facce della gente sono su main con `b4cd298e`.
+
+**Pagina di prova.** `node prove/dialogo-studio.mjs <cartella> [tagli,bocche,film,gente]`: dialogo vero (attori, Bomba, volti, gesti, camera, vapore) su neve piana, senza il gioco. Sul Mac: `giro-mac.sh facce-gente dopo`.
+
+**Camera (visto nello studio, 3 dialoghi, 51 tagli).** Al taglio contano viso e petto: chi si guarda non è mai di spalle. L'ultimo taglio su Bomba passa da petto 0,51 (quasi di profilo, zaino in vista) a 0,78. `prove/inquadrature.mjs` di main guidava la camera vecchia: ora prova ogni taglio di tutte le scene vere, 798 tagli, nessun viso coperto; senza dare gli attori alla camera ne trova 107, quindi sa ancora fallire.
+
+**Facce della gente comune (visto nello studio a 3 m e a 1 m, 9 persone).** `src/facce-gente.js`:
+```js
+import { faccia } from './facce-gente.js'
+faccia(c.T, 'diffida', k)                    // sopra la posa, dopo l'azione: 'stima' | 'diffida' | 'paura' | 'allegria', k da 0 a 1 (salire e scendere piano lo fa chi chiama)
+faccia(c.T, 'paura', k, { parla: true })     // la bocca resta alla voce
+faccia(VISO, 'stima', k)                     // anche su un oggetto { bocca, sorriso, occhi, stupore, broncio }
+```
+Muove solo il viso: spalle, busto e mani restano a chi chiama (`umori.js` di prossimità). In `persone-ossa.js` le sopracciglia ora si inclinano: broncio da solo = giù in mezzo; broncio e stupore insieme = su in mezzo (paura). Su donne e bambini il broncio vale una volta e mezza. Vale per tutti quelli che già usano `B.broncio`.
+**A prossimità:** in `umore()` si possono togliere le righe `piu(T, B.sorriso…/B.broncio…/B.stupore…)` e chiamare `faccia(T, che, k, { parla })`; i nomi sono gli stessi. Con `B.broncio` a 1,7 su una donna non cambia niente: il tetto resta 1,7.
+
+**Denti col sole in faccia.** Lo smalto degli attori si bruciava (bianco): ora la luce in bocca ha un tetto.
+
+## Facce della gente rifatte (29/12)
+Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: si muovevano solo gli angoli della bocca. Ora, nel ramo `claude/spigolo-facce-gente`:
+- `src/muscoli-viso.js`: zigomi, guance, palpebre di sotto, labbra, fronte; una tabella sola per shader e prove. La forma di `faccia()` non cambia.
+- bambini con occhi più grandi, naso corto e mento piccolo (`deforma` in `persone-corpo.js`).
+- bocca di Codex (già su main): angoli in ombra, lingua più stretta e scura (`bocca-parla.js`).
+- `prove/visi-disegno.mjs`: disegna i visi senza browser. `prove/facce-gente.mjs` passa.
+**Visto nello studio del Mac (giro 52520467135), non in partita:** stima, diffidenza e paura sono naturali a 1 metro. L'allegria aveva la bocca come un buco scuro: ora mandibola quasi chiusa (0,14), denti di sopra in vista e più chiari.
+- Bocca di Codex a 20 e 50 cm: Greta, Toni, Milo e Sepp bene. Bomba: la lingua non tocca più l'angolo delle labbra, resta grande nei suoni aperti.
+- `identita-voci` e `voci-fuori` fallivano su main perché chiedevano una bocca esattamente lineare: ora segue la cadenza della voce, con uno scarto massimo dello 0,5% della frase. Corretta la prova, non il codice.
+- `persone.mjs` vuole il gioco servito in locale: senza, non parte. `gesti-vivi.mjs` non passa per la velocità delle mani prima degli accenti: falliva già prima, è della chat dei gesti.
+- Limite noto: angolo della bocca dei bambini un po' a uncino da vicino.
+- **Errore mio, su main da `c64ddec6` e corretto dopo:** i muscoli del viso scrivevano nelle caselle 218-219 della riga delle ossa, già usate dalle molle di `orli.js` (216-219). Con la stoffa in movimento il sorriso si cancellava. Ora la riga ha due caselle in più, 222-223, solo del viso (`VISO` in `muscoli-viso.js`). `prove/facce-gente.mjs` lo controlla: col vecchio posto 0 quadri su 30, ora 30 su 30.
+- Bocca della gente: denti con colore vero (nella foto erano già in ombra), lingua e guance interne scure e calde (prima riflettevano il cielo ed erano viola), denti arretrati di 2,5 mm perché bucavano il labbro.
+- Foto finali: giro Mac 52535003092, studio. Non ancora visto in partita.

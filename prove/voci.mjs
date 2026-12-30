@@ -1,4 +1,5 @@
 // node prove/voci.mjs — coda, cancellazioni asincrone, fonti locali e voci di passaggio.
+import { apri } from '../src/voci-intorno.js'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Voce, segmenti } from '../src/voce.js'
@@ -314,81 +315,68 @@ ok('Sfide, voci di tutti i rivali, timbro e bocca di chi accetta dalla pista')
 
 const vociPista = new Voce(suono)
 const rimuovi = ascoltaEventi(vociPista,mondo)
-for (let i=0;i<4;i++) vociPista.banca.pronte.set('dintorni-'+i,{sampleRate:24000,getChannelData:()=>dati})
+// Un indice piccolo: in tutto il gioco lo prova prove/voci-tutte.mjs, qui conta come si passano la parola.
+vociPista.attorno.indice = apri({testi:['Pizza! Pizza!','Alt! Carabinieri!','Che neve oggi!'],voci:Object.fromEntries(['g3m','g3f','fermo-moroder','fermo-pichler','g1m','g2m','g1f','g2f'].map(k=>[k,[[0,0,0,1200],[1,0,1300,1100],[2,0,2500,1100]]]))})
+const traccia = {sampleRate:24000,getChannelData:()=>dati}
+vociPista.attorno.banca.carica = async nome => { vociPista.attorno.banca.pronte.set(nome,traccia); return traccia }
 const istruttore = {vivo:true,ruolo:'maestro',parla:2.4,x:2,z:-1}
 const scolaro = {vivo:true,ruolo:'allievo',capo:istruttore,i:5,x:1,z:-1}
-const dintorni = {d,giro:{},R:{extra:{}},gente:{allievi:[scolaro]}}
+const dintorni = {d,giro:{},R:{extra:{}},gente:{lista:[],allievi:[scolaro]}}
 const passo = () => vociPista.intorno(dintorni,camera,.5)
 const richiama = (n,testo) => mondo.manda('fumetto',{n,testo})
-const vicine = vociPista.vicine
+const vicine = vociPista.vicine, attorno = vociPista.attorno, parlano = () => attorno.vive.map(v=>v.n)
+const suo = indice.frasi['allievo/1'][0][0]
+for (const arriva of [true,false]) {
+  // L'allievo sta in un pacchetto suo: se non è arrivato in tempo si resta zitti.
+  if (arriva) vociPista.banca.pronte.set(suo,traccia); else vociPista.banca.pronte.delete(suo)
+  const vera = vociPista.banca.carica; vociPista.banca.carica = async () => null
+  richiama(istruttore,'Pizza! Pizza!')
+  passo()
+  assert.deepEqual(parlano(),[istruttore])
+  assert.ok(labbra(istruttore))
+  assert.equal(vicine.risposta.b,scolaro)
+  passo()
+  assert.ok(!vicine.inVoce,'l’allievo aspetta che il maestro finisca')
+  partite.at(-1).onended()
+  passo()
+  assert.equal(vicine.inVoce?.p ?? null,arriva ? scolaro : null)
+  assert.ok(!vicine.risposta)
+  assert.equal(labbra(istruttore),null)
+  vociPista.zitto()
+  assert.equal(labbra(scolaro),null)
+  vociPista.banca.carica = vera
+  c.currentTime+=6
+}
+scolaro.x=52
 richiama(istruttore,'Pizza! Pizza!')
 passo()
-assert.equal(vicine.inVoce.p,istruttore)
-assert.ok(labbra(istruttore).apertura === 1 || labbra(istruttore).forma) // con la bocca nuova dipende dalla lettera
-partite.at(-1).onended()
-passo()
-assert.equal(vicine.inVoce.p,scolaro)
-assert.equal(labbra(istruttore),null)
+assert.ok(!vicine.risposta)
 vociPista.zitto()
-assert.equal(labbra(scolaro),null)
-c.currentTime+=6
-scolaro.x=52
-richiama(istruttore,'Tutti dietro di me!')
-passo()
-assert.equal(vicine.risposta,null)
-// Il maestro ha frasi in molti pacchetti, gli allievi in uno solo: se manca lo si chiede, e senza si resta zitti.
-{
-  const banca = vociPista.banca, vera = banca.carica, ora = c.currentTime, silenzio = vicine.silenzio, traccia = {sampleRate:24000,getChannelData:()=>dati}
-  const frase = 'Mani avanti, come sul manubrio.', suo = indice.frasi['istruttore/'+frase][0][0], loro = indice.frasi['allievo/1'][0][0]
-  assert.notEqual(suo,loro)
-  vociPista.zitto()
-  for (const arriva of [false,true]) {
-    const chiesti = []
-    banca.carica = async nome => { chiesti.push(nome); if (arriva) banca.pronte.set(nome,traccia); return arriva ? traccia : null }
-    banca.pronte.delete(loro)
-    banca.pronte.set(suo,traccia)
-    c.currentTime+=6
-    scolaro.x=1
-    richiama(istruttore,frase)
-    passo()
-    assert.equal(vicine.inVoce.p,istruttore)
-    partite.at(-1).onended()
-    passo()
-    assert.deepEqual(chiesti,[loro])
-    assert.equal(vicine.risposta,null)
-    assert.equal(vicine.inVoce?.p ?? null,arriva ? scolaro : null)
-    vociPista.zitto()
-  }
-  banca.carica = vera
-  banca.pronte.delete(suo)
-  banca.pronte.set(loro,traccia)
-  Object.assign(vicine,{ultimoTesto:null,silenzio})
-  c.currentTime = ora
-}
 const agente={preso:{},parla:2.2,x:-2,z:-2,vivo:true}
 dintorni.R.extra.azione={carabinieri:{caccia:{stelle:2}}}
 richiama(agente,'Alt! Carabinieri!')
 passo()
-assert.equal(vicine.inVoce.p,agente)
-assert.ok(vicine.inVoce.stereo.pan.value<0)
+assert.deepEqual(parlano(),[agente])
+assert.ok(attorno.vive[0].stereo.pan.value<0)
 agente.x=2
 passo()
-assert.ok(vicine.inVoce.stereo.pan.value>0)
+assert.ok(attorno.vive[0].stereo.pan.value>0)
 vociPista.zitto()
+assert.equal(attorno.vive.length,0)
 richiama(agente,'Lei viene con noi')
-assert.equal(vicine.avviso,null)
+assert.equal(attorno.attesa.length,0,'la dice già l’evento delle manette')
 delete dintorni.R.extra.azione
 c.currentTime+=6
-const sciatore={stoffa:{donna:true},vivo:true,parla:2.6,x:0,z:-5}
+const sciatore={stoffa:{donna:true},vivo:true,parla:2.6,x:0,z:-5,i:4}
 richiama(sciatore,'Che neve oggi!')
 passo()
-assert.equal(partite.at(-1).buffer,vociPista.banca.pronte.get('dintorni-2'))
+assert.deepEqual(parlano(),[sciatore])
 sciatore.x=40
 passo()
-assert.equal(vicine.inVoce,null)
+assert.deepEqual(parlano(),[])
 vociPista.accesa=false
-richiama(agente,'Fermo lì!')
-assert.equal(vicine.avviso,null)
+richiama(agente,'Alt! Carabinieri!')
+assert.equal(attorno.attesa.length,0)
 rimuovi()
 ok('Risposta di un allievo vicino, ordini durante la caccia, direzione, distacco e silenzio')
 
@@ -728,7 +716,7 @@ const { MISSIONI, FINALI } = await import('../src/trama.js')
 for (const {titolo} of [...MISSIONI.filter(m=>!m.capitolo && !m.tappe.some(t=>t.finale)), ...Object.values(FINALI)]) {
   const chiave = titolo + '. Fatta!'
   assert.deepEqual(segmenti(chiave),[chiave])
-  assert.equal(indice.frasi[chiave][0][0],'premi')
+  assert.ok(['premi','storia26-premi'].includes(indice.frasi[chiave][0][0]),chiave)
 }
 assert.equal(indice.frasi['Ben fatto'].length,4)
 ok('Annunci delle missioni, finali alternativi e quattro varianti per lavoretti e ripetizioni')
@@ -761,7 +749,7 @@ assert.ok(incaricati.length)
 let nIncarichi=0
 for(const chi of [...castStoria,...incaricati]){
   const nome=incaricati.includes(chi) ? chi.nome.toLowerCase() : chi.id
-  const timbro=copione.find(q=>q.personaggio===nome).voce
+  const timbro=copione.find(q=>q.personaggio===nome && q.pacco.startsWith('storia26-')!==incaricati.includes(chi)).voce // la voce della storia
   const frasi=incaricati.includes(chi)?[...domande,...rifiuto,...radio]:ripresa
   for(const testo of frasi) {
     const chiave=chi.id+'/'+testo

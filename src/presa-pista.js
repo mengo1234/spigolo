@@ -3,6 +3,7 @@
 // coincide con quello dell'avambraccio, né il centro con un osso.
 import { Matrix4, Quaternion, Vector3 } from 'three'
 import { INDICE, POSTO } from './persone-corpo.js'
+import { scansaCorpo } from './asta-libera.js'
 
 const V = () => new Vector3()
 const piano = new Matrix4(), neutro = new Quaternion(), torsione = new Quaternion(), locale = new Quaternion()
@@ -32,7 +33,7 @@ export function raggioPresa(k, scala) {
 function riferimento(l) {
   return {
     mano: INDICE[l + '_Hand'], gomito: INDICE[l + '_Forearm'], spalla: INDICE[l + '_UpperArm'],
-    centro: V(), rotazione: new Quaternion(), punta: V(),
+    centro: V(), rotazione: new Quaternion(), punta: V(), vola: 0,
   }
 }
 function orienta(s) {
@@ -69,6 +70,23 @@ export function trasferisci(P, genitore, figlio, w = 1) {
   locale.fromArray(P.q,i).multiply(torsione.conjugate()).normalize().toArray(P.q,i)
 }
 
+// Da fermi, appoggiati ai bastoncini, le due mani arrivavano a incrociarsi: un pomo entrava nell'altro guanto.
+// Ogni polso si scosta di metà di quanto manca, lungo la linea delle spalle. Con le mani già larghe, o una alta e una bassa, non fa niente.
+const LARGHE = .28, FIANCO = .28
+function affianca(o,s,m) {
+  const { P, X } = o, q = m === 9 ? 12 : 9
+  dietro.fromArray(P.P,o.prese[0].spalla*3).sub(ponte.fromArray(P.P,o.prese[1].spalla*3)).setY(0).normalize()
+  ponte.fromArray(X,q).divideScalar(P.scala).sub(polso).negate()
+  const divise = s*ponte.dot(dietro), storte = ponte.addScaledVector(dietro,-s*divise).length()
+  const manca = (LARGHE-divise)*limite((.40-storte)/.12,0,1)
+  if (manca > 0) polso.addScaledVector(dietro,s*manca/2)
+  // e il pugno non striscia sul fianco della giacca quando si spinge
+  dietro.fromArray(P.P,INDICE.Pelvis*3); ponte.fromArray(P.P,INDICE.Spine2*3).sub(dietro)
+  dietro.addScaledVector(ponte,limite(appoggio.subVectors(polso,dietro).dot(ponte)/ponte.lengthSq(),0,1)).sub(polso).negate()
+  const lontano = dietro.length()
+  if (lontano < FIANCO && lontano > .02) polso.addScaledVector(dietro,(FIANCO-lontano)/lontano)
+}
+
 // Dopo avere risolto l'IK usiamo l'avambraccio reale anche quando la meta
 // del polso era oltre la lunghezza del braccio. Le dita e il manico usano
 // lo stesso riferimento. Il fermo in testa al bastone guarda il polso.
@@ -84,6 +102,7 @@ export function impugnaPista(o,n,i) {
   spalla.fromArray(P.P,g.spalla*3)
   polso.fromArray(X,m).divideScalar(scala)
   guida.fromArray(X,m+6).divideScalar(scala).addScaledVector(spalla,-.5).addScaledVector(polso,-.5)
+  if (n.forma === 'ferma') affianca(o,s,m)
   const estensione = P.L.braccio + P.L.avambraccio, raggiungi = spalla.distanceTo(polso)/estensione
   if (raggiungi > .94 && !o.passo?.presa) {
     polso.lerpVectors(spalla,polso,(.995 - .055*Math.exp((.94-raggiungi)/.055))/raggiungi)
@@ -111,7 +130,8 @@ export function impugnaPista(o,n,i) {
   // L'inerzia della punta assorbe le inversioni rapide del polso.
   // Durante la battuta comanda invece il punto fisso sulla neve.
   if (g.attiva && !presa && o.dt>0 && o.dt<=.2) {
-    const tratto = 7.7*o.dt
+    // A braccio alzato la punta passa vicino all'avambraccio: più svelta di così il polso e l'omero si avvitano (prove/cambio-presa.mjs).
+    const tratto = 6.2*o.dt
     for (let j=0;j<3;j++) {
       orienta(s)
       finale.copy(polso).addScaledVector(orto,a).addScaledVector(palmo,h).addScaledVector(asse,b-distanza*k)
@@ -120,13 +140,33 @@ export function impugnaPista(o,n,i) {
       asse.addScaledVector(finale.sub(g.punta),(1-tratto/d)/(distanza*k-b)).normalize()
     }
   }
-  for (let j = 0; j < 4; j++) {
-    orienta(s)
-    const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + .015 + .015*presa) / (distanza*k-b)
-    if (asse.y <= y) break
-    if (Math.hypot(asse.x,asse.z)<1e-6) asse.z = 1
-    const f = Math.sqrt(Math.max(0,1-y*y)) / Math.hypot(asse.x,asse.z)
-    asse.set(asse.x*f,y,asse.z*f)
+  // Chi scende tiene il puntale una spanna sopra la neve: lo tocca solo quando pianta. Da fermo ci si appoggia.
+  g.vola += ((n.stato==='scia' && (n.vc ?? 0)>2 ? 1 : 0)-g.vola)*Math.min(1,(o.dt || 0)*6)
+  const sopra = .015 + .015*presa - .06*g.vola*(1-presa)
+  // Dopo l'inerzia e prima della neve: l'asta gira attorno alla gamba, mai dentro.
+  for (let giro = 0; giro < 3; giro++) {
+    orienta(s); finale.copy(polso).addScaledVector(orto,a).addScaledVector(asse,b).addScaledVector(palmo,h)
+    const g = scansaCorpo(asse,finale,s,distanza*k,P)
+    if (giro && !g) break
+    for (let j = 0; j < 4; j++) {
+      orienta(s)
+      const y = (polso.y + a*orto.y + h*palmo.y + (n.alto || 0) + sopra) / (distanza*k-b)
+      if (asse.y <= y) break
+      if (Math.hypot(asse.x,asse.z)<1e-6) asse.z = 1
+      const f = Math.sqrt(Math.max(0,1-y*y)) / Math.hypot(asse.x,asse.z)
+      asse.set(asse.x*f,y,asse.z*f)
+    }
+  }
+  // Girando attorno alla gamba la punta resta svelta come una punta vera, senza scatti da un fotogramma all'altro.
+  if (g.attiva && !presa && o.dt>0 && o.dt<=.2) {
+    const tratto = 8.4*o.dt
+    for (let j=0;j<3;j++) {
+      orienta(s)
+      finale.copy(polso).addScaledVector(orto,a).addScaledVector(palmo,h).addScaledVector(asse,b-distanza*k)
+      const d = finale.distanceTo(g.punta)
+      if (d < tratto) break
+      asse.addScaledVector(finale.sub(g.punta),(1-tratto/d)/(distanza*k-b)).normalize()
+    }
   }
   orienta(s)
   dita.copy(orto).multiplyScalar(co).addScaledVector(asse,si)

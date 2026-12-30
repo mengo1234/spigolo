@@ -18,19 +18,24 @@ export class Tracce {
     this.P = attr('position', 3); this.T = attr('tinta', 4); this.S = attr('striscia', 3) // u, metri lungo la traccia, quanto è raschiata
     g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setDrawRange(0, 0)
     const m = new THREE.ShaderMaterial({
-      uniforms: { uGobbe: GOBBE.uGobbe, uFresca: LUCE.uFresca }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
+      uniforms: { uGobbe: GOBBE.uGobbe, uFresca: LUCE.uFresca, uLontano: { value: 0.3 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
       blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
       vertexShader: 'attribute vec4 tinta; attribute vec3 striscia; varying vec4 T; varying vec3 S; varying float D; void main(){ T=tinta; S=striscia; vec4 p=modelViewMatrix*vec4(position,1.); D=-p.z; p.xyz*=1.-.004*smoothstep(50.,220.,D); gl_Position=projectionMatrix*p; }' /* lontano la neve ha meno punti: un filo più vicino all\'occhio, se no la traccia ci sparisce sotto */,
       fragmentShader: /* glsl */`
-      varying vec4 T; varying vec3 S; varying float D; uniform float uGobbe; uniform vec4 uFresca;
+      varying vec4 T; varying vec3 S; varying float D; uniform float uGobbe, uLontano; uniform vec4 uFresca;
       float hh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y); }
       void main(){
-        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D))*mix(1.,.3,smoothstep(45.,130.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); a*=1.-smoothstep(38.,82.,D)*smoothstep(.02,.18,uGobbe); /* fra le gobbe la neve lontana è più semplice della scia: spunterebbe a trattini */ // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
-        vec3 c=T.rgb;
+        float vicino=1.-smoothstep(8.,28.,D), a=abs(T.a)*(1.-smoothstep(160.,420.,D))*mix(1.,uLontano,smoothstep(45.,130.,D)); if(T.a<0.) a*=smoothstep(26.,60.,D); a*=1.-smoothstep(38.,82.,D)*smoothstep(.02,.18,uGobbe); /* fra le gobbe la neve lontana è più semplice della scia: spunterebbe a trattini */ // forza negativa: lì la neve è scavata davvero (solchi.js), il disegno serve solo da lontano
+        vec3 c=T.rgb; float bordo=abs(S.x), presso=1.-smoothstep(30.,75.,D);
+        if(presso>0. && a>.001){ // l'orlo non è tirato col righello: la neve spinta fuori si ferma a mucchietti, la fascia raschiata finisce sfrangiata
+          float lato=step(0.,S.x)*17., m=nn(vec2(S.y*2.3,lato))*.6+nn(vec2(S.y*7.1,lato+5.))*.4;
+          float via=smoothstep(.72,.98,bordo+(m-.5)*.62*S.z), orlo=smoothstep(.86,.95,bordo);
+          a*=1.-presso*max(orlo*(1.-smoothstep(.30,.62,m))*mix(.65,.9,S.z), via*S.z*.8);
+        }
         if(vicino>0.){
           c+=(nn(vec2(S.x*5.,S.y*9.))-.5)*.07*vicino;                                  // la grana dei cristalli smossi
-          c+=(nn(vec2(S.x*9.,S.y*.9))-.5)*.16*S.z*vicino;                              // le righe della raschiata
+          c+=((nn(vec2(S.x*9.,S.y*.9))-.5)*.16+(nn(vec2(S.x*31.,S.y*1.7))-.5)*.13+(nn(vec2(S.x*3.+S.y*.6,S.y*8.))-.5)*.10)*S.z*vicino;                              // le righe della raschiata
           c+=step(1.,abs(S.x))*smoothstep(.55,.85,nn(vec2(S.x*7.,S.y*6.5)))*.09*vicino; // zollette sull'orlo
         }
         c=mix(c,vec3(.5+(dot(c,vec3(.3333))-.5)*.65),smoothstep(0.,.5,uFresca.z)); // mentre nevica la luce arriva da tutto il cielo: niente ombre azzurre nel solco
@@ -68,21 +73,22 @@ export class Tracce {
   svuota() { if (this.memoria) { this.memoria.scorda(); this.P.array.fill(0) } this.ult = null; this.era++; this.k = 0; this.g.setDrawRange(0, 0); this.quote.clear(); this.casella = null }
 
   /** Dove si è già passati il segno nuovo pesa meno: un solco sopra l'altro confonde la neve, non la fa sempre più blu. */
-  gia(x, z) {
+  gia(x, z, chi) {
     const G = this.passate ??= new Map(), k = Math.round(x / 0.45) * 65536 + Math.round(z / 0.45); let c = G.get(k)
     if (!c || c.era !== this.era || this.k - c.slot > this.usa) { if (G.size > 12000) G.clear(); G.set(k, c = { era: this.era, slot: this.k, n: 0 }) }
-    else { if (this.k - c.slot > 14) c.n++; c.slot = this.k }
+    else { if (c.chi !== chi || this.k - c.slot > (chi === this ? 14 : 400)) c.n++; c.slot = this.k } // l'anello è di tutti: mentre passo io lo fanno avanzare anche gli altri, e contarlo cancellava le tracce appena fatte
+    c.chi = chi
     return 1 / (1 + 0.6 * Math.min(6, c.n))
   }
 
   /** La sezione di un solco in q, con direzione dir. o: { largo, fresca, spigolo (-1..1), botta } */
-  sezione(q, dir, o) {
+  sezione(q, dir, o, chi = this) {
     const px = -dir.z, pz = dir.x, e = Math.min(1, Math.abs(o.spigolo)), fr = o.fresca, sk = Math.min(1, o.largo * 1.6)
     const T = o.mezza, w = T ?? 0.063 + 0.022 * e + o.largo * 0.3 + fr * 0.062 + o.botta * 0.09 + 0.5 * Math.sin(q.x * 9.1 + q.z * 7.3) * (0.006 + 0.016 * fr) // nella fresca il bordo frana un po'
     const fuori = Math.sign(o.spigolo) > 0 ? -1 : 1 // dalla parte di fuori della curva la lamina butta la neve
     const sole = px * this.sx + pz * this.sz // > 0: il lato +1 guarda il sole, quindi è la sua parete a stare in ombra
     const prof = 0.88 + 0.12 * Math.max(e, o.botta) + 0.4 * fr - 0.3 * sk // nella fresca il solco è fondo
-    const meno = this.gia(q.x, q.z)
+    const meno = this.gia(q.x, q.z, chi)
     return U.map((t) => {
       const lato = Math.sign(t), a = Math.abs(t), l = T ? lato * (0.8 * w + (a - 0.8) * Math.min(w, 0.15)) * (a > 0) : t * w, x = q.x + px * l, z = q.z + pz * l // il solco largo della tavola ha le pareti sottili come gli altri
       let r = 0.5, g = 0.5, b = 0.5, forza = (o.forza ?? 1) * meno, y = 0.012
@@ -130,16 +136,16 @@ export class Tracce {
     if (this.k > this.usa - 40) this.memoria?.salva(this.k % this.usa, this.usa, this.visto)
     const p = piedi[0]; let u = penna.ult; const d = u ? Math.hypot(p.x - u.x, p.z - u.z) : 0
     if (u && (d > SALTO || u.era !== this.era || this.k - u.slot >= this.usa)) u = null // spostati di colpo: si ricomincia da qui
-    const fai = (q, v, w) => { const r = q.map((f, j) => { const P = w.passo?.[j]; if (!P) return this.sezione(f, v, w); const k = Math.cos(P.gira), s = Math.sin(P.gira); return this.sezione(f, { x: v.x * k - v.z * s, z: v.z * k + v.x * s }, { ...w, forza: (w.forza ?? 1) * P.giu, largo: w.largo + 0.16 * P.lamina, spigolo: (j ? -1 : 1) * P.lamina }) }); if (!r[1]) r[1] = r[0].map((f) => [...f.slice(0, 6), 0, f[7]]); return r } // la tavola lascia un solco solo
+    const fai = (q, v, w) => { const r = q.map((f, j) => { const P = w.passo?.[j]; if (!P) return this.sezione(f, v, w, penna); const k = Math.cos(P.gira), s = Math.sin(P.gira); return this.sezione(f, { x: v.x * k - v.z * s, z: v.z * k + v.x * s }, { ...w, forza: (w.forza ?? 1) * P.giu, largo: w.largo + 0.16 * P.lamina, spigolo: (j ? -1 : 1) * P.lamina }) }); if (!r[1]) r[1] = r[0].map((f) => [...f.slice(0, 6), 0, f[7]]); return r } // la tavola lascia un solco solo
     if (!u) { const righe = fai(piedi, dir, o); for (const r of righe) for (const q of r) q[6] = 0; const n = penna.ult = { era: this.era, x: p.x, z: p.z, s: 0, righe, piedi: piedi.map((f) => ({ x: f.x, z: f.z })), dx: dir.x, dz: dir.z, o, slot: this.k++ }; this.pezzo(n, righe, 0, 0); return this.mostra() } // la punta del solco sfuma
     if (d < 0.02) return
-    const raschia = Math.min(1, o.largo * 2.5), n = Math.ceil(d / LUNGO), da = { ...u, o: u.o } // un fotogramma lento a tutta velocità: si riempie in mezzo, senza buchi
+    const raschia = Math.min(1, o.largo * 2.5), rado = o.rado ?? 1, lungo = LUNGO * rado, corto = PASSO * rado, n = Math.ceil(d / lungo), da = { ...u, o: u.o } // un fotogramma lento a tutta velocità: si riempie in mezzo, senza buchi
     for (let i = 1; i <= n; i++) {
       const f = i / n, q = f === 1 ? piedi : piedi.map((a, j) => { const b = da.piedi[j] ?? da.piedi[0]; return { x: b.x + (a.x - b.x) * f, z: b.z + (a.z - b.z) * f } }), v = { x: da.dx + (dir.x - da.dx) * f, z: da.dz + (dir.z - da.dz) * f }
       const w = f === 1 ? o : { ...o, largo: da.o.largo + (o.largo - da.o.largo) * f, botta: da.o.botta + (o.botta - da.o.botta) * f, mezza: o.mezza && da.o.mezza ? da.o.mezza + (o.mezza - da.o.mezza) * f : o.mezza }
       const righe = fai(q, v, w), l = d / n, s = u.s + l; this.pezzo(u, righe, s, raschia)
-      const mx = (q[0].x + u.x) / 2, mz = (q[0].z + u.z) / 2, gobba = l > PASSO ? this.quota(mx, mz) - (righe[0][3][1] + u.righe[0][3][1]) / 2 + 0.012 : 0
-      if (n === 1 && !(l >= LUNGO * 0.8 || (l >= PASSO && (Math.abs(gobba) > 0.008 || Math.abs(v.x * u.dz - v.z * u.dx) > 0.035 || Math.abs(w.largo - u.o.largo) > 0.04 || Math.abs((w.mezza ?? 0) - (u.o.mezza ?? 0)) > 0.03 || w.botta > 0.05)))) return
+      const mx = (q[0].x + u.x) / 2, mz = (q[0].z + u.z) / 2, gobba = l > corto ? this.quota(mx, mz) - (righe[0][3][1] + u.righe[0][3][1]) / 2 + 0.012 : 0
+      if (n === 1 && !(l >= lungo * 0.8 || (l >= corto && (Math.abs(gobba) > 0.008 * rado || Math.abs(v.x * u.dz - v.z * u.dx) > 0.035 * rado || Math.abs(w.largo - u.o.largo) > 0.04 || Math.abs((w.mezza ?? 0) - (u.o.mezza ?? 0)) > 0.03 || w.botta > 0.05)))) return
       Object.assign(u, { x: q[0].x, z: q[0].z, s, righe, piedi: q.map((a) => ({ x: a.x, z: a.z })), dx: v.x, dz: v.z, o: w, slot: this.k++ }); this.pezzo(u, righe, s, raschia) // il pezzo nuovo nasce chiuso su se stesso
     }
     this.mostra()

@@ -29,8 +29,6 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `animale` | `{ specie, stato: 'ferito', 'morto' o 'scontro', x, z, rif, come }` | animali |
 | `frasca` | `{ x, z, forza }` | alberi |
 | `missione` | `{ id, stato: 'parte', 'passo', 'fatta' o 'persa' }` | storia |
-| `acqua` | `{ che, x, z, forza }`: `plana` (si surfa), `riva` (si esce sciando), `tonfo` (con `da`), `riemerge`, `bordo` (mani sull’orlo), `fuori` (con `secondi`); per i mezzi `cede` (con `chi`), `motore` (si spegne), `fondo`, `salvo` (l’autista è a riva) | sull-acqua, nuoto, peso |
-| `gelo` | `{ che: 'zuppo', 'brina' o 'passato', quanto: 0..1 }` (solo ai cambi) | gelo |
 | `motore` | `{ x, y, z, vx, vy, vz, dist, forza: 0..1, sale }` ogni mezzo secondo, entro 1,3 km. Chi lo suona basta che ascolti: il ripiego tace da solo | regia-montagna (aereo) |
 | `aereo` | `{ stato: 'lancia' o 'rinuncia', perche: 'vento', 'tempo', 'gente' o 'posto', x, y, z, meta }` | regia-montagna |
 | `paracadute` | `{ stato: 'aperto' o 'visto', x, y, z, dist, resta, meta: { x, z } }`: `visto` è il momento di alzare la testa; `resta` = secondi al contatto, `meta` = dove cadrà | regia-montagna |
@@ -41,6 +39,8 @@ Racines diventa un gioco a mondo aperto, come i grandi giochi d'azione ma sugli 
 | `marmotta` | `{ stato: 'scappa', 'passa', 'presa', 'impigliata' o 'trovata', x, y, z, vx, vy, vz, premio }` | regia-montagna |
 | `fiaccolata` | `{ stato: 'parte', 'accesa' o 'vola', n, x, y, z, premio }` | regia-montagna |
 | `vassoio` | `{ stato: 'preso', 'cade', 'consegnato', 'lasciato' o 'se ne va', restano, x, y, z, premio }` | regia-montagna |
+| `acqua` | `{ che, x, z, forza }`: `plana` (si surfa), `riva` (si esce sciando), `tonfo` (con `da`), `riemerge`, `bordo` (mani sull’orlo), `fuori` (con `secondi`); per i mezzi `cede` (con `chi`), `motore` (si spegne), `fondo`, `salvo` (l’autista è a riva) | sull-acqua, nuoto, peso |
+| `gelo` | `{ che: 'zuppo', 'brina' o 'passato', quanto: 0..1 }` (solo ai cambi) | gelo |
 
 ## Comandi
 Chi ha bisogno di un gesto non legge né la fotocamera né i tasti: ascolta `vivo.su('comando', ({ che, giu, dx, dy }) => …)`. `giu` è vero quando comincia e falso quando finisce; `dx, dy` (da -1 a 1) servono a `mira`.

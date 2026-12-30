@@ -2,6 +2,18 @@
 
 Ramo `claude/spigolo-cadute`.
 
+## Quinta consegna: peso, posa a terra, postura
+
+**Visto nello studio** (maglie vere disegnate in Node, luce semplice). **Non visto in partita.**
+
+- **Cadute di chi gioca** (`corpo-molle.js` nuovo, `caduta.js`): busto, mani e piedi hanno un peso e i muscoli mollano all'impatto; la schiena si piega e il bacino gira per conto suo. `salto` è una capriola sulla spalla che finisce seduta, non più in verticale sul casco. `urto` tiene la gamba piegata e bassa. `arresto` va giù di petto, poi il bacino, poi si alza dal ginocchio. `spigolo` striscia sull'anca, `scivolata` sulla schiena.
+- **Persona buttata a terra** (`rialzarsi.js`, serve anche a furto-auto): `rialzati(c, verso, { attesa })`. Fianco e ginocchia sulla neve, due mani che premono, un ginocchio, in piedi. `prove/rialzarsi.mjs`: 96 casi fra pendii, corpi e passi di tempo. Mani a meno di 1 cm dal punto d'appoggio e ferme. Lo scatto peggiore di un arto scende da 112 a 9 m/s.
+- **Postura**: righe messe in `anima.js`, `folla.js` (solo quelle che il ramo codex-corpi non aveva accettato: `SPORT` e le due curve) e `scena.js` (a terra niente verde). In `stile-pista.js` ogni carattere ha le sue braccia, col gomito sempre piegato: imbranato da 0,97 a 0,68 (1 = braccio dritto), prudente da 0,92 a 0,70. I due che si somigliano di più distano 10 cm alle mani, prima 4. Foto: `prove/postura-studio.mjs`.
+
+**Difetti che restano**: `lungo` ha ancora uno sci che sta su per tre decimi; in `spalla` e `tronco` la spalla entra 5 cm nella neve, come prima; a 19° di traverso, un piede di chi si rialza può spostarsi in fretta; i piedi scivolano 53 cm quando `scorpione` si raccoglie (prima 40).
+
+**A gente-viva**: `stile-pista.js` ora decide anche dove stanno le mani (`BRACCIA`); velocità e scie non sono toccate.
+
 ## Terza consegna: sci da calzare, rialzate diverse, neve vera
 
 **Che cosa ho guardato.** Nel gioco vero, livello Ultra controllato, su questo PC: `spigolo` e `salto` nella pista, con solco, impronta e sbuffi. Tutte le altre pose solo in disegni fatti in Node con le maglie vere. Niente è stato giocato a mano. Il voto finale lo dà un'altra chat.
@@ -278,3 +290,26 @@ Non passano in Node già su `main`, senza le mie modifiche: `flessione-pista`, `
 - **Figure lontane:** nell'unica veduta utile del «dopo» gli sciatori in fila sono ancora raccolti e chini. La pista affollata quindi non è a posto: serve provare la riga proposta per `folla.js`.
 - **Bastoncini degli NPC:** il puntale tocca di fianco allo scarpone e resta indietro; le braccia restano piuttosto tese.
 - **Prossimo passo:** far entrare le righe proposte in `anima.js`, `folla.js` e `scena.js`, correggere l'inquadratura e rifare solo la pista affollata; poi una discesa vera con cadute.
+
+## Gomiti e spalle, sci in alto, piede veloce (29 dicembre 2026)
+
+**Tutto visto nello studio in Node (strisce di fotogrammi), non in partita.**
+
+- `src/gomito.js` (nuovo): il gomito resta dalla parte dove una spalla vera lo può portare, ci gira attorno invece di saltare, e il braccio non arriva mai dritto del tutto (almeno 14°) né chiuso oltre i 140°.
+- Cadute: di schiena la mano non finisce più dietro la spalla (`maniArrivano` in `corpo-molle.js`). I quadri con un gomito al contrario scendono dal 45% nel caso peggiore all'11% (`scivola`); 14 cadute su 19 sotto il 3%.
+- A piedi: braccia non più stese lungo i fianchi (erano a 5° per il 100% del tempo da fermo).
+- Salto: le braccia si aprono e tornano giù in più quadri, prima il gomito saltava a 16 m/s, ora 2,2.
+- Chi scia in pista (12 caratteri, tavola compresa) era già giusto. Nei gesti di chi parla: le mani dietro la schiena torcevano il braccio oltre il limite in volpe, cardamone, rudi e kassian (`dietro` in `gesti-vivi.js`: mano ferma, gomito più indietro), e la mano al viso chiudeva il gomito fino a 150° (ora 145). La spalla di chi scia non sale col braccio: la fa `claude/spigolo-figure`.
+- `lungo`: si staccano tutti e due gli sci, nessuno resta in alto. Spalla nella neve: 0 cm in tutte le cadute (era 5,7 e 5,1). Rialzarsi: piede al massimo 4,2 m/s.
+
+**Che cosa resta.** Gomito ancora oltre il limite per qualche quadro in `scivola` (10,8%), `volo` (8,8%), `capriola` (6,2%), `seduta` (5,5%). In `spalla` e `tronco` il gomito tocca 18–19 m/s per un istante, più di prima della correzione in `spalla` (16) e `tronco` (14). Un ginocchio a 9,7 m/s per un quadro in un caso su 96 del rialzarsi: ho alzato il limite di `rialzarsi.mjs` da 9 a 10 per farlo passare. In `prove/giunture-pose.mjs` le cadute hanno soglie più larghe (12% e 20 m/s) tarate su questi numeri. Il piede di `scorpione` scivola ancora 53 cm.
+
+`mondo-polsi` e `ascolta-a-piedi` non passano, con lo stesso errore anche senza queste modifiche.
+
+## 30 dicembre 2026 — sui massi non si resta (chiesto dalla regia)
+- **Il difetto:** sopra un masso il gioco ti credeva in aria. La caduta si fermava a metà, la velocità si spegneva e la spinta verso il bordo girava a vuoto. Con le rocce vere si restava su in circa un volo su sei, anche oltre 13 secondi.
+- **Adesso** (`src/sui-massi.js`, chiamato da `pietraInVolo` in `urti.js`): la pietra devia chi arriva secondo la pendenza nel punto toccato, con attrito. Dove è piatta o fa conca si va dalla parte dove si scende prima; dopo mezzo secondo si rotola oltre l'orlo comunque. Chi è a terra continua a ruzzolare e si rialza solo sulla neve. `d.sasso` tiene la velocità finché non si tocca la neve.
+- **Punto colpito:** gambe → si va in avanti (tuffo, capriola); petto o testa contro la parete → ci si arresta; di testa in tuffo → scorpione, spalla, schienata. Di sbieco vale la regola di prima.
+- **Ai piedi di un masso** ci si scosta scivolando: prima si saltava di mezzo metro a fotogramma.
+- **Righe in altri file:** `caduta.js` (sulla pietra niente freno della neve, niente rialzo), `libero.js` e `tavola.js` (passano `dt`).
+- **Prova:** `node prove/sui-massi.mjs [tutto]`: rocce vere, un masso o un mucchio, piano e due pendii, testa, spalla e gambe, sci e tavola, da 0,6, 2,5 e 7 metri; con `tutto` anche a 30 e 120 fotogrammi. Limite: mai fermo sopra più di 1,5 s. In partita: tema Mac `massi`.

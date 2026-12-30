@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spigolo · Studio personaggi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10171e;color:#eef6fa;font:15px system-ui;display:grid;grid-template-columns:244px 1fr;height:100dvh}
+aside{padding:18px;overflow:auto}h1{font-size:20px;margin:0 0 24px}label{display:block;color:#aac0cf;margin:14px 0 5px}
+select,button,input{width:100%;accent-color:#83dbc6}select,button{background:#203544;color:white;border:1px solid #446074;border-radius:6px;padding:8px}button{margin-top:8px;cursor:pointer}
+main{position:relative;display:grid;place-items:center;min-width:0}canvas,img{position:absolute;width:min(100%,100dvh);aspect-ratio:1;object-fit:contain}
+img{pointer-events:none}output{display:block;font:12px monospace;margin-top:18px;line-height:1.55}
+</style>
+<aside><h1>Spigolo · Studio</h1>
+<label for="chi">Personaggio</label><select id="chi"></select>
+<label for="parte">Dettaglio</label><select id="parte"></select>
+<label for="luce">Luce</label><select id="luce"><option>neutra</option><option>radente</option><option>interno</option><option>notte</option><option>controluce</option></select>
+<label for="angolo">Rotazione</label><input id="angolo" type="range" min="-180" max="180" value="0">
+<label for="zoom">Zoom</label><input id="zoom" type="range" min=".5" max="3" value="1" step=".05">
+<label for="gesto">Azione</label><select id="gesto"><option>riposo</option><option>curva</option><option>mastica</option><option>beve</option><option>sorride</option></select>
+<label for="tempo">Fotogramma a 60 Hz</label><input id="tempo" type="range" min="0" max="360" value="0">
+<button id="play">Riproduci</button><button id="foto">Salva PNG</button>
+<label for="prima">Confronto con una ripresa</label><input type="file" id="prima" accept="image/*">
+<label for="taglio">Prima / dopo</label><input type="range" min="0" max="100" id="taglio" value="50">
+<output id="info">Caricamento…</output></aside>
+<main><canvas></canvas><img id="rif" hidden alt="Riferimento"></main>
+<script type="module" src="./mondo-studio.js"></script></html>

@@ -2,6 +2,7 @@
 // Il corpo è fatto di canali (braccia, polsi, dita, busto, testa, peso). Ogni canale sa dove sta, quanto va veloce e quanto accelera, e ogni movimento nuovo
 // parte da lì: un gesto si può interrompere in qualunque istante senza scatti. Il braccio parte per primo, poi avambraccio, polso e dita.
 // I gesti nascono dalle parole (gesti-parola.js) e arrivano sull'accento; chi ascolta risponde; chi aspetta non è mai fermo e mai uguale a chi gli sta accanto.
+import { PERSONE, PASSANTI } from './personaggi.js'
 import { spartito, punto, manca, dopo, leggi, seme as semina } from './gesti-parola.js'
 
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), liscio = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -52,7 +53,8 @@ const mano = (sopra, sotto, giro = 0, polso = 0, dita = 'molle') => [...angoli(s
 export const FORME = { // le forme del braccio, dal lato di chi le fa
   giu: mano([0.24, -0.96, 0.06], [0.04, -0.9, 0.42], 0, 0), giuMorbida: mano([0.26, -0.95, 0.1], [-0.05, -0.8, 0.6], 8, 4, 'socchiusa'), giuDritta: mano([0.25, -0.965, -0.02], [0.07, -0.96, 0.26], -8, 0),
   fianco: mano([0.74, -0.64, -0.2], [-0.46, -0.76, 0.46], -30, 10, 'pugno'), davanti: mano([0.23, -0.94, 0.2], [-0.5, -0.42, 0.76], 12, 0, 'socchiusa'), sopraMano: mano([0.23, -0.93, 0.25], [-0.46, -0.3, 0.83], -30, 0, 'socchiusa'),
-  braccioSu: mano([0.22, -0.87, 0.47], [-0.94, 0.2, 0.27], -20, 0, 'socchiusa'), braccioGiu: mano([0.24, -0.9, 0.38], [-0.95, 0.02, 0.3], 0, 0, 'socchiusa'), dietro: mano([0.25, -0.93, -0.27], [-0.5, -0.78, -0.37], 60, 0, 'socchiusa'),
+  braccioSu: mano([-0.08, -0.84, 0.53], [-0.94, 0.12, 0.30], 15, -65, 'socchiusa'), braccioGiu: mano([0.05, -0.94, 0.33], [-0.93, 0.26, 0.27], 0, -45, 'aperta'), // conserte, per chi non ha una scheda
+  dietro: mano([0.25, -0.89, -0.37], [-0.51, -0.82, -0.26], 60, 0, 'socchiusa'),
   mezza: mano([0.27, -0.92, 0.26], [0.02, -0.3, 0.95], 18, 4), mezzaSu: mano([0.28, -0.88, 0.34], [0, 0.02, 1], 20, 4),
   // i colpi
   aperta0: mano([0.3, -0.86, 0.38], [0.06, 0.42, 0.9], 30, 4), aperta1: mano([0.3, -0.88, 0.36], [0.14, 0.08, 0.98], 55, 10, 'larga'), pizzico0: mano([0.3, -0.82, 0.46], [0.04, 0.52, 0.85], 5, 0, 'pizzico'), pizzico1: mano([0.3, -0.84, 0.44], [0.04, 0.2, 0.97], 5, -4, 'pizzico'),
@@ -60,7 +62,7 @@ export const FORME = { // le forme del braccio, dal lato di chi le fa
   qui0: mano([0.28, -0.84, 0.42], [0.06, 0.2, 0.97], -20), qui1: mano([0.28, -0.86, 0.42], [0.08, -0.34, 0.93], -60, 0, 'punta'), quiPiatta: mano([0.28, -0.86, 0.42], [0.1, -0.26, 0.95], -75, 12, 'larga'), la0: mano([0.4, -0.7, 0.55], [0.15, 0.3, 0.93], -20), la1: mano([0.6, -0.4, 0.66], [0.56, 0.2, 0.8], -30, 4, 'larga'), laPunta: mano([0.56, -0.36, 0.72], [0.48, 0.16, 0.86], -55, 0, 'punta'),
   grande0: mano([0.3, -0.83, 0.45], [-0.12, 0.22, 0.96], 20), grande1: mano([0.56, -0.74, 0.34], [0.72, 0.24, 0.65], 55, 10, 'larga'), piccolo: mano([0.3, -0.74, 0.56], [-0.22, 0.5, 0.84], 0, 0, 'pizzico'), conta: mano([0.3, -0.74, 0.56], [0.04, 0.84, 0.54], -25, 0, 'punta'), poi0: mano([0.3, -0.84, 0.42], [-0.26, 0.22, 0.94], 10), poi1: mano([0.34, -0.84, 0.4], [0.38, 0.16, 0.91], 45, 6, 'larga'),
   nega0: mano([0.3, -0.82, 0.46], [-0.34, 0.12, 0.93], -70, 0, 'larga'), nega1: mano([0.44, -0.82, 0.34], [0.6, -0.06, 0.8], -80, 8, 'larga'), dubbio: mano([0.44, -0.86, 0.2], [0.6, 0.14, 0.79], 88, 20, 'aperta'), domanda: mano([0.33, -0.86, 0.36], [0.3, 0.12, 0.95], 82, 12, 'larga'),
-  alt: mano([0.3, -0.62, 0.7], [0.08, 0.54, 0.84], -88, 48, 'aperta'), calma0: mano([0.3, -0.76, 0.56], [0.12, 0.2, 0.97], -88, 34, 'aperta'), calma1: mano([0.3, -0.8, 0.5], [0.12, -0.08, 0.99], -88, 40, 'aperta'), petto: mano([0.34, -0.9, 0.26], [-0.8, 0.5, 0.33], 0, -10, 'larga'), tu: mano([0.29, -0.72, 0.62], [0, 0.1, 0.99], 74, 8, 'aperta'),
+  alt: mano([0.3, -0.62, 0.7], [0.08, 0.54, 0.84], -88, 48, 'aperta'), calma0: mano([0.3, -0.76, 0.56], [0.12, 0.2, 0.97], -88, 34, 'aperta'), calma1: mano([0.3, -0.8, 0.5], [0.12, -0.08, 0.99], -88, 40, 'aperta'), petto: mano([0.34, -0.88, 0.34], [-0.70, 0.40, 0.60], 0, -16, 'larga'), tu: mano([0.29, -0.72, 0.62], [0, 0.1, 0.99], 74, 8, 'aperta'),
   saluto: mano([0.62, -0.1, 0.46], [0.12, 0.96, 0.24], -84, 6, 'aperta'), salutone: mano([0.72, 0.3, 0.35], [0.05, 0.98, 0.14], -88, 6, 'aperta'), pugno0: mano([0.32, -0.7, 0.6], [0.04, 0.72, 0.69], 5, 0, 'pugno'), pugno1: mano([0.32, -0.62, 0.7], [0.02, 0.36, 0.93], 0, 0, 'pugno'), pensa: mano([0.46, -0.62, 0.6], [-0.04, 0.88, 0.46], 5, 0, 'larga'),
   dito0: mano([0.46, -0.76, 0.46], [0.06, 0.36, 0.93], -20, 0, 'punta'), dito1: mano([0.4, -0.66, 0.64], [-0.02, 0.06, 1], -55, 0, 'punta'), ditoSu: mano([0.56, -0.72, 0.4], [0.2, 0.86, 0.46], -70, 0, 'punta'), testa: mano([0.8, 0.26, 0.4], [-0.84, 0.52, -0.12], -40, 0, 'larga'), nuca: mano([0.8, 0.22, 0.36], [-0.8, 0.56, -0.2], -40, 0, 'socchiusa'),
   freddo: mano([0.16, -0.9, 0.42], [-0.82, 0.3, 0.48], 0, 0, 'pugno'), fiato: mano([0.22, -0.52, 0.8], [-0.46, 0.86, 0.02], 0, 0, 'socchiusa'), batte: mano([0.24, -0.74, 0.62], [-0.56, 0.4, 0.73], 5, 6, 'aperta'), abbraccio0: mano([0.9, -0.15, 0.4], [0.5, 0.35, 0.8], 10, 0, 'aperta'), abbraccio1: mano([0.85, -0.3, 0.42], [0.22, 0.28, 0.93], 0, 0, 'aperta'),
@@ -79,8 +81,13 @@ export const COLPI = { batti: [{ p: 'aperta0', c: 'aperta1' }, { p: 'pizzico0', 
 const MODI = { parla: null, spiega: ['batti2', 'poi', 'grande', 'batti1'], mostra: ['mostra', 'tu', 'poi'], calma: ['calma', 'calma', 'alt'], accusa: ['accusa'], pugno: ['forza'] }
 
 const C = COLPI
+/** Le braccia conserte di questa persona. Sopra la mano avvolge il braccio opposto; sotto s'infila aperta fra il petto e il braccio, alle donne lì non c'è posto e si posa anche lei. Chi ha petto grosso o piumino le tiene più avanti, se no l'avambraccio sparisce nella giacca. */
+function conserte(id) {
+  const chi = PERSONE[id] ?? PASSANTI.find((p) => p.id === id) ?? {}, v = chi.veste ?? {}, g = 0.22 * Math.max(0, v.robusto ?? 0) + (v.sopra === 'piumino' ? 0.12 : 0), d = !!chi.donna
+  return { braccioSu: mano([-0.08, -0.84, 0.53 + g], [-0.94, 0.12, 0.30], 15, -65, 'socchiusa'), braccioGiu: d ? mano([0.03, -0.92, 0.38 + g], [-0.90, 0.28, 0.34], 15, -60, 'aperta') : mano([0.05, -0.92, 0.42 + g], [-0.93, 0.26, 0.24], 0, -45, 'aperta') }
+}
 // ───────── Il carattere: energia (quanti gesti), ampio, svelto, mano (0 mancino, 1 destro), riposi e vezzi preferiti, quanto annuisce, quanto ha freddo, il portamento
-const COMUNE = { energia: 0.5, ampio: 0.92, svelto: 1, mano: 0.8, riposi: ['giu', 'morbide', 'fianco', 'davanti'], vezzi: ['peso', 'guarda', 'guanto', 'spalle', 'sospira', 'colletto'], cenni: 0.55, freddo: 0.35, fermo: 0.5, busto: 1, su: 0, piegata: 0 }
+const COMUNE = { corpo: 1.25, energia: 0.5, ampio: 0.92, svelto: 1, mano: 0.8, riposi: ['giu', 'morbide', 'fianco', 'davanti'], vezzi: ['peso', 'guarda', 'guanto', 'spalle', 'sospira', 'colletto'], cenni: 0.55, freddo: 0.35, fermo: 0.5, busto: 1, su: 0, piegata: 0 }
 export const INDOLI = {
   toni: { energia: 0.42, ampio: 0.85, svelto: 0.84, riposi: ['dritto', 'morbide', 'conserte', 'fianco'], vezzi: ['peso', 'guarda', 'monti', 'guanto', 'sospira'], cenni: 0.6, freddo: 0.05, fermo: 0.75, busto: 1 }, // una vita a insegnare: poche mosse, precise
   greta: { energia: 0.62, ampio: 0.9, svelto: 1, riposi: ['davanti', 'fianchi', 'conserte', 'morbide'], vezzi: ['peso', 'guarda', 'sfrega', 'spalle', 'annuisce'], cenni: 0.75, freddo: 0.2, busto: 1.5 },
@@ -110,10 +117,10 @@ const FERMO = { x: 0, z: 0, sorriso: 0, rabbia: 0, triste: 0, stupore: 0 }
 
 export class Gesti {
   constructor(id, sorte = 0) {
-    this.id = id; this.io = indole(id); this.K = new Canali(); this.sorti = [0, 1, 2].map((k) => (semina(id + ':' + k) * 4294967296) ^ Math.floor(sorte * 7919)); this.quale = 0; this.t = 0; this.tipo = ''; this.fresco = 9; this.memoria = []; this.manoMia = this.io.mano > 0.5 ? 'D' : 'S'
+    this.id = id; this.io = indole(id); this.mie = conserte(id); this.stretto = { D: 0, S: 0 }; this.K = new Canali(); this.sorti = [0, 1, 2].map((k) => (semina(id + ':' + k) * 4294967296) ^ Math.floor(sorte * 7919)); this.quale = 0; this.t = 0; this.tipo = ''; this.fresco = 9; this.memoria = []; this.manoMia = this.io.mano > 0.5 ? 'D' : 'S'
     this.detto = this.gesto = this.riga = null; this.colpi = []; this.cenni = []; this.occupato = 0; this.onde = {}; this.riposo = this.io.riposi[0]; this.latoRiposo = this.manoMia; this.versoPeso = this.a() < 0.5 ? -1 : 1; this.prossimo = 1.2 + 4 * this.a(); this.prossimoPeso = 2 + 6 * this.a(); this.cambioRiposo = 7 + 14 * this.a(); this.sguardo = { x: 0, y: 0, fine: 0.5 + this.a() * 2, via: false }; this.altrove = null
     this.fiato = this.a() * 6.28; this.fase = this.a() * 60; this.quiete = 0; this.out = { sopraD: [0, 0, 0], sottoD: [0, 0, 0], sopraS: [0, 0, 0], sottoS: [0, 0, 0], mani: { D: {}, S: {} } }
-    const r = RIPOSI[this.riposo]; this.forma('D', F[r[this.latoRiposo === 'D' ? 0 : 1]], 0); this.forma('S', F[r[this.latoRiposo === 'S' ? 0 : 1]], 0); for (const n of ['busto', 'su', 'piegata']) this.K.mette(I[n], this.io[n]); this.K.mette(I.piega, 8)
+    const r = RIPOSI[this.riposo]; this.forma('D', this.braccio(r[this.latoRiposo === 'D' ? 0 : 1]), 0); this.forma('S', this.braccio(r[this.latoRiposo === 'S' ? 0 : 1]), 0); for (const n of ['busto', 'su', 'piegata']) this.K.mette(I[n], this.io[n]); this.K.mette(I.piega, 8)
   }
   /** Il prossimo numero a caso di questa persona: la stessa storia dà gli stessi gesti, a qualunque numero di quadri.
    *  Parlare, guardare e aspettare pescano da tre mazzi diversi: se uno sguardo cade un quadro prima, le mani non cambiano idea. */
@@ -124,18 +131,20 @@ export class Gesti {
   va(n, x, T, fra = 0) { const i = I[n], calma = CALMA[n]; if (calma) T = Math.max(T, Math.sqrt(Math.abs(x - this.K.p[i]) / calma)); // tanta strada vuole più tempo: un busto piegato non si raddrizza di colpo
     if (fra <= 0) this.K.sgombra(i); this.K.dopo(i, x, T, Math.max(0, fra)) }
   /** Un braccio verso una forma. arrivo: fra quanto deve essere lì la mano; con T 0 ci va di colpo (solo alla nascita). ampio: quanto si allontana dal riposo. */
-  forma(l, f, T, { fra = 0, ampio = 1, da = F.mezza, tieni = false } = {}) {
+  forma(l, f, T, { fra = 0, ampio = 1, da = F.mezza, tieni = false, alto = 0, parte = 1 } = {}) {
     for (let k = 0; k < LATO.length; k++) {
-      const n = LATO[k], i = I[n + l], x = k < 4 ? da[k] + (f[k] - da[k]) * ampio : f[k]
+      const n = LATO[k], i = I[n + l]; let x = k < 4 ? da[k] + (f[k] - da[k]) * ampio + (k === 3 ? alto : k === 1 ? alto * 0.35 : 0) : f[k]; if (parte < 1) x = this.K.p[i] + (x - this.K.p[i]) * parte
       if (!T) { this.K.mette(i, x); continue }
       if (!tieni) this.K.sgombra(i); const r = RITARDO[n]; this.K.dopo(i, x, Math.max(0.16, T * (k < 2 ? 0.94 : 1) - r * 0.45), fra + r)
     }
   }
+  /** La forma con questo nome, com'è per questa persona. */
+  braccio(n) { return this.mie[n] ?? F[n] }
   libera(l) { return !(this.occupate?.[l]) }
   /** Quanto ci vuole a portare il braccio lì senza strappi: più è lontano, più ci mette. */
   quanto(l, f, svelto = 1) { let d = 0; for (const k of [0, 1, 2, 3]) d = Math.max(d, Math.abs(this.K.p[I[LATO[k] + l]] - f[k])); return lim((0.3 + 0.22 * d) / (this.io.svelto * svelto), 0.28, 1.1) }
   posa(T = 0, fra = 0) { // torna al riposo di adesso
-    const r = RIPOSI[this.riposo]; for (const l of ['D', 'S']) if (this.libera(l)) { const f = F[r[l === this.latoRiposo ? 0 : 1]], t = Math.max(T, this.quanto(l, f, 0.62) + 0.1); this.forma(l, f, t * (l === this.manoMia ? 1 : 1.08), { fra: fra + (l === this.manoMia ? 0 : 0.07) }) }
+    const r = RIPOSI[this.riposo]; for (const l of ['D', 'S']) if (this.libera(l)) { const f = this.braccio(r[l === this.latoRiposo ? 0 : 1]), t = Math.max(T, this.quanto(l, f, 0.62) + 0.1); this.forma(l, f, t * (l === this.manoMia ? 1 : 1.08), { fra: fra + (l === this.manoMia ? 0 : 0.07) }) }
     this.corpo(r[2], Math.max(0.8, T), fra); this.alzate = false
   }
   /** Il corpo attorno al gesto; quello che non è nominato torna al portamento di ognuno. */
@@ -158,19 +167,24 @@ export class Gesti {
     let quale = null; const m = /^(\D+)(\d)$/.exec(nome); if (m) { nome = m[1]; quale = +m[2] } const L = C[nome] ?? C.batti, g = quale !== null ? L[quale] : this.scegli(L.map((g, i) => [nome + i, g]), (x) => x[0])[1], U = this.umore, io = this.io
     const ampio = lim(io.ampio * (0.72 + 0.42 * forza) * this.fra(0.88, 1.12) * (1 + 0.18 * U.rabbia + 0.08 * U.sorriso - 0.3 * U.triste) * (1 - 0.3 * (this.serio ?? 0)), 0.55, 1.28), sv = 1 + 0.25 * U.rabbia - 0.2 * U.triste
     if (g.c) {
-      let l = this.a() < 0.8 ? this.manoMia : this.manoMia === 'D' ? 'S' : 'D'; if (!this.libera(l)) l = l === 'D' ? 'S' : 'D'
+      const altra = (q) => (q === 'D' ? 'S' : 'D'); let l = this.usata ?? this.manoMia; if (this.a() < (l === this.manoMia ? 0.24 + 0.33 * (this.filaMano ?? 0) : 0.62)) l = altra(l); if (!this.libera(l)) l = altra(l); this.filaMano = l === this.usata ? (this.filaMano ?? 0) + 1 : 0; this.usata = l // più a lungo parla con una mano, più viene voglia di usare l'altra
       const due = g.due && this.libera('D') && this.libera('S'), mani = due ? [l, l === 'D' ? 'S' : 'D'] : this.libera(l) ? [l] : []
       if (due && this.a() < 0.35) mani.pop() // la stessa idea con una mano sola
-      const Tc = lim(this.fra(0.24, 0.32) / (io.svelto * sv), 0.2, 0.42)
+      const strada = Math.max(...[0, 1, 2, 3].map((k) => Math.abs(F[g.c][k] - F[g.p][k]))) * ampio, Tc = Math.max(lim(this.fra(0.24, 0.32) / (io.svelto * sv), 0.2, 0.4), strada > 0.62 ? strada * 0.5 / Math.sqrt(io.svelto * sv) : 0, io.calmo ? strada * io.calmo : 0), alto = this.fra(-0.17, 0.2) * (0.6 + 0.5 * forza) // tanta strada vuole tempo: le braccia si aprono, non scattano; e nessun colpo arriva alla stessa altezza di quello prima
       mani.forEach((q, j) => {
-        const p = F[g.p], c = F[g.c], k = ampio * (j ? this.fra(0.82, 0.97) : 1), rr = r + j * this.fra(0.015, 0.05), Tp = Math.max(0.24, Math.min(rr - Tc, this.quanto(q, p, sv) + 0.08)), via = Math.max(0, rr - Tc - Tp), colpo = Math.max(Tc, rr - via - Tp)
-        this.forma(q, p, Tp, { fra: via, ampio: k }); this.forma(q, c, colpo, { fra: via + Tp, ampio: k, tieni: true })
-        const eco = via + Tp + colpo + 0.03; for (const n of ['f1', 'f2']) { const h = n === 'f1' ? 2 : 3, x = F.mezza[h] + (c[h] - F.mezza[h]) * k, y = F.mezza[h] + (p[h] - F.mezza[h]) * k; this.K.dopo(I[n + q], x + (y - x) * 0.13, 0.3, eco + RITARDO[n]) } // dopo il colpo la mano si assesta, non si pianta
+        const p = F[g.p], c = F[g.c], k = ampio * (j ? this.fra(0.82, 0.97) : 1), rr = r + j * this.fra(0.03, 0.11), Tp = Math.max(0.24, Math.min(rr - Tc, this.quanto(q, p, sv) + 0.08)), via = Math.max(0, rr - Tc - Tp), colpo = Math.max(Tc, rr - via - Tp)
+        this.forma(q, p, Tp, { fra: via, ampio: k, alto: alto * 0.7, parte: lim(1.25 * Tp / (this.quanto(q, p, sv) + 0.08), 0.25, 1) /* poco tempo: si prepara a metà, non di scatto */ }); this.forma(q, c, colpo, { fra: via + Tp, ampio: k, tieni: true, alto })
+        const eco = via + Tp + colpo + 0.03; for (const n of ['f1', 'f2']) { const h = n === 'f1' ? 2 : 3, su = h === 3 ? alto : 0, x = F.mezza[h] + (c[h] - F.mezza[h]) * k + su, y = F.mezza[h] + (p[h] - F.mezza[h]) * k + su * 0.7; this.K.dopo(I[n + q], x + (y - x) * 0.13, 0.3, eco + RITARDO[n]) } // dopo il colpo la mano si assesta, non si pianta
       })
-      if (mani.length === 1) { const q = mani[0] === 'D' ? 'S' : 'D'; if (this.alzate === 'due' && this.libera(q)) this.forma(q, F[RIPOSI.giu[0]], 0.85, { fra: 0.1 }) }
+      if (mani.length === 1) { const q = mani[0] === 'D' ? 'S' : 'D'; if (this.libera(q)) { if (this.a() < 0.5 && this.riposo !== 'conserte' && this.riposo !== 'fianchi') this.forma(q, F.mezza, 0.5, { fra: Math.max(0, r - 0.47), ampio: this.fra(0.2, 0.42), da: F.giuMorbida }); else if (this.alzate) this.forma(q, F[RIPOSI.giu[0]], 0.95, { fra: 0.1 }) } } // l'altro braccio accompagna, non pende morto
       this.alzate = mani.length > 1 ? 'due' : mani.length ? 'una' : this.alzate; if (g.onda && mani[0]) { this.onda('saluta' + mani[0], 0.3, 1.45 * this.fra(0.9, 1.1), 0.25, Math.max(0, r - 0.1), 0.8) }
     }
-    this.corpo(g.k, lim(r, 0.35, 0.8), 0, (0.7 + 0.5 * forza) * io.ampio); if (g.scuote) this.scuoti(1 + (forza > 0.8), 0.6 * g.scuote, Math.max(0, r - 0.2)); else if (g.annuisce) this.annuisci(1, 1.2, Math.max(0, r - 0.15))
+    const w = g.c && !(g.due && this.alzate === 'due') ? (this.usata === 'S' ? -1 : 1) : 0, K0 = g.k ?? {}; this.corpo({ ...K0, spalle: (K0.spalle ?? 0) * (w || 1) - 3.6 * w, no: (K0.no ?? 0) * (w || 1) + 2.2 * w, piegata: (K0.piegata ?? 0) * (w || 1) + 1.6 * w, busto: (K0.busto ?? 0) + 1.2 * forza }, lim(r, 0.4, 0.85), 0, (0.7 + 0.5 * forza) * io.ampio * io.corpo) // la spalla va con la mano, la testa la segue
+    { // il busto prende la rincorsa, arriva con la mano e si assesta; la testa scende con lui
+      const q = 1.7 * io.corpo * (0.6 + 0.5 * forza), a0 = Math.max(0, r - 0.42), T0 = Math.max(0.3, r - a0), b0 = this.K.x[I.busto] || io.busto; this.K.dopo(I.busto, b0 + 1.6 * q, T0, a0 + 0.02); this.K.dopo(I.busto, b0 + 0.3 * q, 0.75, a0 + T0 + 0.1)
+      if (!g.annuisce && !this.cenniVoce) { const h = this.K.x[I.su] || io.su; this.K.dopo(I.su, h - 1.5 * q, T0 * 0.9, a0 + 0.08); this.K.dopo(I.su, h, 0.6, a0 + T0 + 0.14) } }
+    if (forza > 0.7 && this.prossimoPeso > 1.5 && this.a() < 0.5) this.sposta(this.fra(0.4, 0.8), this.fra(0.6, 1), Math.max(0, r - 0.35)) // e il peso passa sull'altra gamba
+    if (g.scuote) this.scuoti(1 + (forza > 0.8), 0.6 * g.scuote, Math.max(0, r - 0.2)); else if (g.annuisce) this.annuisci(1, 1.2, Math.max(0, r - 0.15))
     this.tiene = tiene; this.lascia = null; this.segna(nome)
   }
   segna(tipo) { this.tipo = tipo; this.fresco = 0 }
@@ -183,9 +197,9 @@ export class Gesti {
     }
     if (u === null) return
     const c = this.colpi[0]
-    if (c && (accenti || !(detto.t < 0.36))) { const s = (c.u - u) * D, r = manca(accenti, c.i, this.parole, s) ?? s; if (r < 0.95) { this.colpi.shift(); const n = this.colpi[0], q = r > 0.4 ? Math.max(0.52, r) : dopo(accenti, n ? (n.u - u) * D : 9); if (q !== null) this.colpisci(c.senso, c.forza, q, Math.max(c.tiene, Math.min(1, u + (q + 0.25) / D)), modo) } }
+    if (c && (accenti || !(detto.t < 0.36))) { const s = (c.u - u) * D, r = manca(accenti, c.i, this.parole, s) ?? s; if (r < (this.io.calmo ? 1.35 : 0.95)) { this.colpi.shift(); const n = this.colpi[0], q = r > 0.4 ? Math.max(0.52, r) : dopo(accenti, n ? (n.u - u) * D : 9); if (q !== null) this.colpisci(c.senso, c.forza, q, Math.max(c.tiene, Math.min(1, u + (q + 0.25) / D)), modo) } }
     else if (!this.colpi.length && u > 0.97 && this.tiene !== null) this.tiene = Math.min(this.tiene, u)
-    if (this.tiene !== null && u >= this.tiene && this.alzate && this.lascia === null) { const pr = this.colpi[0], r = pr ? (pr.u - u) * D : 9; this.lascia = r < 1.5 ? 'mezza' : 'riposo'; if (r >= 1.1) { if (this.lascia === 'mezza') { for (const l of ['D', 'S']) if (this.libera(l) && (this.alzate === 'due' || l === this.manoMia)) this.forma(l, F.mezza, 0.75) } else this.posa(0, 0.06) } this.corpo({}, 0.8) }
+    if (this.tiene !== null && u >= this.tiene && this.alzate && this.lascia === null) { const pr = this.colpi[0], r = pr ? (pr.u - u) * D : 9; this.lascia = r < 1.5 ? 'mezza' : 'riposo'; if (r >= 1.1) { if (this.lascia === 'mezza') { for (const l of ['D', 'S']) if (this.libera(l) && (this.alzate === 'due' || l === (this.usata ?? this.manoMia))) this.forma(l, F.mezza, 0.75) } else this.posa(0, 0.06) } this.corpo({}, 0.8) }
     const n = this.cenni[0]; if (n && (n.u - u) * D < 0.16) { this.cenni.shift(); if (!this.cenniVoce && !this.K.fila.some((e) => e.i === I.su || e.i === I.no)) { this.va('su', this.io.su - 2.6 * n.forza, 0.17); this.K.dopo(I.su, this.io.su, 0.34, 0.19); if (n.forza > 0.75) { this.va('arco', 0.3 * n.forza, 0.16); this.K.dopo(I.arco, 0, 0.5, 0.3) } } }
     if (this.frasi?.length && u >= this.frasi[0].da) { this.frasi.shift(); if (this.a() < 0.45 * (1.3 - io.fermo)) this.sposta(this.fra(0.4, 0.9), this.fra(0.7, 1.2)) }
   }
@@ -201,7 +215,7 @@ export class Gesti {
       case 'aiuto': due('aiuto', T('aiuto'), 1); this.onda('salutaD', 0.45, 1.05, 0.4, 0.3, d - 0.8); this.onda('salutaS', 0.45, 0.94, 0.4, 0.35, d - 0.8); this.corpo({ su: 6 }, 0.5); return
       case 'spalle': { const t = T('dubbio'); due('dubbio', t, x); this.corpo({ alza: 1, piegata: this.a() < 0.5 ? 8 : -8, su: 3, arco: 0.4 }, t * 0.9, 0.04); this.lasciaFra = t + this.fra(0.45, 0.8); return }
       case 'fianchi': due('fianco', T('fianco') + 0.1, 1); this.corpo({ busto: -1 }, 0.6); return
-      case 'conserte': this.forma(b, F.braccioGiu, T('braccioGiu') + 0.15); this.forma(l, F.braccioSu, T('braccioSu') + 0.2, { fra: 0.1 }); this.corpo({ busto: -1.5 }, 0.7); return
+      case 'conserte': this.forma(b, this.braccio('braccioGiu'), T('braccioGiu') + 0.15); this.forma(l, this.braccio('braccioSu'), T('braccioSu') + 0.2, { fra: 0.1 }); this.corpo({ busto: -1.5 }, 0.7); return
       case 'petto': una('petto', T('petto')); this.corpo({ su: -4, busto: 2 }, 0.6, 0.05); return
       case 'dito': una('ditoSu', T('ditoSu')); if (this.libera(b) && this.a() < 0.5) this.forma(b, F.fianco, 0.8, { fra: 0.06 }); this.onda('saluta' + l, 0.17, 1.6, 0.25, 0.4, Math.max(0.6, Math.min(d - 0.9, 1.5))); this.scuoti(1, 0.8, 0.4); return
       case 'testa': due('testa', T('testa'), 1); this.corpo({ su: -9 }, 0.7, 0.1); return
@@ -301,8 +315,16 @@ export class Gesti {
     K.passo(dt); for (const n in this.onde) { const o = this.onde[n]; o.t += dt; o.C.passo(dt) }
     return this.scrivi(dt)
   }
+  /** Le braccia conserte sono appoggiate al petto: quando le spalle girano, girano con loro, se no si staccano o affondano. Ognuno dei due per conto suo: se una mano se ne va a gesticolare, l'altra resta appoggiata. Quanto: da quanto il braccio è vicino a quella posa, morbido, se no è uno scatto. */
+  incrocia(o) {
+    const p = this.K.p; for (const l of ['D', 'S']) {
+      let d = 9; for (const n in this.mie) { const f = this.mie[n]; d = Math.min(d, Math.hypot(p[I['a1' + l]] - f[0], p[I['a2' + l]] - f[1], p[I['f1' + l]] - f[2], p[I['f2' + l]] - f[3])) } const k = this.stretto[l] = 1 - liscio(0.1, 0.8, d); if (k <= 0) continue
+      const a = -o.spalle * k * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); for (const n of ['sopra', 'sotto']) { const v = o[n + l], x = v[0]; v[0] = c * x + s * v[2]; v[2] = c * v[2] - s * x }
+    }
+    o.stretto = this.stretto
+  }
   scrivi(dt) {
-    const p = this.K.p, o = this.out, U = this.umore, t = this.fase + this.t; this.fiato += dt * 6.283 * (0.235 + 0.05 * Math.sin(t * 0.11 + 1) + (this.detto ? 0.06 : 0)); const f = Math.sin(this.fiato), onda = (n, x = 0) => { const q = this.onde[n]; return q && q.C.p[0] ? q.C.p[0] * Math.sin(6.283 * q.f * q.t + 0.35 * Math.sin(q.t * 1.7) + x) : 0 }, lenta = (k) => 0.62 * Math.sin(t * (0.43 + 0.05 * k) + k * 2.1) + 0.38 * Math.sin(t * (1.13 + 0.07 * k) + k * 5.3)
+    const p = this.K.p, o = this.out, U = this.umore, t = this.fase + this.t; this.fiato += dt * 6.283 * (0.235 + 0.05 * Math.sin(t * 0.11 + 1) + (this.detto ? 0.06 : 0)); const f = Math.sin(this.fiato); o.fiato = 0.5 + 0.5 * f; const onda = (n, x = 0) => { const q = this.onde[n]; return q && q.C.p[0] ? q.C.p[0] * Math.sin(6.283 * q.f * q.t + 0.35 * Math.sin(q.t * 1.7) + x) : 0 }, lenta = (k) => 0.62 * Math.sin(t * (0.43 + 0.05 * k) + k * 2.1) + 0.38 * Math.sin(t * (1.13 + 0.07 * k) + k * 5.3)
     const trema = onda('trema'), sf = onda('sfrega'), ba = this.onde.batte ? this.onde.batte.C.p[0] * (0.5 - 0.5 * Math.cos(6.283 * this.onde.batte.f * this.onde.batte.t)) : 0, ri = onda('ride')
     for (const [j, l] of ['D', 'S'].entries()) {
       const s = j ? -1 : 1; let a1 = p[I['a1' + l]] + 0.010 * lenta(j + 1), a2 = p[I['a2' + l]] + 0.008 * f, f1 = p[I['f1' + l]] + 0.016 * lenta(j + 3) + onda('saluta' + l) + 0.3 * trema * 0.05 * s, f2 = p[I['f2' + l]] + 0.014 * lenta(j + 5) + 0.008 * f + sf * s + 0.35 * onda('saluta' + l, 1.57) * 0.3 + onda('gratta' + l) + onda('tira' + l)
@@ -312,7 +334,8 @@ export class Gesti {
     const peso = p[I.peso] + 0.004 * lenta(9)
     // l'umore passa anche nel corpo, piano: la rabbia porta avanti, la tristezza chiude
     for (const n of ['rabbia', 'triste']) { const c = (this.umori ??= new Canali(2)), i = n === 'rabbia' ? 0 : 1; c.segue(i, U[n] ?? 0, 5) } this.umori.passo(dt); const ra = this.umori.p[0], tr = this.umori.p[1]
-    o.busto = p[I.busto] - 0.7 * f + 5 * ra + 4 * tr + 2.2 * ri; const gx = p[I.guardaX]; o.spalle = p[I.spalle] - 0.32 * gx * gx * gx / (gx * gx + 1100) + 0.8 * lenta(10) + 0.8 * trema; o.piega = p[I.piega] + 0.5 * lenta(11) + 0.3 * f; o.avanti = p[I.avanti]; o.peso = peso; o.lato = -peso * 62 + 0.5 * lenta(12); o.alza = p[I.alza] + 0.1 * f + 0.25 * tr * -1 + 0.12 * ri
+    o.busto = p[I.busto] - 0.7 * f + 5 * ra + 4 * tr + 2.2 * ri; const gx = p[I.guardaX]; o.spalle = p[I.spalle] - 0.32 * gx * gx * gx / (gx * gx + 1100) + 0.8 * lenta(10) + 0.8 * trema; this.incrocia(o)
+    o.piega = p[I.piega] + 0.5 * lenta(11) + 0.3 * f; o.avanti = p[I.avanti]; o.peso = peso; o.lato = -peso * 62 + 0.5 * lenta(12); o.alza = p[I.alza] + 0.1 * f + 0.25 * tr * -1 + 0.12 * ri
     o.su = p[I.guardaY] + p[I.su] + 0.7 * lenta(13) - 10 * tr + 1.6 * ri; o.no = p[I.guardaX] + p[I.no] + 0.9 * lenta(14); o.piegata = p[I.piegata] + 1.1 * lenta(15) + peso * 30; o.arco = p[I.arco]; o.alzaS = Math.max(0, p[I.passoS]); o.alzaD = Math.max(0, p[I.passoD]); o.rotta = p[I.rotta]; o.scia = p[I.scia]
     return o
   }
@@ -321,14 +344,14 @@ export class Gesti {
 /** Chi gioca, quando un dialogo lo inquadra: parla coi suoi gesti, ascolta chi ha davanti. p: la posa del gioco; e 0..1: quanto è già in scena. */
 export class Tuo {
   /** bastoni: li ha in pugno, quindi niente mani sui fianchi, conserte o al colletto, e gli avambracci non girano le aste davanti al corpo. */
-  constructor(id = 'bomba', bastoni = true) { const g = this.g = new Gesti(id, 0.37); this.bastoni = bastoni; if (bastoni) { g.io = { ...g.io, riposi: ['morbide', 'giu', 'dritto'], vezzi: ['peso', 'guarda', 'spalle'] }; g.riposo = 'morbide'; const r = RIPOSI.morbide; for (const [l, k] of [['D', 0], ['S', 1]]) g.forma(l, F[r[k]], 0) } }
+  constructor(id = 'bomba', bastoni = true) { const g = this.g = new Gesti(id, 0.37); this.bastoni = bastoni; if (bastoni) { g.io = { ...g.io, svelto: 0.72, ampio: 1.0, corpo: 1.9, calmo: 0.85, fermo: -0.1, riposi: ['morbide', 'giu', 'dritto'], vezzi: ['peso', 'guarda', 'spalle'] }; g.riposo = 'morbide'; const r = RIPOSI.morbide; for (const [l, k] of [['D', 0], ['S', 1]]) g.forma(l, F[r[k]], 0) } }
   posa(p, e, dt, { detto = null, voce = null, umore, riga = null, tocca = false, neutre } = {}) {
-    const o = this.g.passo(dt, { detto, voce, umore: umore ?? FERMO, riga, tocca }), m = (a, b) => a + (b - a) * e, B = p.braccia ?? neutre, b = {}
+    const o = this.g.passo(dt, { detto, voce, umore: umore ?? FERMO, riga, tocca }), t = (this.t = (this.t ?? 0) + dt), peso = Math.max(-1.3, Math.min(1.3, o.peso / 0.036)), giro = 4.5 * Math.sin(t * 0.37 + 1.1 * Math.sin(t * 0.13)), testa = 7 * Math.sin(t * 0.53 + 1.7 * Math.sin(t * 0.17) + 2) /* sta in piedi anche fra una frase e l'altra: il bacino passa da uno sci all'altro, spalle e testa cercano intorno */, m = (a, b) => a + (b - a) * e, B = p.braccia ?? neutre, b = {}
     for (const n of ['sopraS', 'sottoS', 'sopraD', 'sottoD']) { const v = o[n]; let [x, y, z] = v; if (this.bastoni && n[1] === 'o' && n[2] === 't') { const s = n.endsWith('D') ? 1 : -1, dentro = -x * s, x0 = x, y0 = y; if (dentro > 0) x = -s * 0.22 * Math.tanh(dentro / 0.22); if (y > 0) y = 0.34 * Math.tanh(y / 0.34); z += 1.3 * (Math.abs(x - x0) + Math.abs(y - y0)); const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l } /* quello che si toglie di lato e in alto va in avanti */ else if (this.bastoni && y > -0.75) { const y0 = y; y = -0.75 + 0.2 * Math.tanh((y + 0.75) / 0.2); z -= 0.35 * (y0 - y) * Math.sign(z); const l = Math.hypot(x, y, z); x /= l; y /= l; z /= l } /* il gomito resta basso: col braccio alzato l'asta finisce di traverso sul petto */ b[n] = [m(B[n][0], x), m(B[n][1], y), m(B[n][2], z)] }
-    return { ...p, piega: m(p.piega ?? 14, o.piega + 3), bustoAvanti: m(p.bustoAvanti ?? 5, o.busto + 3), spigolo: m(p.spigolo ?? 0, 0), angolazione: m(p.angolazione ?? 0, o.lato), giroSpalle: m(p.giroSpalle ?? 0, o.spalle), testaG: m(p.testaG ?? 0, (p.testaG ?? 0) + o.no), testaS: m(p.testaS ?? 0, o.su + 4), testaL: m(p.testaL ?? 0, o.piegata), braccia: b }
+    return { ...p, piega: m(p.piega ?? 14, o.piega + 3), bustoAvanti: m(p.bustoAvanti ?? 5, o.busto + 3), spigolo: m(p.spigolo ?? 0, 2.8 * peso), angolazione: m(p.angolazione ?? 0, 2.9 * peso), giroSpalle: m(p.giroSpalle ?? 0, o.spalle + giro), testaG: m(p.testaG ?? 0, (p.testaG ?? 0) + o.no + testa), testaS: m(p.testaS ?? 0, o.su + 4), testaL: m(p.testaL ?? 0, o.piegata), braccia: b }
   }
 }
 
 /** I turni di chi chiacchiera nella folla (movimenti.js): al posto di `t * giri + seme`, che dà a tutti un ciclo di durata fissa. Cresce sempre, senza scatti, ma ogni turno dura diverso e due persone
  *  non restano mai in fase. In media `giri` cicli al secondo; ogni ciclo intero vuol dire mezzo turno a parlare e mezzo ad ascoltare. */
-export const turno = (t, seme, giri = 0.11) => { const s = seme * 7.31, w = giri * (0.88 + 0.24 * (Math.sin(seme * 91.7) * 0.5 + 0.5)); return t * w + seme * 0.31 + giri * (1.9 * Math.sin(t * 0.21 + s) + 1.1 * Math.sin(t * 0.131 + s * 2.3) + 0.5 * Math.sin(t * 0.47 + s * 3.7)) }
+export const turno = (t, seme, giri = 0.11) => { const s = seme * 7.31, w = giri * (0.86 + 0.2 * (Math.sin(seme * 91.7) * 0.5 + 0.5)); return t * w + seme * 0.31 + giri * (0.95 * Math.sin(t * 0.21 + s) + 0.8 * Math.sin(t * 0.131 + s * 2.3) + 0.12 * Math.sin(t * 0.47 + s * 3.7)) }

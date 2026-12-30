@@ -151,10 +151,12 @@ export class Fermo {
     const Q = this.q, C = this.C, d = S.d; if (d.caduta && Q.t < 0.4 && (Q.giu = (Q.giu ?? 0) + dt) < 3.6) { C.vesteTutti(dt, d); return }
     Q.t += dt; Q.tf += dt; C.arresto.t = Math.max(1, Q.t); this.A = A; d.v = Math.max(0, d.v - dt * 11); if (Q.t > 1.2) d.v = 0; d.spigolo = (d.spigolo ?? 0) * (1 - Math.min(1, dt * 5)); d.immune = Math.max(d.immune ?? 0, 0.5); d.rotta += limita(verso(d.rotta, Q.rotta), -2.2 * dt, 2.2 * dt)
     this.posti(d, dt); if (Q.gesto) this.gestoPassa(dt, d); C.vesteTutti(dt, d); C.suona?.(dt, d); this.cose(d, dt)
-    if (Q.fase === 'arriva') { if (Q.tf > 1.2 && (Q.a.arrivato || Q.tf > 7)) this.parla(S) }
+    if (Q.fase === 'arriva') { if (Q.tf > 1.2 && (Q.a.arrivato || Q.tf > 7) && (Q.tf > 9 || this.vestiti())) this.parla(S) }
     else if (Q.fase === 'parla') { const D = Q.D; if (Q.H) { if (Q.H.dialogo !== D && !D.finito) D.chiudi('interrotto') } else D.passo(dt); if (D.finito && this.q === Q && Q.fase === 'parla') this.chiude(Q.deciso ?? 'esito') }
     else if (Q.fase === 'buio') this.valle(S, dt, A)
   }
+  /** I due hanno già il corpo vero? Si aspetta prima di parlare: se arriva a scena iniziata si vedono cambiare corpo e viso. */
+  vestiti() { return !this.C.veri?.chiedi || [this.q.a, this.q.b].every((u) => !u || !u.f || u.f.ossuto?.mix >= 1) }
   /** Dove stanno: chi parla davanti, sci in senso opposto ai tuoi e di fianco, così le punte non si toccano; l'altro dietro, nella corsia dall'altra parte. */
   posti(d, dt) {
     const Q = this.q; if (!Q.a) return; const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), l = Q.lato, qui = (a, b) => [d.x + fx * a - fz * b, d.z + fz * a + fx * b]; Q.da ??= 1.35; Q.db ??= -1.7
@@ -175,7 +177,7 @@ export class Fermo {
   // ───────── Si parla
   parla(S) {
     const Q = this.q; Q.fase = 'parla'; Q.tf = 0; Q.a.arrivato = true; const persone = { a: new Voce(Q.a.chi, Q.a), ...(Q.b && { b: new Voce(Q.b.chi, Q.b) }) }; Q.persone = persone
-    const T = (Q.colloquio = new Colloquio(Q.caso, { seconda: Q.b?.chi ?? null, resa: Q.resa, fa: (nome, q) => this.gesto(nome, q) })), H = S.R?.extra?.vivi?.H, D = (Q.D = new Dialogo(T.copione, { persone, x: T.x, tu: S.d })); if (H?.attivo) { Q.H = H; H.dialogo = D; H.dopo = null; H.cenni?.azzera?.() }
+    const T = (Q.colloquio = new Colloquio(Q.caso, { seconda: Q.b?.chi ?? null, resa: Q.resa, fa: (nome, q) => this.gesto(nome, q) })), H = S.R?.extra?.vivi?.H, D = (Q.D = new Dialogo(T.copione, { persone, x: T.x, tu: S.d })); D.evita = () => [Q.a, Q.b].filter((u) => u && u !== (D.chi === 'b' ? Q.b : Q.a)); if (H?.attivo) { Q.H = H; H.dialogo = D; H.dopo = null; H.cenni?.azzera?.() }
   }
   gesto(nome, q) {
     const Q = this.q; if (!Q) return; if (nome === 'fuga') { Q.deciso = 'fuga'; Q.D?.chiudi('fuga') } else if (nome === 'esito') { Q.deciso = 'esito'; Q.D?.chiudi('esito') } else if (nome === 'spinta') { Q.scossa = 0.5; Q.a.gesti.scossa = 0.5; this.C.suoni?.colpito?.(0.6) }
@@ -256,7 +258,7 @@ export class Fermo {
     C.gente.posa(n, u.x, u.z, u.yaw, 0.035); const m = n.maglie[0].morphTargetInfluences; for (let i = 0; i < SERVIZIO; i++) n.w[i] = w[i]; n.w[P.fermo] += mie; for (let i = 1; i < SERVIZIO; i++) if (m) m[i - 1] = n.w[i]; C.gente.pesi?.(n, m); if (n.ombra !== (l < 45)) { n.ombra = l < 45; for (const q of n.maglie) q.castShadow = n.ombra }
     const c = C.az.scena?.c.position, chi = C.agenti[u.ronda ? (u.ronda.da.taglia === 4 ? 2 : 0) : n.i % 3], o = n.ossuto; if (o && !o.mosse?.sue) { o.mosse = [...this.mosse()]; o.mosse.sue = true; for (const q of ['porge', 'fruga']) for (const z of [1, -1]) { const i = mossa(q, z); o.mosse[i] = o.mosse[i].slice() } }
     if (o) this.tende(u, o, d); const e = espressione(n, chi, w, dt), p = this.q?.D?.riga; if (p?.chi && this.q[p.chi] === u && p.t < p.dura) e.viso.bocca = Math.max(e.viso.bocca, 0.16 + 0.2 * Math.sin(n.t * 17) * Math.sin(n.t * 5.3)) // senza voce incisa la bocca si muove lo stesso
-    if (c) C.veri.veste(n, e, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt); if (G.esce && mie < 0.01) this.molla(u)
+    if (c && (n.ossuto || this.q?.fase !== 'parla')) C.veri.veste(n, e, w, Math.hypot(u.x - c.x, u.y + 1 - c.y, u.z - c.z), dt); if (G.esce && mie < 0.01) this.molla(u)
   }
   molla(u) { const n = u.f; if (n && u.gesti) for (let i = 0; i < SERVIZIO; i++) n.w[i] = u.gesti.w[i]; if (n?.ossuto) n.ossuto.mosse = this.mosse(); u.gesti = null }
   mosse() { return (this.C.punti = this.tutte ??= puntiDi([...mosseServizio(), ...mosseFermo()])) }
@@ -279,7 +281,7 @@ export class Fermo {
     if (this.roba) return this.roba; const M = (g, c, r = 0.6) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, roughness: r })); m.castShadow = true; return m }, S = this.C.M.scena
     const carta = new THREE.Group(); carta.add(M(new THREE.BoxGeometry(CARTA.w, 0.0014, CARTA.h), 0xf2f4f6, 0.35)); const riga = M(new THREE.BoxGeometry(CARTA.w * 0.98, 0.0016, 0.012), 0x1d6fb8, 0.35); riga.position.z = -0.016; const foto = M(new THREE.BoxGeometry(0.02, 0.0017, 0.024), 0x6c7a88); foto.position.set(-0.026, 0, 0.009); carta.add(riga, foto)
     const blocco = new THREE.Group(); blocco.add(M(new THREE.BoxGeometry(0.095, 0.012, 0.14), 0x1b1f27, 0.7)); const fogli = M(new THREE.BoxGeometry(0.088, 0.003, 0.13), 0xf4f1e6, 0.9); fogli.position.y = 0.0075; blocco.add(fogli); const penna = M(new THREE.CylinderGeometry(0.0036, 0.0024, 0.135, 8), 0x20344f, 0.4)
-    const busta = M(new THREE.BoxGeometry(0.15, 0.03, 0.2), 0xb99a68, 0.85); this.roba = { carta, blocco, penna, busta }; for (const o of Object.values(this.roba)) { o.visible = false; o.traverse((m) => (m.userData.condivisa = true)); S.add(o) } return this.roba
+    const busta = new THREE.Group(); busta.add(M(new THREE.SphereGeometry(0.05, 14, 8).scale(0.78, 0.2, 1.05), 0x5c6b46, 0.8), M(new THREE.BoxGeometry(0.084, 0.0016, 0.022).translate(0, 0.001, 0.058), 0xdfe6ea, 0.3), M(new THREE.BoxGeometry(0.05, 0.0014, 0.03).translate(0, 0.0104, 0), 0xf2f4f6, 0.6)); /* una bustina chiusa, con l'etichetta: sta in una mano */ this.roba = { carta, blocco, penna, busta }; for (const o of Object.values(this.roba)) { o.visible = false; o.traverse((m) => (m.userData.condivisa = true)); S.add(o) } return this.roba
   }
   via() { if (this.roba) for (const o of Object.values(this.roba)) o.visible = false }
   cose(d) {

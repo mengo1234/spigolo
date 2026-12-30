@@ -14,7 +14,7 @@ const sopra = (a, b, c, d) => (s) => liscio(a, b, s) * (1 - liscio(c, d, s))
 /** Le misure del bivio, tutte in metri dall'ingresso. */
 export const BIVIO = {
   salto: { labbro: 200, rincorsa: 12, alto: 0.95, lato: 2.6, cade: 1.6 }, basso: -2.6, // la via piega a sinistra: la rampa sta all'interno, così chi vola largo atterra in mezzo. il salto sta su mezza via, il passaggio basso sull'altra metà
-  larghi: [172, 240], radura: [262, 330], larice: 314, penne: [62, 104], cartello: [54, 0], naso: 50,
+  larghi: [172, 240], radura: [262, 330], larice: 314, penne: [62, 104], cartello: [54, 0], naso: 50, mangiatoia: [294, -16], catasta: [317, 16], // la radura è vissuta: il guardiacaccia ci porta il fieno e ci lascia la legna
   dossi: [[84, 0.42], [102, 0.42]],
   campane: [{ ramo: 'nascosta', s: 110, l: 0, f: 523 }, { ramo: 'tecnica', s: 232, l: 0, f: 659 }, { s: 298, l: 11.5, f: 784 }],
   rara: { ramo: 'nascosta', s: 122, id: 'bivio:rara' },
@@ -44,7 +44,7 @@ export function creaRete(Via) {
       for (const V of ['Q', 'C']) { const nuove = this.rami.map((R) => R[V].map((q, i) => { let W = 0, H = 0; for (const O of this.rami) { if (i * 2 < O.da || i * 2 > O.a) continue; const w = 1 - liscio(1.5, 13, Math.abs(R.f(i * 2) - O.f(i * 2))); W += w; H += w * O[V][i] } return W ? H / W : q })); this.rami.forEach((R, k) => { R[V] = nuove[k] }) }
       for (const { Q } of this.rami) { for (let k = 0; k < 6; k++) { let prima = Q[0]; for (let i = 1; i < n; i++) { const q = Q[i]; Q[i] = (prima + 2 * q + Q[i + 1]) / 4; prima = q } } for (let i = 1; i <= n; i++) Q[i] = Math.min(Q[i], Q[i - 1] - 0.18) }
       this.ramo = Object.fromEntries(this.rami.map((R) => [R.id, R])); this.raggio += 30
-      this.sgomberi = [[BIVIO.larice, 0, 6], [...BIVIO.cartello, 2.6]] // dove c'è qualcosa in piedi fra due linee
+      this.sgomberi = [[BIVIO.larice, 0, 6], [...BIVIO.cartello, 3.2], [49.5, 0, 4.4], [44, 0, 3.6] /* davanti alle frecce niente abeti: si devono leggere arrivando */, [...BIVIO.mangiatoia, 4], [...BIVIO.catasta, 4]] // dove c'è qualcosa in piedi fra due linee
     }
     /** Metà larghezza in più: attorno al salto, nella radura. */
     largo(id, s) { return (id === 'tecnica' ? 2.7 * sopra(BIVIO.larghi[0], BIVIO.larghi[0] + 14, BIVIO.larghi[1] - 12, BIVIO.larghi[1])(s) : 0) + 7.5 * sopra(BIVIO.radura[0], BIVIO.radura[0] + 18, BIVIO.radura[1] - 16, BIVIO.radura[1])(s) }
@@ -61,6 +61,8 @@ export function creaRete(Via) {
         const F = this.attivi(s).map((R) => R.f(s)), dentro = l > Math.min(...F) && l < Math.max(...F); if (!dentro || caso(i + 7, j + 3) > 0.97) continue
         const p = this.posto(s, l); if ([...gia, ...A].some((q) => Math.hypot(q[0] - p.x, q[1] - p.z) < 2.3)) continue
         const g = caso(j, i + 11); A.push([p.x, p.z, a < 7.2 ? 5 + 7 * g : 10 + 11 * g, caso(i + 3, j + 9) > 0.86 ? 1 : 0]) }
+      // il bosco si apre a poco a poco: larici giovani sull'orlo della radura, mai sulla neve buona
+      for (const [s, l, h] of [[268, -15.5, 4.2], [272, 15, 3.4], [281, -17, 6.2], [284, 17.5, 5.1], [305, -17.5, 3.6], [309, -15.6, 5.4], [326, 15.5, 4.4], [330, -14.5, 6]]) { const p = this.posto(s, l); if (this.scarto(s, l) > 1.6 && !this.pulito(s, l) && ![...gia, ...A].some((q) => Math.hypot(q[0] - p.x, q[1] - p.z) < 2)) A.push([p.x, p.z, h, 1]) }
       return A
     }
     pulito(s, l) { return this.sgomberi.some(([a, b, r]) => Math.hypot(s - a, l - b) < r) }
@@ -100,7 +102,7 @@ export function creaRete(Via) {
 /** I tronchi che reggono un campanaccio: due ai lati della linea; nella radura uno solo, dalla parte del bosco, così in mezzo non c'è niente. */
 export const pali = (c) => (c.ramo ? [-1, 1] : [1]), largoPalo = (c) => (c.ramo === 'tecnica' ? 6.4 : 4.6)
 /** Tutto quello contro cui si può sbattere: [s, l, raggio]. Lo leggono il gioco e le prove. */
-export const intralci = (V) => [...BIVIO.campane.flatMap((c) => pali(c).map((q) => [c.s, (c.ramo ? V.ramo[c.ramo].f(c.s) : 0) + c.l, 0.75, q * largoPalo(c), c.ramo])), [BIVIO.larice, 0, 1.6], [...BIVIO.cartello, 0.7], ...[1, -1].map((q) => [BIVIO.salto.labbro - 13, V.ramo.tecnica.f(BIVIO.salto.labbro - 13), 0.6, q * 7.4, 'tecnica'])]
+export const intralci = (V) => [...BIVIO.campane.flatMap((c) => pali(c).map((q) => [c.s, (c.ramo ? V.ramo[c.ramo].f(c.s) : 0) + c.l, 0.75, q * largoPalo(c), c.ramo])), [BIVIO.larice, 0, 1.6], [...BIVIO.cartello, 0.7], [...BIVIO.mangiatoia, 1.5], [...BIVIO.catasta, 1.5], ...[1, -1].map((q) => [BIVIO.salto.labbro - 13, V.ramo.tecnica.f(BIVIO.salto.labbro - 13), 0.6, q * 7.4, 'tecnica'])]
   .map(([s, l, r, d = 0, ramo]) => { const p = ramo ? V.su(ramo, s) : V.posto(s, l); return [p.x + p.tz * d, p.z - p.tx * d, r] })
 /** Le monete: [s, l, alto]. Un arco invita allo stacco, uno premia la curva in sponda, le file stanno nel fondo delle gobbette. */
 export function monete(V) {

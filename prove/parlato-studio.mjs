@@ -51,7 +51,7 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('/parlato-studio.mjs')) {
   const [dove = 'prove/uscite/parlato', chi = 'toni', testo = 'mbfv a e i o u l s sc'] = argomenti; mkdirSync(dove, { recursive: true })
   const { BoccaParla } = await import('../src/bocca-parla.js'), io = chi === 'bomba', teste = io ? giocatore('tu') : attore(chi), base = io ? 'tu' : cast[chi].base, b = new BoccaParla(teste, 3, io), v = new Float32Array(9)
   // le forme ferme, una per suono
-  const { FORMA, forma } = await import('../src/visemi.js'), tutte = [...teste, b.lingua], L = []
+  const { FORMA, forma } = await import('../src/visemi.js'), tutte = [...teste, b.lingua].filter(Boolean), L = []
   const ferma = (s) => forma([{ s, a: -1, b: 1, forte: 1 }], 0, FORMA())
   const nomi = '_paeioufslSrk'.split('')
   for (const rot of [0, 0.7]) for (const s of nomi) { v.fill(0); Object.assign(b.F, ferma(s)); b.arco = 0; b.chiude = 0; b.metti(v, {}, 1); L.push(disegna(tutte, base, { W: 220, H: 220, rot, dist: 0.4, campo: 15, mira: 1.612, fuori: b.uFuori.value })) }

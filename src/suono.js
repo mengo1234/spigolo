@@ -25,17 +25,17 @@ export class Suono {
     const fine = c.createDynamicsCompressor(); fine.threshold.value = -12; fine.ratio.value = 4; this.fine = fine
     // quattro manopole: tutto, le voci, gli effetti, la musica. `insieme` è quello che le orecchie ovattate coprono (src/armi-suoni.js)
     const manopola = (dove) => { const g = c.createGain(); g.connect(dove); return g }
-    this.tutto = manopola(argine(c)); fine.connect(this.tutto); this.vocale = manopola(fine); this.insieme = manopola(fine); this.musica = manopola(this.muro = this.filtro('lowpass', 20000, 0)); this.muro.connect(this.insieme)
+    this.tutto = manopola(argine(c)); fine.connect(this.tutto); this.vocale = manopola(fine); this.insieme = manopola(fine); this.musica = manopola(this.muro = this.filtro('lowpass', 20000, 0)); this.muro.connect(this.insieme); this.etere = manopola(this.radio = manopola(this.insieme)) // la radio (src/radio.js) segue la manopola della musica, ma non passa dal muro del rifugio: lì dentro c'è un apparecchio
     // il mondo passa da `sotto`: quando qualcuno parla si scava un posto fra 1 e 4 kHz, dove stanno le consonanti, invece di spegnere tutto. I segnali del gioco (note, conferme) non hanno eco: non stanno nella valle
     this.sotto = this.filtro('peaking', 2200, 0.55); this.sotto.connect(this.insieme); this.g = manopola(this.sotto); this.segnali = manopola(this.insieme); this.letti = manopola(this.g); canaleMusica(c, this.musica); this.alza(); this.buf = liscio; this.grani = grani
     this.effetti = new EffettiNeve(this)
     this.corsa = manopola(this.fuori = manopola(this.g)); this.strati = new StratiDiscesa(c, this.corsa)
   }
   /** I volumi, da 0 a 1. L'orecchio non sente in linea retta: a metà corsa deve sembrare metà. */
-  alza(v = this.volumi ?? {}) { this.volumi = v; if (!this.c) return; for (const [chi, k] of [['tutto', 'tutto'], ['vocale', 'voci'], ['g', 'effetti'], ['segnali', 'effetti'], ['musica', 'musica']]) this[chi].gain.setTargetAtTime((v[k] ?? 1) ** 1.7, this.c.currentTime, 0.03) }
+  alza(v = this.volumi ?? {}) { this.volumi = v; if (!this.c) return; for (const [chi, k] of [['tutto', 'tutto'], ['vocale', 'voci'], ['g', 'effetti'], ['segnali', 'effetti'], ['musica', 'musica'], ['radio', 'musica']]) this[chi].gain.setTargetAtTime((v[k] ?? 1) ** 1.7, this.c.currentTime, 0.03) }
   /** d: la discesa, se c'è (volo, frenata, neve fresca). */
   scia(v, spigolo, sbando, d = null) {
-    if (!this.c) return
+    if (!this.c) return; if (d?.tuffo && d.aria) v = Math.hypot(v, d.vy) // in tuffo il vento è quello della caduta
     const T = d?.attrezzo === 'tavola' ? 1 : 0, gelo = d?.gelo ?? 0; this.strati.passo(v, spigolo, sbando, d, VENTO.brezza, VENTO.qui)
     if (!d?.aria && gelo > .15) { const gratta = Math.max(sbando, Math.abs(d.derapata ?? 0), .4 * (d.spazza ?? 0)), e = Math.min(1, Math.abs(spigolo) / 55); this.effetti?.crepa(gelo * Math.min(1, v / 7) * (gratta + e * e * (3 - 2 * e) * (1 - gratta) * .32), T) }
     if (T && d.piedeFuori > 0.6 && d.passata > 0.05 && d.passata < 0.25) { if (!this.passo) { this.passo = true; this.soffio(this.grani, 'lowpass', 1100, 0.16, 0.16) } } else this.passo = false
@@ -43,7 +43,7 @@ export class Suono {
   ferma() { if (!this.c) return; this.strati.ferma(); this.sospesi = true; this.fiato() }
   filtro(tipo, hz, Q) { const f = this.c.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; f.Q.value = Q; return aBlocchi(f) }
   /** Quanto si sente il fondo dei luoghi (src/luoghi.js): meno se qualcuno parla, quasi niente nei momenti in cui si trattiene il fiato, zero in pausa. */
-  fiato() { const p = this.trattiene ?? 0; this.letti.gain.setTargetAtTime(this.sospesi ? 0 : (1 - 0.88 * p) * (this.parla ? 0.55 : 1), this.c.currentTime, this.sospesi ? 0.2 : p ? 0.07 : this.parla ? 0.06 : 0.7) }
+  fiato() { const p = this.trattiene ?? 0; this.etere.gain.setTargetAtTime(this.sospesi ? 0 : this.parla ? 0.28 : 1, this.c.currentTime, this.parla || this.sospesi ? 0.06 : 0.5); this.letti.gain.setTargetAtTime(this.sospesi ? 0 : (1 - 0.88 * p) * (this.parla ? 0.55 : 1), this.c.currentTime, this.sospesi ? 0.2 : p ? 0.07 : this.parla ? 0.06 : 0.7) }
   /** 0..1: in volo e dopo una botta il mondo si ferma. La musica lo legge da qui (src/colonna.js). */
   trattieni(k) { this.sospesi = false; this.trattiene = k; if (this.c) this.fiato() }
   /** Dentro il rifugio: vento e musica della terrazza restano di là dal muro. fra: secondi, quando l'anta si chiude davvero. */

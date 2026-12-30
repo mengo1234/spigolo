@@ -1,7 +1,7 @@
 // L'aereo di montagna, dall'inizio alla fine, senza grafica: chi lo disegna è aereo-scena.js, chi decide quando è regia-montagna.js.
 //   arriva → sgancia → scende → posato → aperto (da te, da chi passava, o insieme) → tracce → finito
 // Il mondo non aspetta: se non ci vai tu, ci va qualcun altro, e quello che resta dipende da lui. Col vento sbagliato l'aereo passa e non lancia.
-import { Pacco, TELO, VOLO, limita, pianoPiano, prevedi } from './aereo-volo.js'
+import { Pacco, TELO, VOLO, limita, liscio, pianoPiano, prevedi } from './aereo-volo.js'
 import { SPAZIO } from './aereo-luogo.js'
 const { hypot, sin, cos, max, min, PI } = Math
 
@@ -39,7 +39,7 @@ export class Aereo {
     for (const q of L) {
       if (this.traccia && hypot(q.x - this.traccia.x, q.z - this.traccia.z) < 60) continue
       const R = yield* this.scegliRotta(q, poi ?? d, futuro); if (!R) continue
-      this.t = 0; this.stato = 'arriva'; this.q = q; this.meta = { x: q.x, z: q.z }; this.R = R; this.s = R.da; this.R.a(this.s, this.volo); this.pacco = null; this.npc = null; this.chi = null; this.preso = 0; this.motore = 0; this.rinuncia = null; this.visto = false; this.gioco = null; this.id = (this.id ?? 0) + 1
+      this.t = 0; this.stato = 'arriva'; this.q = q; this.meta = { x: q.x, z: q.z }; this.R = R; this.s = R.da; this.R.a(this.s, this.volo); this.pacco = null; this.npc = null; this.chi = null; this.preso = 0; this.motore = 0; this.rinuncia = null; this.sp = this.spv = this.spm = 0; this.wm = null; this.visto = false; this.gioco = null; this.id = (this.id ?? 0) + 1
       this.giro = this.caso() * 2 * PI
       return true
     }
@@ -74,22 +74,36 @@ export class Aereo {
     if (this.stato === 'arriva' && !this.vola) this.stato = 'fermo'
   }
   naviga(dt, d) {
-    const prima = this.s; this.s += VOLO.v * dt; const a = this.R.a(this.s, this.volo), D = hypot(a.x - d.x, a.y - (d.y ?? a.y), a.z - d.z)
+    const prima = this.s; this.s += VOLO.v * dt; const a = this.R.a(this.s, this.volo); this.aggiusta(dt, a); const D = hypot(a.x - d.x, a.y - (d.y ?? a.y), a.z - d.z)
     // il motore si sente da lontano: un fatto ogni mezzo secondo finché è a portata
     if ((this.motore -= dt) <= 0 && D < 1300) { this.motore = 0.5; this.manda('motore', { x: a.x, y: a.y, z: a.z, vx: a.vx, vy: a.vy, vz: a.vz, dist: D, forza: limita(1 - D / 1300, 0, 1) ** 1.6, sale: a.becco }) }
     if (this.stato !== 'arriva') return
     if (prima < -260 && this.s >= -260) this.decidi(a) // l'ultima occhiata al vento prima del tratto dritto
     if (this.rinuncia) { if (this.s > 0 && prima <= 0) { this.stato = 'fermo'; this.manda('aereo', { stato: 'rinuncia', perche: this.rinuncia, x: a.x, y: a.y, z: a.z }) } return }
-    if (this.s < -170) return
+    if (this.s < -250) return
     // si lancia quando il punto d'arrivo previsto passa sopra la radura
     if ((this.conta = (this.conta ?? 0) - dt) > 0 && this.s < 150) return; this.conta = 0.1
-    const p = prevedi(a, this.soffio, (x, z) => this.M.grezza(x, z)), fx = sin(a.muso), fz = cos(a.muso), lungo = (p.x - this.meta.x) * fx + (p.z - this.meta.z) * fz, lato = (p.x - this.meta.x) * fz - (p.z - this.meta.z) * fx, corregge = TELO.plana * 0.7 * p.t
+    const p = prevedi(a, this.aria, (x, z) => this.M.grezza(x, z)), fx = sin(a.muso), fz = cos(a.muso), lungo = (p.x - this.meta.x) * fx + (p.z - this.meta.z) * fz, lato = (p.x - this.meta.x) * fz - (p.z - this.meta.z) * fx, corregge = TELO.plana * 0.7 * p.t
     if (lungo < -2 && this.s < 150) return
-    if (Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 || this.gente(this.meta.x, this.meta.z, SPAZIO.raggio)) { this.rinuncia = Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 ? 'vento' : 'gente'; if (this.s > 0) { this.stato = 'fermo'; this.manda('aereo', { stato: 'rinuncia', perche: this.rinuncia, x: a.x, y: a.y, z: a.z }) } return }
+    if (Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 || this.gente(this.meta.x, this.meta.z, SPAZIO.raggio, true)) { // chi attraversa sciando se n'è andato prima che la cassa scenda, e scendendo il telo scansa comunque chi c'è
+       this.rinuncia = Math.abs(lato) > corregge * 0.7 || lungo > corregge * 0.7 ? 'vento' : 'gente'; if (this.s > 0) { this.stato = 'fermo'; this.manda('aereo', { stato: 'rinuncia', perche: this.rinuncia, x: a.x, y: a.y, z: a.z }) } return }
     this.previsto = { x: p.x, z: p.z, t: p.t }; this.pacco = new Pacco({ x: a.x, y: a.y - 1.1, z: a.z, vx: a.vx * 0.97, vy: a.vy - 1.5, vz: a.vz * 0.97, meta: { ...this.meta }, giro: a.muso }); this.stato = 'scende'; this.manda('aereo', { stato: 'lancia', x: a.x, y: a.y, z: a.z, meta: { ...this.meta } })
   }
+  /** Il vento senza le folate: la media di qualche secondo sulla meta. Il telo scende per un quarto di minuto, un colpo d'aria non dice dove arriva. */
+  get aria() { return this.aria_ ??= (x, z, h) => { const w = this.soffio(x, z, h), o = this.ao ??= [0, 0, 0], k = liscio(0, 12, h), m = this.wm, q = this.wq; o[0] = w[0] + (m ? (m[0] - q[0]) * k : 0); o[1] = w[1]; o[2] = w[2] + (m ? (m[2] - q[2]) * k : 0); return o } }
+  /** La rotta è scelta quaranta secondi prima: da allora il vento gira. Come un pilota vero si riprende la mira più volte e ci si sposta di lato, piano e con le ali. */
+  aggiusta(dt, a) {
+    const w = this.soffio(this.meta.x, this.meta.z, 40), q = this.wq = [w[0], w[1], w[2]], m = this.wm ??= [...q], f = 1 - Math.exp(-dt / 5); for (let i = 0; i < 3; i++) m[i] += (q[i] - m[i]) * f
+    const nx = cos(this.R.dir), nz = -sin(this.R.dir), v0 = this.spv
+    if (this.stato === 'arriva' && this.s > -1100 && this.s < -20 && (this.mt = (this.mt ?? 0) - dt) <= 0) {
+      this.mt = 0.6; const b = this.R.a(0, {}); b.x += nx * this.sp; b.z += nz * this.sp; const p = prevedi(b, this.aria, (x, z) => this.M.grezza(x, z)); this.spm = limita(this.sp - (p.x - this.meta.x) * nx - (p.z - this.meta.z) * nz, -75, 75)
+      const c = this.R.a(this.s + 90, {}); if (c.y - this.M.grezza(c.x + nx * this.spm, c.z + nz * this.spm) < 34) this.spm = this.sp // di là c'è un dosso: non ci si va
+    }
+    const vuole = this.stato === 'arriva' ? limita((this.spm - this.sp) * 0.5, -7, 7) : 0; this.spv += limita(vuole - this.spv, -2.4 * dt, 2.4 * dt); this.sp += this.spv * dt
+    a.x += nx * this.sp; a.z += nz * this.sp; a.vx += nx * this.spv; a.vz += nz * this.spv; const l = cos(a.muso - this.R.dir); a.muso += Math.atan(this.spv * l / VOLO.v); this.spa = (this.spa ?? 0) + ((dt > 0 ? (this.spv - v0) / dt : 0) - (this.spa ?? 0)) * Math.min(1, dt * 3); a.rollio -= Math.atan(this.spa * l / 9.81)
+  }
   decidi(a) {
-    const tempo = this.M.cielo?.nome; if (BRUTTO.includes(tempo)) this.rinuncia = 'tempo'; else if (this.ventoAlto(a.x, a.z) > TROPPO || this.ventoAlto(this.meta.x, this.meta.z) > TROPPO) this.rinuncia = 'vento'; else if (this.luoghi.spiazzo(this.meta.x, this.meta.z, true)) this.rinuncia = 'posto'
+    const tempo = this.M.cielo?.nome; if (BRUTTO.includes(tempo)) this.rinuncia = 'tempo'; else if (hypot(this.wm[0], this.wm[2]) > TROPPO) this.rinuncia = 'vento'; else if (this.luoghi.spiazzo(this.meta.x, this.meta.z, true)) this.rinuncia = 'posto'
   }
   cala(dt, d) {
     const p = this.pacco, e = p.passo(dt, this.soffio, this.quota), D = hypot(p.x - d.x, p.z - d.z)

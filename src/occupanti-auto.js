@@ -16,6 +16,7 @@ export const FRASI = {
   scende: ['Desidera?… Oh no, la mia auto!', 'Serve aiuto? Ehi, fermo!'], reagisce: ['Giù le mani!', 'Adesso ti faccio vedere io!'],
   scappa: ['Via, via!', 'Aiuto!'], protesta: ['Ma si vergogni!', 'Torni subito qui!', 'Ho visto la sua faccia!'], aiuta: ['Ti sei fatto male?', 'Vieni, ti tiro su!'], telefona: ['Pronto, carabinieri? Ci rubano l’auto!'],
   riprende: ['Ridammi la macchina!', 'Scendi subito!', 'Apri! Apri questa portiera!', 'Fermo! È mia!'],
+  ripresa: ['Giù le mani dalla mia auto! Me la riprendo e me ne vado.', 'Ecco, adesso torno a casa. E ti denuncio!', 'Questa è mia! Non ci provare più.'], sali: ['Salite, svelti! Andiamo via!', 'Forza, tutti dentro!'], torna: ['Arrivo, aspettami!', 'Non partire senza di me!'], via: ['Si tolga di lì!', 'Mi fa passare?'],
   resta: ['Mi faccia scendere!', 'Si fermi! Si fermi subito!', 'Ma dove mi porta?'], saluto: ['Sì? Dica.', 'Ha bisogno?', 'Attento alla portiera!'], riparte: ['Non ho tempo, scusi!'], ancora: ['Ancora lei! Questa volta no!', 'Quello è il ladro! Via!'],
 }
 export const frase = (che, n) => { const L = FRASI[che]; return L ? L[Math.floor(caso(n, 41) * L.length)] : '' }
@@ -42,6 +43,7 @@ export function serratura(seme) { const r = caso(seme, 71); return r < 0.45 ? 'c
 export function passeggero(P, t, o, dura = 3.1) {
   const da = P.fa === 'resta' ? null : o.afferra + P.ritardo + (P.fa === 'telefona' ? 0.5 : 0), tardi = o.siede - 0.6
   if (P.uscito !== undefined) { const u = t - P.uscito; return u < dura ? { fase: 'scende', u } : { fase: 'fuori', u: u - dura } }
+  if (o.occupata) return { fase: 'siede', u: 0 } // da quella parte c'è già qualcuno: si aspetta il proprio turno
   if (da !== null && da < tardi && t >= da && o.parte == null) { P.uscito = t; return { fase: 'scende', u: 0 } }
   if (o.parte != null && o.ferma > 0.7 + P.ritardo * 0.5) { P.uscito = t; P.fa = P.fa === 'aiuta' || P.fa === 'resta' ? 'scappa' : P.fa; return { fase: 'scende', u: 0 } } // appena ti fermi, scende
   return { fase: 'siede', u: 0 }

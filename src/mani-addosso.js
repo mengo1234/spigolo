@@ -13,6 +13,13 @@ export { carica }
 export const POLSO = new THREE.Vector3(0.026, 0, 0.095)
 /** Quanto sta avanti il pugno sul polso, lungo l'avambraccio. */
 export const PUGNO = 0.095
+// Indice, medio, anulare, mignolo, ventaglio e pollice fuori dal pomolo.
+const APERTURA = [-16,6,3, -12,6,3, -12,6,3, -24,0,4, 6,1,-4,-10, 30,24,-16,-4,-8]
+// Corsa normalizzata del manico. Al ritorno le falangi distali si
+// incurvano prima che le nocche scendano sulla presa. Il pollice lascia
+// libero il varco al pomolo fino agli ultimi millimetri.
+const CORSA = [.235,.26,.28, .26,.29,.31, .245,.27,.29, .21,.235,.255, .235,.26,.245,.21]
+const curva = t => t * t * (3 - 2 * t)
 const V1 = new THREE.Vector3(), M1 = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
 
 /** Il nastro del laccio: segue i punti restando piatto contro la mano. verso(p): da che parte sta il fuori. */
@@ -62,14 +69,30 @@ export class ManiAddosso {
   passo(tempo) {
     if (!this.pronte) return; const dt = tempo === undefined || this.ora === null ? 1 : Math.min(0.1, Math.max(0, tempo - this.ora)); this.ora = tempo ?? null
     for (const q of this.pezzi) {
+      const giocatore = !this.senza && this.tu.atleta?.tipo === 'tu'
+      // L'apertura segue la corsa del manico, anche al ritorno.
+      // Evita che le dita inseguano il bastone già passato attraverso il palmo.
+      if (giocatore && !this.bastone && (q.vuole === 'bastone' || q.rilascio != null)) {
+        // Il bordo imbottito sul mignolo tocca prima della nocca.
+        // Copia privata anche se si entra in scena con il bastone appeso.
+        this.bastone = presa('bastone', this.tipo).P.slice()
+        this.bastone[9] -= 7
+      }
+      if (giocatore && q.rilascio != null) {
+        const k = q.rilascio, riposo = curva(Math.max(0, Math.min(1, (k - .32) / .4)))
+        const pollice = curva(Math.min(1, k / .15))
+        const distesa = presa('sciolta', this.tipo).P, P = q.P ??= new Float32Array(21)
+        for (let j = 0; j < P.length; j++) {
+          const apre = j < 16 ? curva(Math.min(1, k / CORSA[j])) : pollice
+          const libera = APERTURA[j] + riposo * (distesa[j] - APERTURA[j])
+          P[j] = this.bastone[j] + apre * (libera - this.bastone[j])
+        }
+        q.vera.metti(P)
+        continue
+      }
       let T = typeof q.vuole === 'string' ? presa(q.vuole, this.tipo)?.P : q.vuole
       if (!T) continue
-      if (q.vuole === 'bastone' && !this.senza && this.tu.atleta?.tipo === 'tu') {
-        // Il bordo imbottito sul mignolo tocca prima della nocca. Teniamo
-        // la correzione locale perché la tabella delle prese è condivisa.
-        if (!this.bastone) { this.bastone = T.slice(); this.bastone[9] -= 7 }
-        T = this.bastone
-      }
+      if (giocatore && q.vuole === 'bastone') T = this.bastone
       const k = q.P ? 1 - Math.exp(-dt * q.svelta) : 1, P = (q.P ??= Float32Array.from(T)); let mosso = k === 1; for (let j = 0; j < 21; j++) { const d = T[j] - P[j]; if (Math.abs(d) > 0.05) { P[j] += d * k; mosso = true } } if (mosso) q.vera.metti(P) }
   }
   /** La mano attaccata al polso, con quell'orientamento. Torna il punto dove stringe. */

@@ -20,14 +20,14 @@ export function momento(S) {
 }
 
 /** Dal momento ai volumi. `calma` 0..1: quanto spazio ha la musica quando non succede niente. */
-export function arrangia(q, calma = 1) {
+export function arrangia(q, calma = 1, radio = 0) {
   const o = { aria: 0, cetra: 0, polso: 0, tensione: 0, corsa: 0 }
   if (!q) return o
   const caccia = q.stelle > 0 || q.yeti, svelto = limita((q.v - 9) / 12)
   if (caccia) { const k = q.yeti ? 1 : limita(0.5 + q.stelle * 0.13); o.tensione = k; o.polso = 0.7 * k; o.corsa = q.stelle >= 3 || q.yeti ? 0.5 : 0; o.aria = 0.25 } // da tre stelle in su si aggiungono le spazzole
   else if (q.gara) { o.corsa = 1; o.polso = 0.9; o.aria = 0.35; o.cetra = 0.2 }
   else { o.aria = (q.salita ? 0.9 : 0.75) * calma; o.cetra = (q.salita ? 0.8 : 0.65 - 0.25 * svelto) * calma; o.polso = q.salita ? 0 : 0.5 * svelto * calma }
-  const spazio = (q.caduto ? 0.4 : 1) * (1 - limita((q.festa - 0.02) / 0.12))
+  const spazio = (q.caduto ? 0.4 : 1) * (1 - limita((q.festa - 0.02) / 0.12)) * (caccia || q.gara ? 1 : 1 - limita(radio * 1.4)) // con la radio accesa suona lei; in caccia si abbassa lei
   for (const k in o) o[k] *= spazio
   return o
 }
@@ -71,7 +71,7 @@ export class Colonna {
     // finita la caccia la tensione non si spegne di colpo: resta qualche secondo e poi si scioglie
     if (vivo) { this.ansia = 5; this.preso = q } else this.ansia = Math.max(0, this.ansia - passati)
     const calma = this.cresce(q, passati), usa = q && !vivo && this.ansia > 0 ? { ...this.preso, v: q.v, caduto: q.caduto, festa: q.festa } : q
-    this.metti(arrangia(this.dentro ? null : usa, calma), !!vivo); const taglio = q?.caduto ? 700 : 9000; if (taglio !== this.taglio) { this.taglio = taglio; this.tono.frequency.setTargetAtTime(taglio, this.c.currentTime, 0.25) }
+    this.metti(arrangia(this.dentro ? null : usa, calma, this.radio), !!vivo); const taglio = q?.caduto ? 700 : 9000; if (taglio !== this.taglio) { this.taglio = taglio; this.tono.frequency.setTargetAtTime(taglio, this.c.currentTime, 0.25) }
   }
 
   metti(voluti, svelto) {

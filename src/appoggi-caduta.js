@@ -97,7 +97,7 @@ export function pieghe(c, C, dt) {
 /** Quanto l'anca sta sopra la neve: coricati spessa 18 cm, seduti 6 perché C.a è già quasi in fondo al bacino. */
 const spessore = (su) => 0.18 - 0.12 * morbido((su[1] - 0.45) / 0.5)
 /** Di schiena sotto il petto c'è lo zaino. */
-export const sottoSchiena = (petto, fr) => petto[1] - 0.13 - 0.2 * Math.max(0, fr[1])
+export const sottoSchiena = (petto, fr) => petto[1] - 0.13 - 0.26 * Math.max(0, fr[1])
 /** Fa scendere chi resterebbe sospeso. `giro` dice se sta facendo una capriola: allora scende tutto il corpo finché tocca, e il volo resta solo a `c.h`. */
 export function posaPeso(c, C, giro) {
   const t = c.vero ?? c.t, S = c.peso ??= { giu: 0, anca: 0, t }, dt = limita(t - S.t, 0, 0.1); S.t = t

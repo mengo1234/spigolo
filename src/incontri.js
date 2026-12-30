@@ -2,6 +2,7 @@
 // urtato e te lo dice. Uno per volta, e mai due di fila: la montagna è viva, non insistente. Le persone si ricordano di te in io.trama.gente.
 import { PASSANTI } from './personaggi.js'
 import { Comparsa, posto, lungo } from './comparse.js'
+import { VOCI } from './trama-storie.js'
 
 /** Ogni quanto: prima volta, dopo un incontro vero, dopo uno ignorato (e quanto si allunga se continui a ignorarli). In secondi. */
 export const PAUSE = { prima: [40, 70], dopo: [130, 210], ignorato: [80, 120], insiste: 1.6, massimo: 420 }
@@ -39,6 +40,10 @@ export const TIPI = {
   tedesco: { peso: 1, gesto: 'annuisce', motivo: 'vi siete fermati vicini', copione: [
     ['p', 'Servus. Schöner Tag heute, oder?', { g: 'saluta', u: 'felice', de: 'Servus. Schöner Tag heute, oder?' }], { scelte: [['calma', 'Parli italiano?', 'ita'], ['si', 'Ja, schön', 'ja']], muto: 'ita' },
     '#ja', ['p', 'Ja. Heute ist wenig los. Schönen Tag noch.', { g: 'annuisce', u: 'felice', de: 'Ja. Heute ist wenig los. Schönen Tag noch.' }], { fa: 'bene', n: 1, esito: 'ja' }, '>fine', '#ita', ['p', 'Sì, certo. Dicevo che è una bella giornata.', { g: 'annuisce', u: 'felice' }], ['p', 'La mattina presto è ancora meglio, non c’è nessuno.', { g: 'spiega', u: 'felice' }], { fa: 'bene', n: 1, esito: 'parola' } ] },
+  /** Le voci di paese: quello che hai scelto nelle storie personali, visto da chi non c'entra. Ognuna si sente una volta per discesa. */
+  voce: { peso: 4, gesto: 'saluta', motivo: 'ti ha riconosciuto', quando: (x) => !!x.voce, copione: [
+    ['p', una(['Ehi, tu sei quello di Cesenatico, no?', 'Ah, Bomba. Proprio te.']), { g: 'saluta' }], ['p', (x) => x.voce, { g: 'spiega', u: 'serio' }], { scelte: [['segreto', 'Mai sentito', 'zitto'], ['calma', 'C’entro io', 'io']], muto: 'zitto' },
+    '#io', ['p', una(['Lo so. Per questo lo dicevo a te.', 'Ah. Allora non aggiungo altro.']), { g: 'gratta', u: 'stupito' }], { fa: 'bene', n: 1, esito: 'ammesso' }, '>fine', '#zitto', ['p', una(['Certo, certo. Qui nessuno sa mai niente.', 'Come vuoi. Buona discesa.']), { g: 'spalle', u: 'sornione' }], { fa: 'bene', n: 0, esito: 'zitto' }] },
   sfida: { peso: 2, gesto: 'saluta', motivo: 'ti ha visto sciare e vuole una gara', quando: (x) => x.tu.curve > 4 && x.gara, copione: [
     ['p', una(['Ti ho visto scendere. Facciamo a chi arriva prima in fondo?', 'Vai forte. Ti va una gara fino in fondo?']), { g: 'indica', u: 'sornione' }], { scelte: [['no', 'Un’altra volta', 'no'], ['gara', 'Andiamo', 'si']], muto: 'no' }, '#si', { fa: 'gara' }, '>fine', '#no', ['p', 'Va bene, sarà per la prossima.', { g: 'annuisce', u: 'felice' }], { fa: 'bene', n: 0, esito: 'rimandata' } ] },
   ricercato: { peso: 6, gesto: 'calma', motivo: 'i carabinieri ti stanno cercando', quando: (x) => x.stelle > 0, copione: [['p', 'I carabinieri cercano qualcuno vestito come te.', { g: 'indica', u: 'preoccupato' }], { scelte: [['segreto', 'Non dire niente', 'zitto'], ['calma', 'Non sono io', 'io']], muto: 'io' }, '#zitto', ['p', 'Io non voglio problemi. Vai via, però.', { g: 'calma', u: 'preoccupato' }], { fa: 'bene', n: 0, esito: 'zitto' }, '>fine', '#io', ['p', 'Sarà. Sono appena passati di qui.', { g: 'conserte', u: 'serio' }], { fa: 'bene', n: 0, esito: 'finto' }] },
@@ -72,6 +77,8 @@ export class Incontri {
   tra([a, b]) { return a + (b - a) * this.H.caso() }
   nuovoGiro() { this.smetti(); this.attesa = this.tra(PAUSE.prima); this.ignorati = 0 }
   smetti() { this.C = this.q = null; this.sentito = false }
+  /** La prossima voce che gira, fra quelle non ancora sentite. */
+  prossima() { const s = this.H.storia?.T?.scelte ?? {}, L = VOCI.filter((v) => v.quando(s) && !(this.sentite ??= new Set()).has(v)); return L[Math.floor(this.H.caso() * L.length)] ?? null }
   /** Cosa può leggere chi parla. */
   contesto(C, extra = {}) {
     const H = this.H, I = this, g = this.memoria(C.chi.id); let cima = 'Di là'
@@ -115,17 +122,18 @@ export class Incontri {
   }
   /** Mette qualcuno a bordo pista, abbastanza avanti da vederlo e poter rallentare. */
   prepara(tipo = null) {
-    const { H } = this, d = H.d, x = { tu: H.tu, stelle: H.stelle, gara: true }, P = this.pista(); if (!P) return false
+    const { H } = this, d = H.d, V = this.prossima(), x = { tu: H.tu, stelle: H.stelle, gara: true, voce: V?.dice }, P = this.pista(); if (!P) return false
     const avanti = P.s + 70 + 30 * H.caso(), giu = H.rifugi.find((r) => Math.hypot(r.x - d.x, r.z - d.z) < 90); if (avanti > P.via.lunga - 50) return false
     const T = Object.entries(TIPI).filter(([k, q]) => k !== this.ultimo && !!q.rifugio === !!giu && (q.quando?.(x) ?? true)), tot = T.reduce((a, [, q]) => a + q.peso, 0); let k = H.caso() * tot; tipo ??= T.find(([, q]) => (k -= q.peso) < 0)?.[0]; const q = TIPI[tipo]; if (!q) return false
     const w = P.via.w / 2, lato = q.centro ? (H.caso() - 0.5) * 4 : (H.caso() < 0.5 ? -1 : 1) * (w - 2.8); let Q = null; for (let i = 0; i < 6 && !Q; i++) { const u = posto(P.via, Math.min(avanti + i * 5, P.via.lunga - 20), lato * (i % 2 && !q.centro ? -1 : 1)); if (!H.occupato(u.x, u.z) && H.storia.datori.every((g) => Math.hypot(g.x - u.x, g.z - u.z) > 45)) Q = u }
     if (!Q) return false
-    const chi = this.libero(H.caso() * PASSANTI.length | 0), C = this.C = new Comparsa(chi, { x: Q.x, z: Q.z, rotta: Math.atan2(-Q.tx, Q.tz), fa: q.posa ?? 'fermo', abito: H.vestito?.(PASSANTI.indexOf(chi) * 7 + 3), cosa: q.cosa ?? null, ubriaco: q.ubriaco })
-    const g = this.memoria(chi.id); this.q = { tipo: q.posa || q.rifugio ? tipo : g?.b <= -1 && H.caso() < 0.8 ? 'rancore' : g?.b >= 2 && H.caso() < 0.45 ? 'amico' : tipo, T: q, t: 0, min: 1e9, visto: { ...H.tu } }; this.ultimo = tipo; C.senti(q.posa === 'seduto' && tipo === 'ferito' ? { triste: 0.7 } : {}); return true
+    const chi = this.libero(H.caso() * PASSANTI.length | 0, tipo === 'voce' ? V?.non : []), C = this.C = new Comparsa(chi, { x: Q.x, z: Q.z, rotta: Math.atan2(-Q.tx, Q.tz), fa: q.posa ?? 'fermo', abito: H.vestito?.(PASSANTI.indexOf(chi) * 7 + 3), cosa: q.cosa ?? null, ubriaco: q.ubriaco })
+    const g = this.memoria(chi.id); this.q = { tipo: q.posa || q.rifugio || tipo === 'voce' ? tipo : g?.b <= -1 && H.caso() < 0.8 ? 'rancore' : g?.b >= 2 && H.caso() < 0.45 ? 'amico' : tipo, T: q, t: 0, min: 1e9, visto: { ...H.tu }, V }; this.ultimo = tipo; C.senti(q.posa === 'seduto' && tipo === 'ferito' ? { triste: 0.7 } : {}); return true
   }
   parla(tipo, C = this.C, extra) {
     const { H } = this; if (!H.filo.occupa('incontro', 1)) return false
     const copione = tipo === 'lite' ? LITE : tipo === 'amico' ? AMICO : tipo === 'rancore' ? RANCORE : TIPI[tipo].copione, x = this.contesto(C, { tipo, ...extra }), seduto = C.fa === 'seduto'
+    if (tipo === 'voce' && this.q?.V) { x.voce = this.q.V.dice; this.sentite.add(this.q.V) }
     // Chi ci aspetta commenta la curva che ha visto prima che frenassimo per salutarlo.
     if (C === this.C && tipo === this.q?.tipo) x.tu = this.q.visto ?? H.tu
     H.apri(copione, { p: C }, x, (D) => { if (x.poi === 'lite') return this.riprende(LITE, C, x); this.finito(C, x, D) }); if (seduto) C.fa = 'seduto'; this.ignorati = 0; return true
@@ -148,7 +156,7 @@ export class Incontri {
   /** Hai salutato qualcuno (parla): se c'è uno fermo lì vicino, ti risponde. */
   chiama(vicino) { if (!vicino && this.q) { const r = Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z); if (r < 14) this.parla(this.q.tipo); return } const n = vicino ?? this.fermoVicino(9); if (n) { const C = this.prendi(n), g = this.memoria(C.chi.id), x = { tu: this.H.tu, stelle: 0 }; this.parla(g?.b <= -1 ? 'rancore' : g?.b >= 2 ? 'amico' : ['consiglio', 'complimento', 'sfotto'].find((k) => TIPI[k].quando(x)) ?? 'tedesco', C) } }
   /** Una faccia che non sia già lì vicino: di ognuno ce n'è uno solo. */
-  libero(k) { const qui = new Set(this.H.tutte().map((C) => C.chi.id)); for (let i = 0; i < PASSANTI.length; i++) { const p = PASSANTI[(k + i) % PASSANTI.length]; if (!qui.has(p.id)) return p } return PASSANTI[k % PASSANTI.length] }
+  libero(k, non = []) { const qui = new Set([...this.H.tutte().map((C) => C.chi.id), ...(non ?? [])]); for (let i = 0; i < PASSANTI.length; i++) { const p = PASSANTI[(k + i) % PASSANTI.length]; if (!qui.has(p.id)) return p } return PASSANTI[k % PASSANTI.length] }
   /** Uno sciatore qualunque diventa una persona: stesso posto, stessi vestiti, ma con una faccia. */
   prendi(n) { const { H } = this, chi = this.libero(Math.abs(n.i ?? 0)), C = new Comparsa(chi, { x: n.x, z: n.z, rotta: Math.PI - (n.yaw ?? 0), abito: H.vestito?.((n.i ?? 0) * 5 + 2) }); H.gente.spegni?.(n); return C }
   urtato(n) { if (n.bimbo || this.q && Math.hypot(this.C.x - this.H.d.x, this.C.z - this.H.d.z) < 30) return; if (!this.urto) this.urto = { n, t: 0 } }

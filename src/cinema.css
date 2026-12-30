@@ -3,8 +3,8 @@
 #film i { position: absolute; left: 0; right: 0; height: var(--striscia); background: #05080c; transition: transform .55s cubic-bezier(.3, .7, .2, 1) }
 #film i:first-child { top: 0; transform: translateY(-101%) } #film i:last-child { bottom: 0; transform: translateY(101%) }
 .film #film i { transform: none }
-#sci > :is(.alto, .punteggio, .piega, .peso, #menu, .chiudi, #minimappa, #nomePista, #compito, #garaBox, #trickCarta, #trickOra, #impresa, #controlli), #leve, #armaBox, #cuboBox, #ricercato { transition: opacity .3s }
-.film #sci > :is(.alto, .punteggio, .piega, .peso, #menu, .chiudi, #minimappa, #nomePista, #compito, #garaBox, #trickCarta, #trickOra, #impresa, #controlli), .film :is(#leve, #armaBox, #cuboBox, #ricercato) { opacity: 0 !important; pointer-events: none !important }
+#sci > :is(.alto, .punteggio, .piega, .peso, .chiudi, #minimappa, #nomePista, #compito, #garaBox, #trickCarta, #trickOra, #impresa, #controlli), #leve, #armaBox, #cuboBox, #ricercato { transition: opacity .3s }
+.film #sci > :is(.alto, .punteggio, .piega, .peso, .chiudi, #minimappa, #nomePista, #compito, #garaBox, #trickCarta, #trickOra, #impresa, #controlli), .film :is(#leve, #armaBox, #cuboBox, #ricercato) { opacity: 0 !important; pointer-events: none !important }
 /* saltare la scena: piccolo, dentro la striscia di sotto */
 body.film #salta { z-index: 6; left: auto; right: calc(14px + var(--dx, 0px)); translate: none; bottom: calc((clamp(30px, 8vh, 92px) - 30px) / 2); min-height: 0; height: 30px; padding: 0 4px; border: 0; background: none; border-image: none; box-shadow: none; font-size: 19px; opacity: .8 }
 body.film #salta::after, body.film #salta::before { display: none }

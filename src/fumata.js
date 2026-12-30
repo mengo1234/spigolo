@@ -4,6 +4,7 @@
 //   const f = new Fumata(); f.comincia('fuma', { tiri: 5 }) · for (const e of f.passo(dt)) … · p = f.posa(p) · f.segui(tu)
 import * as THREE from 'three'
 import { CANNA, ACCENDINO } from './canna.js'
+import { POLSO } from './mani-addosso.js'
 
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), UNO = V(1, 1, 1)
 /** Da fermo a fermo, senza scatti. */
@@ -13,12 +14,23 @@ const X = V(), Y = V(), Z = V(), M = new THREE.Matrix4(), N = new THREE.Matrix4(
 export const orienta = (y, z, q) => { Y.copy(y).normalize(); Z.copy(z).addScaledVector(Y, -Y.dot(z)).normalize(); X.crossVectors(Y, Z); return q.setFromRotationMatrix(M.makeBasis(X, Y, Z)) }
 
 // ───────── dove vanno le mani. K: { L labbra, P petto, d destra, s su, f fronte, zaino, punto(i), posto(i, nome) }. l: −1 sinistra, 1 destra
-const metti = (o, K, a, b, c) => o.p.copy(K.P).addScaledVector(K.d, a).addScaledVector(K.s, b).addScaledVector(K.f, c)
+const metti = (o, K, a, b, c) => { o.f.set(0, 0, 0); return o.p.copy(K.P).addScaledVector(K.d, a).addScaledVector(K.s, b).addScaledVector(K.f, c) }
 const dirige = (o, K, y, z) => orienta(T1.set(0, 0, 0).addScaledVector(K.d, y[0]).addScaledVector(K.s, y[1]).addScaledVector(K.f, y[2]).clone(), V().addScaledVector(K.d, z[0]).addScaledVector(K.s, z[1]).addScaledVector(K.f, z[2]), o.q)
 const gomito = (o, K, a, b, c) => o.g.set(0, 0, 0).addScaledVector(K.d, a).addScaledVector(K.s, b).addScaledVector(K.f, c)
 /** L'asse della canna fra le labbra: in avanti, un po' in giù e di lato. */
 const asse = (K, o) => o.set(0, 0, 0).addScaledVector(K.f, 0.94).addScaledVector(K.s, -0.2).addScaledVector(K.d, 0.2).normalize()
-const A1 = V(), FINE = V(), OF = V()
+const A1 = V(), FINE = V(), OF = V(), QG = Q(), AV = V(), SP = V(), GO = V(), PO = V(), GIU = V(), C1 = V()
+/** Gira la mano quel tanto che serve perché la canna, com'è tenuta fra le dita, guardi verso «verso». */
+const punta = (o, K, i, verso) => { const P = K.posto(i, 'spinello'); if (P) o.q.premultiply(QG.setFromUnitVectors(C1.setFromMatrixColumn(P, 1).normalize().applyQuaternion(o.q), verso)) }
+// ───────── il polso: piega fin dove piega un polso (dorso e palmo, pollice e mignolo). Oltre, gira la mano attorno alla cosa che tiene (o.f), che resta dov'è.
+export const PIEGA = 40 * Math.PI / 180, LATO = 26 * Math.PI / 180, OMERO = 0.285, AVAMBRACCIO = 0.25
+export function gomitoDi(o, K, l, g) { SP.copy(K.P).addScaledVector(K.d, 0.172 * l).addScaledVector(K.s, -0.012); PO.set(POLSO.x * l, POLSO.y, POLSO.z).applyQuaternion(o.q).add(o.p); GIU.subVectors(PO, SP); const D = limita(GIU.length(), 0.05, (OMERO + AVAMBRACCIO) * 0.9995); GIU.normalize(); const x = (OMERO * OMERO - AVAMBRACCIO * AVAMBRACCIO + D * D) / (2 * D), h = Math.sqrt(Math.max(0, OMERO * OMERO - x * x)); g.copy(o.g).addScaledVector(GIU, -o.g.dot(GIU)).normalize(); return g.multiplyScalar(h).addScaledVector(GIU, x).add(SP) }
+export function snoda(o, K, l) {
+  for (let n = 0; n < 5; n++) {
+    gomitoDi(o, K, l, GO); AV.subVectors(PO, GO).normalize(); C1.copy(AV).applyQuaternion(QG.copy(o.q).invert()); const lato = Math.asin(limita(C1.y, -1, 1)), piega = Math.atan2(C1.x, -C1.z), a = limita(lato, -LATO, LATO), b = limita(piega, -PIEGA, PIEGA); if (a === lato && b === piega) return o
+    C1.set(Math.sin(b) * Math.cos(a), Math.sin(a), -Math.cos(b) * Math.cos(a)).applyQuaternion(o.q); QG.setFromUnitVectors(C1, AV); C1.copy(o.f).applyQuaternion(o.q).add(o.p); o.q.premultiply(QG); o.p.copy(C1).sub(C1.copy(o.f).applyQuaternion(o.q))
+  } return o
+}
 export const POSTI = {
   // lungo il fianco, davanti alla coscia
   fianco: (K, i, o, l) => { metti(o, K, 0.29 * l, -0.4, 0.14); dirige(o, K, [-0.1 * l, 0.25, 1], [-0.05 * l, 0.95, -0.25]); gomito(o, K, 0.8 * l, -0.4, -0.5) },
@@ -30,31 +42,33 @@ export const POSTI = {
   // le tasche della giacca
   orlo: (K, i, o, l) => { metti(o, K, 0.235 * l, -0.29, 0.13); dirige(o, K, [-0.35 * l, 0.35, 0.9], [0.32 * l, 0.92, -0.2]); gomito(o, K, 0.95 * l, -0.1, -0.5) },
   tasca: (K, i, o, l) => { metti(o, K, 0.165 * l, -0.375, 0.085); dirige(o, K, [-0.4 * l, 0.3, 0.9], [0.42 * l, 0.9, -0.12]); gomito(o, K, 0.95 * l, -0.05, -0.5) },
-  // nello zaino, sopra la spalla destra
-  spalla: (K, i, o, l) => { metti(o, K, 0.33 * l, 0.2, 0.1); dirige(o, K, [-0.5 * l, 0.3, -0.8], [0.1 * l, -0.7, 0.7]); gomito(o, K, 0.9 * l, 0.5, 0.35) },
-  zaino: (K, i, o, l) => { if (K.zaino) o.p.copy(K.zaino); else metti(o, K, 0.12 * l, 0.12, -0.17); dirige(o, K, [-0.7 * l, 0.1, -0.7], [0.15 * l, 0.6, 0.75]); gomito(o, K, 0.8 * l, 0.75, 0.3) },
+  // la tasca dello zaino sul fianco destro: il gomito va indietro, la mano entra da lato. Sopra la spalla il braccio dovrebbe piegarsi più di quanto pieghi una manica
+  lato: (K, i, o, l) => { metti(o, K, 0.29 * l, -0.26, 0.02); dirige(o, K, [-0.1 * l, 0.45, 0.9], [0.55 * l, 0.8, -0.2]); gomito(o, K, 0.75 * l, -0.05, -0.8) },
+  zaino: (K, i, o, l) => { metti(o, K, 0.2 * l, -0.29, -0.1); dirige(o, K, [0.1 * l, 0.45, 0.9], [0.75 * l, 0.65, -0.1]); gomito(o, K, 0.75 * l, 0, -0.8) },
   // la canna alle labbra: il punto della bocca della canna è il punto delle labbra
   bocca: (K, i, o, l) => {
-    asse(K, A1); orienta(A1.clone().negate(), V().addScaledVector(K.d, 0.8 * l).addScaledVector(K.s, -0.5).addScaledVector(K.f, -0.3), o.q); const P = K.posto(i, 'spinello'); FINE.set(0, 0, 0); if (P) FINE.applyMatrix4(P)
+    asse(K, A1); orienta(A1.clone().negate(), V().addScaledVector(K.d, 0.8 * l).addScaledVector(K.s, -0.5).addScaledVector(K.f, -0.3), o.q); punta(o, K, i, A1); const P = K.posto(i, 'spinello'); FINE.set(0, 0, 0); if (P) FINE.applyMatrix4(P); o.f.copy(FINE)
     o.p.copy(K.L).addScaledVector(A1, -CANNA.dentro).sub(FINE.applyQuaternion(o.q)); gomito(o, K, 0.75 * l, -0.85, 0.1)
   },
+  // un palmo davanti alle labbra, già sul suo asse: da qui si va dritti in bocca, mai passando dalla guancia
+  davanti: (K, i, o, l) => { POSTI.bocca(K, i, o, l); o.p.addScaledVector(asse(K, A1), 0.095) },
   // appena staccata: la mano gira verso il basso
   stacca: (K, i, o, l) => { POSTI.bocca(K, i, o, l); o.p.addScaledVector(K.f, 0.075).addScaledVector(K.d, 0.03 * l).addScaledVector(K.s, -0.035) },
-  // la conca che ripara la fiamma, dalla parte da cui viene il vento
-  conca: (K, i, o, l) => { asse(K, A1); o.p.copy(K.L).addScaledVector(A1, CANNA.lunga + 0.004).addScaledVector(K.d, 0.062 * l).addScaledVector(K.s, -0.012); dirige(o, K, [0.05 * l, 0.55, -0.85], [0.18 * l, -0.72, -0.6]); gomito(o, K, 0.9 * l, -0.6, 0.1) },
+  // la conca che ripara la fiamma, dalla parte da cui viene il vento: più bassa della punta, così la brace che prende si vede
+  conca: (K, i, o, l) => { asse(K, A1); o.p.copy(K.L).addScaledVector(A1, CANNA.lunga + 0.004).addScaledVector(K.d, 0.068 * l).addScaledVector(K.s, -0.052); o.f.set(0, 0, 0); dirige(o, K, [0.05 * l, 0.55, -0.85], [0.18 * l, -0.72, -0.6]); gomito(o, K, 0.9 * l, -0.6, 0.1) },
   // l'accendino sotto la punta: la fiamma lambisce la brace, non le dita
-  accende: (K, i, o, l) => { asse(K, A1); dirige(o, K, [0.2 * l, 1, -0.12], [0.72 * l, 0.1, -0.7]); const P = K.posto(i, 'accendino'); FINE.set(0, ACCENDINO.fiamma + 0.007, 0.0045); if (P) FINE.applyMatrix4(P); o.p.copy(K.L).addScaledVector(A1, CANNA.lunga - CANNA.dentro + 0.001).sub(FINE.applyQuaternion(o.q)); gomito(o, K, 0.8 * l, -0.9, 0) },
+  accende: (K, i, o, l) => { asse(K, A1); dirige(o, K, [0.2 * l, 1, -0.12], [0.72 * l, 0.1, -0.7]); const P = K.posto(i, 'accendino'); FINE.set(0, ACCENDINO.fiamma + 0.007, 0.0045); if (P) FINE.applyMatrix4(P); o.f.copy(FINE); o.p.copy(K.L).addScaledVector(A1, CANNA.lunga - CANNA.dentro + 0.001).sub(FINE.applyQuaternion(o.q)); gomito(o, K, 0.8 * l, -0.9, 0) },
   // giù di fianco, con la canna fra le dita
   giu: (K, i, o, l) => { metti(o, K, 0.31 * l, -0.33, 0.22); dirige(o, K, [-0.55 * l, 0.55, 0.65], [-0.05 * l, 0.75, -0.65]); gomito(o, K, 0.85 * l, -0.5, -0.4) },
   // in avanti, per scrollare la cenere lontano dalla giacca
   cenere: (K, i, o, l) => { metti(o, K, 0.36 * l, -0.3, 0.34); dirige(o, K, [-0.25 * l, 0.7, 0.65], [0.1 * l, 0.55, -0.8]); gomito(o, K, 0.85 * l, -0.5, -0.4) },
   // la canna giù nella scatoletta, tenuta dall'altra mano
-  spegne: (K, i, o, l) => { metti(o, K, 0.075 * l, -0.18, 0.3); dirige(o, K, [0.25 * l, 0.95, -0.1], [0.75 * l, -0.05, -0.65]); gomito(o, K, 0.9 * l, -0.7, 0) },
+  spegne: (K, i, o, l) => { metti(o, K, 0.075 * l, -0.18, 0.3); dirige(o, K, [0.25 * l, 0.95, -0.1], [0.75 * l, -0.05, -0.65]); punta(o, K, i, V(0, -1, 0).applyQuaternion(o.q)); gomito(o, K, 0.9 * l, -0.7, 0) },
   regge: (K, i, o, l) => { metti(o, K, 0.05 * l, -0.265, 0.32); dirige(o, K, [0, 0.25, 0.95], [0.75 * l, 0.25, -0.6]); gomito(o, K, 0.8 * l, -0.8, 0) },
   // lo scambio: il punto lo dà la mano dell'altro
   incontro: (K, i, o, l) => {
     dirige(o, K, i ? [0.3 * l, 0.8, 0.3] : [0.1 * l, 0.8, 0.2], [0.12 * l, 0.12, -1]); gomito(o, K, 0.6 * l, -0.9, -0.2); const p = K.punto?.(i); if (!p) return void metti(o, K, 0.12 * l, -0.22, 0.52)
-    const P = K.posto(i, i ? 'bustina' : 'monetine'); FINE.set(0, 0, 0); if (P) FINE.setFromMatrixPosition(P); o.p.copy(p).sub(FINE.applyQuaternion(o.q)) // è la cosa a trovarsi nel punto, non il polso
+    const P = K.posto(i, i ? 'bustina' : 'monetine'); FINE.set(0, 0, 0); if (P) FINE.setFromMatrixPosition(P); o.f.copy(FINE); o.p.copy(p).sub(FINE.applyQuaternion(o.q)) // è la cosa a trovarsi nel punto, non il polso
   },
   // via, lontano: la butta
   lancia: (K, i, o, l) => { metti(o, K, 0.5 * l, -0.1, 0.32); dirige(o, K, [-0.2 * l, 0.8, 0.3], [-0.5 * l, 0.1, -0.85]); gomito(o, K, 0.7 * l, -0.6, -0.4) },
@@ -67,9 +81,9 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
   const D = [[0, 'fianco', 'bastone']], S = [[0, 'fianco', 'bastone']], F = [[0, 'bastoni', 1]], T = []; let t = 0
   // i guanti: si sfilano, vanno nella tasca sinistra; intanto la destra pesca nello zaino
   D.push([0.55, 'guanti', 'pugno'], [0.95, 'tira', 'sciolta']); S.push([0.55, 'guanti', 'pugno'], [0.95, 'tira', 'paioGuanti']); F.push([0.66, 'nude', true], [0.66, 'guanti', 1]); t = 0.95
-  D.push([t + 0.45, 'spalla', 'tesa'], [t + 0.85, 'zaino', 'tesa'], [t + 1.35, 'zaino', 'spinello'], [t + 1.75, 'spalla', 'spinello'], [t + 2.45, 'bocca', 'spinello'], [t + 2.75, 'bocca', 'spinello'], [t + 3.1, 'conca', 'conca'])
+  D.push([t + 0.5, 'lato', 'tesa'], [t + 0.85, 'zaino', 'tesa'], [t + 1.25, 'zaino', 'spinello'], [t + 1.55, 'lato', 'spinello'], [t + 2.3, 'davanti', 'spinello'], [t + 2.6, 'bocca', 'spinello'], [t + 2.75, 'bocca', 'spinello'], [t + 3.1, 'conca', 'conca'])
   S.push([t + 0.5, 'orlo', 'paioGuanti'], [t + 0.8, 'tasca', 'paioGuanti'], [t + 1.3, 'tasca', 'accendino'], [t + 1.7, 'orlo', 'accendino'], [t + 2.3, 'petto', 'accendino'], [t + 3.0, 'accende', 'accendino'])
-  F.push([t + 0.6, 'apri', 1], [t + 0.8, 'guanti', 0], [t + 1.1, 'canna', 'mano'], [t + 1.15, 'accendino', 1], [t + 1.95, 'apri', 0], [t + 2.1, 'bocca', 'apre'], [t + 2.5, 'bocca', 'stringe'], [t + 2.78, 'canna', 'labbra']); t += 3.12
+  F.push([t + 0.7, 'cerniera', 1], [t + 0.8, 'guanti', 0], [t + 1.1, 'canna', 'mano'], [t + 1.15, 'accendino', 1], [t + 1.45, 'cerniera', 0], [t + 2.38, 'bocca', 'apre'], [t + 2.58, 'bocca', 'stringe'], [t + 2.78, 'canna', 'labbra']); t += 3.12
   // lo scatto: a volte non prende al primo colpo
   const colpi = caso() < 0.45 ? 2 : 1; for (let i = 0; i < colpi; i++) { F.push([t + 0.12, 'scatto', i === colpi - 1 ? 1 : 0]); t += i < colpi - 1 ? 0.5 : 0.12 }
   F.push([t + 0.05, 'fiamma', 1], [t + 0.3, 'accesa', 1]); T.push({ da: t + 0.22, a: t + 1.75, forza: 0.7, primo: true }); F.push([t + 1.5, 'fiamma', 0]); t += 1.75
@@ -78,7 +92,7 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
   let s = t + fra(caso, 1.0, 1.4); F.push([s, 'sbuffo', { dura: 1.5, forza: 0.7, come: 'filo' }]); t = s + 1.7
   for (let i = 1; i < tiri; i++) {
     let pausa = fra(caso, 1.1, 2.4); if (i % 2 || caso() < 0.3) { D.push([t + 0.2, 'giu', 'spinello'], [t + 0.6, 'cenere', 'spinello'], [t + 1.05, 'cenere', 'spinello'], [t + 1.5, 'giu', 'spinello']); F.push([t + 0.8, 'cenere', 1]); pausa = Math.max(pausa, 1.6) } t += pausa
-    D.push([t, 'giu', 'spinello'], [t + 0.75, 'bocca', 'spinello']); F.push([t + 0.42, 'bocca', 'apre'], [t + 0.74, 'bocca', 'stringe']); const lungo = fra(caso, 1.15, 1.75), forza = fra(caso, 0.75, 1); T.push({ da: t + 0.82, a: t + 0.82 + lungo, forza }); t += 0.82 + lungo
+    D.push([t, 'giu', 'spinello'], [t + 0.52, 'davanti', 'spinello'], [t + 0.78, 'bocca', 'spinello']); F.push([t + 0.6, 'bocca', 'apre'], [t + 0.74, 'bocca', 'stringe']); const lungo = fra(caso, 1.15, 1.75), forza = fra(caso, 0.75, 1); T.push({ da: t + 0.82, a: t + 0.82 + lungo, forza }); t += 0.82 + lungo
     D.push([t + 0.12, 'bocca', 'spinello'], [t + 0.32, 'stacca', 'spinello'], [t + 0.95, 'giu', 'spinello']); F.push([t + 0.14, 'bocca', null]); const tiene = fra(caso, 0.7, 1.7), come = caso() < 0.22 ? 'anelli' : caso() < 0.55 ? 'nuvola' : 'filo', dura = come === 'anelli' ? 2.2 : fra(caso, 1.4, 2.1); F.push([t + tiene, 'sbuffo', { dura, forza, come }]); t += tiene + dura + 0.2
     if (i === 2 && caso() < 0.4) { F.push([t, 'tosse', 1]); t += 1 }
   }
@@ -90,8 +104,8 @@ export function partituraFumo({ tiri = 5, daPrendere = true, caso = Math.random 
 /** Lo scambio visto da chi compra: monete dalla tasca sinistra alla sua mano, bustina nella destra e poi nello zaino. contatto: i due istanti. */
 export function partituraScambio() {
   const S = [[0, 'fianco', 'bastone'], [0.45, 'orlo', 'tesa'], [0.75, 'tasca', 'monetine'], [1.05, 'orlo', 'monetine'], [1.75, 'incontro', 'monetine'], [2.15, 'incontro', 'monetine'], [2.3, 'incontro', 'sciolta'], [2.95, 'fianco', 'bastone']]
-  const D = [[0, 'fianco', 'bastone'], [0.9, 'petto', 'sciolta'], [2.1, 'incontro', 'tesa'], [2.4, 'incontro', 'bustina'], [2.65, 'incontro', 'bustina'], [3.3, 'petto', 'bustina'], [3.75, 'spalla', 'bustina'], [4.15, 'zaino', 'bustina'], [4.45, 'zaino', 'tesa'], [4.85, 'spalla', 'sciolta'], [5.4, 'fianco', 'bastone']]
-  return chiudi({ nome: 'scambio', mani: [S, D], fatti: [[0, 'bastoni', 1], [0.8, 'monete', 'mano'], [2.2, 'monete', 'sua'], [2.55, 'bustina', 'mano'], [3.7, 'apri', 1], [4.3, 'bustina', null], [4.75, 'apri', 0], [5.2, 'bastoni', 0]], tiri: [], contatto: { monete: 2.2, bustina: 2.55 }, dura: 5.7 })
+  const D = [[0, 'fianco', 'bastone'], [0.9, 'petto', 'sciolta'], [2.1, 'incontro', 'tesa'], [2.4, 'incontro', 'bustina'], [2.65, 'incontro', 'bustina'], [3.2, 'petto', 'bustina'], [3.85, 'lato', 'bustina'], [4.2, 'zaino', 'bustina'], [4.45, 'zaino', 'tesa'], [4.8, 'lato', 'sciolta'], [5.4, 'fianco', 'bastone']]
+  return chiudi({ nome: 'scambio', mani: [S, D], fatti: [[0, 'bastoni', 1], [0.8, 'monete', 'mano'], [2.2, 'monete', 'sua'], [2.55, 'bustina', 'mano'], [3.95, 'cerniera', 1], [4.3, 'bustina', null], [4.7, 'cerniera', 0], [5.2, 'bastoni', 0]], tiri: [], contatto: { monete: 2.2, bustina: 2.55 }, dura: 5.7 })
 }
 /** In fretta: in tasca, o via di lato. */
 export function partituraFretta(come, nude) {
@@ -103,9 +117,9 @@ function chiudi(P) { P.fatti.sort((a, b) => a[0] - b[0]); for (const m of P.mani
 /** Che cosa fa una mano al secondo t: { a, b, u (già morbida), presa, arco }. */
 export function battuta(m, t) { let i = 0; while (i < m.length - 1 && m[i + 1][0] <= t) i++; const A = m[i], B = m[Math.min(i + 1, m.length - 1)], w = B[0] - A[0], u = w > 0 ? (t - A[0]) / w : 1; return { a: A[1], b: B[1], u: A[1] === B[1] ? 1 : morbida(u), presa: u > 0.45 ? B[2] : A[2] } }
 
-const NIENTE = { k: 0 }, posto = () => ({ p: V(), q: Q(), g: V() })
+const NIENTE = { k: 0 }, posto = () => ({ p: V(), q: Q(), g: V(), f: V() })
 export class Fumata {
-  constructor() { this.ora = null; this.H = [0, 1].map(() => ({ k: 0, p: V(), q: Q(), polo: V(), presa: 'sciolta' })); this.a = posto(); this.b = posto(); this.da = [posto(), posto()]; this.K = { L: V(), P: V(), d: V(), s: V(), f: V(), zaino: null, zv: V(), posto: () => null, punto: null }; this.stato = {}; this.azzera() }
+  constructor() { this.ora = null; this.H = [0, 1].map(() => ({ k: 0, p: V(), q: Q(), polo: V(), f: V(), presa: 'sciolta' })); this.a = posto(); this.b = posto(); this.da = [posto(), posto()]; this.K = { L: V(), P: V(), d: V(), s: V(), f: V(), zaino: null, zv: V(), posto: () => null, punto: null }; this.stato = {}; this.azzera() }
   azzera() { this.ora = null; this.t = 0; this.stato = { canna: null, guanti: 0, accendino: 0, fiamma: 0, scatoletta: 0, latta: 0, monete: null, bustina: null, bastoni: 0, nude: false, bocca: null, apri: 0 }; this.via = 0; this.fiato = 0 }
   get attiva() { return !!this.ora }
   comincia(P, riparti = true) { const dentro = !!this.ora; if (dentro && !riparti) return false; if (dentro) { for (const i of [0, 1]) { this.da[i].p.copy(this.H[i].p); this.da[i].q.copy(this.H[i].q); this.da[i].g.copy(this.H[i].polo) } this.raccordo = 0.001 } else { this.stato = { ...this.stato, canna: null, apri: 0 }; this.raccordo = 0 } this.ora = P; this.t = 0; this.i = 0; this.kDa = dentro ? this.k : 0; return true }
@@ -129,9 +143,10 @@ export class Fumata {
   }
   /** Dove sta una mano adesso: scrive H[i]. */
   mano(i, K) {
-    const P = this.ora, H = this.H[i], B = battuta(P.mani[i], this.t), l = i ? 1 : -1, { a, b } = this; POSTI[B.a](K, i, a, l); if (B.a === B.b) { H.p.copy(a.p); H.q.copy(a.q); H.polo.copy(a.g) } else {
-      POSTI[B.b](K, i, b, l); const u = B.u, d = a.p.distanceTo(b.p); H.p.lerpVectors(a.p, b.p, u); H.p.addScaledVector(K.f, Math.sin(Math.PI * u) * Math.min(0.07, d * 0.18)); H.q.slerpQuaternions(a.q, b.q, u); H.polo.lerpVectors(a.g, b.g, u) }
+    const P = this.ora, H = this.H[i], B = battuta(P.mani[i], this.t), l = i ? 1 : -1, { a, b } = this; POSTI[B.a](K, i, a, l); snoda(a, K, l); if (B.a === B.b) { H.p.copy(a.p); H.q.copy(a.q); H.polo.copy(a.g); H.f.copy(a.f) } else {
+      POSTI[B.b](K, i, b, l); snoda(b, K, l); H.f.lerpVectors(a.f, b.f, B.u); const u = B.u, d = a.p.distanceTo(b.p); H.p.lerpVectors(a.p, b.p, u); H.p.addScaledVector(B.a === 'lato' || B.b === 'lato' ? K.d : K.f, Math.sin(Math.PI * u) * Math.min(0.07, d * 0.18) * (B.a === 'lato' || B.b === 'lato' ? l : 1)); H.q.slerpQuaternions(a.q, b.q, u); H.polo.lerpVectors(a.g, b.g, u) }
     if (this.raccordo > 0 && this.raccordo < 1) { const u = morbida(this.raccordo); H.p.lerpVectors(this.da[i].p, H.p, u); H.q.copy(OQ.copy(this.da[i].q).slerp(H.q, u)); H.polo.lerpVectors(this.da[i].g, H.polo, u) }
+    H.g = H.polo; snoda(H, K, l)
     H.presa = B.presa; H.k = this.k; return H
   }
   /** Il corpo: braccia, petto che si riempie, testa che va incontro alla canna. Si mette dopo le altre pose. */
@@ -145,7 +160,7 @@ export class Fumata {
   segui(tu, o) {
     const s = this.stato, D = tu.dita; if (!D?.pronte) return; const su = (g, si, i, nome) => { if (!g) return; g.visible = !!si; if (si) { D.dove(i, nome, M); M.decompose(g.position, g.quaternion, g.scale) } }
     if (s.canna === 'labbra') { const K = this.K; if (!tu.viso?.labbra(K.L)) return; POSTI.bocca(K, 1, this.a, 1); const P = D.posto(1, 'spinello'); N.compose(this.a.p, this.a.q, UNO); if (P) N.multiply(P); o.canna.visible = true; N.decompose(o.canna.position, o.canna.quaternion, o.canna.scale) } else if (s.canna !== 'aria') su(o.canna, s.canna === 'mano', 1, 'spinello')
-    su(o.accendino, s.accendino, 0, 'accendino'); su(o.guanti, s.guanti, 0, 'paioGuanti'); su(o.scatoletta, s.scatoletta, 0, 'scatoletta'); su(o.bustina, s.bustina === 'mano', 1, 'bustina'); if (s.monete !== 'sua') su(o.monete, s.monete === 'mano', 0, 'monetine')
+    su(o.accendino, s.accendino, 0, 'accendino'); su(o.guanti, s.guanti, 0, 'paioGuanti'); su(o.scatoletta, s.scatoletta, 0, 'scatoletta'); su(o.bustina, s.bustina === 'mano', 1, 'bustina'); su(o.monete, s.monete === 'mano', 0, 'monetine') // quando le ha prese lui, sono le sue a vedersi
   }
   /** Quanto manca, in metri, fra la bocca della canna e le labbra: serve alle prove. */
   scarto(tu, canna) { return tu.viso?.labbra(OF) ? canna.position.distanceTo(OF) : NaN }

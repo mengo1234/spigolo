@@ -32,7 +32,7 @@ export function misura(L, d, { t = 0, carica = 0, trick = null, usa = false, uov
   const piatto = T ? 1 - frena : traversa ? 1 - 0.75 * frena : 1 - 0.3 * frena, { gambe, angolazione } = gambeDa(aria ? 0 : x * SPIGOLO[T ? 'tavola' : 'sci'] * piatto * (1 - 0.42 * uovo)), s = Math.sign(x) || 0
   const basso = aria ? 0 : liscio(0.12, 0.95, su) * (1 - uovo), chino = 43 + (T ? 10 : 19) * basso + 8 * frena + 7 * Math.abs(x) // giù con le gambe, ma la schiena e le mani restano da sciatore: a uovo no
   const piega = limita(Math.max(chino + 30 * carica, chino + (99 - chino) * uovo), 0, 104)
-  const m = { t, leva: true, piegaS: piega, piegaD: piega, gambe, angolazione, batte: batte?.vivo ?? 0, busto: -s * 3 * Math.abs(x), spalle: 0, bustoAvanti: 28 + 13 * basso + 26 * uovo + 8 * carica, basso, uovo, caricoD: 0.5 - 0.24 * x * piatto, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, spostato: 0, visto: 1, polsiSu: false, manoS: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, manoD: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, braccia: BRACCIA, testaGiro: x * 16, usa, trick, sterzo: x, avvita: aria ? x : 0 }
+  const m = { t, leva: true, piegaS: piega, piegaD: piega, gambe, angolazione, batte: batte?.vivo ?? 0, busto: -s * 3 * Math.abs(x), spalle: 0, bustoAvanti: 28 + 13 * basso + 26 * uovo + 8 * carica, basso, uovo, caricoD: 0.5 - 0.24 * x * piatto, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, spostato: 0, visto: 1, polsiSu: false, manoS: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, manoD: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, braccia: BRACCIA, testaGiro: x * 16, usa, trick, sterzo: x, avvita: aria ? x : 0, picchia: aria ? L.y : 0 }
   if (T) { // la leva indietro mette la tavola di traverso; lì, destra e sinistra lasciano scorrere la foglia morta
     m.traverso = frena; m.lamina = 17 + 27 * giu * giu; m.foglia = frena > 0.7 ? x : 0; m.spinta = d.v < 8 ? Math.max(d.v < 5 ? Math.max(su, uovo) : 0, batte?.vivo ?? 0) : 0; m.ritmo = batte?.k ?? 0
     if (frena > 0.02) m.verso = Math.abs(x) > 0.12 && (d.trav ?? 0) < 0.4 ? Math.sign(x) : (misura.verso ??= 0) || Math.sign(d.spigolo) || 1
@@ -152,7 +152,7 @@ export class Comandi {
   // ── chi sta comandando: cambiano i segni sui suggerimenti
   usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
   segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
-    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ['mappa', 'Cartina']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
+    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ['mappa', 'Telefono']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
     const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('oggetto'); this.che('segni')
   }
   /** Il disegno di un comando, per scritte e carte. */
@@ -284,7 +284,7 @@ export class Comandi {
   }
 
   // ── i menu con le levette e coi tasti: si va al bottone più vicino da quella parte
-  bottoniOra() { const s = document.body.dataset.schermo, r = document.getElementById(s === 'sci' ? (document.body.classList.contains('cartina') ? 'cartina' : 'pausa') : s); return [...r?.querySelectorAll('button, summary') ?? []].filter((b) => !b.disabled && b.getClientRects().length && !b.closest('[hidden]')) }
+  bottoniOra() { const s = document.body.dataset.schermo, r = document.getElementById(s === 'sci' ? (document.body.classList.contains('cartina') ? 'telefono' : 'pausa') : s); return [...r?.querySelectorAll('button, summary') ?? []].filter((b) => !b.disabled && b.getClientRects().length && !b.closest('[hidden]')) }
   vai(dx, dy) {
     const B = this.bottoniOra(), a = document.activeElement; if (!B.length) return
     if (!B.includes(a)) return (B.find((b) => b.classList.contains('grande') || b.ariaChecked === 'true') ?? B[0]).focus({ focusVisible: true })

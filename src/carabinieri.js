@@ -1,4 +1,3 @@
-import { PATTUGLIE } from './dicerie-segni.js' // UNITO: chi ti vuole bene sa dove sono i carabinieri
 import { vestePistola } from './pistola-servizio.js'
 // I carabinieri sugli sci: chi hanno visto, come si muovono, che cosa gridano, l'arresto. La testa dell'inseguimento è in inseguimento.js.
 // Divisa inventata: blu notte, banda rossa, casco bianco, nessuno stemma. Presi non si resta mai bloccati: multa e si riparte da valle.
@@ -8,6 +7,7 @@ import { DIVISA, mosseServizio, P, preparaFigure, SERVIZIO } from './figure-azio
 import { alpino,allontana,impugna,uniforme,recupero,espressione } from './gesti-pattuglia.js'
 import { sgombero } from './rinforzi.js'
 import { Caccia } from './inseguimento.js'
+import { CACCE } from './favori.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
 import { orme } from './orme-mezzi.js'
 import { modello, vampa } from './armi-modelli.js'
@@ -25,13 +25,12 @@ const CORPI = ['c0', 'c1', 'c2'], DURA = { mani: 1.5, manette: 3.7, buio: 4.4, v
 export class Carabinieri {
   constructor({ azione, mondo, gente, suoni }) {
     Object.assign(this, { az: azione, M: mondo, gente, suoni, forme: new Map(), figure: [], moto: [], abbandonate: [], lista: [], stelle: 0, arresto: null, volumi: [0, 0, 0], buio: 0 })
-    PATTUGLIE.add(() => this.caccia?.unita ?? []) // UNITO: prossimita
     const q = {}; this.T = {
       altezza: (x, z) => mondo.altezza(x, z), urto: (x, z) => mondo.urto(x, z),
       coperto: (x, z) => { const m = mondo.piste.vicina(x, z, q).margine; return m > -4 ? 0 : Math.max(0, mondo.coperto(x, z)) * limita((-4 - m) / 7, 0, 1) },
       nascita: (c, min, max) => { const L = gente?.campioni ?? []; for (let k = 0; k < 40 && L.length; k++) { const p = L[Math.random() * L.length | 0], l = Math.hypot(p[0] - c.x, p[1] - c.z); if (l > min && l < max) return [p[0] + caso(-4, 4), p[1] + caso(-4, 4)] } const a = caso(0, 6.28), l = caso(min, max); return [c.x + Math.sin(a) * l, c.z + Math.cos(a) * l] },
     }
-    this.caccia = new Caccia(this.T); this.veri = azione.veri; vivo.su('reato', (e) => this.reato(e))
+    this.caccia = new Caccia(this.T); CACCE.add(this.caccia); this.veri = azione.veri; vivo.su('reato', (e) => this.reato(e))
   }
   get occupato() { return !!this.arresto }
   get lento() { return this.arresto && this.arresto.t < 1 ? 0.55 : 1 }
