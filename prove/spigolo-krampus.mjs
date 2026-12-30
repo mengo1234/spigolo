@@ -4,6 +4,7 @@ import puppeteer from 'puppeteer-core'
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 if (process.argv[2] === 'prima') process.exit(0) // è tutto nuovo
 // BREVE=1: la partita sul PC in un turno solo (6 minuti), a 1920×1080, col gioco acceso da qui e senza i conti della memoria
@@ -58,7 +59,8 @@ try {
   // la scheda video che cade: chi riapre la pagina da solo nasconde il motivo, qui si scrive
   p.on('framenavigated', (f) => { if (f === p.mainFrame()) { errori.push('la pagina si è riaperta da sola'); console.log('RIAPERTA') } }); p.on('console', (m) => { if (/webgl|context|gpu|memory|krampus|Shader/i.test(m.text())) console.log('CONSOLE', m.type(), m.text().slice(0, 300)) })
   await p.evaluate(() => { const c = __s.scena.r.domElement; c.addEventListener('webglcontextlost', (e) => console.warn('webgl context perso: ' + e.statusMessage)); window.__chi = () => { const r = __s.scena.r, q = K(), gl = r.getContext(); return { vero: +(performance.now() / 1000).toFixed(1), perso: gl.isContextLost(), errore: gl.getError(), programmi: r.info.programs?.length, inAttesa: r.info.programs?.filter((x) => x.isReady && !x.isReady()).length, geometrie: r.info.memory.geometries, trame: r.info.memory.textures, memoria: performance.memory && Math.round(performance.memory.usedJSHeapSize / 1e6), montato: !!q?.casa, pronto: !!q?.pronto, nasce: !!q?.nasce, montaggio: q?.montaggio && `${q.montaggio.pezzo} ${q.montaggio.passi} in ${q.montaggio.quadri} quadri, attese ${q.montaggio.attese}, pronto in ${q.montaggio.pronto} ms`, corpi: q && [...q.vivi].map(([k, v]) => k + ':' + v.vero).join(' ') } } })
-  const chi_ = async () => console.log('stato', JSON.stringify(await p.evaluate(() => window.__chi()))); await chi_()
+  let ore = os.cpus().map((c) => c.times); const macchina = () => { const ora = os.cpus().map((c) => c.times), usati = ora.reduce((n, t, i) => { const v = ore[i], tot = Object.keys(t).reduce((q, k) => q + t[k] - v[k], 0); return n + (tot ? 1 - (t.idle - v.idle) / tot : 0) }, 0); ore = ora; return { libera: Math.round(os.freemem() / 1048576) + ' MB', processori: +usati.toFixed(1) } } // quanto è occupato il PC dall'ultima volta: gioco compreso
+  const chi_ = async () => console.log('stato', JSON.stringify({ ...await p.evaluate(() => window.__chi()), ...macchina() })); await chi_()
   const foto = async (n) => { await p.screenshot({ path: join(DOVE, n + '.jpg'), type: 'jpeg', quality: 88 }); console.log('foto', n) }, a = async (n, ...q) => { esiti[n] = await p.evaluate((n, ...w) => { while (w.length < 6) w.push(undefined); w[0] ??= null; return window.__a(...w, n) }, n, ...q.map((v) => v ?? null)); console.log(n, JSON.stringify(esiti[n])) }
   await p.evaluate(() => { const C = __s.scena.ap.cielo; C.auto = false; C.meteo('sereno', 0); C.ora(11) })
   // l'avvicinamento a pezzetti, con la distanza dal fuoco: se cade si sa dove
