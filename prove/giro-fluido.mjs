@@ -42,6 +42,7 @@ const NELLA_PAGINA = async () => {
     stazione: () => { const i = imp('Saxner'); guarda(i.valle[0], i.valle[1], 19, Math.atan2(i.valle[0] - i.monte[0], -(i.valle[1] - i.monte[1])) + 0.5); S.pilota = fermo; S.giro.riposo = 1e9; return gira(0.08) },
     seggiovia: () => { S.giro.sali(imp('Saxner')); document.body.classList.add('seggiovia') },
     festa: () => { const q = S.R.extra.festa.posti.find((o) => o.nome.startsWith('Ratsch')) ?? S.R.extra.festa.posti[0]; guarda(q.x, q.z, 10, 2.4); S.pilota = fermo; return gira(0.08) },
+    rinner: () => { S.giro.vai(268, -1322, Math.atan2(256 - 268, 1346 - 1322)); S.pilota = fermo }, // davanti alla terrazza più piena, dove la scheda è caduta
     lago: () => { const [x, z] = M.paesaggio.centro, q = M.paesaggio.contorno.reduce((a, b) => (Math.hypot(b[0] - 545, b[1] - 540) < Math.hypot(a[0] - 545, a[1] - 540) ? b : a)), d = Math.hypot(x - q[0], z - q[1]); S.giro.vai(q[0] - (x - q[0]) / d * 5, q[1] - (z - q[1]) / d * 5, Math.atan2(x - q[0], -(z - q[1]))); S.pilota = fermo; return gira(0.05) },
     ghiaccio: () => { let v = 0, q = punto.g; if (!q) { const m = {}; for (const P of M.M.piste) for (const [a, b] of P.p) { M.piste.vicina(a, b, m); const g = m.margine > 3 ? ghiaccio(M, a, b, m.margine) : 0; if (g > v) { v = g; q = punto.g = [a - m.tx * 30, b - m.tz * 30, Math.atan2(m.tx, -m.tz)] } } } S.giro.vai(...(q ?? [-420, -330, 0])); S.d.v = 6 },
     nevicata: () => { M.cielo.meteo('nevicata', 0); M.nevicata.imposta({ posata: 0.6, addosso: 0.6, pista: 0.4, fuori: 0.6 }); S.giro.parti(imp('Rinner')); S.d.v = 8 },
