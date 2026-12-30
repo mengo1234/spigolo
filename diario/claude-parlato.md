@@ -155,3 +155,5 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 Tolte dal pelo le due luci proprie; corna di Vigil e Burga fuori dal crine, barba di Vigil dal mento, pelo fin sotto la maschera. Prova nuova: `krampus-corpo.mjs <cartella> <chi> voto|buio` con la luce del gioco; a luci spente zero (giro 52641864226). Visto nello studio, non in partita.
 
 Pelo della tuta rifatto (c79e8340): immagine nuova a ciuffetti, radici distribuite uguali, niente chiazze nude. Camera dei dialoghi da vicino: ramo claude/spigolo-inquadrature, ddfe3990, prova `inquadrature-vicini`. Studio e numeri, non partita.
+
+Poi 686f87c2: il pelo della tuta si piega attorno alla mandibola di ogni maschera (prima attraversava la bocca di Vigil e Perchta e copriva il mento di Zottel). Costo non rimisurato.
