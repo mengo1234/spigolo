@@ -1,6 +1,7 @@
 // Disegna una forma con ossa senza scheda grafica, per vedere subito buchi e pieghe (rosso = si vede il rovescio): node prove/disegna-forma.mjs yeti|mammut uscita.ppm [viso]
 import { writeFileSync } from 'node:fs'
-const [, , che, dove, zoom] = process.argv, { [che === 'yeti' ? 'scolpisciYeti' : 'scolpisciMammut']: fa } = await import(`../src/${che}-forma.js`), W = 480, H = 520, out = Buffer.alloc(W * 4 * H * 2 * 3, 205)
+const [, , che, dove, zoom] = process.argv; if (!dove) { console.log('uso: node prove/disegna-forma.mjs yeti|mammut uscita.ppm [viso]'); process.exit(0) }
+const { [che === 'yeti' ? 'scolpisciYeti' : 'scolpisciMammut']: fa } = await import(`../src/${che}-forma.js`), W = 480, H = 520, out = Buffer.alloc(W * 4 * H * 2 * 3, 205)
 for (const [riga, e] of [1, 0].entries()) {
   const t0 = performance.now(), G = fa(e); let r; do r = G.next(); while (!r.done); const f = r.value, alto = Math.max(...Array.from({ length: f.pelle.attributes.position.count }, (_, i) => f.pelle.attributes.position.getY(i))), M = che === 'mammut', sc = M ? (zoom ? 900 : 290) : zoom ? 640 / f.K.h : 470 / 3.1, y0 = zoom ? f.K.occhio(1)[1] : M ? 0.7 : 1.45, z0 = M && zoom ? 0.55 : 0
   if (f.rada) console.log('pelo', f.rada.index.count / 3); console.log(e, Math.round(performance.now() - t0), 'ms, alto', alto.toFixed(2), 'triangoli', ['pelle', 'ciocche', 'duro'].map((k) => f[k].index.count / 3).join(' '))
