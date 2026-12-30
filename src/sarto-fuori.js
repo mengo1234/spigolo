@@ -12,6 +12,8 @@ function chiedi(messaggio) {
   return new Promise((si, no) => { attese.set(++n, [si, no]); operaio.postMessage({ id: n, ...messaggio }) })
 }
 let aperto = false
+/** Vero sui computer, quando gli operai lavorano. */
+export const sartoAperto = () => aperto && !rotto
 /** L'operaio parte solo quando qualcuno chiede i corpi. */
 export function apriSarto(telefono = false) {
   if (aperto || telefono || typeof Worker === 'undefined') return; aperto = true
