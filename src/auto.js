@@ -262,7 +262,11 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   /** L'abitacolo della i-esima: la posa, che cosa c'è dentro, il seme dei colori, gli strumenti accesi. */
   arreda(o, i, p) { p.cose ??= cose(p.s * 977 + p.k, this.modelli[p.k].dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); o.setMatrixAt(i, p.m); o.abita.setXYZW(i, p.cose, p.s, p.chi ? 1 : 0, 0) }
   /** La carrozzeria di questo abitacolo si può già disegnare? La guardia prepara un programma per volta: arrivando di colpo si vedeva prima l'interno da solo, un guscio nero senza macchina. */
-  pronta(o) { return disegnabile({ userData: {}, traverse: (f) => { for (const m of o.corpo.material) f(Object.create(o.corpo, { material: { value: m } })) } }) }
+  pronta(o) { return this.carrozza(o.corpo) }
+  /** Questa carrozzeria si può già disegnare, con tutti i suoi materiali? */
+  carrozza(q) { return disegnabile({ userData: {}, traverse: (f) => { for (const m of q.material) f(Object.create(q, { material: { value: m } })) } }) }
+  /** A questa distanza, quale dei tre modelli si usa per chi è in marcia. */
+  livello(d) { const [pieno, , medio] = QUANTO[ADESSO.nome] ?? QUANTO.media; return d < pieno ? 0 : d < medio * 1.3 ? 1 : 2 }
   mostra(o, n) { o.count = n; o.visible = n > 0 && this.pronta(o); o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
   scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.banda ? -p.s : p.s); o.moto.setXYZW(i, p.moto[0], p.moto[1], p.moto[2], p.moto[3] + (p.vere ? 2 : 0)) }
   riempi(o, lista) {
@@ -278,12 +282,12 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
       if (L.length || this.ferme4 !== this.messe || this.mosseV) { this.ruote.passo([...(this.ferme4 ?? []), ...L].map((p) => ({ m: p.m, modello: this.modelli[p.k], moto: p.moto, s: p.s }))); this.messe = this.ferme4; this.mosseV = L.length }
     }
     if (!this.maglie || (!lista.length && !this.mosse)) return
-    this.mosse = lista.length; const [pieno, , medio] = QUANTO[ADESSO.nome] ?? QUANTO.media, dentro = GUIDA.map(() => []), uso = new Map()
+    this.mosse = lista.length; const [pieno] = QUANTO[ADESSO.nome] ?? QUANTO.media, dentro = GUIDA.map(() => []), uso = new Map()
     const metti = (o, p) => { const i = o.ferme + (uso.get(o) ?? 0); if (i >= o.posti + IN_MOTO) return; uso.set(o, i - o.ferme + 1); this.scrivi(o, i, p); (o.boundingSphere ??= new THREE.Sphere()).copy(uso.get(o) > 1 ? o.boundingSphere : o.base).union(SFERA.set(PUNTO.set(p.x, p.m.elements[13] + 0.7, p.z), 3.2)) }
     let ombre = this.sotto.ferme ?? 0
     for (const p of lista) {
-      const d = Math.hypot(p.x - x, p.z - z), l = d < pieno ? 0 : d < medio * 1.3 ? 1 : 2; metti(this.maglie[p.k][l], p); if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
-      if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0) dentro[p.chi[1]].push([p, -1]) }
+      const d = Math.hypot(p.x - x, p.z - z), l = this.livello(d); metti(this.maglie[p.k][l], p); if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
+      if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { if (!p.chiVero?.s) dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0 && !p.chiVero?.d) dentro[p.chi[1]].push([p, -1]) } // chiVero: la persona vera di gente-ferma.js
     }
     const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else this.chiudi(o, o.ferme + (uso.get(o) ?? 0))
     if (this.sotto.visible = ombre > 0) { this.sotto.count = ombre; this.sotto.instanceMatrix.needsUpdate = true }
