@@ -1,4 +1,4 @@
-// Il tema «fumo-leggero» sui Mac: la macchia dell'incendiaria in studio, da davanti e dall'alto, per guardare il piede delle fiamme.
+// Il tema «fumo-leggero» sui Mac: le quattro granate nel gioco vero: in mano, in volo, l'effetto.
 import { spawnSync } from 'node:child_process'
 if (process.argv[2] === 'prima') { console.log('prima: niente da guardare'); process.exit(0) }
-process.exit(spawnSync(process.execPath, ['prove/armi-studio.mjs', 'fuoco'], { stdio: 'inherit' }).status ?? 1)
+process.exit(spawnSync(process.execPath, ['prove/granate-partita.mjs'], { stdio: 'inherit' }).status ?? 1)

@@ -27,8 +27,15 @@ try {
     X.azione.crea(); G.crea(M.scena, M.scena); let fissa = null; const guarda = sc.c.lookAt.bind(sc.c); sc.c.lookAt = (...a) => { if (!fissa) return guarda(...a); sc.c.position.set(...fissa.da); guarda(...fissa.a) }
     const q = S.gente.percorsi.filter((o) => o.lunga > 500)[0], [x, z] = q.p(250), [u, v] = q.p(254), l = Math.hypot(u - x, v - z), a = [(u - x) / l, (v - z) / l]; S.giro.vai(x, z, Math.atan2(u - x, z - v)); sc.salta = true; sc.trAp?.azzera(); M.prepara(x, z); await M.pronto; await vai(2)
     window.G = { async lancia(id) { fissa = null; G.cortina?.spegni(); this.t = 0; const w = { incendiaria: -5, appiccicosa: 5 }[id] ?? 0, X0 = x + a[0] * 6 - a[1] * w, Z0 = z + a[1] * 6 + a[0] * w; this.P = [X0 + a[0] * 3, Z0 + a[1] * 3]
-        G.trova(id); let giri = 0; for (; giri < 240 && (giri < 12 || !sc.guardia.libera || !M.mezzi?.danni?.inc_?.caldo); giri++) { passo(); await new Promise((r) => setTimeout(r, 4)) } this.pronti = giri // in mano, come chi gioca: è lì che fuoco e fumo si preparano
-        G.butta(id, { x: X0, y: M.altezza(X0, Z0) + 1.3, z: Z0, vx: a[0] * 4, vy: 2.2, vz: a[1] * 4 }); this.o = G.volo.at(-1) },
+        this.id = id; G.trova(id); let giri = 0; for (; giri < 240 && (giri < 12 || !sc.guardia.libera || !M.mezzi?.danni?.inc_?.caldo); giri++) { passo(); await new Promise((r) => setTimeout(r, 4)) } this.pronti = giri }, // in mano, come chi gioca: è lì che fuoco e fumo si preparano
+      /** In mano, da vicino e con la camera di gioco; poi il lancio vero, col braccio, fermato appena la granata è in aria. */
+      async gesto(quale) {
+        const V = sc.c.position.constructor, f = [Math.sin(d.rotta), -Math.cos(d.rotta)], g = [Math.cos(d.rotta), Math.sin(d.rotta)], da = (P, avanti, lato, su) => { fissa = { da: [P.x + f[0] * avanti + g[0] * lato, P.y + su, P.z + f[1] * avanti + g[1] * lato], a: [P.x, P.y, P.z] } }; let P = null
+        if (quale === 'gioco') { fissa = null; await vai(0.5) } else if (quale === 'mano') { if (!G.inMano) return { manca: 'niente in mano' }; P = G.inMano.getWorldPosition(new V()); da(P, 0.62, 0.42, 0.16) }
+        else { fissa = null; const n = G.volo.length; G.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }, true); await vai(0.3); G.comando({ che: 'spara', giu: true }, true); G.comando({ che: 'mira', giu: false }, true); await vai(2, () => G.volo.length > n); if (G.volo.length <= n) return { manca: 'non è partita' }; passo(); passo(); this.finta = G.volo.at(-1); P = this.finta.g.getWorldPosition(new V()); da(P, 0.9, 0.55, 0.1) }
+        passo(); const foto = sc.r.domElement.toDataURL('image/jpeg', 0.92), inMano = !!G.inMano?.visible; if (this.finta) { const i = G.volo.indexOf(this.finta); if (i >= 0) G.volo.splice(i, 1); this.finta.g.removeFromParent(); this.finta = null } return { foto, inMano }
+      },
+      parte() { const id = this.id, w = { incendiaria: -5, appiccicosa: 5 }[id] ?? 0, X0 = x + a[0] * 6 - a[1] * w, Z0 = z + a[1] * 6 + a[0] * w; G.butta(id, { x: X0, y: M.altezza(X0, Z0) + 1.3, z: Z0, vx: a[0] * 4, vy: 2.2, vz: a[1] * 4 }); this.o = G.volo.at(-1) },
       async guarda(quando, [dietro, lato, su]) {
         if (quando === 'scoppio') { await vai(9, () => !G.volo.includes(this.o)); } else if (quando === 'dopo') await vai(1); else if (quando[0] === '+') await vai(+quando - 1 / 30); else { await vai(quando - this.t); this.t = quando }
         if (G.volo.includes(this.o)) this.P = [this.o.x, this.o.z]; const [px, pz] = this.P, h = M.altezza(px, pz), X1 = px - a[0] * dietro - a[1] * lato, Z1 = pz - a[1] * dietro + a[0] * lato
@@ -38,6 +45,8 @@ try {
   }, E.LIVELLO ?? 'ultra'); await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important }' }); console.log('gioco pronto', ora())
   for (const [id, viste] of Object.entries(VISTE)) {
     if (chiesti.length && !chiesti.includes(id)) continue; await p.evaluate((id) => window.G.lancia(id), id)
+    for (const q of ['gioco', 'mano', 'volo']) { const { foto, ...r } = await p.evaluate((q) => window.G.gesto(q), q); if (foto) writeFileSync(`${dir}/${id}-${q}.jpg`, Buffer.from(foto.split(',')[1], 'base64')); console.log(id, q, JSON.stringify(r), ora()); if (r.manca || q !== 'volo' && !r.inMano) errori.push(`${id} ${q}: ${r.manca ?? 'la granata in mano non si vede'}`) }
+    await p.evaluate(() => window.G.parte())
     for (const [i, [quando, ...da]] of viste.entries()) { const { foto, ...r } = await p.evaluate((q, d) => window.G.guarda(q, d), quando, da); writeFileSync(`${dir}/${id}-${i}.jpg`, Buffer.from(foto.split(',')[1], 'base64')); console.log(id, quando, JSON.stringify(r), id === 'fumogena' && i > 1 ? JSON.stringify(await p.evaluate((n) => window.G.costo(n), +(E.GIRI ?? 24))) : '', ora()) }
   }
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 600)) } finally { await b.close(); await server.close() }
