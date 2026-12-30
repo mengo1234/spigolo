@@ -22,7 +22,8 @@ const tende = (dt, k) => 1 - Math.exp(-dt * k)
 
 /** Dove sta l'occhio, nelle coordinate del telaio (+z avanti, +x a sinistra). Nelle auto un palmo avanti e in alto: da più giù il mozzo del volante copre gli strumenti. */
 export function occhioDi(q) {
-  if (q.auto) { const { o, y, z } = q.M.volante; return [o, Math.min(q.M.tetto - 0.088, y + 0.29), z - 0.50] }
+  // in auto l'occhio sta abbastanza basso e avanti da vedere la strada: il bordo alto del parabrezza resta almeno 13 gradi sopra lo sguardo (si misura con strumenti/quanta-strada.mjs)
+  if (q.auto) { const { o, y, z } = q.M.volante, v = q.m?.dentro?.parabrezza, e = z - 0.43; return [o, Math.min(q.M.tetto - 0.088, y + 0.29, v ? v[3] - 0.04 - (v[2] - e) * 0.25 : 9), e] }
   return q.T.di === 'gatto' ? [0, 2.50, 0.70] : [0, 1.70, -0.43]
 }
 

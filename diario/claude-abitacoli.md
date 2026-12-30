@@ -78,7 +78,9 @@ Fabio: «sembra un render più che un gioco tripla A», e poi «anche dentro mac
 - Visto in partita (Mac, ultra): autobus di giorno e di sera, prima dei due ritocchi qui sopra.
 - Visto in partita (Mac, ultra, sei mezzi, giorno, sera e neve): auto e gatto. Nello studio la luce di fondo era giusta, in partita le plastiche scure venivano chiare il doppio: `abitacolo.js` è regolato sulla partita.
 - Gatto delle nevi: volantino da lavoro a tre razze col pomello, tenuto dalla sinistra, e leva della lama sul bracciolo destro, tenuta dalla destra. La leva segue la lama (`muoviLeva` in `guida-posa.js`). Niente volante d'auto coi tasti del telefono.
-- Finestrini: fiocchi più piccoli; la loro profondità è spostata 14 cm in fuori, così la manica gonfia della compatta non se li prende addosso.
+- Finestrini: fiocchi più piccoli; la loro profondità è spostata 16 cm in fuori, misurata lungo lo sguardo (di lato non serve a niente: la profondità è in avanti).
+- Strada dal posto di guida: `node strumenti/quanta-strada.mjs` conta il vetro libero davanti. La compatta era al 9% del quadro, il fuoristrada e la due volumi al 23%; adesso tutte e otto stanno fra 37% e 58%. Occhio più basso e più avanti (`occhioDi`), volante più basso in quelle tre; nella compatta anche 4,5 cm più in dentro, così il gomito sta 5 cm dentro la portiera.
+- Chi dorme sull'autobus: tre modi (contro il vetro, braccia conserte, a bocca aperta), il bacino scivola avanti, la testa cala piano, le buche danno un sussulto.
 - Cielo delle auto: maglia fine, cucitura doppia lungo il parabrezza e i montanti, maniglia sopra la porta del passeggero (posa `maniglia` in `abitacoli.json`).
 - Difetti piccoli: di sera la gente a bordo è più scura dei sedili (aspetta il valore «interno» nel materiale delle persone); bordo della neve sul tetto un po' seghettato.
 - `MS=1` con `prove/spigolo-autobus.mjs` misura il costo dell'autobus a bordo e da 40 m; `ATTESA=1` con `prove/mezzi-studio.mjs` elenca i programmi ancora in preparazione.
