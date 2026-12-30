@@ -14,9 +14,9 @@ def pronto(s, vs):
         s = s.replace('@@ VERTEX OUTPUT @@', 'struct VS_OUTPUT { float4 p : SV_Position;' + ''.join(f'{t} {n}{q} : A{i}_;' for i, (t, n, q) in enumerate(fuori)) + ' };\nVS_OUTPUT generateOutput(VS_INPUT input) { VS_OUTPUT o; o.p = gl_Position;' + ''.join(f'o.{n} = {n};' for _, n, _ in fuori) + ' return o; }')
         return s.replace('@@ MAIN PROLOGUE @@', ''.join(f'{n} = input.{n};' for _, n in dentro))
     v = re.findall(r'^static\s+(nointerpolation )?\s*(\w+) (_uv\w+)((?:\[\d+\])?) = ', s[s.index('// Varyings'):], re.M)
-    s = s.replace('@@ PIXEL OUTPUT @@', 'struct PS_OUTPUT { float4 c : SV_TARGET0; };\nPS_OUTPUT generateOutput() { PS_OUTPUT o; o.c = out_pc_fragColor; return o; }')
+    s = s.replace('@@ PIXEL OUTPUT @@', 'struct PS_OUTPUT { float4 c : SV_TARGET0; };\nPS_OUTPUT generateOutput() { PS_OUTPUT o; o.c = ' + ('out_pc_fragColor' if 'out_pc_fragColor' in s else 'gl_Color[0]') + '; return o; }')
     s = s.replace('@@ PIXEL MAIN PARAMETERS @@', 'float4 dove : SV_Position, ' + ''.join(f'{q}{t} i{n}{l} : A{i}_, ' for i, (q, t, n, l) in enumerate(v)) + 'bool davanti : SV_IsFrontFace')
-    return s.replace('@@ MAIN PROLOGUE @@', 'gl_FragCoord = dove; gl_FrontFacing = davanti; ' + ''.join(f'{n} = i{n}; ' for _, _, n, _ in v))
+    return s.replace('@@ MAIN PROLOGUE @@', ('gl_FragCoord = dove; ' if re.search(r'^static .*\bgl_FragCoord\b', s, re.M) else '') + ('gl_FrontFacing = davanti; ' if re.search(r'^static .*\bgl_FrontFacing\b', s, re.M) else '') + ''.join(f'{n} = i{n}; ' for _, _, n, _ in v))
 
 def compila(f):
     d = ctypes.WinDLL(sorted(glob.glob(r'C:\Program Files\Google\Chrome\Application\*\d3dcompiler_47.dll'))[-1])

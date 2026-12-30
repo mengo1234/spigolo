@@ -283,8 +283,8 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  const solo = livello < 2 && persone.length === 1; if (!SARTO) { primoDavanti(idx, chi); return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: solo && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0].forma)]] }) } const pieno = senzaNiente(idx); primoDavanti(pieno, chi); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0].forma)]] })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); primoDavanti(tutti.subarray(pieno.length), chi); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0].forma)
+  const solo = livello < 2 && persone.length === 1; if (!SARTO) { primoDavanti(idx, chi); return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: solo && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0])]] }) } const pieno = senzaNiente(idx); primoDavanti(pieno, chi); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0])]] })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); primoDavanti(tutti.subarray(pieno.length), chi); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0])
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
@@ -293,10 +293,10 @@ export const colloEntra = (f, capi) => !!f && (f.donna > .5 || !!f.vecchio) && !
 export function nellaMaglia(p) { if (p[1] >= 1.575) return; const k = S(1.575, 1.530, p[1]); p[1] -= .042 * k; p[0] *= 1 - .05 * k; p[2] = -.01 + (p[2] + .01) * (1 - .05 * k); if (p[2] > 0) p[2] -= .0185 * k * Math.exp(-((p[0] / .030) ** 2)) }
 /** Quanto scende (m) il collo di questa persona rispetto al modello: i bambini quattro o cinque centimetri. */
 export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return p[1] - 1.522 }
-/** Dove finisce il collo della testa da vicino. A chi ce l'ha infilato nella maglia finisce tre centimetri più giù: più su restava scoperto, e il corpo lo bucava a chiazze. */
+/** Dove finisce il collo della testa da vicino. A chi ce l'ha infilato nella maglia finisce tre centimetri più giù, e lì sotto il collo del corpo non si disegna: lo bucava a chiazze. */
 export const colloVero = ({ forma, capi }) => colloGiu(forma) - (colloEntra(forma, capi) ? .030 : 0)
-function testaInFondo(I, da, n, pos, chi, f) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
-  const giu = colloGiu(f), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
+function testaInFondo(I, da, n, pos, chi, spec) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
+  const giu = colloVero(spec), entra = giu < colloGiu(spec.forma), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (entra ? su(a) || su(b) || su(c) : su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
   for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return q - da
 }
 /** Quanti punti ha un capo a un livello. */
