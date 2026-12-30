@@ -146,7 +146,7 @@ class Testa {
   }
   livello(l) { if (l !== this.L) { this.L = l; this.g.setIndex(F.idx[l]) } }
   prende(q) {
-    this.chi = q.chi; this.q = q; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } }); this.sarta = sarta; this.ferma = false
+    this.chi = q.chi; this.q = q; this.tempi = { chiesta: performance.now() }; this.pronta = false; this.via = false; this.entra = 0; this.o.visible = false; const { spec } = q, capo = spec.capi.find((c) => c.disegno === K.DISEGNO.testa), sarta = visoFuori({ ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } }); this.sarta = sarta; this.ferma = false
   }
   /** Il lavoro del sarto, a pezzetti se l'operaio non c'è. */
   cuce(ms) {
@@ -169,7 +169,7 @@ class Testa {
     }
     DI[R.di]?.pelle?.(spec, a, seme); this.a = a; const foto = (n) => Math.max(0, FOTO.indexOf(n))
     D.set([foto(a.foto[0]), a.eta, ...a.pelle, a.lentiggini, ...a.capelli, a.radice + (spec.lana ? 2 : 0), Math.max(0, IRIDI.indexOf(a.iride)), a.luceIride, a.barba, a.baffi, occhi[0], occhi[1], occhi[2], a.sole, occhi[3], occhi[4], occhi[5], a.freddo, apre, a.trucco, a.labbra, seme, K.colloGiu(spec.forma), a.rossetto, a.sopracciglia, a.uomo], o + 2)
-    D[o + 45] = foto(a.foto[1]); D[o + 46] = a.lucido; D.fill(0, o + 48, o + 52); AD.pelleAdulti(D, o + 48, spec); this.pronta = true; maglia.add(this.o)
+    D[o + 45] = foto(a.foto[1]); D[o + 46] = a.lucido; D.fill(0, o + 48, o + 52); AD.pelleAdulti(D, o + 48, spec); this.pronta = true; this.tempi.cucita = performance.now(); maglia.add(this.o)
   }
   /** Le mosse del viso, dalla posa. */
   muove(dt, t) {
@@ -180,24 +180,25 @@ class Testa {
   lascia() { if (this.q && this.sua) { senzaViso(this.q.maglia.geometry, false); this.sua = false } if (this.q) this.q.posa.cigliaSu = 0; this.o.removeFromParent(); this.o.visible = false; this.chi = this.q = null; this.sarta = null; this.pronta = false; this.entra = 0 }
 }
 let proposte = [], tempo = 0
-/** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, dist }, sempre lo stesso oggetto. Chi non ha la ricetta (file mancanti) resta com'è. */
+/** Chi è vicino si propone a ogni quadro. chi: una chiave che resta la stessa; q: { chi, spec, posa, riga, maglia, dist, qui }, sempre lo stesso oggetto; qui: false finché addosso ha ancora il corpo medio (la testa intanto si cuce). Chi non ha la ricetta (file mancanti) resta com'è. */
 export function propone(q) { if (q.spec?.forma?.tratti?.ricetta && q.maglia) proposte.push(q) }
 const vicino = (a, b) => a.dist - b.dist
 /** Una volta per quadro, dopo che tutti si sono proposti. */
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta
-  if (!F) { if (L.length && !PROVA.spenti) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
+  if (!F) { if (!PROVA.spenti && L.some((q) => q.dist < Q.presto * 2)) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
+  if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara subito, non quando la prima testa è già cucita: è l'attesa più lunga
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) { T.sua = false; q.maglia.add(T.o) } T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
     if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
   for (const q of L) if (q.vuole) { q.vuole = false; let T = TESTE.find((x) => !x.chi && x.rotta !== q.chi); if (!T && TESTE.length < Math.min(POSTI, Q.quante)) TESTE.push(T = new Testa(TESTE.length)); if (T) { T.prende(q); T.tiene = true; T.maglia = q.maglia } }
   let fette = 0; for (const T of TESTE) if (T.chi) {
-    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o))) continue // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
-    if (T.tiene) { if (T.q.dist < Q.fino * (T.entra > 0 ? 1.12 : 1)) { if (T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.entra >= 1 && !T.sua) T.sua = senzaViso(T.maglia.geometry, true) } else if (T.entra > 0) { if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra = Math.max(0, T.entra - dt / .28) } } // si allontana: svanisce ma resta cucita, se torna c'è subito
+    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o))) continue; T.tempi.vista ??= performance.now() // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
+    if (T.tiene) { if (T.q.qui !== false && T.q.dist < Q.fino * (T.entra > 0 ? 1.12 : 1)) { if (T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.entra >= 1 && !T.sua) T.sua = senzaViso(T.maglia.geometry, true) } else if (T.entra > 0) { if (T.sua) { senzaViso(T.maglia.geometry, false); T.sua = false } T.entra = Math.max(0, T.entra - dt / .28) } } // si allontana: svanisce ma resta cucita, se torna c'è subito
     T.o.visible = T.entra > 0; if (T.o.visible) T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true
 }
-let PRIMA = []
+let PRIMA = [], calda = false
 export const teste = () => TESTE
 export const pronte = () => !!F && TESTE.every((T) => !T.sarta && (!T.chi || T.pronta))
