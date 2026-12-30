@@ -110,6 +110,7 @@ export class VisoBomba {
     for (const i of this.ordine) { const e = K.PADRE[i], b = e < 0 ? null : R[e], d = R[i] ??= b ?? T; if (!b) { q.set(d, i * 4); continue } const [x, y, z, w] = d, a = -b[0], c = -b[1], g = -b[2], f = b[3]; q[i * 4] = f * x + a * w + c * z - g * y; q[i * 4 + 1] = f * y - a * z + c * w + g * x; q[i * 4 + 2] = f * z + a * y - c * x + g * w; q[i * 4 + 3] = f * w - a * x - c * y - g * z }
     const k = P.scala, h = I.Pelvis * 3; P.bx = -A.W0.x / k - P.r[h]; P.by = A.W0.y / k - P.r[h + 1]; P.bz = -A.W0.z / k - P.r[h + 2]; P.avanti(0, this.ordine)
     N.segui(P, K); if (tu.testaMia !== this) return; this.copre(); this.scambia(); const testa = A.taglio.value < 2 && tu.testa.visible; if (this.gruppo.visible !== testa) this.gruppo.visible = testa // da dentro gli occhi la testa non si vede
+    { const gela = Math.min(1, Math.max(A.brina.value, .55 * (tu.neve?.testa ?? 0))), p = this.gela = (this.gela ?? gela) + (gela - (this.gela ?? gela)) * .03; N.pelo?.brina(p * .7); this.uPelle.uPelle.value.set(PELLE.freddo + .55 * p, PELLE.orecchie + .5 * p, PELLE.pori, PELLE.macchie); this.uPelle.uPelle2.value.y = PELLE.lucido + .5 * Math.min(1, tu.neve?.bagnato ?? 0) } // bagnato luccica; freddo e neve: naso e orecchie più rossi, brina nei baffi, poi passa piano
     const l = N.L, d = this.lontano ?? 1; N.livello(d < (l === 0 ? 2.6 : 2.3) ? 0 : d < (l === 2 ? 7 : 8) ? 1 : 2); const ora = performance.now() / 1000; if (ora - this.guidato > .2) this.riposo(ora)
   }
   /** Le espressioni di viso-mio.js: nove numeri (MOSSE). */
@@ -118,6 +119,8 @@ export class VisoBomba {
   dice(v) { this.guidato = performance.now() / 1000; this.N.guarda(v[MOSSE.guardaX] * 26, v[MOSSE.guardaY] * 20) }
   /** Nessuno gli dice che faccia fare: batte le palpebre e guarda in giro appena. */
   riposo(t) { const B = this.batte, W = this.W.fill(0); if (t > B.da + B.poi) { B.da = t; B.poi = 2.6 + 2.6 * Math.abs(Math.sin(t * 12.9898)) } const u = t - B.da; W[MOSSE.palpebre] = u < .07 ? S(0, .07, u) : 1 - S(.09, .22, u); W[MOSSE.sorriso] = .06; this.N.guarda(2.2 * Math.sin(t * .7) + 1.2 * Math.sin(t * 1.9), Math.sin(t * .9)); this.N.viso(mosseDa(MOSSE, W, null, null, null, this.pesi)) }
+  /** Le labbra attorno al filtro (sballo-scena.js): k quanto, tira mentre aspira. */
+  filtro(k, tira) { const w = this.N.w, m = this.N.mosse, va = (n, x) => { w[m[n]] += (x - w[m[n]]) * k }; va('apri', .05); va('tonda', tira ? .5 : .32); va('stretta', tira ? .7 : .45); va('riso', 0) }
   /** Dove sono le labbra, nello spazio dello sciatore. */
   labbra(v) { const N = this.N; N.gruppo.updateWorldMatrix(true, false); M.copy(N.gruppo.matrixWorld).multiply(N.ossa[2].matrix).premultiply(N4.copy(this.tu.gruppo.matrixWorld).invert()); return v.copy(this.labbraP).applyMatrix4(M) }
 }
