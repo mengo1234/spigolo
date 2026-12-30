@@ -272,6 +272,7 @@ export class GenteMedia {
     fila.sort((a, b) => b[0] - a[0]); let q = 0; for (const [, o, vuole] of fila) { if (q >= MEDIA.pose && !(o.quando < 0 && q < MEDIA.pose * 3)) break; q++; this.posa(o, vuole) } this.conto.pose = q
     // Chi deve ancora comparire si cuce quando nessuno in vista aspetta: nasce già con la figura sua e la leggera non si vede mai. Trenta caselle restano a chi arriva.
     if (!attesa && dopo && this.libere.length > MEDIA.riserva) { attesa = dopo; dopo.stoffa ??= this.pezzi.corporatura(dopo) }
+    if (attesa && !this.libere.length) for (const q of this.di.keys()) if (!q.vivo && !ALTRI.has(q) && !this.inCorso.has(q)) { this.togli(q); break } // cassetto pieno: chi non si vede lascia il posto a chi si vede
     if (!this.lavoro && attesa && this.libere.length && this.guasti < 4) { const n = attesa; this.lavoro = this.cuoci(n).catch((e) => { this.guasti++; console.warn('[gente media]', e) }).finally(() => { this.lavoro = null }) }
   }
   /** La posa del corpo vero, com'è adesso: nel passaggio le due figure non si staccano di un millimetro. */
