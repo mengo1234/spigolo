@@ -20,7 +20,7 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).parent))
 M = import_module('pacchi-storia')
 QUI, R, LUNGO, VUOTO = M.QUI, M.R, 24, .06
-DIALOGHI = ('fermo', 'strade-missioni', 'spacciatori', 'scelte di', 'incontri')
+DIALOGHI = ('fermo', 'strade-missioni', 'spacciatori', 'scelte di', 'incontri', 'banco')
 # quello che si dice di colpo sta nel primo pacchetto, che il gioco tiene pronto per chi è vicino
 SUBITO = ('sfiorato', 'urtato', 'scansa-gente', 'attento', 'passoDestra', 'passoSinistra', 'bomba scusa', 'bomba scontro', 'bomba caduta')
 

@@ -9,6 +9,7 @@ import { NOMI, PELLE_GLSL, TINTE } from './vernice-pelle.js'
 import { RUMORE, Vernice } from './vernice.js'
 import { Scia } from './vernice-scia.js'
 import { Addosso } from './vernice-addosso.js'
+import { sue } from './voci-gente.js'
 
 /** Che cosa fa chi è colpito, secondo il carattere. gesto: quelli di stile-pista.js · insegue: secondi in cui ti viene dietro. */
 export const REAZIONI = {
@@ -18,7 +19,7 @@ export const REAZIONI = {
   insegue: { gesti: ['addita', 'pugno'], insegue: 14, dice: ['Vieni qui che ti sistemo io!', 'Scappa, scappa, tanto ti prendo!', 'Adesso ti faccio vedere io!'] },
 }
 export const PRESO = ['Preso! Adesso pulisci.', 'Eccoti. La prossima volta mira a qualcun altro.', 'Fine della corsa, pittore.'], MASCHERA = ['Non vedo niente!', 'La maschera! Non vedo più niente!', 'Aspetta, aspetta, sono cieco!'], BASTA = ['Adesso basta, hai capito?', 'Ancora? Ma allora lo fai apposta!']
-const CARATTERE = { tranquillo: 'pulisce', prudente: 'pulisce', imbranato: 'ride', curioso: 'ride', giocoliere: 'ride', testardo: 'arrabbiato', esperto: 'arrabbiato', garista: 'insegue', velocista: 'insegue' }
+export const CARATTERE = { tranquillo: 'pulisce', prudente: 'pulisce', imbranato: 'ride', curioso: 'ride', giocoliere: 'ride', testardo: 'arrabbiato', esperto: 'arrabbiato', garista: 'insegue', velocista: 'insegue' }
 /** La reazione di uno: sempre la stessa per la stessa persona, salvo che la terza volta si arrabbiano tutti. */
 export const reazione = (nome, volte = 1) => (volte > 2 && CARATTERE[nome] !== 'insegue' ? 'arrabbiato' : CARATTERE[nome] ?? 'pulisce')
 const uno = (l) => l[Math.random() * l.length | 0]
@@ -80,7 +81,7 @@ export class VerniceInGioco {
     if (parte === 'testa') { S.maschera = 1.1; n.gesto = { nome: 'occhiali', t: 0, dura: 2.3, lato: 1 }; n.ferma_ = 1.6; this.dice(n, uno(MASCHERA), 2.4, 2.35, 3, 'ha la vernice sulla maschera'); S.poi = 2.4; return } // prima ci vede, poi si arrabbia
     this.reagisci(n, S, R)
   }
-  reagisci(n, S, R) { S.poi = 0; n.gesto = { nome: uno(R.gesti), t: 0, dura: 2, lato: 1 }; this.dice(n, uno(S.volte > 2 ? BASTA : R.dice), 3, 2.35, 3, 'l’hai sporcato di vernice'); if (R.insegue && n.stato === 'scia') { S.insegue = R.insegue; S.v = n.v } }
+  reagisci(n, S, R) { S.poi = 0; n.gesto = { nome: uno(R.gesti), t: 0, dura: 2, lato: 1 }; this.dice(n, uno(sue(n, S.volte > 2 ? BASTA : R.dice)), 3, 2.35, 3, 'l’hai sporcato di vernice'); if (R.insegue && n.stato === 'scia') { S.insegue = R.insegue; S.v = n.v } }
 
   passo(dt, d) {
     if (!this.fatto) return; this.V.passo(dt); this.A.passo(dt); { const y = d ? d.y ?? this.quota(d.x, d.z) : null; if (y !== null && this.yPrima != null && dt > 0) { const v = (y - this.yPrima) / dt; this.scende = Math.abs(v) < 30 ? (this.scende ?? v) + (v - (this.scende ?? v)) * Math.min(1, dt * 12) : 0 } this.yPrima = y } this.d = d; this.miei(dt, d)
