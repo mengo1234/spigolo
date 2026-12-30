@@ -40,6 +40,7 @@ import { GOMITO } from './gomito-gente.js'
 import { braccia, cucite } from './braccia-nude.js'
 import { GAMBA, larghezzaGamba } from './gamba-viva.js'
 import { SPALLA as GIRA, pesiSpalla, NOMI as SPALLE } from './spalla-gente.js'
+import { primoDavanti } from './primo-vertice.js'
 import { conFasce, FASCE_MM, inOrdine, raffina, raffinato, semplici, senzaNiente } from './ordine-triangoli.js'
 import { ORLI } from './orli.js'
 import { ACCOSCIATO } from './accosciato.js'
@@ -245,8 +246,8 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  if (!SARTO) return maglia({ pos, nor, chi, uv, oss, pes, idx }); const pieno = senzaNiente(idx); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length })
+  if (!SARTO) { primoDavanti(idx, chi); return maglia({ pos, nor, chi, uv, oss, pes, idx }) } const pieno = senzaNiente(idx); primoDavanti(pieno, chi); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); primoDavanti(tutti.subarray(pieno.length), chi)
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** Quanti punti ha un capo a un livello. */
@@ -308,10 +309,13 @@ export function copri(riga, su, giaccone, portato = 0) { const o = riga * RIGA +
 export function numeri(riga, slot, a, b, c, d) { const o = (riga * SLOT + slot) * 4; datiTinte[o] = a * 255; datiTinte[o + 1] = b * 255; datiTinte[o + 2] = c * 255; datiTinte[o + 3] = d * 255; comune.tinteT.value.needsUpdate = true }
 
 // ---- il materiale
-const VERT = STOFFA + GAMBA + /* glsl */`
+/** SNELLA: ombra e programma svelto. Seguono la posa, le gonne, le cosce di chi siede e gli orli al vento; saltano le espressioni del viso e i ritocchi di vita e maniche, che lì non si vedono e a Windows costavano secondi. */
+const VERT = '#ifdef RIPIEGO\n#define SNELLA\n#endif\n' + STOFFA + GAMBA + /* glsl */`
 attribute vec4 chi; attribute vec2 uvp; attribute vec4 ossa4; attribute vec4 pesi4; uniform highp sampler2D ossaT; uniform float ora; uniform vec3 vento;
 varying vec2 vUvp; varying vec3 vRest; varying float vCav; flat varying vec4 vChi; flat varying float vDis; flat varying float vVia;
 vec3 osso(int o, int y, vec3 p){ vec4 q = vec4(p, 1.); return vec3(dot(texelFetch(ossaT, ivec2(o * 3, y), 0), q), dot(texelFetch(ossaT, ivec2(o * 3 + 1, y), 0), q), dot(texelFetch(ossaT, ivec2(o * 3 + 2, y), 0), q)); }
+// Il bacino serve a gonna, orli, giacca e cosce: le sue tre righe si leggono una volta per punto. Rilette a ogni conto (decine di volte) gonfiavano il programma, e Windows ci metteva secondi in più a prepararlo
+vec4 bA, bB, bC; vec3 dalBacino(vec3 p){ return vec3(dot(bA.xyz, p) + bA.w, dot(bB.xyz, p) + bB.w, dot(bC.xyz, p) + bC.w); }
 void riga3(int o, int y, float w, inout vec4 a, inout vec4 b, inout vec4 c){ a += w * texelFetch(ossaT, ivec2(o, y), 0); b += w * texelFetch(ossaT, ivec2(o + 1, y), 0); c += w * texelFetch(ossaT, ivec2(o + 2, y), 0); }
 vec3 nostro(vec3 v){ return v * mat3(modelMatrix) / dot(modelMatrix[0].xyz, modelMatrix[0].xyz); }
 // le ciocche: il vento del luogo più quello che si fa muovendosi (casella 207 della riga), di più in punta e dove i capelli sono lunghi
@@ -327,7 +331,9 @@ ${GIRA}
 ${TESI}${GOMITO}// gomiti e ginocchia (ossa 15-16, 34-35, 2-3, 6-7): il punto gira attorno al perno tenendo la sua distanza; la punta sporge. Poi la stoffa fa le sue pieghe (pieghe.js)
 void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
   if (chi.w > 63.5 || dot(a, a) < 1e-9) return; /* figura nascosta: tutta in un punto, e lì resta, se no fa le strisce */ float tipo = mod(chi.w + .1, 32.) - .1, z = floor(chi.z + .5), strato = z > 254.5 ? 9. : capoBase(mod(z, 16.)); if (tipo > 7.5 && tipo < 8.5 || tipo > 19.5 || tipo > 5.5 && tipo < 6.5) return;
+#ifndef SNELLA
   giraSpalla(a, b, c, n, t, nn);
+#endif
   bool capo = strato < 5.5 || strato > 12.5 && strato < 13.5, da = chi.w < 31.5 && capo && tipo != 7. && tipo != 9. && (strato != 3. || z > 15.5); float s = position.x < 0. ? 1. : 0., wa = 0., wb = 0.; bool br = true; vec4 A = vec4(15. + 19. * s), B = vec4(16. + 19. * s);
   wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4);
   if (wa + wb < .5) { br = false; A = vec4(2. + 4. * s); B = vec4(3. + 4. * s); wa = dot(vec4(lessThan(abs(ossa4 - A), vec4(.5))), pesi4); wb = dot(vec4(lessThan(abs(ossa4 - B), vec4(.5))), pesi4); }
@@ -340,8 +346,14 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
       vec3 d = vec3(dot(m0.xyz, q), dot(m1.xyz, q), dot(m2.xyz, q)), e = vec3(dot(m0.xyz, n), dot(m1.xyz, n), dot(m2.xyz, n)); d = mix(d, h * dot(h, d) + (d - h * dot(h, d)) * st, step(.01, sn)); e = mix(e, h * dot(h, e) + (e - h * dot(h, e)) * st, step(.01, sn));
       vec4 pc = vec4(g.xyz, 1.); float l = dot(q, asse), fuori = max(0., -dot(normalize(q - asse * l + 1e-5), de.xyz)); vec3 f = -vec3(dot(m0.xyz, de.xyz), dot(m1.xyz, de.xyz), dot(m2.xyz, de.xyz)) * st;
       d += f * (br ? length(q - asse * l) * .22 * smoothstep(.3, 2., g.w) * pow(4. * w * (1. - w), 1.5) : smoothstep(.3, 1.7, g.w) * exp(-l * l / (ra * ra * .45)) * ra * .28) * fuori * fuori; if (br) dritti(a0.xyz, a1.xyz, a2.xyz, b0.xyz, b1.xyz, b2.xyz, g.w, de.xyz, asse, q, fuori, 4. * w * (1. - w), d); t = mix(t, vec3(dot(m0, pc), dot(m1, pc), dot(m2, pc)) + d, entra); nn = mix(nn, e, entra); }
+#ifndef SNELLA
     if (br) incavo(int(A.x) * 3, int(B.x) * 3, g, de.xyz, q, asse, n, smoothstep(.55, .95, wa + wb), t, nn);
-    if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor); }
+    if (da) t += normalize(nn) * length(a.xyz) * pSnodo(position, g.xyz, asse, de.xyz, g.w, ra, mor);
+#endif
+  }
+#ifdef SNELLA
+  if (strato == 3. && chi.x > 24.5 && chi.x < 29.5) { vec3 ra = vec3(position.x - (position.x < 0. ? -1. : 1.) * .109, 0., position.z - .004); ra /= max(length(ra), .01); t += vec3(dot(a.xyz, ra), dot(b.xyz, ra), dot(c.xyz, ra)) * pGambaLontana(position, cella(194 + is)); }
+#else
   // l'ala: a braccio alzato il fianco del busto non lo segue (osso 11 = petto, 10 = schiena). Sotto la vita non vale più: l'orlo è del bacino e delle cosce
   if (strato < 2.5 && chi.w < 95.5) tesi(is, t, nn); // giacche, piumini e maglioni: src/vestiti-tesi.js
   else if (capo && strato != 3. && abs(position.x) < .27 && !(strato > 4.5 && strato < 5.5 && position.y < 1.06)) { /* la gonna non è il fianco: col braccio in alto resta alle gambe */ vec4 sp = cella(196 + is); float u = smoothstep(-.35, .6, sp.w); if (u > .01) { vec2 q = vec2(abs(position.x) - abs(sp.x), position.y - sp.y); float k = u * .85 * smoothstep(.88, 1.08, position.y) * smoothstep(-.05, -.13, q.y) * smoothstep(.045, -.02, q.x + .12 * min(0., q.y + .13)) * (1. - smoothstep(0., .8, pesoOsso(15. + 19. * s))); int y = int(chi.y + .5);
@@ -349,10 +361,14 @@ void snoda(vec4 a, vec4 b, vec4 c, vec3 n, inout vec3 t, inout vec3 nn){
     t = mix(t, vec3(dot(b0, p1), dot(b1, p1), dot(b2, p1)), k); nn = mix(nn, vec3(dot(b0.xyz, n), dot(b1.xyz, n), dot(b2.xyz, n)), k); } }
   saleCapo(a, b, c, strato, t);
   if (da) { float h = 0.; if (strato > 2.5 && strato < 3.5) { vec3 ra = vec3(position.x - (position.x < 0. ? -1. : 1.) * .109, 0., position.z - .004); ra /= max(length(ra), .01); if (chi.x > 24.5 && chi.x < 29.5) t += vec3(dot(a.xyz, ra), dot(b.xyz, ra), dot(c.xyz, ra)) * pGamba(position, cella(194 + is), mor); h = pAnca(position, cella(212 + is), mor) * smoothstep(.86, .80, position.y); } else if (abs(position.x) < .34) h = pSpalla(position, cella(196 + is), mor) * smoothstep(.34, .29, abs(position.x)) + pVita(position, cella(214), mor) * smoothstep(.24, .20, abs(position.x)); t += normalize(nn) * length(a.xyz) * h; }
-  else if (chi.w > 31.5 && strato == 3. && chi.x > 24.5 && chi.x < 29.5) { vec3 ra = vec3(position.x - (position.x < 0. ? -1. : 1.) * .109, 0., position.z - .004); ra /= max(length(ra), .01); t += vec3(dot(a.xyz, ra), dot(b.xyz, ra), dot(c.xyz, ra)) * pGambaLontana(position, cella(194 + is)); } }
+  else if (chi.w > 31.5 && strato == 3. && chi.x > 24.5 && chi.x < 29.5) { vec3 ra = vec3(position.x - (position.x < 0. ? -1. : 1.) * .109, 0., position.z - .004); ra /= max(length(ra), .01); t += vec3(dot(a.xyz, ra), dot(b.xyz, ra), dot(c.xyz, ra)) * pGambaLontana(position, cella(194 + is)); }
+#endif
+}
 ${BATTITO}
 ${MIMICA}${GONNA}${ORLI}${ACCOSCIATO}void posa(out vec4 a, out vec4 b, out vec4 c){ a = b = c = vec4(0.); int y = int(chi.y + .5); for (int k = 0; k < 4; k++) if (pesi4[k] > .003) riga3(int(ossa4[k] + .5) * 3, y, pesi4[k], a, b, c);
+#ifndef SNELLA
   battito(a,b,c);
+#endif
   // il livello di dettaglio mostrato sta nell'ultima casella della riga: [adesso, prima, quanto e' entrato, 1]
   vec4 li = texelFetch(ossaT, ivec2(215, y), 0); float L = floor(chi.w / 32. + .01); vDis = 2.; if (li.w > .5) { if (abs(L - li.x) < .5) vDis = li.z >= .99 ? 2. : li.z; else if (abs(L - li.y) < .5 && li.z < .99) vDis = -max(li.z, .02); else a = b = c = vec4(0.); }
   ${NASCOSTO}
@@ -646,7 +662,7 @@ export const GANCI = []
 export function provino() { const g = new THREE.BufferGeometry(); for (const [n, q] of [['position', 3], ['normal', 4], ['chi', 4], ['uvp', 2], ['ossa4', 4], ['pesi4', 4]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(q * 3), q)); return g }
 // Testa e ciocche sono più di metà dei vertici di un corpo vicino, e pieghe, gonna, orli, accosciata e neve addosso su di loro non cambiano niente: qui le saltano tutte insieme.
 // Le funzioni uscivano già da sole, ma la scheda poteva pagarle lo stesso. prove/teste-svelte.mjs controlla che la condizione resti esatta: chi aggiunge un conto sulla stoffa lo metta dentro queste graffe.
-const STOFFE = 'float tT = mod(chi.w + .1, 32.) - .1; if (tT > 7.5 && tT < 8.5 || tT > 19.5) vBianca = cella(221).z; else { '
+const STOFFE = 'float tT = mod(chi.w + .1, 32.) - .1; if (tT > 7.5 && tT < 8.5 || tT > 19.5) vBianca = cella(221).z; else { bA = cella(0); bB = cella(1); bC = cella(2); '
 const STOFFE_VIVE = new Set() // tutti i materiali della gente ancora in uso: passano di stadio insieme, così chi cade a terra (arti-fini.js) non chiede un programma che non c'è ancora
 let stadio = { CON_FERITE: '' }
 /** Il programma di tutta la gente: {} senza ferite, { CON_FERITE: '' } intero, { RIPIEGO: '' } quello svelto dell'inizio. Chi chiama ha già preparato il programma (persone.js). */
@@ -657,7 +673,7 @@ export function materiale() {
   Object.assign(m.defines, stadio); STOFFE_VIVE.add(m); m.addEventListener('dispose', () => STOFFE_VIVE.delete(m))
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, comune, { seraLume: sera })
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); accoscia(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); } vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <beginnormal_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec3 objectNormal = vec3(dot(oA.xyz, normal.xyz), dot(oB.xyz, normal.xyz), dot(oC.xyz, normal.xyz)); vec4 pR = vec4(position, 1.); vec3 nC = normal.xyz; \n#ifndef SNELLA\nmimica(pR.xyz, nC);\n#endif\ncopre(pR, nC, oA, oB, oC); objectNormal = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)); vec3 vivo = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal.xyz, vivo, objectNormal); drappeggia(oA, normal.xyz, objectNormal, vivo); orla(oA, oB, oC, objectNormal, vivo); accoscia(oA, oB, oC, objectNormal, vivo); imbianca(objectNormal, vivo); } vUvp = uvp; { float z = floor(chi.z + .5), k = z > 254.5 ? 0. : floor(z / 16. + .001); vCav = k < .5 ? -9. : (k - 8.) / 6.; vChi = vec4(chi.xy, z > 254.5 ? 255. : z - k * 16., mod(chi.w + .1, 32.) - .1); if (chi.x > 63.5) vChi.x -= 49.; } /* nel terzo numero: la mappa del capo + 16 × quanto il punto sta in una piega (8 = piano, 15 = fodera, 0 = capo senza sartoria) */ vRest = position; if (abs(vChi.w - 8.) < .1) vCav = gMimica;').replace('#include <begin_vertex>', 'vec3 transformed = vivo + soffia();').replace('#include <project_vertex>', `#include <project_vertex>
       // La coscia che si alza bucherebbe l'orlo della giacca a denti di sega. In cima i calzoni passano sempre dietro: stessa posizione sullo schermo, qualche centimetro più in fondo.
       if (chi.x > 24.5 && chi.x < 29.5 || chi.x < .5 && abs(mod(chi.w + .1, 32.) - 7.1) < .5) { float k = clamp(.05 - mvPosition.z * .009, .06, mix(.085, .19, smoothstep(24., 45., -mvPosition.z))); // di più, da vicino, finiva dietro anche il davanti della giacca: macchie sull'orlo dei bambini
        
@@ -678,6 +694,6 @@ mat3 getTangentFrame(vec3 eye_pos, vec3 surf_norm, vec2 uv){ vec3 q0 = dFdx(eye_
     s.fragmentShader = '#define SENZA_ORME\n' + s.fragmentShader // le impronte sul legno (src/luce.js) sono del pavimento, non delle scarpe: un'immagine in meno. Ne leggeva 16, il massimo di una scheda, e una in più faceva sparire tutti
     for (const f of GANCI) f(s); interi(s)
   }
-  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; mimica(pR.xyz, nC); copre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s); interi(s) }
+  d.onBeforeCompile = (s) => { Object.assign(s.uniforms, comune); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n#define SNELLA\n' + VERT).replace('#include <begin_vertex>', 'vec4 oA, oB, oC; posa(oA, oB, oC); vec4 pR = vec4(position, 1.); vec3 nC = normal; \n#ifndef SNELLA\nmimica(pR.xyz, nC);\n#endif\ncopre(pR, nC, oA, oB, oC); vec3 nR = vec3(dot(oA.xyz, nC), dot(oB.xyz, nC), dot(oC.xyz, nC)), transformed = vec3(dot(oA, pR), dot(oB, pR), dot(oC, pR)); ' + STOFFE + 'snoda(oA, oB, oC, normal, transformed, nR); drappeggia(oA, normal, nR, transformed); orla(oA, oB, oC, nR, transformed); accoscia(oA, oB, oC, nR, transformed); imbianca(nR, transformed); } transformed += soffia() - nR * .012;'); for (const f of GANCI) f.ombra?.(s); interi(s) }
   m.customProgramCacheKey = () => 'persone'; d.customProgramCacheKey = () => 'personeOmbra'; return { m, d }
 }
