@@ -20,6 +20,11 @@ function* coltello() {
 
 const finisci = (g) => { for (;;) { const q = g.next(); if (q.done) return q.value } }
 
+/** Dove ci si ferma davanti a un corpo a terra, e da che parte ci si gira. */
+const accanto = (b, d) => { const a = Math.atan2(b.x - d.x, d.z - b.z), l = Math.hypot(b.x - d.x, b.z - d.z) - 0.4 - 0.63 * Math.min(0.6, b.S.raggio); return { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a } }
+/** Il corpo ha tempo di assestarsi mentre ci si cammina incontro; quando ci si china è fermo, se no scivola via da sotto le mani già posate. */
+const quieta = (b) => { if (b.crollo) b.crollo.fermo = true }
+
 export class Raccolta {
   /** I: chi va in giro a piedi (in-giro.js). */
   constructor(I) {
@@ -30,7 +35,7 @@ export class Raccolta {
   }
   get v() { return dentro()?.fiato.v }
   /** Pacco e coltello si costruiscono prima che servano, un passo per fotogramma: da quando un animale è colpito, o se c'è già carne nello zaino. */
-  passo() { if (this.I.P.porta && this.mani && !this.mani.fatte) { const q = this.mani.g.next(); if (q.done) { this.mani.fatte = true; this.mani.dove = q.value } }
+  passo() { const m = this.mani, d = this.I.P.d, p = m && this.I.P.porta === m.porta ? m.porta : null /* solo la strada verso l'animale, non quella verso gli sci */; if (p && m && !m.b.crollo?.fermo && m.b.crollo) Object.assign(p, accanto(m.b, d)) /* scivola ancora a valle: gli si va dietro */; if (p && m && !m.fatte && ((m.b.crollo?.fermo ?? true) || m.b.crollo.andatura < 0.12 && Math.hypot(p.x - d.x, p.z - d.z) < 0.3)) { quieta(m.b); const q = this.mani.g.next(); if (q.done) { this.mani.fatte = true; this.mani.dove = q.value } }
     if (this.fatto || !(this.serve ||= !!this.v?.carne?.length)) return; this.lavoro ??= this.prepara(); this.fatto = !!this.lavoro.next().done }
   *prepara() { yield* prepara('pacco'); this.pacco ??= modello('pacco'); yield; this.coltello ??= yield* coltello() }
   conta(b) { let q = this.conti.get(b); if (!q) this.conti.set(b, (q = { colpi: 0, presi: 0, quando: -1 })); return q }
@@ -48,9 +53,9 @@ export class Raccolta {
   }
   comincia(b) {
     const I = this.I, d = I.P.d; if (liberi(this.v) < 1) { I.avviso?.('Zaino pieno', 'occhio', 1700); I.suona('legno', 0.3); return }
-    const a = Math.atan2(b.x - d.x, d.z - b.z), D = Math.hypot(b.x - d.x, b.z - d.z), l = D - 0.4 - 0.63 * Math.min(0.6, b.S.raggio), lama = I.X.azione?.io?.sangue !== false; I.pugni.azzera()
-    I.P.porta = { x: d.x + Math.sin(a) * l, z: d.z - Math.cos(a) * l, rotta: a, fine: () => { if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama, dove: mani.fatte ? mani.dove : finisci(mani.g) } } }
-    const mani = this.mani = { g: this.palpa(b, I.P.porta, lama) }
+    const lama = I.X.azione?.io?.sangue !== false; I.pugni.azzera()
+    I.P.porta = { ...accanto(b, d), fine: () => { quieta(b); if (this.resta(b)) I.fase = { che: 'taglia', t: 0, b, lama, dove: mani.fatte ? mani.dove : finisci(mani.g) } } }
+    const mani = this.mani = { b, porta: I.P.porta, g: this.palpa(b, I.P.porta, lama) }
   }
   /** Dove si appoggiano le mani: sulla pelle vera davanti a chi si china (src/mani-pelle.js). dove: i due polsi. */
   *palpa(b, d, lama) {
