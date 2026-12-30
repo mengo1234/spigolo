@@ -70,9 +70,10 @@ function capelli(t, J, ciglia, corti, taglio = '', mosse = null) {
 }
 function semplice(che, t, mosse = null) {
   if (che === 'cornea') {
-    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 }); c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-scena'
+    const c = new THREE.MeshPhysicalMaterial({ color: 0, transparent: true, roughness: .03, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: .55 }) /* ciglia, fronte e naso coprono mezzo cielo */; c.name = 'cornea-nuova'; c.customProgramCacheKey = () => 'cornea-nuova-scena4'
     // la luce viva negli occhi: il sole (con la sua ombra) e il cielo li riflette three.js, qui le lampade vere della scena. In ombra piena resta solo il cielo
     c.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+      reflectedLight.indirectSpecular *= .07; // chi guarda copre il cielo proprio lì in mezzo: senza, la pupilla veniva grigia
       #ifdef USE_FOG
       if (uInsieme > .5 && uLumi[0].w > 0.) { vec3 r_ = reflect(-normalize(vViewPosition), normal) * mat3(viewMatrix), P_ = cameraPosition + vFoschiaDir;
         for (int i = 0; i < 8; i++) { vec4 l = uLumi[i]; if (l.w <= 0.) break; vec3 v = l.xyz - P_; float d2 = dot(v, v), q = d2 / (l.w * l.w); if (q > 30.) continue; float f = 1. - q / 30.; // una lampada larga una spanna, vista di riflesso sull'occhio
@@ -80,13 +81,13 @@ function semplice(che, t, mosse = null) {
       #endif`) }
     return c
   }
-  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name + 3 + (mosse ? mosse.T.n : '')
+  const m = new THREE.MeshPhysicalMaterial(che === 'occhio' ? { map: t, roughness: .4, specularIntensity: .3 } : { roughness: .22, color: 0xffffff }); m.name = che + '-nuovo'; m.customProgramCacheKey = () => m.name + 6 + (mosse ? mosse.T.n : '')
   m.onBeforeCompile = (sh) => {
     vertici(sh); if (mosse) muovi(sh, mosse.T, mosse.pesi)
     if (che === 'occhio') { // la palpebra e le ciglia fanno ombra sulla parte alta dell'occhio, dovunque guardi: l'altezza si misura sulla testa, non sull'occhio che gira
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vAl;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvAl = 0.;\n#ifdef USE_SKINNING\nvAl = dot(normalize((skinMatrix * vec4(normal, 0.)).xyz), normalize((getBoneMatrix(2.) * vec4(0., 1., 0., 0.)).xyz));\n#endif')
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAl;').replace('#include <aomap_fragment>', 'float ci_ = 1. - .62 * smoothstep(.02, .36, vAl) - .22 * smoothstep(-.16, -.36, vAl); reflectedLight.directDiffuse *= ci_; reflectedLight.indirectDiffuse *= ci_ * ci_; reflectedLight.indirectSpecular *= ci_;') }
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\ndiffuseColor.rgb *= vE.x * vec3(.76, .70, .66);' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAl;').replace('#include <aomap_fragment>', 'float ci_ = 1. - .62 * smoothstep(.02, .36, vAl) - .22 * smoothstep(-.16, -.36, vAl); reflectedLight.directDiffuse *= ci_; reflectedLight.indirectDiffuse *= ci_ * ci_ * .78; /* incassato fra naso e arcata vede meno cielo della guancia: in ombra non deve sembrare acceso */ reflectedLight.indirectSpecular = vec3(0.); reflectedLight.directSpecular *= .06; /* il riflesso lo fa la cornea: qui sotto, largo com\'era, copriva la pupilla di grigio e gli occhi sembravano ciechi */') }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', che === 'occhio' ? '#include <map_fragment>\n{ float bi_ = smoothstep(.30, .55, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); diffuseColor.rgb *= vE.x * mix(vec3(.52, .47, .44), vec3(.47, .41, .375), bi_); } /* il bianco dell\'occhio non è bianco: poco più chiaro della pelle */' : 'diffuseColor.rgb = (vE.y < .5 ? vec3(.72, .62, .47) : vE.y < 1.5 ? vec3(.40, .11, .09) : vec3(.42, .12, .10)) * mix(.35, 1., vE.x);')
     if (che === 'bocca') sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= vec3(1., .82, .70) * vE.x; reflectedLight.indirectSpecular *= .10 * vE.x;') // in bocca il cielo non si specchia
   }
   return m
@@ -148,7 +149,7 @@ function sorridi(C, P) {
     for (let i = 0; i < P.length; i += 3) { const x = P[i] + c[0], y = P[i + 1] + c[1], z = P[i + 2] + c[2], a = Math.abs(x), lato = x > 0 ? 1 : -1; if (z < .04 || l && l !== lato || y < yc - .06 || y > yc + .09) continue
       if (l) { const q = Math.min(1, a / xc), m = Math.exp(-(((y - yc) / .016) ** 4)) * (1 - liscio(xc * .90, xc * 1.15, a)), su = .0152 * q ** 2.2 - .0008; D[i + 1] += (su - D[i + 1]) * m; D[i] += (lato * .0052 * q - D[i]) * m * .6; D[i + 2] += (-.0062 * q * q - D[i + 2]) * m * .7 }
       else { const k = g(a - xc, .012) * g(y - yc, .012); D[i + 1] += .004 * k }
-      const u = g(a - .038, .017) * g(y - yc - .026, .016); D[i + 1] += .0026 * u; D[i + 2] += .0022 * u // la guancia
+      const u = g(a - .038, .017) * g(y - yc - .026, .016); D[i + 1] += .0042 * u; D[i + 2] += .0034 * u // la guancia
       const p = g(a - .031, .015) * Math.exp(-(((y - yc - .058) / .0075) ** 4)); D[i + 1] += .0019 * p; D[i + 2] += .0004 * p // la palpebra di sotto: il sorriso arriva agli occhi
     } }
 }
@@ -190,12 +191,12 @@ export class TestaNuova {
     }
     const fine = () => { for (const m of this.maglie) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - GIU) } this.J = { ...J, base: J.base.map((x, i) => x - (i === 1 ? GIU : 0)), centri: J.centri.map((q) => [q[0], q[1] - GIU, q[2]]) } }
     for (const q of J.strisce) { if (pelo && (q.che === 'barba' || q.che === 'ciglio')) continue /* li fa barbe-nuove.js */; const { g, idx } = nastri(b, q, C, base); metti(q.che, g, idx); this.maglie.at(-1).userData.nodi = q.q }
-    this.distingui(nome); this.allarga(); fine(); this.giu = GIU
+    this.cede = TRATTI[nome]?.colletto ?? -.002; this.sveglio = TRATTI[nome]?.sveglio; this.distingui(nome); this.allarga(TRATTI[nome]?.collo); fine(); this.giu = GIU
     this.sguardo = [0, 0]; this.livello(0)
   }
   /** I tratti suoi (tratti-dodici.js) e i segni della pelle (pelle-dodici.js). */
   distingui(nome) {
-    const m = this.maglie.find((x) => x.name === 'pelle'), P = m.geometry.attributes.position.array, E = m.geometry.attributes.ext, { base, centri } = this.J, labbra = (i) => E.getZ(i), t = TRATTI[nome]
+    const m = this.maglie.find((x) => x.name === 'pelle'), P = m.geometry.attributes.position.array, E = m.geometry.attributes.ext, { base, centri } = this.J, labbra = (i) => E.getW(i) /* x buio, y barba, z orlo delle palpebre, w bocca */, t = TRATTI[nome]
     if (t) { const Q = riferimenti(P, base, centri, labbra); for (const x of this.maglie) if (/^(pelle|capelli|barba|ciglio|ciglia)$/.test(x.name)) { const mossa = x === m ? new Uint8Array(P.length / 3) : null; scolpisci(x.geometry.attributes.position.array, Q, t, mossa); if (mossa) rifaiNormali(x.geometry, x.userData.idx[0], mossa) } }
     const o = this.maglie.find((x) => x.name === 'occhio').geometry.attributes.position.array, r = []; for (let i = 0; i < o.length; i += 3) r.push(Math.min(...centri.map((c) => Math.hypot(o[i] - c[0], o[i + 1] - c[1], o[i + 2] - c[2])))); r.sort((a, b) => a - b)
     m.geometry.setAttribute('segni', segni(P, base, centri, r[r.length >> 1], labbra))
@@ -203,17 +204,21 @@ export class TestaNuova {
   /** Barba, baffi e sopracciglia, a fettine: chi gioca non se ne accorge. pelo: come in PORTA (barbe-nuove.js). */
   async cresce(pelo) { this.pelo = await PeloNuovo.nasce(this, pelo, { luce }, () => new Promise((k) => setTimeout(k, 0))); const l = this.L; this.L = -1; this.livello(l) }
   livello(l) { if (l === this.L) return; this.L = l; for (const m of this.maglie) { const I = m.userData.idx[l]; m.visible = !!I; if (I) m.geometry.setIndex(I) } }
-  /** Il collo della testa Google è sottile (10,4 cm) e scende dritto come un tubo: qui prende la larghezza vera (12-12,5 cm gli uomini, 11 le donne) e in basso si apre nel trapezio, verso le spalle. Capelli della nuca e barba lo seguono. */
-  allarga() {
-    const c = this.J.base, AZ = c[2] - .072, forte = this.J.foto[0] === 'm' ? 1 : .62, H = [-.19, -.16, -.14, -.12, -.10, -.08, -.06, -.035], K = [0, .22, .34, .30, .22, .13, .05, 0]
+  /** Il collo della testa Google è sottile (10,4 cm) e scende dritto come un tubo: qui prende la larghezza vera (11-12,5 cm gli uomini, 11 le donne; prima era largo come la testa), coi due muscoli che scendono dall'orecchio allo sterno e il pomo d'Adamo, e in basso si apre nel trapezio, verso le spalle. Capelli della nuca e barba lo seguono. */
+  allarga(collo) {
+    const c = this.J.base, AZ = c[2] - .072, uomo = this.J.foto[0] === 'm', forte = uomo ? .30 + .45 * (collo ?? .45) : .50, tira = uomo ? 1 : .45, H = [-.19, -.16, -.14, -.12, -.10, -.08, -.06, -.035], K = [0, .22, .34, .30, .22, .13, .05, 0]
     const quanto = (h) => { if (h <= H[0] || h >= H[7]) return 0; let i = 0; while (h > H[i + 1]) i++; const t = (h - H[i]) / (H[i + 1] - H[i]); return K[i] + (K[i + 1] - K[i]) * t * t * (3 - 2 * t) }
     for (const m of this.maglie) if (m.name === 'pelle' || m.name === 'capelli' || m.name === 'barba') {
       const A = m.geometry.attributes.position, p = A.array, mossa = new Uint8Array(A.count); for (let i = 0; i < p.length; i += 3) { const h = p[i + 1] - c[1], k = quanto(h) * forte; if (!k) continue; const z = p[i + 2] - AZ, w = 1 - liscio(.060, .100, z); if (w <= 0) continue; /* mandibola e mento restano com'erano */ p[i] *= 1 + k * w; p[i + 2] -= .020 * k * w * (1 - liscio(0, .05, z)); mossa[i / 3] = 1 }
-      if (m.name === 'pelle') rifaiNormali(m.geometry, m.userData.idx[0], mossa) }
+      if (m.name === 'pelle') { // i muscoli: una corda per parte, da dietro l'orecchio (di fianco) allo sterno (davanti); in mezzo il pomo d'Adamo e la fossetta
+        for (let i = 0; i < p.length; i += 3) { const h = p[i + 1] - c[1], x = p[i], z = p[i + 2] - AZ, l = Math.hypot(x, z); if (h > -.055 || h < -.185 || l < .02) continue; const ang = Math.abs(Math.atan2(x, z)), t = (h + .185) / .130, dove = .20 + 1.45 * t ** 1.15, entro = liscio(-.185, -.165, h) * liscio(-.058, -.085, h), davanti = 1 - liscio(.055, .075, z + .5 * (h + .10))
+          const corda = Math.exp(-(((ang - dove) * l / .0075) ** 2)) - .45 * Math.exp(-(((ang - dove + .30) * l / .010) ** 2)), pomo = uomo ? Math.exp(-((x / .0085) ** 2) - (((h + .128) / .011) ** 2)) : 0, d = entro * (.0030 * tira * corda * Math.max(davanti, ang > .5 ? 1 : 0) + .0042 * pomo * davanti)
+          if (Math.abs(d) < 5e-5) continue; p[i] += x / l * d; p[i + 2] += z / l * d; mossa[i / 3] = 1 }
+        rifaiNormali(m.geometry, m.userData.idx[0], mossa) } }
   }
   /** Il girocollo di un maglione scende davanti, sotto le clavicole, e resta su dietro. Torna la funzione che abbassa la stoffa (la maglia vera), scivolando lungo il petto. punti: la stoffa com'è cucita. */
   scolla(punti, maglione = true) {
-    const giu = maglione ? .034 : .022, dietro = maglione ? .003 : .010 // il colletto alto di una giacca scende poco, quanto basta a lasciare libero il mento
+    const giu = maglione ? .034 : this.cede, dietro = maglione ? .003 : .010 // il colletto di una giacca davanti sale lungo la gola, senza arrivare al mento
     const c = this.J.base, AZ = c[2] - .072, NA = 48, HT = 24, Y = new Float32Array(NA), F = new Float32Array(NA * HT), n = new Float32Array(NA * HT), spic = (x, z) => ((Math.atan2(x, z - AZ) / 6.28318 + .5) * NA + NA) % NA, basso = c[1] + GIU - .36, V_ = (v, a) => v[((Math.floor(a) % NA) + NA) % NA] * (1 - a + Math.floor(a)) + v[((Math.floor(a) + 1) % NA + NA) % NA] * (a - Math.floor(a))
     for (let i = 0; i < punti.length; i += 3) { const x = punti[i], y = punti[i + 1], z = punti[i + 2], l = Math.hypot(x, z - AZ); if (y < basso || l > .19) continue; const a = Math.floor(spic(x, z)), h = Math.min(HT - 1, Math.floor((y - basso) * 100)); Y[a] = Math.max(Y[a], y); F[a * HT + h] += l; n[a * HT + h]++ }
     for (let k = 0; k < F.length; k++) if (n[k]) F[k] /= n[k]; for (let g = 0; g < HT + NA / 2; g++) { const b = F.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) if (!b[a * HT + h]) F[a * HT + h] = Math.max(h ? b[a * HT + h - 1] : 0, b[(a + 1) % NA * HT + h], b[(a + NA - 1) % NA * HT + h]) }
@@ -222,8 +227,10 @@ export class TestaNuova {
     // quanto è largo il collo vero, per spicchio e per centimetro: il colletto di una giacca gli sta attorno, un dito più in là
     const K_ = new Float32Array(NA * HT); if (!maglione) { const A = this.maglie.find((m) => m.name === 'pelle').geometry.attributes.position.array; for (let i = 0; i < A.length; i += 3) { const h = Math.floor((A[i + 1] - basso) * 100); if (h < 0 || h >= HT) continue; const a = Math.floor(spic(A[i], A[i + 2])), l = Math.hypot(A[i], A[i + 2] - AZ); K_[a * HT + h] = Math.max(K_[a * HT + h], l) }
       for (let g = 0; g < 8; g++) { const b = K_.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) if (!b[a * HT + h]) K_[a * HT + h] = Math.max(b[(a + 1) % NA * HT + h], b[(a + NA - 1) % NA * HT + h]) } for (let g = 0; g < 4; g++) { const b = K_.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) K_[a * HT + h] = (b[(a + 1) % NA * HT + h] + 2 * b[a * HT + h] + b[(a + NA - 1) % NA * HT + h]) / 4 } }
-    // il colletto si apriva a imbuto perché si stringeva di una misura sola: ora ogni altezza segue il collo che ha dietro, sette millimetri più in là
-    const STR = new Float32Array(NA * HT).fill(1); if (!maglione) { for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) { const k = K_[a * HT + h], R_ = raggio(a + .5, basso + (h + .5) / 100); if (k && R_ > .02) STR[a * HT + h] = Math.max(.52, Math.min(1, (k + .007) / R_)) } for (let g = 0; g < 8; g++) { const b = STR.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) STR[a * HT + h] = (b[(a + 1) % NA * HT + h] + b[(a + NA - 1) % NA * HT + h] + 2 * b[a * HT + h] + b[a * HT + Math.max(0, h - 1)] + b[a * HT + Math.min(HT - 1, h + 1)]) / 6 } }
+    // il colletto si apriva a imbuto perché si stringeva di una misura sola: ora ogni altezza segue il collo che ha dietro, mezzo centimetro più in là, un dito davanti dove passa il mento
+    // sul davanti conta anche quello che sta un dito più su: girando la testa la mandibola scende nel colletto
+    if (!maglione) { const b = K_.slice(); for (let a = 0; a < NA; a++) if (Math.cos((a + .5) / NA * 6.28318 - Math.PI) > .1) for (let h = 0; h < HT; h++) for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) K_[a * HT + h] = Math.max(K_[a * HT + h], b[(a + i + NA) % NA * HT + Math.min(HT - 1, Math.max(0, h + j))] - .0015 * Math.abs(i)) }
+    const STR = new Float32Array(NA * HT).fill(1); if (!maglione) { for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) { const k = K_[a * HT + h], R_ = raggio(a + .5, basso + (h + .5) / 100); if (k && R_ > .02) STR[a * HT + h] = Math.max(.46, Math.min(1, (k + .005 + .007 * Math.max(0, Math.cos((a + .5) / NA * 6.28318 - Math.PI))) / R_)) } for (let g = 0; g < 8; g++) { const b = STR.slice(); for (let a = 0; a < NA; a++) for (let h = 0; h < HT; h++) STR[a * HT + h] = (b[(a + 1) % NA * HT + h] + b[(a + NA - 1) % NA * HT + h] + 2 * b[a * HT + h] + b[a * HT + Math.max(0, h - 1)] + b[a * HT + Math.min(HT - 1, h + 1)]) / 6 } }
     const stringe = (u, y) => { const a = u - .5 + NA, h = Math.max(0, Math.min(HT - 1.001, (y - basso) * 100 - .5)), i = Math.floor(a), k = Math.floor(h), p = a - i, q = h - k, e = (x, z) => STR[x % NA * HT + z]; return (e(i, k) * (1 - p) + e(i + 1, k) * p) * (1 - q) + (e(i, k + 1) * (1 - p) + e(i + 1, k + 1) * p) * q }; this.stretta = STR
     return (p, o) => { const x = p[o], y = p[o + 1], z = p[o + 2] - AZ, l = Math.hypot(x, z) || 1e-6; if (y < basso || l > .19) return; const u = spic(x, z + AZ), davanti = (1 + z / l) / 2, d = dietro + giu * davanti ** 1.4, t = liscio(V_(Y, u - .5) - .095, V_(Y, u - .5) - .004, y); if (t <= 0) return; const y1 = y - d * t, l1 = l + raggio(u, y1) - raggio(u, y); p[o] = x * l1 / l; p[o + 1] = y1; p[o + 2] = AZ + z * l1 / l; if (!maglione) { const k = 1 + (stringe(u, y1) - 1) * liscio(V_(Y, u - .5) - .075, V_(Y, u - .5) - .012, y); p[o] *= k; p[o + 2] = AZ + (p[o + 2] - AZ) * k } /* il colletto di una giacca stava largo come una tazza: si stringe attorno al collo */ }
   }
@@ -242,7 +249,7 @@ export class TestaNuova {
     const m = new THREE.SkinnedMesh(g, this.mColletto = new THREE.MeshStandardMaterial({ color: colore, roughness: .92, vertexColors: true, side: THREE.DoubleSide })); m.material.name = 'colletto'; m.name = 'colletto'; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.finito = true; m.userData.idx = [g.index, giri(4), giri(8)]; g.setIndex(m.userData.idx[Math.max(0, this.L)]); m.bind(this.scheletro, new THREE.Matrix4()); this.gruppo.add(m); this.maglie.push(m)
   }
   /** I pesi delle mosse per nome, 0..1. Quelli che mancano vanno a zero. */
-  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; if (w[this.mosse.chiudi] < 0) w[this.mosse.chiudi] *= Math.min(1, Math.max(.1, (1.15 - this.J.palpebre) / .32)) /* chi ha già gli occhi grandi non li spalanca */; w[this.mosse.chiudi] *= this.J.palpebre }
+  viso(p) { const w = this.w; w.fill(0); for (const n in p) if (n in this.mosse) w[this.mosse[n]] = p[n]; if (w[this.mosse.chiudi] < 0) w[this.mosse.chiudi] *= Math.min(1, Math.max(.1, (1.15 - this.J.palpebre) / .32)) /* chi ha già gli occhi grandi non li spalanca */; w[this.mosse.chiudi] = w[this.mosse.chiudi] * this.J.palpebre - (this.sveglio ?? 0) * (1 - lim(w[this.mosse.chiudi] / .6)) /* chi ha gli occhi stretti di suo li tiene più aperti; quando batte le palpebre si chiudono come a tutti */ }
   /** Gradi: x verso la sua sinistra, y in su. */
   guarda(x, y) { this.sguardo[0] = x; this.sguardo[1] = y }
   /** P: la Posa (persone-ossa.js) dopo avanti(); K: persone-corpo.js. Il gruppo sta dove sta la maglia del corpo, con la sua stessa scala. */
@@ -253,6 +260,7 @@ export class TestaNuova {
   osso(i, P, o, r) { const k = P.scala; Q.fromArray(P.R, o * 4); this.ossa[i].matrix.compose(V.set(P.P[o * 3] * k, P.P[o * 3 + 1] * k, P.P[o * 3 + 2] * k), Q, U.setScalar(k)).multiply(B.makeTranslation(-r[0], -r[1], -r[2])); this.ossa[i].matrixWorldNeedsUpdate = true }
   /** Un cappello sopra i capelli. punti: i suoi, nello spazio a riposo della testa. Sotto il bordo i capelli si schiacciano sul capo, sopra rientrano nella cute. Torna di quanto va allargato perché la testa ci stia. */
   calza(punti) {
+    this.sciolti = this.maglie.filter((m) => m.name === 'capelli').map((m) => m.geometry.attributes.position.array.slice()) // com'erano senza cappello: li tiene chi aspetta che il cappello sia sulla scheda
     const c = this.J.base, N = 48, H = 24, P = this.maglie[0].geometry.attributes.position.array, capo = new Float32Array(N * H), dentro = new Float32Array(N * H).fill(9), orlo = new Float32Array(N).fill(9)
     const via = (x, y, z) => { X = x - c[0]; Y = y - c[1]; Z = z - c[2]; R = Math.hypot(X, Y, Z) || 1e-6; I = Math.floor((Math.atan2(X, Z) / 6.28318 + .5) * N) % N; J = Math.min(H - 1, Math.floor(Math.acos(Math.max(-1, Math.min(1, Y / R))) / Math.PI * H)); return I * H + J }; let X, Y, Z, R, I, J
     for (let i = 0; i < P.length; i += 3) { const k = via(P[i], P[i + 1], P[i + 2]); capo[k] = Math.max(capo[k], R) }
@@ -260,13 +268,16 @@ export class TestaNuova {
     for (let i = 0; i < punti.length; i += 3) { const k = via(punti[i], punti[i + 1], punti[i + 2]); dentro[k] = Math.min(dentro[k], R); if (Math.hypot(X, Z) > .055) orlo[I] = Math.min(orlo[I], punti[i + 1]) }
     for (let i = 0; i < N; i++) { orlo[i] = Math.max(orlo[i], c[1] - .03); if (orlo[i] > 8) orlo[i] = c[1] + .06 } const bordo = orlo.map((y, i) => (orlo[(i + N - 1) % N] + 2 * y + orlo[(i + 1) % N]) / 4), stretti = []
     for (let i = 0; i < N * H; i++) if (dentro[i] < 9 && capo[i] && i % H < H * .42) stretti.push((capo[i] + .002) / dentro[i]); stretti.sort((a, b) => a - b); const largo = Math.min(1.14, Math.max(1, stretti[Math.floor(stretti.length * .93)] ?? 1))
+    // coi paraorecchie l'orecchio si schiaccia sotto la lana, se no la buca
+    { let sotto = 0; for (let i = 0; i < punti.length; i += 3) if (punti[i + 1] < c[1] - .035 && Math.abs(punti[i] - c[0]) > .05) sotto++
+      if (sotto > 40) { const A = this.maglie[0].geometry.attributes.position; let mossi = 0; for (let i = 0; i < P.length; i += 3) { const k = via(P[i], P[i + 1], P[i + 2]), max = Math.min(dentro[k], dentro[k + (J < H - 1 ? 1 : 0)], dentro[k - (J ? 1 : 0)]) - .005; if (Math.abs(X) < .055 || max > 8 || R <= max || Y > .03 || Y < -.085 || Z > .005 || Z < -.080) continue; /* solo l'orecchio: guancia e nuca restano */ const f = Math.max(.074, max) / R; if (f >= 1) continue; P[i] = c[0] + X * f; P[i + 1] = c[1] + Y * f; P[i + 2] = c[2] + Z * f; mossi++ } if (mossi) A.needsUpdate = true; this.orecchieSotto = mossi } }
     const cute = (x, y, z) => { via(x, y, z); const u = (Math.atan2(X, Z) / 6.28318 + .5) * N - .5 + N, v = Math.max(0, Math.min(H - 1.001, Math.acos(Math.max(-1, Math.min(1, Y / R))) / Math.PI * H - .5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, e = (p, q) => capo[p % N * H + q]; return (e(i, j) * (1 - a) + e(i + 1, j) * a) * (1 - b) + (e(i, j + 1) * (1 - a) + e(i + 1, j + 1) * a) * b }
     const pende = (p, s, n) => { let giu = 9, fronte = 0; for (let j = 0; j < n; j++) { const o = (s + j) * 3; via(p[o], p[o + 1], p[o + 2]); const d = p[o + 1] - bordo[I]; if (d < giu) { giu = d; fronte = Z / (Math.hypot(X, Z) || 1) } } return [giu, fronte] }
     // taglio corto: dal berretto spunterebbero tre o quattro trattini, e la fronte resta libera. Da 24 mm in su è una frangia e si vede
     const lung = []; { const m = this.maglie.find((x) => x.name === 'capelli'); if (m) { const p = m.geometry.attributes.position.array, n = m.userData.nodi * 6; for (let o = 0; o < p.length; o += n) lung.push(Math.hypot(p[o + n - 6] - p[o], p[o + n - 5] - p[o + 1], p[o + n - 4] - p[o + 2])) } } this.taglio = lung.sort((a, b) => a - b)[lung.length >> 1] ?? 0; const pulita = this.taglio < .024 ? .066 : .014
     for (const m of this.maglie) if (m.name === 'capelli') { const A = m.geometry.attributes.position, p = A.array, n = m.userData.nodi * 2; for (let s = 0; s < p.length / 3; s += n) {
       // una ciocca che dal cappello spunta appena, sulla fronte, resta un trattino: meglio che stia tutta sotto
-      const [giu, fronte] = pende(p, s, n), via_ = giu > -.004 - pulita * liscio(.25, .6, fronte)
+      const [giu, fronte] = pende(p, s, n), via_ = giu > -.004 - (pulita > .02 ? pulita * liscio(.58, .84, fronte) /* solo la fronte: sulle tempie il taglio corto si vede, se no resta la cute dipinta */ : pulita * liscio(.25, .6, fronte))
       for (let j = 0; j < n; j++) { const i = (s + j) * 3, y = p[i + 1]; if (y < c[1] - .10 && !via_) continue; const r = cute(p[i], y, p[i + 2]), su = y - bordo[I]; if (su < -.07 && !via_) continue; const vuole = via_ ? r - .012 : su > .004 ? r - .006 : Math.min(R, r + .004), t = via_ ? 1 : liscio(-.07, -.008, su), n_ = R + (vuole - R) * t; p[i] = c[0] + X / R * n_; p[i + 1] = c[1] + Y / R * n_; p[i + 2] = c[2] + Z / R * n_ } } A.needsUpdate = true }
     return largo
   }
@@ -324,6 +335,8 @@ export class TestaNuova {
       } A.needsUpdate = true
     } return mossi
   }
+  /** Se il cappello non si può ancora disegnare, i capelli tornano pieni; quando c'è, di nuovo schiacciati. Senza argomento butta la copia. */
+  capo(scoperto) { const L = this.maglie.filter((m) => m.name === 'capelli'); if (scoperto === undefined) { this.sciolti = null; return } if (!this.sciolti || !!this.nudo === scoperto) return; this.nudo = scoperto; L.forEach((m, i) => { const A = m.geometry.attributes.position, ora = A.array.slice(); A.array.set(this.sciolti[i]); this.sciolti[i] = ora; A.needsUpdate = true }) }
   libera() { this.riposa(); this.gruppo.removeFromParent(); for (const m of this.maglie) m.geometry.dispose(); for (const n in this.materiali) this.materiali[n].dispose(); this.scheletro.dispose() }
 }
 const base2 = (J) => J.base[2], RAD = Math.PI / 180, A = new THREE.Matrix4(), B = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), U = new THREE.Vector3(), E1 = new THREE.Euler()
@@ -331,13 +344,13 @@ const base2 = (J) => J.base[2], RAD = Math.PI / 180, A = new THREE.Matrix4(), B 
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), PESI = {}
 /** Dai canali di chi parla (volti.js: v, nove numeri; bocca-parla.js: pesi e forma della bocca) alle mosse vere della testa. X: volto-vivo.js, il sorriso da una parte e gli occhi socchiusi. */
 export function mosseDa(M, v, pesi, F, X, out = PESI) {
-  const chiuse = lim(F?.chiuse ?? 0), voce = lim(F?.voce ?? 0), so = Math.max(0, v[M.sorriso]), ro = lim(v[M.stretta]), apri = Math.max(0, v[M.apri]) * (1 - .94 * chiuse), br = Math.max(0, v[M.broncio]), so2 = v[M.sopracciglia], ira = lim(v[M.rabbia], 0, 1.2), mezzo = X?.mezzo ?? 0, sx = (X?.lato ?? 1) > 0
+  const chiuse = lim(F?.chiuse ?? 0), voce = lim(F?.voce ?? 0), so = Math.min(1.35, Math.max(0, v[M.sorriso]) * 1.2) /* un «contento» arrivava a mezzo sorriso e da un metro sembrava serio */, ro = lim(v[M.stretta]), apri = Math.max(0, v[M.apri]) * (1 - .94 * chiuse), br = Math.max(0, v[M.broncio]), so2 = v[M.sopracciglia], ira = lim(v[M.rabbia], 0, 1.2), mezzo = X?.mezzo ?? 0, sx = (X?.lato ?? 1) > 0
   // il sorriso è a labbra chiuse; i denti si vedono solo quando ride o quando sorride forte
-  const denti = lim((so - .72) / .5) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * (1 - .85 * denti) * (1 - .45 * voce)
+  const denti = lim((so - .76) / .62) * (1 - .6 * chiuse), dolce = lim(so, 0, 1) * .84 * (1 - .60 * denti) * (1 - .45 * voce)
   const calma = (1 - lim(br * 3)) * (1 - lim(ira * 3)) * (1 - .6 * voce) * (1 - lim(so * 2)) // a riposo: angoli della bocca appena su e occhi aperti, se no sembrano tutti scocciati
-  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .8 + .12 * so * voce * (1 - chiuse); out.apri = apri * .92
-  out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse)
-  out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)); out.stupore = lim(so2 + .10 * calma + .06 * lim(so), -.2, 1.1); out.ira = ira * .95
-  out.chiudi = lim(v[M.palpebre] + (.33 - .20 * lim(so)) * (X?.socchiude ?? 0) - .14 - .12 * calma - .14 * v[M.guardaY] - .16 * lim(so2), -.32, 1)
+  out.sorrisoS = .13 * calma + dolce + (sx ? .7 : .12) * mezzo; out.sorrisoD = .13 * calma + dolce + (sx ? .12 : .7) * mezzo; out.riso = denti * .36 + .05 * so * voce * (1 - chiuse); out.apri = apri * .92 * (1 - .22 * lim(so)) /* chi parla sorridendo tiene la bocca più raccolta */
+  out.tonda = ro * lim(apri * 3); out.stretta = ro * (1 - lim(apri * 3)) * .85; out.sigilla = lim(chiuse * .8 + .3 * (pesi?.[1] ?? 0)); out.denti = lim((pesi?.[4] ?? 0) * .7 + .55 * (pesi?.[2] ?? 0)) * (1 - chiuse) * (1 - .5 * lim(so))
+  out.triste = lim(br * .8) * (1 - .5 * voce); out.pena = lim((X?.interne ?? 0) * .9 + br * .25) * (1 - lim(ira)) * (1 - .8 * lim(so)) /* chi sorride non ha la fronte in pena */; out.stupore = lim(so2 + .10 * calma + .06 * lim(so), -.2, 1.1); out.ira = ira * .95
+  out.chiudi = lim(v[M.palpebre] + (.33 - .25 * lim(so)) * (X?.socchiude ?? 0) - .10 - .06 * calma /* la palpebra di sopra copre appena l'iride: più su, lo sguardo è sbarrato */ - .14 * v[M.guardaY] - .16 * lim(so2) - .15 * lim(so), -.32, 1) /* a stringere gli occhi ci pensa già la mossa del sorriso */
   return out
 }

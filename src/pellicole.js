@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 const TL = new THREE.TextureLoader(), OPERAI = [], attese = new Map(); let n = 0, spento = typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined'
 const operaio = (i) => { if (!OPERAI[i]) { const w = OPERAI[i] = new Worker(new URL('./bc7.worker.js', import.meta.url), { type: 'module' }); w.onmessage = ({ data }) => { attese.get(data.id)?.(data); attese.delete(data.id); riposo() }; w.onerror = () => { spento = true; for (const f of attese.values()) f({ no: 'operaio' }); attese.clear() } } return OPERAI[i] }
-let T = 0; const riposo = () => { clearTimeout(T); if (!attese.size) T = setTimeout(() => { if (!attese.size) for (const w of OPERAI.splice(0)) w.terminate() }, 8000) } // finito il lavoro l'operaio va a casa
+let T = 0; const riposo = () => { clearTimeout(T); if (!attese.size) T = setTimeout(() => { if (!attese.size) for (const w of OPERAI.splice(0)) w?.terminate() }, 8000) } // finito il lavoro l'operaio va a casa
 /** Le misure compresse di una foto, o null se la scheda non legge il BC7. lato: la rimpicciolisce prima. */
 async function chiedi(url, che, lato) {
   if (spento) return null; const id = n++, d = await new Promise((k) => { attese.set(id, k); try { operaio(id % 2).postMessage({ id, url: new URL(url, location.href).href, che, lato }) } catch { attese.delete(id); spento = true; k({}) } })
