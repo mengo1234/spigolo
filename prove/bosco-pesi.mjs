@@ -8,6 +8,7 @@ const libera = () => new Promise((v) => { const s = createServer().listen(0, '12
 const vite = ['node_modules', '../../../node_modules'].map((d) => d + '/vite/bin/vite.js').find(existsSync)
 const nome = process.argv[2] ?? 'bosco-pesi', DOVE = 'prove/uscite/fluido'; mkdirSync(DOVE, { recursive: true })
 const PORTA = await libera(), SPIA = await libera(), env = { ...process.env, MISURA: process.env.MISURA?.includes('x') ? process.env.MISURA : '1920x1080', PORTA, SPIA, POSTI: process.env.POSTI ?? 'bosco', LIVELLO: 'ultra', SU: 'spento', APRE: 'ultra', GIRI: process.env.GIRI ?? 9 }
+if (nome === 'paese-gruppi') Object.assign(env, { PASSI: 'pesi', GIRI: 7, SOLO: 'gr ,ombre vicine,campioni,angoli,un quarto,mio ombre' }) // la classifica del paese
 if (env.SOLO && !env.SOLO.includes('mio ombre')) env.SOLO = 'mio ombre,mio passaggio,' + env.SOLO
 if (env.SOLO) env.SOLO = env.SOLO.replace(',mio bordi', '') // sulla 890M già misurati: non tolgono niente
 // quanto è occupato il PC, per sapere se i ms valgono
@@ -26,7 +27,8 @@ try {
   await new Promise((v, no) => { const o = setInterval(() => { if (/pronta in/.test(fuori)) { clearInterval(o); v() } else if (g.exitCode !== null || Date.now() - inizio > 240000) { clearInterval(o); no(Error('il gioco non si è aperto')) } }, 500) })
   await new Promise((r) => setTimeout(r, 6000))
   esito = 0
-  for (const q of (process.env.PASSI ?? 'pesi,ombre,vista').split(',')) esito ||= await fai(q)
+  if (nome === 'paese-gruppi') for (const P of (process.env.POSTI ?? 'fermata,centro,parcheggio').split(',')) { await fai('foto', { POSTI: P }); esito ||= await fai('pesi', { POSTI: P }) }
+  else for (const q of (process.env.PASSI ?? 'pesi,ombre,vista').split(',')) esito ||= await fai(q)
   await fai('chiudi')
 } catch (e) { scrivi('■ ' + e.message + '\n') } finally { chiudi() }
 process.exit(esito)
