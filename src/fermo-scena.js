@@ -226,7 +226,7 @@ export class Fermo {
     if (t > 2.3) { this.lascia(true); C.arresto = null; C.buio = 0; this.filo.lascia('arresto'); this.avvisa(Q.E) }
   }
   /** Chiude la scena e rimette a posto tutto quello che è suo. tieni: chi chiama pensa lui ad arresto e filo. */
-  lascia(tieni = false) { const Q = this.q; if (!Q) return; this.q = null; if (Q.D && !Q.D.finito) Q.D.chiudi('interrotto'); if (Q.H?.dialogo === Q.D) Q.H.dialogo = Q.H.dopo = null; this.via(); (this.A?.corpo?.() ?? null)?.zaino?.chiudi?.(); for (const u of [Q.a, Q.b]) if (u?.gesti) u.gesti.esce = true; if (!tieni) { this.C.arresto = null; this.C.buio = 0; this.filo.lascia('arresto') } }
+  lascia(tieni = false) { const Q = this.q; if (!Q) return; this.q = null; if (Q.D && !Q.D.finito) Q.D.chiudi('interrotto'); if (Q.H && Q.H.dialogo === Q.D) Q.H.dialogo = Q.H.dopo = null; this.via(); (this.A?.corpo?.() ?? null)?.zaino?.chiudi?.(); for (const u of [Q.a, Q.b]) if (u?.gesti) u.gesti.esce = true; if (!tieni) { this.C.arresto = null; this.C.buio = 0; this.filo.lascia('arresto') } }
 
   // ───────── I corpi
   /** Che cosa fa ognuno adesso: pesi verso cui andare. */
