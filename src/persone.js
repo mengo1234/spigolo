@@ -227,9 +227,9 @@ export class Persone {
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
       this.muovi(p, dt, b, coro, hey)
-      if (p.liv === 0 && p.mix >= 1 && p.dist < 12 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[0]; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
+      if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = p.mix >= 1 || p.prima < 2; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
     }
-    passoVisi(dt, this.livello)
+    if (!this.vera) passoVisi(dt, this.livello) // una volta per quadro: la gente vista dai vetri del rifugio (stubn-viva.js) si propone e basta, le sue proposte contano al quadro dopo. Chiamarla anche da lì buttava via ogni volta le teste di chi sta fuori
     for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
