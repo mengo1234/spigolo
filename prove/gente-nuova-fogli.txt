@@ -1,2 +1,6 @@
 collo tirolese#5=Anziano 5,nonno#41739=Nonno,montanaro#4=Montanaro anziano,nonno#3=Nonno 3
 lastre tirolese#5=Com e,tirolese#5~nudo=Senza ciocche,tirolese#5~senzaombra=Il corpo non fa ombra,tirolese#5*=Viso cucito
+tirati sciatrice#coda=Donna con la coda,dirndl#raccolti=Donna coi raccolti,bambina#trecce=Bambina con le trecce,bambina#coda=Bambina con la coda
+lato sciatrice#coda=Coda di lato=85,dirndl#raccolti=Raccolti di lato=85,bambina#trecce=Trecce di lato=85,bambina#9474=Bambina 9474
+caschi pista#fl0=Donna 1 capelli lunghi,pista#fl1=Donna 2 capelli lunghi,pista#fl0=Donna 1 di lato=80,pista#ml0=Uomo mediolungo
+uomini sciatore#ricci=Uomo coi ricci,bambino#8=Ragazzo di 14 anni,nonno#8=Barba bianca,bambino#9576=Bambino 9576
