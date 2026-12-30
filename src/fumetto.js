@@ -75,14 +75,14 @@ function passa(ora) {
 
 /** Lo chiama il disegno della scena: dal punto sopra la testa si trova la testa, e le parole vanno dove si leggono. */
 function metti(render, scena, camera) {
-  this.matrixWorld.makeScale(0, 0, 0); const U = this.userData; if (!U.testo || !camera.userData.occhio || typeof document === 'undefined') return // specchi e riflessi non contano
+  this.matrixWorld.makeScale(0, 0, 0); const U = this.userData; if (!U.testo || !camera.userData.parole || typeof document === 'undefined') return // specchi e riflessi non contano
   const P = camera.projectionMatrix.elements, w = globalThis.innerWidth, h = globalThis.innerHeight, ora = performance.now()
   A.copy(this.position); A.y -= U.bocca ?? 0.7; const io = U.di, o = io?.ossuto ?? io?.corpoVero; if (o?.P?.punto && o.g?.parent && o.mix > 0.5) o.P.punto(A, 'Head', 0, 0.08, 0), A.applyMatrix4(o.g.matrixWorld) /* da vicino c'è la testa vera: china, seduta, girata */; else { A.y -= 0.3 * Math.min(1, io?.basso ?? 0); if (this.parent) A.applyMatrix4(this.parent.matrixWorld) } // il gioco mette il punto sopra la testa, di solito 70 centimetri sopra la bocca
   B.copy(A).applyMatrix4(camera.matrixWorldInverse); const z = -B.z; if (z < 0.3) return
   const px = (P[5] * h) / 2, t = { x: w / 2 + (B.x * P[0] * w) / 2 / z, y: h / 2 - (B.y * px) / z, r: Math.max(5, (0.17 * px) / z) }
   if (t.x < -t.r || t.x > w + t.r || t.y < -t.r || t.y > h + t.r) return // chi parla non si vede: parole senza padrone non si capiscono
   const m = B.length(), V = lontano(m); if (V.a <= 0) return; let E = U.scritta; if (!E || E.via || E.giro !== U.giro) { if (E) chiudi(E); E = apri(this, w, h) } else if (E.w !== w || E.h !== h) misura(E, w, h)
-  const dt = E.visto ? ora - E.visto : 1e3; if (E.visto && dt < 2) return; E.salti = 0; E.visto = ora; E.m = m; E.vede = V.a; C.setFromMatrixPosition(camera.matrixWorld); E.mondo = camera.userData.occhio(); E.occhio = { x: C.x, y: C.y, z: C.z }; E.testa = { x: A.x, y: A.y, z: A.z }
+  const dt = E.visto ? ora - E.visto : 1e3; if (E.visto && dt < 2) return; E.salti = 0; E.visto = ora; E.m = m; E.vede = V.a; C.setFromMatrixPosition(camera.matrixWorld); E.mondo = camera.userData.parole(); E.occhio = { x: C.x, y: C.y, z: C.z }; E.testa = { x: A.x, y: A.y, z: A.z }
   const l = E.l * V.k, a = E.a * V.k, occupati = schermo(ora).slice(); for (const q of vive) if (q !== E && !q.via && q.R && q.e.classList.contains('su')) occupati.push(q.R)
   const q = posto({ w, h, l, a, testa: t, occupati, prima: E.lato, costo: E.stile === 'b' ? FIANCO : COSTO }); if (q.lato !== E.lato) { E.e.dataset.lato = E.lato = q.lato }
   // segue la testa morbido: i tremolii piccoli si perdono, i movimenti grandi no
