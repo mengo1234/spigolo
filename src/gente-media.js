@@ -11,6 +11,8 @@ import { sera } from './lanterne.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
 
 /** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro. */
+/** Chi non sta nella lista della pista ma usa le stesse figure: la fila, le seggiole (gente-impianti.js). Ognuno è una scheda come quelle di gente-pista.js. */
+export const ALTRI = new Set()
 export const MEDIA = { posti: 160, vertici: 4900, indici: 24600, pose: 14, fini: 46, medie: 17, ombra: 45 }
 /** Triangoli di ogni pezzo ai tre livelli, e quanti millimetri può sbagliare. */
 const QUANTI = { corpo: [2700, 1000, 330], capelli: [420, 170, 60], guscio: [300, 180, 90], sotto: [360, 200, 70], lente: [100, 40, 16], cappuccio: [200, 90, 36], zaino: [300, 130, 50], sci: [210, 110, 44], tavola: [430, 240, 90], asta: [130, 64, 30] }, MM = [5, 16, 60], PRECISI = [3, 6, 24]
@@ -243,7 +245,7 @@ export class GenteMedia {
   passo(lista, dt) {
     this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
     for (const n of lista) {
-      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!n.vivo || !n.g.visible) { if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
+      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!n.vivo || !n.g.visible) { if (!o && n.prepara && vicino > 200) { vicino = 200; attesa = n } if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
       const l = O.c ? Math.hypot(n.g.position.x - O.x, n.g.position.y + 1 - O.y, n.g.position.z - O.z) : 50
       if (!o) { if (n.stoffa && l < vicino && !n.ossuto) { vicino = l; attesa = n } continue }
       const strano = n.ossuto || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
@@ -251,7 +253,7 @@ export class GenteMedia {
       // Tre figure, una posa sola. Dalla leggera: si nasce nella posa sua, a dissolvenza finita si prende la propria (cambio-presa.js). Col corpo vero: finché si vedono tutti e due la posa è la sua, osso per osso.
       if (vero && !vero.daMedia) { o.cop = o.mix = 0; o.quando = -1; continue } // è venuto dalla leggera: finisce il suo cambio con lei
       if (vero) o.mix = 1; else if (o.mix < 1) o.mix = Math.min(1, o.mix + dt * 3); const nasce = Math.min(1, o.mix / fineDissolvenza)
-      o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; lod.visible = nasce < 1; o.l = l; if (!o.cop) { o.quando = -1; continue }
+      o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; lod.visible = nasce < 1; o.l = l; if (n.sfuma > 0 && !vero) o.cop = Math.min(o.cop, Math.max(0, 1 - n.sfuma)); if (!o.cop) { o.quando = -1; continue }
       if (vero) { this.copia(o, vero); continue }
       PALLA.center.set(n.g.position.x, n.g.position.y + .9, n.g.position.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
       // quanto passa fra una posa e l'altra: chi è grande a ogni quadro, chi è piccolo quattro volte al secondo
@@ -270,7 +272,7 @@ export class GenteMedia {
   ferri(o) { const D = o.P.fuori, F = o.tavola ? [o.tavola.m[0]] : [...o.sci.m, ...o.aste.m]; F.forEach((m, i) => { const e = m.elements, b = (FERRI + i) * 12; for (let r = 0; r < 3; r++) { D[b + r * 4] = e[r]; D[b + r * 4 + 1] = e[4 + r]; D[b + r * 4 + 2] = e[8 + r]; D[b + r * 4 + 3] = e[12 + r] } }) }
   posa(o, vuole) {
     const n = o.n, Z = this.pezzi, primo = o.quando < 0, dt = primo ? 0 : Math.min(.3, this.ora - o.quando); o.dt = dt
-    this.corpi.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'soccorso' ? Z.senzaSci(o.k, o.C) : n.forma === 'paura' ? Z.paura(n.tavola, o.k) : Z.mosse(n.tavola, n.forma === 'ferma', o.k), n)
+    this.corpi.posa(o, n.maglie[0].morphTargetInfluences, n.forma === 'fila' ? Z.fila(n, o.k) : n.forma === 'soccorso' ? Z.senzaSci(o.k, o.C) : n.forma === 'paura' ? Z.paura(n.tavola, o.k) : Z.mosse(n.tavola, n.forma === 'ferma', o.k), n)
     this.ferri(o); const D = o.P.fuori
     if (!primo && o.pari > 0 && o.pari < 1) { const R = this.mezzo(o); for (let i = 0; i < NUMERI; i++) D[i] = R[i] + (D[i] - R[i]) * o.pari }
     if (primo || !vuole) { o.prima.set(D); o.poi.set(D); o.dura = 0 } else { this.mezzo(o); o.prima.set(o.ora_); o.poi.set(D); o.dura = Math.max(dt, vuole) } o.quando = this.ora

@@ -7,6 +7,7 @@ import { occupati, seduto, POSTI_CABINA } from './veicoli.js'
 import { dichiarazioniFila, posizioneFila, normaleFila, filaSeduta, imbarco, sbarco, allaPorta, passeggero, passeggeroVicino, Pendola, ORA_FILA, segna } from './imbarco-npc.js'
 import { qualita } from './qualita.js'
 import { manicaDestra } from './presa-portasci.js'
+import { GenteImpianti } from './gente-impianti.js'
 import { FilaImbottita } from './fila-imbottita.js'
 import { Portasci } from './portasci-npc.js'
 import { caricoRitorno, uscitaValle } from './ritorno-cabina.js'
@@ -95,7 +96,7 @@ export class Figuranti {
     if (!this.cabine) {
       this.posti = occupati(imp.posti)
       const luogo = this.posti.map((i) => [seduto(imp.posti, i) * 1.03, 0.12 * Math.sin(i * 2.3)]); this.centri = luogo.map((q) => q[0])
-      this.filaVicina = new FilaImbottita(luogo)
+      this.filaVicina = new FilaImbottita(luogo); this.persone = new GenteImpianti(imp, this.gruppo, this.posti, luogo)
       GENTE ??= personale(materialeGente, 'gente')
       const gg = filaSeduta(F, imp.posti, this.posti, luogo, imp.nastro?.zN)
       this.scarti = [0, 1, 2, 3].map(() => new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)); this.mosse = new THREE.InstancedBufferAttribute(new Float32Array(FILE * 4), 4)
@@ -123,6 +124,8 @@ export class Figuranti {
     const chi = imp.nome.length % 2 ? 1 : 3; this.addetto = cammina(F.camminatore(chi, 1)); this.vesti = [this.addetto.geometry, null]; setTimeout(() => { this.vesti[1] = F.camminatore(chi, 0) }, 3000 + imp.nome.length * 90) // a due passi da te è fatto più fine
   }
 
+  /** Chi è seduto sulla seggiola della squadra n: vero se sono tutti già disegnati con la figura nuova (gente-impianti.js). */
+  sedute(n, pieno, M) { if (!this.persone) return false; let tutti = true; for (const k of chiC(pieno, this.posti.length)) if (!this.persone.sedile(n, k, M)) tutti = false; return tutti }
   oscillazione(i, matrice, yaw, t, pieno) {
     const pendola = this.pendole[i] ??= new Pendola()
     pendola.leggi(matrice, yaw, t)
@@ -183,13 +186,14 @@ export class Figuranti {
     if (this.cabine) return this.conCabine(W, K, t, capo)
     const io = capo === 'valle' ? this.dentro(W, x, z) : null; let conta = 0; const N = this.posti.length
     const fune = i.quota(capo === 'valle' ? 3.4 : i.L - 3.4)
-    const metti = (n, p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
+    const sedere = (k, siede, dove, z) => (dove < -90 ? 1 - smooth(0, .55, z - RITARDO[k]) : smooth(0, 1 - RITARDO[k] * .2, siede)), svanire = (k, dove, z) => Math.min(1, Math.max(0, dove < -90 ? (z - VANNO - RITARDO[k] * 5) / 1.6 : 1 - z - RITARDO[k] * .6)) // come PERSONA qui sopra
+    const metti = (squadraN, p, yaw, inclina, siede, dove, alzata, scarto, fianco = 0) => { // scarto(n) → [di lato, lungo] nelle coordinate di stazione, rispetto alla fila
       if (conta >= FILE) return
       Q.setFromAxisAngle(SU, yaw); if (inclina) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclina)); if (fianco) Q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), fianco))
       P.set(...p)
-      this.pendole[veicoloDi(K, n)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata % 64) : smooth(0, 1, siede))
+      this.pendole[veicoloDi(K, squadraN)]?.applica(t, P, Q, dove < -90 ? 1 - smooth(0, .72, alzata % 64) : smooth(0, 1, siede))
       M.compose(P, Q, S); this.gente[0].setMatrixAt(conta, M)
-      this.mosse.setXYZW(conta, siede, dove, segna(alzata, n), fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v } conta++
+      this.mosse.setXYZW(conta, siede, dove, segna(alzata, squadraN), fune - p[1]); for (let n = 0; n < N; n++) { const [u, v] = scarto(n), A = this.scarti[n >> 1].array, k = conta * 4 + (n & 1) * 2; A[k] = u; A[k + 1] = v < 500 && this.persone.piedi(squadraN, n, M, u, v, sedere(n, siede, dove, alzata), fune - p[1], dove, svanire(n, dove, alzata), dove < -90) ? 900 : v } conta++
     }
     const sale = imbarco(K) - K.da, scende = sbarco(i) - K.da // strada fatta quando ci si siede e quando ci si alza
     const tSale = K.quando(sale), tScende = K.quando(scende), zC = CANCELLO[i.nome] ?? 9.9, fila = (zC + imbarco(K)) / NASTRO

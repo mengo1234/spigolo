@@ -268,7 +268,8 @@ export class Impianti {
     const portasci = imp.vivi?.portasci
     portasci?.inizia(this.occhio?.position)
     let n = 0; const l = [0, 0, 0]; for (const o of imp.gente) o.userData.qui = 0
-    const intero = (pieno, alzata, numero, s, vetro = true, barra) => {
+    imp.vivi?.persone?.inizia(x, z, t)
+    const intero = (pieno, alzata, numero, s, vetro = true, barra, squadra) => {
       (imp.chi ??= [])[n] = vetro ? numero : undefined; (imp.carichi ??= [])[n] = pieno // chi c'è in ogni posto disegnato: serve a crolli.js
       const ferma = 1 - smooth(5, 8.5, Math.min(s, imp.L - s)) // nelle stazioni la porta è aperta e la barra è su
       if (imp.ante) for (let k = 0; k < 4; k++) imp.ante[k].setMatrixAt(n, C.multiplyMatrices(M, antaAperta(A, k & 1, ferma)))
@@ -279,7 +280,7 @@ export class Impianti {
       n++
       if (pieno) {
         portasci?.pieni(M, ferma, pieno)
-        for (const o of imp.gente) if (o.userData.squadra === pieno) o.setMatrixAt(o.userData.qui++, M)
+        if (squadra === undefined || !imp.vivi?.sedute(squadra, pieno, M)) for (const o of imp.gente) if (o.userData.squadra === pieno) o.setMatrixAt(o.userData.qui++, M)
       }
     }
     // Nelle curve di stazione le cabine consecutive distano meno di
@@ -319,7 +320,7 @@ export class Impianti {
         veicolo = Math.min(veicolo, Math.hypot(dist, V.y - y) - 2.5)
         if (capo < (cabina ? 8 : 6) && (lat > 0 || ritorno)) imp.vivi?.oscillazione(i, M, yaw + gira, imp.tempo, pieno)
         MM.compose(V, Q.setFromEuler(E.set(-Math.atan((imp.quota(q + 0.6) - imp.quota(q - 0.6)) / 1.2) * (sale ? 1 : gira === PI ? -1 : 0), yaw + gira, 0)), uno)
-        intero(pieno, 1 - chiusa, i, s)
+        intero(pieno, 1 - chiusa, i, s, true, undefined, sale && !cabina ? numero(K, i, imp.tempo) : undefined)
       } else {
         const k = imp.leggeri[1] && !pieno ? 1 : 0
         if (l[k] >= 90) continue
