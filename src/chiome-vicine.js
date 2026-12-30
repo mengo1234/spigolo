@@ -10,7 +10,7 @@ import { senzaChioma } from './ordine-triangoli.js'
 
 /** quante: chiome in tutto; fino: da qui in qua si vede (m); intere e piena: quante e da dove quelle con tutti i triangoli. */
 export const VICINE = { ultra: { quante: 6, fino: 5, intere: 2, piena: 2.5 }, alta: { quante: 4, fino: 5, intere: 2, piena: 2.5 }, media: { quante: 2, fino: 3.4, intere: 0, piena: 0 }, leggera: { quante: 0 } }
-export const PROVA_C = { spente: false, solo: null } // per le prove. solo: 'poca' o 'intera', sempre quella
+export const PROVA_C = { spente: true, solo: null } // spente finché non se ne sono misurati i millesimi e visti i passaggi in partita (prove/spigolo-chiome-partita.mjs le accende): così non si carica e non si prepara niente. Per le prove, solo: 'poca' o 'intera', sempre quella
 const PASSA = .28, GENTE = new Map(); let provino = null, pronte = false, caldo = false, chiede = false
 /** Il taglio di chi può averla: donne grandi a testa scoperta. Torna null per gli altri. */
 export function taglioVicino(spec) {
@@ -46,7 +46,7 @@ class Chioma {
 const numeri = (f) => JSON.parse(JSON.stringify(f)) // la corporatura è fatta di numeri: qualunque altra cosa non viaggia
 /** Una volta per quadro. L: le proposte di visi-vicini.js, dalla più vicina; testaDi(chi): i punti della testa vera di quella persona, o null finché non è cucita. */
 export function passoChiome(L, dt, livello, testaDi) {
-  const Q = VICINE[livello] ?? VICINE.alta; if (!Q.quante && !GENTE.size) return
+  const Q = VICINE[livello] ?? VICINE.alta; if ((!Q.quante || PROVA_C.spente) && !GENTE.size) return
   if (!provino) { if (Q.quante && !pronte && L.some((q) => q.dist < Q.fino * 3 && taglioVicino(q.spec))) { pronte = true; preparaChiome().then(() => { provino = ChiomaVicina.provino() }, (e) => console.warn('[chiome]', e)) } return }
   if (!caldo && !(caldo = disegnabile(provino.o))) return // la scheda prepara il programma con calma: intanto restano i capelli cuciti
   let n = 0, intere = 0; for (const c of GENTE.values()) c.tiene = false
