@@ -17,6 +17,7 @@ import { GIRO_GATTO, LEVA, VOLANTE } from './cabina-gatto.js'
 /** I vetri della cabina del gatto, come li vuole la luce (src/abitacolo.js): z e y sotto e sopra davanti, lo stesso dietro. */
 const CABINA = { parabrezza: [1.75, 1.62, 1.35, 2.74], lunotto: [-0.5, 1.7, -0.45, 2.74], cintura: 1.66, tetto: 2.80, fianco: 0.95, montanti: [0.45] }
 
+const VICINO = { prende: 15, tiene: 25, piano: 4 } // metri, e m/s: chi passa sciando non fa preparare niente
 const PAZIENZA = 1800 // ms: seduti, dopo questo la vista si accende comunque
 const ATTESA = 25 // secondi senza più nessuno accanto, poi il corredo si butta
 export const VISTA = { campo: 58, campoAlto: 74, giu: 0.10, vicino: 0.12, lato: 1.9 }
@@ -35,7 +36,7 @@ export class VistaDentro {
     G.scena = (sc, dt, p) => { io.prima(sc); scena(sc, dt, p); io.dopo(sc, dt) }
     G.tasti = (L, giu, premuti, lasciati) => { if (G.q && G.fase === 'guida') { if (premuti.has('cambia')) io.cambia(); for (const S of [premuti, lasciati, giu]) S.delete('cambia') } return tasti(L, giu, premuti, lasciati) }
     G.cartello = () => { const r = cartello(); io.pulsante(); return r }
-    G.mondo = (dt, S, A) => { mondo(dt, S, A); if (io.corredo) { if ((G.q ?? io.quello) === io.corredo.q) io.solo_ = 0; else if (G.q || (io.solo_ = (io.solo_ ?? 0) + dt) > ATTESA) io.lascia(); else if (io.dentro) io.esci() } /* chi gli gira attorno non lo fa rifare ogni volta */ if (io.nudo && (!G.q || G.fase !== 'guida')) io.manine(io.sc?.tu, false) }
+    G.mondo = (dt, S, A) => { mondo(dt, S, A); io.cerca(S.d); if (io.corredo) { if ((G.q ?? io.quello) === io.corredo.q) io.solo_ = 0; else if (G.q || (io.solo_ = (io.solo_ ?? 0) + dt) > ATTESA) io.lascia(); else if (io.dentro) io.esci() } /* chi gli gira attorno non lo fa rifare ogni volta */ if (io.nudo && (!G.q || G.fase !== 'guida')) io.manine(io.sc?.tu, false) }
   }
   get io() { return this.G.A?.io ?? this.G.io ?? (this.solo ??= {}) }
   get vuole() { return !!this.io.vistaDentro }
@@ -68,10 +69,16 @@ export class VistaDentro {
   asciutto(sc, si) { if (si) { this.neve = []; { const p = this.corredo?.q.T?.di === 'gatto' && this.corredo.q.visto.pelle; if (p) { const u = materia(p); this.neve.push([u, u.value.z]); u.value.z = 0 } } sc.tu.gruppo.traverse((o) => { for (const m of o.material ? [o.material].flat() : []) { const u = materia(m); if (u.value.z && !this.neve.some((q) => q[0] === u)) { this.neve.push([u, u.value.z]); u.value.z = 0 } } }) } else { for (const [u, z] of this.neve ?? []) u.value.z = z; this.neve = null } }
   esci() { if (!this.dentro) return; this.dentro = false; this.asciutto(this.sc, false); const sc = this.sc; sc.c.near = this.vicino; sc.c.updateProjectionMatrix(); this.capo(sc.tu, true); sc.salta = true; fuoriDallaCabina.metri.value = 0; if (this.corredo) { this.corredo.g.visible = false; this.scambia(this.corredo, false) } }
 
+  /** Il gatto o la motoslitta a cui ci si avvicina: la cabina si prepara già da qui, non quando si preme il tasto. */
+  cerca(d) {
+    const G = this.G; if (!d || G.q || !this.vuole) { this.vicino = null; return } const lontano = (q) => Math.hypot((q.f?.x ?? q.x) - d.x, (q.f?.z ?? q.z) - d.z), va = (q) => !q.auto && !q.perso && !q.rotto && q.visto?.telaio
+    if (this.vicino && va(this.vicino) && lontano(this.vicino) < VICINO.tiene) return; this.vicino = null; if (Math.abs(d.v ?? 0) > VICINO.piano) return
+    let m = VICINO.prende; for (const q of G.lista ?? []) if (va(q)) { const l = lontano(q); if (l < m) { m = l; this.vicino = q } }
+  }
   /** Il mezzo che si sta per prendere: accanto, o mentre si sale. Le auto arrivano già pronte solo quando ci si siede. */
-  get quello() { const G = this.G, q = G.q ?? G.puo; return q && !q.auto && q.visto?.telaio && !q.perso ? q : null }
+  get quello() { const G = this.G, q = G.q ?? G.puo ?? this.vicino; return q && !q.auto && q.visto?.telaio && !q.perso ? q : null }
   /** Tutto quello che si vede da dentro si prepara senza mostrarlo: entrando, i programmi nuovi tenevano ferma la scheda anche venti secondi. Vero quando si può accendere. */
-  pronta(sc, q) { const C = this.prendi(q); if (!C) return false; if (C.resta.length) { C.resta.shift()(); /* un pezzo per fotogramma: tutti insieme fermavano il gioco quasi mezzo secondo */ if (C.resta.length) return false } if (C.pronto) return true; let si = disegnabile(C.g); const G = this.G; if (G.q === q && G.fase === 'guida') { /* e chi guida: senza le sue braccia il volante gira da solo */ sc.tu.gruppo.traverseVisible((o) => { if (o.material && !disegnabile(o)) si = false }); C.da ??= performance.now(); if (performance.now() - C.da > PAZIENZA) si = true /* di più non si aspetta: chi manca compare appena è pronto */ } return (C.pronto = si) }
+  pronta(sc, q) { const C = this.prendi(q); if (!C) return false; const G = this.G; if (G.q === q && G.fase === 'guida') C.da ??= performance.now() /* l'attesa si conta da quando ci si siede, pezzi compresi */; if (C.resta.length) { C.resta.shift()(); /* un pezzo per fotogramma: tutti insieme fermavano il gioco quasi mezzo secondo */ if (C.resta.length) return false } if (C.pronto) return true; let si = disegnabile(C.g); if (G.q === q && G.fase === 'guida') { /* e chi guida: senza le sue braccia il volante gira da solo */ sc.tu.gruppo.traverseVisible((o) => { if (o.material && !disegnabile(o)) si = false }); if (performance.now() - C.da > PAZIENZA) si = true /* di più non si aspetta: chi manca compare appena è pronto */ } return (C.pronto = si) }
   dopo(sc, dt) {
     if (!this.G.q || this.G.fase !== 'guida') { const v = this.vuole && this.quello; if (v) { if (this.dentro) this.esci(); this.pronta(sc, v); return } }
     const G = this.G, q = G.q; if (!q || G.fase !== 'guida') { this.esci(); this.fari.spegni(); return } this.t += dt; const C = this.prendi(q); if (!C) return; this.manine(sc.tu, !!q.auto || q.T.di === 'gatto'); const f = q.f, cielo = G.M.cielo, cade = cielo?.nevicata?.cade ?? 0
