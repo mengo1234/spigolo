@@ -8,6 +8,7 @@ import { scolpisci, corpiInCostume, ricuci } from './corpo-nudo.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { DRAPPO } from './drappo.js'
 import { DIRNDL } from './dirndl.js'
+import { DIRNDL_SVELTO, zoneSvelte } from './svelto-zone.js'
 import { CAPPUCCIO } from './cappuccio-stoffa.js'
 // I corpi delle persone: pezzi modellati in Blender (strumenti/gente) cuciti insieme sulla corporatura di ciascuno.
 // Una persona = una maglia sola con tutti i pezzi; ossa e tinte stanno in due texture condivise, quindi il materiale è uno per tutti.
@@ -384,7 +385,7 @@ vec2 scritta(int id, vec2 p, vec2 c, float larga){ vec2 q = (p - c) / vec2(larga
 ${FIBRA}
 ${SGUARDO}
 ${PELLE_NUDA}
-${DIRNDL}
+${DIRNDL}${DIRNDL_SVELTO}
 ${CAPPUCCIO}
 vec3 gFilo; float gDir = 0., gLuce, gAlfa = 1.;
 // dove cominciano i capelli: la stessa formula di attaccatura() in capelli.js
@@ -606,7 +607,7 @@ const RIPIEGO = COLORE.slice(0, COLORE.indexOf('  if (strato == 13) {')) + /* gl
     if (tipo == 2 || tipo == 3) col = mix(col, t1, .35); else if (strato < 6 && strato != 2 && tipo != 4 && tipo != 5 && tipo != 13 && tipo != 14) { col = mix(col, t1, m.x); if (strato != 5) col = mix(col, tinta(2.).rgb, m.y); }
     if (strato < 2 && vChi.x == 15. && (tipo == 0 || tipo == 15)) giaccaSvelta(col, t0.rgb, t1, tinta(3.).rgb, mo, m.y);
     if (strato == 3 && vChi.x == 25. && (tipo == 0 || tipo == 4 || tipo == 19)) { vec4 tg = grezza(29.); int ca = tipo == 0 ? int(tg.w * 255. + .5) - 1 : -1; float bo; if (ca < 7) col = taglioCalzone(col, lin(tg), ca, .001, bo); }
-    if (tipo != 5) col *= .94; if (vChi.x > 14.5 && vChi.x < 29.5 && tipo != 5) col = telaVera(col);
+` + zoneSvelte(COLORE) + /* glsl */`    if (tipo != 5) col *= .94; if (vChi.x > 14.5 && vChi.x < 29.5 && tipo != 5) col = telaVera(col);
     if (vCav > 1.05) col *= .5; }
   if (tipo >= 7 && tipo <= 9) col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16);
 ` + COLORE.slice(COLORE.lastIndexOf(BIANCO))
