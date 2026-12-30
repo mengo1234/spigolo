@@ -39,6 +39,6 @@ export function pelle(spec, a, seme) {
   a.freddo = scura ? .12 : .08 + (vecchio ? .3 : .26) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .35 + .4 * c(4) : .45 + .6 * c(4); a.pori = vecchio ? 1.1 : .5 + .4 * c(11) + (anni > 40 ? .3 : 0); a.macchie = .5 + .7 * c(12); a.orecchie = a.freddo * (.8 + .6 * c(13))
   a.labbra = scura ? .04 : vecchio ? .08 + .14 * c(5) : .24 + .30 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else { a.trucco *= .35; if (c(6) > .25) a.rossetto = 0 }
   if (!R.origine) { const k = c(15); a.iride = k < .38 ? 'nocciola' : k < .72 ? 'azzurro' : 'verde'; a.luceIride = a.iride === 'nocciola' ? .75 + .5 * c(16) : .8 + .25 * c(16) } else a.luceIride = Math.max(a.luceIride, .6) // qui in montagna gli occhi chiari sono tanti quanto quelli scuri; quelli scuri non sono mai neri
-  a.sopracciglia = vecchio ? .16 : .26 + .14 * c(7)
+  a.sopracciglia = vecchio ? .16 : .40 + .16 * c(7)
   a.riposo = { sorriso: vecchio ? .18 + .30 * c(8) : .08 + .26 * c(8), stretta: vecchio ? -.16 : -.08 - .10 * c(9), chiudi: .01 + .05 * c(10), stupore: 0 }
 }

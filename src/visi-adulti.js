@@ -11,8 +11,9 @@ export const COLORE_ADULTI = /* glsl */`{ vec4 ad = suo(12); if (ad.y > .5) { ve
   // la pelle viva non è di un colore solo: chiazze appena più rosse, e il freddo sulle guance che si rompe invece di fare un tondo
   diffuseColor.rgb *= 1. + (.5 - n) * vec3(.03, .12, .12) * (1. + ad.z); diffuseColor.rgb *= mix(vec3(1.), vec3(1.03, .80, .78), ad.z * smoothstep(.36, .66, n) * min(1., mc(w, vec2(106., 376.), vec2(44., 32.)) + .8 * mc(w, vec2(0., 372.), vec2(24., 20.))));
   { float co = smoothstep(1.562, 1.520, vR.y - giu); diffuseColor.rgb = mix(diffuseColor.rgb, pe * (.93 + .14 * dot(c, vec3(.33))), co * .85); } // verso la scollatura la pelle prende la tinta unita di quella del corpo: nella foto il collo è più giallo, e la giunta si vedeva
+  diffuseColor.rgb *= mix(vec3(1.), vec3(1.20, .95, 1.03), li * smoothstep(.10, .22, pe.g) * (1. - .6 * a0.w)); // le labbra di chi non si trucca: più rosa, non marroni
   // nella foto le palpebre sono truccate: chi non si trucca le ha di pelle
-  diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.90, .80, .77), .62 * (1. - .8 * ad.x) * mc(w, vec2(76., 289.), vec2(39., 13.)) * ap);
+  diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.90, .80, .77), .78 * (1. - .8 * ad.x) * mc(w, vec2(82., 289.), vec2(46., 14.)) * ap);
   if (ad.x > .02) { float yl = 295. + 14. * pow((w.x - 74.) / 37., 2.); diffuseColor.rgb *= mix(vec3(1.), vec3(.74, .62, .60), ad.x * .7 * mc(w, vec2(80., 284.), vec2(38., 11.)));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.030, .020, .017), ad.x * .7 * smoothstep(3.4, .8, abs(w.y - yl)) * smoothstep(42., 58., w.x) * smoothstep(118., 108., w.x)); diffuseColor.rgb *= mix(vec3(1.), vec3(1.04, .84, .84), ad.x * .5 * mc(w, vec2(116., 366.), vec2(34., 18.))); }
 } }`
@@ -30,8 +31,9 @@ function* posaCollo(spec, pos, nor, quanti) {
   const giu = colloGiu(spec.forma)
   const T = yield* scollo(spec), n = [0, 0, 0]; let mossi = 0; if (!T.length) return 0
   for (let i = 0; i < quanti; i++) { const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; if (y > 1.562 + giu || y < 1.4) continue
-    let q = -1, m = .0016; for (let t = 0; t < T.length; t += 6) { const dx = T[t + 3] - x, dy = T[t + 4] - y, dz = T[t + 5] - z, d = dx * dx + dy * dy + dz * dz; if (d < m) { m = d; q = t } } if (q < 0) continue
-    n[0] = T[q]; n[1] = T[q + 1]; n[2] = T[q + 2]; const d = (x - T[q + 3]) * n[0] + (y - T[q + 4]) * n[1] + (z - T[q + 5]) * n[2], w = liscio(1.562, 1.530, y - giu), alto = .0009 - .0045 * liscio(1.522, 1.509, y - giu), s = (alto - d) * w; pos[o] = x + n[0] * s; pos[o + 1] = y + n[1] * s; pos[o + 2] = z + n[2] * s
+    // la pelle del busto lì attorno: media dei triangoli vicini, se no fra uno e l'altro restavano pieghe
+    let m = .0016, W = 0, nx = 0, ny = 0, nz = 0, e0 = 0; for (let t = 0; t < T.length; t += 6) { const dx = x - T[t + 3], dy = y - T[t + 4], dz = z - T[t + 5], d = dx * dx + dy * dy + dz * dz; if (d < m) m = d; if (d > .0008) continue; const p = Math.exp(-d / .00012); W += p; nx += p * T[t]; ny += p * T[t + 1]; nz += p * T[t + 2]; e0 += p * (dx * T[t] + dy * T[t + 1] + dz * T[t + 2]) } if (!W) continue
+    const l = Math.hypot(nx, ny, nz) || 1; n[0] = nx / l; n[1] = ny / l; n[2] = nz / l; const d = e0 / W, w = liscio(1.562, 1.530, y - giu) * (1 - liscio(.012, .026, Math.sqrt(m))), alto = .0009 - .0045 * liscio(1.522, 1.509, y - giu), s = (alto - d) * w; pos[o] = x + n[0] * s; pos[o + 1] = y + n[1] * s; pos[o + 2] = z + n[2] * s
     const k = liscio(.0, .0193, 1.526 + giu - pos[o + 1]) * .075; pos[o] /= 1 - k; pos[o + 2] = (pos[o + 2] + .015 * k) / (1 - k) // il vertice in visi-vicini.js stringe l'orlo per chi ha il maglione: qui è già a posto
     if (nor) { const e = i * 4; for (let j = 0; j < 3; j++) nor[e + j] = nor[e + j] * (1 - w) + n[j] * 127 * w } if (++mossi % 120 === 0) yield }
   return mossi
