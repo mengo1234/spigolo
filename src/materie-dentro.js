@@ -3,6 +3,7 @@
 //   Bozza                   → raccoglie superfici con colore e sostanza e ne fa una maglia sola
 //   materiaFine(u)          → il materiale; u viene da luceCabina(d, alto): dentro la cabina arriva il sole solo dai vetri e il cielo solo in parte
 import * as THREE from 'three'
+import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { FINESTRE, finestre } from './abitacolo.js'
 
 let T = null
@@ -50,29 +51,35 @@ export function luceCabina(d, alto) { const u = { ...finestre(d), uCasa: { value
 export function materiaFine(L) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, userData: { insieme: [1, 0, 0] } }) /* qui dentro non nevica */
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, L.u)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute vec3 cosa; uniform mat4 uCasa, uCasaI; varying vec3 vCosa, vPd; varying vec2 vMt;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCosa=cosa; vMt=uv; vPd=(uCasaI*modelMatrix*vec4(position,1.)).xyz;')
+    Object.assign(s.uniforms, L.u, { tRumV: { value: rumore() } })
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n attribute vec3 cosa; uniform mat4 uCasa, uCasaI; varying vec3 vCosa, vPd, vQui, vNl; varying vec2 vMt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vCosa=cosa; vMt=uv; vPd=(uCasaI*modelMatrix*vec4(position,1.)).xyz; vQui=position; vNl=mat3(uCasaI)*mat3(modelMatrix)*normal;')
       // come l'abitacolo (src/abitacolo.js): l'ombra si legge appena sopra il tetto
       .replace('#include <shadowmap_vertex>', `#if defined(USE_SHADOWMAP)\nworldPosition=uCasa*vec4(vPd.x*.8,${(L.alto + 0.12).toFixed(3)},vPd.z*.8,1.);\n#endif\n#include <shadowmap_vertex>`)
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n ${FINESTRE} uniform mat4 uCasaI; uniform sampler2D tGrana, tStampe; uniform float uAcceso, uFuori; varying vec3 vCosa, vPd; varying vec2 vMt;`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n ${FINESTRE} uniform mat4 uCasaI; uniform sampler2D tGrana, tStampe; uniform float uAcceso, uFuori; varying vec3 vCosa, vPd, vQui, vNl; varying vec2 vMt;
+        ${VISSUTO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float tr=floor(vCosa.z+.5), foro=0., ruv=vCosa.x, chiaro=clamp(1.+(vCosa.z-tr)/.49,0.,1.); if(tr==5.) chiaro=1.; vec3 brilla=vec3(0.); vec2 gr=vec2(0.);
         if(tr==1.||tr==2.){ gr=(texture2D(tGrana,vMt*12.5).xy-.5)*1.5; ruv+=.10*(texture2D(tGrana,vMt*2.1).x-.5); }
         else if(tr==3.) gr=(texture2D(tGrana,vMt*12.5).zw-.5)*.85;
         if(tr==2.){ vec2 q=vMt/.0021; q.x+=.5*mod(floor(q.y),2.); q=fract(q)-.5; float d=length(q), w=fwidth(vMt.x+vMt.y)/.0021; foro=smoothstep(.24+w,.20,d)*(1.-smoothstep(.45,1.1,w)); diffuseColor.rgb*=1.-.86*foro-.11*smoothstep(.45,1.1,w); gr+=q*smoothstep(.36,.24,d)*step(.18,d)*1.4*(1.-smoothstep(.45,1.1,w)); }
         if(tr==4.){ float a=texture2D(tStampe,vMt).r; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78),a); brilla=vec3(.95,.97,1.)*a*uAcceso*.55; }
+        float vicV=1.-smoothstep(1.2,4.,length(vViewPosition)), altV=0., pxV=length(fwidth(vQui)); if(vicV>0.&&tr<3.5){ // l'uso di tutti i giorni (vissuto.js). Il volante si consuma dove si tiene, e il segno gira con lui
+          vec3 nL_=normalize(vNl)*(gl_FrontFacing?1.:-1.), cV=diffuseColor.rgb; float rV=ruv, q_=tr==1.||tr==2.?3.:tr==3.?0.:(vCosa.y>.5||vCosa.x<.3)?2.:0.; bool giro_=length(vQui)<.27;
+          altV=vissutoV(cV,rV,q_,vQui,nL_,max(0.,nL_.y),0.,vicV,pxV); if(giro_&&q_==3.){ float mani=smoothstep(.115,.165,abs(vQui.x))*smoothstep(-.10,-.02,vQui.y)*(.55+.45*nV(vQui*60.)); cV=mix(cV,cV*1.55+.014,mani*.6); rV=mix(rV,.24,mani*.75); gr*=1.-.65*mani; }
+          diffuseColor.rgb=mix(diffuseColor.rgb,cV,vicV); ruv=mix(ruv,rV,vicV); }
         if(tr==5.) brilla=diffuseColor.rgb*(.35+.5*uAcceso);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(ruv+foro*.4,.05,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vCosa.y;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        if(tr>.5&&tr<3.5){ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vMt), s1=dFdy(vMt); vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 TT=a1*s0.x+a0*s1.x, BB=a1*s0.y+a0*s1.y; float dm=max(dot(TT,TT),dot(BB,BB)); if(dm>0.) normal=normalize(normal+(TT*gr.x+BB*gr.y)*inversesqrt(dm)); }`)
+        if(tr>.5&&tr<3.5){ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vMt), s1=dFdy(vMt); vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 TT=a1*s0.x+a0*s1.x, BB=a1*s0.y+a0*s1.y; float dm=max(dot(TT,TT),dot(BB,BB)); if(dm>0.) normal=normalize(normal+(TT*gr.x+BB*gr.y)*inversesqrt(dm)); }
+        ${RILIEVO_VISSUTO('altV', 'vicV')}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance+=brilla+(diffuseColor.rgb+.012)*bagliore(vPd)*uAcceso;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float so=0.;
         #if NUM_DIR_LIGHTS > 0
           so=passaSole(vPd,normalize(mat3(uCasaI)*inverseTransformDirection(directionalLights[0].direction,viewMatrix)));
         #endif
-        so*=smoothstep(.0,.55,chiaro); reflectedLight.directDiffuse*=so; reflectedLight.directSpecular*=so; reflectedLight.indirectDiffuse*=uFuori*chiaro; reflectedLight.indirectSpecular*=mix(.55,.9,vCosa.y)*chiaro*chiaro; }`)
+        so*=smoothstep(.0,.55,chiaro); reflectedLight.directDiffuse*=so; reflectedLight.directSpecular*=so; reflectedLight.indirectDiffuse*=uFuori*chiaro*vec3(1.18,1.08,.94); reflectedLight.indirectSpecular*=mix(.55,.9,vCosa.y)*chiaro*chiaro; }`)
   }
-  m.customProgramCacheKey = () => 'materia-fine'; return m
+  m.customProgramCacheKey = () => 'materia-fine-2'; return m
 }
