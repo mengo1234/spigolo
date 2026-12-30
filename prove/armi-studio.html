@@ -28,7 +28,7 @@ window.via = () => nube?.spegni()
 window.foglio = (si) => { nube.foglio.permesso = si; if (!si) nube.foglio.sceglie(0); return [nube.foglio.acceso, nube.strati] }
 const dentro = new THREE.Group(); { const m = new THREE.MeshStandardMaterial({ color: 0xb0302a, roughness: 0.6 }); for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(i % 2 ? new THREE.CapsuleGeometry(0.22, 1.2, 8, 20) : new THREE.TorusKnotGeometry(0.4, 0.09, 90, 10), m); o.position.set(1 + i * 2.1, 0.75, -9 + (i % 3 - 1) * 1.6); o.castShadow = true; dentro.add(o) } dentro.visible = false; s.add(dentro) }
 /** Pezzo per pezzo: foglio a una certa misura, con tutti i veli, con uno per fetta o con nessuno; e i soli conti del processore. */
-window.pezzo = (scala, veli) => { const F = nube.foglio; F.permesso = scala > 0; F.scala = scala || F.scala; F.sceglie(scala ? 99 : 0); F.quadri.forEach((q, i) => { q.visible = scala > 0 && (veli === 2 || veli === 1 && i % 2 === 0) }) }
+window.pezzo = (scala, veli) => { const F = nube.foglio; F.permesso = scala > 0; F.scala = scala || F.scala; F.sceglie(scala ? 99 : 0); F.uUno.value = veli === 1 ? 1 : 0; F.quadri.forEach((q, i) => { q.visible = scala > 0 && (veli === 2 || veli === 1 && i % 2 === 0) }) }
 window.conti = () => { const e = c.projectionMatrix.elements, t = performance.now(); for (let k = 0; k < 200; k++) nube.nasconde(c.matrixWorldInverse.elements, 1 / e[0], 1 / e[5]); return +((performance.now() - t) / 200).toFixed(3) }
 window.scheda = () => { const g = r.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return [x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : '?', r.domElement.width, r.domElement.height, g.getParameter(g.SAMPLES)] }
 window.cose = (si) => { dentro.visible = si }

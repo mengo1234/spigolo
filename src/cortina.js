@@ -102,7 +102,7 @@ const FETTE = 4, FOGLIO = { scala: 0.4, accendi: 2.4, spegni: 1.5 } // quanto è
 class Foglio {
   constructor(cortina) {
     this.c = cortina; this.acceso = false; this.permesso = true; this.scala = FOGLIO.scala; const g = (this.g = new THREE.InstancedBufferGeometry()), o = cortina.g, v = cortina.m.material; g.setIndex(o.index); for (const k in o.attributes) g.setAttribute(k, o.attributes[k])
-    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
+    this.scena = new THREE.Scene(); this.uDa = { value: new THREE.Vector2(0, 1) }; this.uCella = { value: new THREE.Vector2(1, 1) }; this.uF = { value: null }; this.uUno = { value: 0 }; this.quadri = []; const UNO = THREE.OneFactor, MENO = THREE.OneMinusSrcAlphaFactor, piano = new THREE.PlaneGeometry(2, 2)
     for (let f = 0; f < FETTE; f++) { // 0 la più vicina: due per due sullo stesso foglio
       const cella = { value: new THREE.Vector2(f & 1, f >> 1) }
       const m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: UNO, blendDstAlpha: MENO, uniforms: { uF: v.uniforms.uF, uSole: v.uniforms.uSole, uDa: this.uDa, uMisura: this.uCella, uFetta: { value: f }, uCella: cella },
@@ -115,11 +115,11 @@ class Foglio {
           vec2 g=(t.rg*2.-1.)*.62; g=vec2(g.x*vK.y-g.y*vK.z,g.x*vK.z+g.y*vK.y); float l=clamp(dot(vec3(g,sqrt(max(.05,1.-dot(g,g)))),vL)*.6+.5,0.,1.); gl_FragColor=vec4(l,vD,vG,1.)*a; }` })
       const x = new THREE.Mesh(g, m); x.frustumCulled = false; this.scena.add(x); const uRett = { value: new THREE.Vector4(-1, -1, 1, 1) }
       for (const verso of [1, -1]) { // il velo dietro e quello davanti: ognuno copre la radice di quello che manca, insieme fanno la fetta intera
-        const q = new THREE.Mesh(piano, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: UNO, uniforms: { tF: this.uF, uCella: cella, uRett, uDa: this.uDa, uVerso: { value: verso } },
+        const q = new THREE.Mesh(piano, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: UNO, blendDst: MENO, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: UNO, uniforms: { tF: this.uF, uCella: cella, uRett, uDa: this.uDa, uUno: this.uUno, uVerso: { value: verso } },
           vertexShader: `uniform float uLineare; ${GLSL_ARIA}
-            uniform vec4 uRett; uniform vec2 uDa; uniform float uVerso; varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; void main(){ vec2 p=mix(uRett.xy,uRett.zw,position.xy*.5+.5); vU=p*.5+.5; vR=exp(uVerso*uDa.y*.25); vec3 t=vec3(.82,.8364,.8774); vO=ariaNeve(t*vec3(.64,.72,.86)); vS=ariaNeve(t*vec3(1.12,1.09,1.04)); vP=uLineare>.5?2.2:1.; gl_Position=vec4(p,0.,1.); }`,
-          fragmentShader: `varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; uniform sampler2D tF; uniform vec2 uCella; uniform mat4 projectionMatrix;
-            void main(){ vec2 z=1./vec2(textureSize(tF,0)); vec4 t=texture2D(tF,clamp(vU*.5,z,.5-z)+uCella*.5); if(t.a<.006) discard; float d=t.g/t.a*vR, a=1.-sqrt(1.-min(t.a,1.)); gl_FragDepth=clamp((projectionMatrix[2][2]*-d+projectionMatrix[3][2])/d*.5+.5,0.,1.);
+            uniform vec4 uRett; uniform vec2 uDa; uniform float uVerso,uUno; varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; void main(){ vec2 p=mix(uRett.xy,uRett.zw,position.xy*.5+.5); vU=p*.5+.5; vR=exp(uVerso*uDa.y*.25*(1.-uUno)); vec3 t=vec3(.82,.8364,.8774); vO=ariaNeve(t*vec3(.64,.72,.86)); vS=ariaNeve(t*vec3(1.12,1.09,1.04)); vP=uLineare>.5?2.2:1.; gl_Position=vec4(p,0.,1.); }`,
+          fragmentShader: `varying vec2 vU; varying vec3 vO,vS; varying float vP,vR; uniform sampler2D tF; uniform vec2 uCella; uniform float uUno; uniform mat4 projectionMatrix;
+            void main(){ vec2 z=1./vec2(textureSize(tF,0)); vec4 t=texture2D(tF,clamp(vU*.5,z,.5-z)+uCella*.5); if(t.a<.006) discard; float d=t.g/t.a*vR, a=uUno>.5?min(t.a,1.):1.-sqrt(1.-min(t.a,1.)); gl_FragDepth=clamp((projectionMatrix[2][2]*-d+projectionMatrix[3][2])/d*.5+.5,0.,1.);
               gl_FragColor=vec4(mix(vO,vS,t.r/t.a)*(1.+vP*(t.b/t.a/.82-1.))*a,a); }` }))
         q.frustumCulled = false; q.renderOrder = 6.01 + (FETTE - f) * 0.02 - verso * 0.005; q.visible = false; q.userData.fetta = f; cortina.m.add(q); this.quadri.push(q)
       }
