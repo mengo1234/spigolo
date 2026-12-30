@@ -27,8 +27,8 @@ try {
   await new Promise((v, no) => { const o = setInterval(() => { if (/pronta in/.test(fuori)) { clearInterval(o); v() } else if (g.exitCode !== null || Date.now() - inizio > 240000) { clearInterval(o); no(Error('il gioco non si è aperto')) } }, 500) })
   await new Promise((r) => setTimeout(r, 6000))
   esito = 0
-  if (nome === 'paese-gruppi') for (const P of (process.env.POSTI ?? 'fermata,centro,parcheggio,bordo').split(',')) { for (const q of ['foto', 'pesi']) esito = (await fai(q, { POSTI: P })) || esito }
+  if (nome === 'paese-gruppi') for (const P of (process.env.POSTI ?? 'fermata,centro,parcheggio,bordo').split(',')) { for (const q of ['foto', 'pesi']) { esito = (await fai(q, { POSTI: P })) || esito; if (/PERSA la scheda/.test(fuori)) throw Error(`scheda persa a ${P}, ${q}: il resto non vale, mi fermo`) } }
   else for (const q of (process.env.PASSI ?? 'pesi,ombre,vista').split(',')) esito ||= await fai(q)
   await fai('chiudi')
-} catch (e) { scrivi('■ ' + e.message + '\n') } finally { chiudi() }
+} catch (e) { esito = 1; scrivi('■ ' + e.message + '\n') } finally { chiudi() }
 process.exit(esito)
