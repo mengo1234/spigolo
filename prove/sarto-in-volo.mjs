@@ -29,4 +29,10 @@ if (Persone.prototype.scopre) { // il cappello vola mentre il corpo col cappello
   P.chiedi(p, 1); P.costruisci(); const inVolo = P.fette.length; P.chiedi(p, 1); const senza = P.coda.length; P.chiedi(p, 1, true); const con = P.coda.length, nati = []; for (let k = 0; k < 400 && (P.coda.length || P.fette.length); k++) { P.costruisci(); if (p.maglie[1] && nati.at(-1) !== p.maglie[1]) nati.push(p.maglie[1]); await new Promise((r) => setTimeout(r, 5)) }
   ok('ricucire mentre è dal sarto', inVolo === 1 && senza === 0 && con === 1 && nati.length === 2 && G.G.children.length === 1 && G.G.children[0] === nati[1], `${nati.length} nati, ${G.G.children.length} rimasto`)
 }
+if (Persone.prototype.prossimo) { // a tu per tu con uno che ha già il medio: il suo intero è dal sarto e un altro intero è in cima alla coda; i medi degli altri non devono aspettarli
+  const G = { pronto: true, G: new THREE.Group(), gente: [], loc: { x: 0, z: 0 } }; for (let i = 0; i < 20; i++) G.gente.push({ gruppo: G, riga: i, dist: i < 4 ? 1 + i * .2 : 15 + i * .3, davanti: true, maglie: [null, i < 4 ? new THREE.Mesh() : null], liv: 2, mix: 1, diPassaggio: Infinity, fraPoco: Infinity, spec: vesti(TIPI[i % TIPI.length], i * 17 + 3), corpo: { x: 6, y: 0, z: 0 } })
+  const P = Object.assign(Object.create(Persone.prototype), { Q: { d0: 24, d1: 60, vicini: 26, medi: 60, ms: 3, ombre: 0 }, gruppi: [G], ordine: G.gente, coda: [], fette: [], t: 0, mat: { m: new THREE.MeshBasicMaterial(), d: null }, mondo: null })
+  for (const p of G.gente) P.chiedi(p, p.maglie[1] ? 0 : 1); let insieme = 0, interi = 0; for (let k = 0; k < 3; k++) { P.costruisci(); insieme = Math.max(insieme, P.fette.filter((f) => f.l === 1).length); interi = Math.max(interi, P.fette.filter((f) => f.l === 0).length) }
+  ok('un intero in cima alla coda non ferma i medi', insieme === 4 && interi === 1, `${insieme} medi e ${interi} intero insieme dal sarto`)
+}
 process.exit(no ? 1 : 0)

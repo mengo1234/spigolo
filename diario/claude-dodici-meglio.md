@@ -25,3 +25,13 @@ Foto della pelle compresse BC7 da un operaio (`src/bc7.js`, `src/pellicole.js`),
 
 ## Difetti trovati in file di altri
 - `src/volti.js`, testa vecchia: il riflesso dell'occhio è sommato come luce propria (`totalEmissiveRadiance`). Segue in parte l'ambiente ma non l'ombra.
+
+## 30 dicembre, pomeriggio: visti in partita, ombre e berretti
+- **Lastre chiare e scure sulla fronte**: era il filtro delle ombre (`src/luce.js`). Fa quattro letture con posti e pesi legati; i posti venivano allargati col raggio (1,3 in Ultra) e i pesi no, così a ogni punto della carta (2,7 cm) l'ombra saltava, fino al 37%. Ora il raggio non si usa. Commit 751a5344. Ipotesi scartate: carta dello studio troppo grossa, Mac che non sfumano (misurati: sfumano).
+- **Testa liscia al posto del berretto** (Toni, Fumagalli): quando la lana comincia a oscillare cambia programma, e la guardia non disegnava il berretto finché non era pronto. Ora si prepara in disparte e si cambia dopo (`src/inerzia-lana.js`). Commit 0348c913.
+- Memoria misurata in partita sul Mac (0784568d): i dodici aggiungono 169 MB di foto e 73 di forme; prima erano 268 e 86. Il conto di 120 MB era troppo basso.
+- `prove/spigolo-volti-vivi.mjs`, parte `posti`: le foto nere erano della prova, copiava la tela dopo un'attesa.
+- Restano: gradini nell'ombra del cappello di Sepp, denti un po' troppi quando parlano contenti in ombra, macchia verde-azzurra nei capelli di Volpe. Chrome normale su Windows: prima foto nera, causa da trovare.
+- Paesaggio prima e dopo 751a5344 sul Mac (10 foto, bosco e Kalcheralm): i bordi delle ombre sulla neve erano a righe, ora sono puliti; nient'altro di diverso.
+- Windows: sul ramo della consegna Sepp e Loris si disegnano interi col compilatore di Windows (GitHub, senza scheda vera).
+- Bordo di Sepp: lo studio aveva uno scarto delle ombre di 1,2 cm contro i 4,4 del gioco e lo esagerava; ora è uguale. In partita da 45 cm non si vede; il sole alto in piena fronte non è stato visto.

@@ -249,8 +249,11 @@ export class Persone {
   scopre(p, via) { p.spec = via ? scoperta(p.spec) : p.spec.coperta; const q = p.spec.num.find(([s]) => s === K.POSTO.viso + 1); if (q) K.numeri(p.riga, q[0], q[1], q[2], q[3], via ? 0 : q[4]); for (const l of [0, 1]) if (p.maglie[l]) this.chiedi(p, l, true) }
   /** Mette in lavoro il prossimo della coda: un intero alla volta, e fino a IN_VOLO medi. Falso se non c'è altro da cominciare. */
   prossimo() {
-    while (this.coda.length) {
-      const m = piuUrgente(this.coda, this.t), q = this.coda[m]; let n = 0; for (const f of this.fette) { if (f.l === q.l) n++; if (f.p === q.p && f.l === q.l) return false } /* si ricuce (rifai) solo quando è nato quello di prima */ if (n >= (q.l ? IN_VOLO : 1)) return false
+    const n = [0, 0]; for (const f of this.fette) n[f.l]++; const posto = [n[0] < 1, n[1] < IN_VOLO]
+    // chi non può cominciare adesso si salta: un intero in cima alla coda, con l'altro intero ancora dal sarto, teneva fermi tutti i medi dietro di lui, e in piazza restava gente senza il suo corpo per mezzo minuto
+    const libero = (q) => posto[q.l] && !this.fette.some((f) => f.p === q.p && f.l === q.l) /* si ricuce (rifai) solo quando è nato quello di prima */
+    while (this.coda.length && (posto[0] || posto[1])) {
+      const m = piuUrgente(this.coda, this.t, libero); if (m < 0) return false; const q = this.coda[m]
       this.coda.splice(m, 1); if (q.p.riga < 0 || q.p.dist > (q.p.diPassaggio < Infinity ? LONTANO : this.Q.d1 * 1.4) || q.p.maglie[q.l] && !q.rifai || !q.p.gruppo.pronto) continue
       q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true); this.fette.push(q); return true
     }
