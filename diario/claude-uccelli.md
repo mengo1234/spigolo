@@ -20,7 +20,7 @@ Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipe
 - **Nocciolaia**: una o due. Vola a onde da una cima all'altra e scende a scavare i pinoli nascosti.
 - **Civetta capogrosso**: solo col buio, su un ramo vicino al fusto. Gira la testa, chiama, cambia posto in silenzio.
 - In bufera e di notte stanno tutti fermi, tranne la civetta. Versi: quelli della chat audio (`src/uccelli-versi.js`), pochi e al momento giusto. Il becco si apre finché dura il verso.
-- Colpi: `mira` e `colpito` hanno la stessa forma di quelli degli animali, ma le armi non li chiamano ancora.
+- Colpi: le armi li vedono (`src/armi.js` chiama `mira`). Chi è colpito porta la ferita di `animali-ferite.js` e cade fino a terra: ci pensa `colpito` di `uccelli.js`, e `animali.js` lascia fare a lui. Prima di questa riga restavano appesi in aria.
 
 ## Dopo i voti della regia (corvo 6,5, gipeto e pernice 7,5, cincia 8)
 - Piume staccate: fra 80 e 170 linguette per uccello su petto, collo, dorso, ala chiusa e calzoni. Gola del corvo e collo del gipeto più arruffati.
@@ -36,6 +36,7 @@ Fabio ha chiesto più uccelli e più specie. Primo gruppo: corvo imperiale, gipe
 - Corvo più nero: pigmento dimezzato e riflessi larghi quasi tolti.
 - Una nocciolaia scendendo entrava in una chioma: ora la curva d'arrivo si controlla ogni 30 cm, su tutta la sua larghezza.
 - Nelle foto da un metro chi sta su un ramo sembra sospeso: il gioco toglie i rami a meno di 1,8 metri dall'occhio (`src/davanti.js`). I ritratti si fanno da 2,8 metri con lo zoom.
+- Troppo pesanti alla prima misura sul PC: sedici schierati a 3-9 metri costavano 9-11 ms di disegno. I gusci del pelo disegnavano tutta la maglia, quattordici volte per ognuno dei quattro più vicini, ma il pelo sta solo sulle zampe. Ora si disegnano solo quei triangoli (`soloPelo` in `src/animali-disegno.js`): foto identiche punto per punto. Chi è alle spalle di chi guarda non muove le ossa. La nuova misura è ancora da fare.
 - Costo: `node strumenti/turno-pc.mjs uccelli --minuti 5 -- node prove/uccelli-costo.mjs`, sedici uccelli schierati, con e senza, alternati.
 
 ## Prove
