@@ -75,8 +75,12 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
     for (const giu of piano === 'primo' ? [0, 0.1, 0.2, 0.3, 0.42, 0.55] : [0]) for (const aria of piano === 'primo' && !alto ? [0.10, 0.04, -0.03, -0.09, ...(pieno ? [0.2, 0.3, -0.18, -0.28] : [])] /* di lato, per lasciar fuori chi non c'entra */ : [0.10]) for (const k0 of K) { const u = Math.max(u0 > 0.45 ? 0.45 : -0.9, u0 - giu); /* di tre quarti sì, di profilo no: chi parla sembrava guardare fuori dal quadro */ prova(R.lato, u, Math.sqrt(1 - u * u), q0, k0, aria); const x = 0.6 * giu + 1.2 * Math.abs(0.10 - aria) + (giu && F ? 0.6 * diSpalle(F, fa) + diSpalle(G, fa) : 0) + 2.5 * Math.abs(k0 - K[0]) + (occupato(mondo, P, M) ? 20 : 0) + ingombro(compagnia, escluso, altro, io, fa, fov, camera.aspect, D.evita?.()) + 0.3 * tagliati(compagnia, escluso, altro, io, fa, fov, camera.aspect) + insieme(); if (x < meglio - 1e-6) { meglio = x; R.angolo[1] = u; R.angolo[3] = k0; R.angolo[4] = aria } } // lo stesso quadro, da più indietro; se così entra il braccio di chi gioca si gira un poco di lato, invece di riavvicinarsi
     prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2], R.angolo[3], R.angolo[4]); return muro()
   }
-  // se in due o di spalla un terzo si prende comunque un pezzo di quadro, si va sul volto di chi parla
-  if (nuovo) { const quanto = scegli(); if (quanto > 0.1 && piano !== 'primo') { const L = [R.lato, R.angolo, R.folla]; piano = 'primo'; if (scegli() > quanto - 0.04) { piano = m.piano; [R.lato, R.angolo, R.folla] = L } } else if (quanto > 0.1 && stretto < 0.7) { const L = [R.lato, R.angolo, R.folla]; stretto = 0.7; if (scegli() > quanto - 0.04) { stretto = m.stretto; [R.lato, R.angolo, R.folla] = L } } /* già sul volto: ci si avvicina */ R.piano = piano; R.stretto = stretto }
+  // se un terzo si prende comunque un pezzo di quadro si va sul volto di chi parla, e se non basta ci si avvicina; si tiene la prima strada che lo lascia fuori, o la migliore
+  if (nuovo) {
+    let quanto = scegli(), tengo = [piano, stretto, R.lato, R.angolo, R.folla]
+    if (quanto > 0.1) for (const [p, s] of [['primo', m.stretto], ['primo', Math.max(0.7, m.stretto)]]) { if (quanto <= 0.1 || (p === m.piano && s === m.stretto)) continue; piano = p; stretto = s; const q = scegli(); if (q < quanto - 0.04) { quanto = q; tengo = [p, s, R.lato, R.angolo, R.folla] } }
+    [piano, stretto, R.lato, R.angolo, R.folla] = tengo; R.piano = piano; R.stretto = stretto
+  }
   prova(R.lato, R.angolo[1], Math.sqrt(1 - R.angolo[1] ** 2), R.angolo[2], R.angolo[3], R.angolo[4])
   const h = mondo.altezza(P.x, P.z) + 0.42; if (P.y < h) P.y = h
   const t = R.t; P.x += Math.sin(t * 0.9) * 0.006; P.y += Math.sin(t * 1.3 + 1) * 0.005 // a mano, appena
