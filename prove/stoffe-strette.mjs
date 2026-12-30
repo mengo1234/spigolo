@@ -12,7 +12,7 @@ try {
   for (const quale of ['prima', 'dopo']) {
     const p = await b.newPage(); await p.setViewport({ width: 720, height: 720 }); await p.evaluateOnNewDocument(`(${LIBRO})()`)
     p.on('console', (m) => { if (/warn|error/.test(m.type())) console.log('  ', quale, m.text().slice(0, 400)) }); p.on('pageerror', (e) => { console.log('ERR', e.message); male++ })
-    for (let i = 0; i < 60; i++) { if (await p.goto(`http://127.0.0.1:${PORTA}/prove/stoffe-strette.html?quale=${quale}&lato=${LATO}`, { waitUntil: 'domcontentloaded' }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 500)) }
+    for (let i = 0; i < 60; i++) { if (await p.goto(`http://127.0.0.1:${PORTA}/prove/stoffe-strette.html?quale=${quale}&lato=${LATO}${E.SVELTO ? '&svelto=1' : ''}`, { waitUntil: 'domcontentloaded' }).then(() => true, () => false)) break; await new Promise((r) => setTimeout(r, 500)) }
     await p.waitForFunction('window.pronto', { timeout: 120000 }); await p.evaluate(() => T.posa()); foto[quale] = []; const piena = await p.evaluate(() => T.piena()); no(piena > 2, `${quale}: le persone ci sono (foto ${piena.toFixed(1)} volte quella vuota)`)
     console.log(quale, 'tempi', JSON.stringify(await p.evaluate(() => T.tempi))); if (!E.TEMPI) for (let i = 0; i < 4; i++) for (const ombra of [false, true]) { const f = Buffer.from(await p.evaluate((i, o) => T.foto(i, o), i, ombra), 'base64'); foto[quale].push(f); writeFileSync(`${dir}/${quale}-${i}-${ombra ? 'ombra' : 'sole'}.png`, f) }
     if (!E.TEMPI) for (const piu of [0, -0.6]) { const f = Buffer.from(await p.evaluate((b) => T.legge(b), piu), 'base64'); foto[quale].push(f); writeFileSync(`${dir}/${quale}-legge${piu ? '-media' : ''}.png`, f) }
@@ -21,6 +21,7 @@ try {
       d.forEach(([m, n, o], i) => no(m < 1 && o < 1, `${i > 7 ? `le dodici stoffe lette ${i > 8 ? 'dalla gente a media distanza' : 'da vicino'}` : `persona ${i >> 1} ${i & 1 ? 'ombra' : 'sole'}`}: differenza media ${m}/255, massima ${n}, punti oltre 8/255: ${o}%`)) }
     await p.close()
   }
+  if (!E.TEMPI && foto.prima) { const uniche = new Set(foto.prima.map((f) => f.toString('base64'))).size; no(uniche === foto.prima.length, `le foto sono tutte diverse fra loro, nessuna vuota: ${uniche} su ${foto.prima.length}`) }
   no(T.dopo.strette === 1 && T.dopo.fogli === 18, `pila stretta in uso, scarto del collaudo ${T.dopo.scarto}/255`); no(!T.dopo.errore && !T.dopo.guai, 'nessun errore della scheda'); no(T.dopo.usate <= 16 && T.dopo.usate === T.prima.usate, `immagini per programma ${T.prima.usate} → ${T.dopo.usate}`)
   console.log(`memoria ${T.prima.pila} → ${T.dopo.pila} · trame pronte ${T.prima.finita} → ${T.dopo.finita} ms · pezzo più lungo ${T.prima.piuLungo} → ${T.dopo.piuLungo} ms · quadro ${T.prima.quadro} → ${T.dopo.quadro} ms`)
 } catch (e) { male++; console.log('ERR', e.message.slice(0, 600)) }
