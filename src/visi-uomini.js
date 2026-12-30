@@ -9,7 +9,7 @@ const mm = (t) => Object.fromEntries('piero luca hannes marco toni omar kenji ra
 const STACCA = mm([0.92, 0.20, 0.16, 0.31, 0.25, -0.76, 0.03, -0.55, 0.56, 1.19, 0.01, 0.79, 0.59, -0.09, -0.66, -0.29, 0.15, 0.00, 1.24, 0.92]), APRE = mm([0.031, 0.074, -0.088, 0.025, -0.041, 0.049, -0.034, 0.197, 0.016, -0.078, -0.082, -0.026, -0.121, 0.081, -0.010, -0.170, -0.057, -0.031, 0.095, 0.066])
 const SPESSE = mm([19.7, 21.8, 20.6, 18.9, 23.4, 30.1, 23.6, 23.3, 23.8, 18.9, 22.8, 20.2, 23.5, 27.6, 27.6, 28.9, 24.0, 23.0, 21.5, 19.7]), LARGA = mm([54.8, 55.9, 54.8, 61.3, 54.9, 58.7, 58.6, 53.0, 56.7, 59.2, 57.6, 55.5, 57.1, 64.2, 57.5, 57.6, 58.1, 60.9, 53.1, 55.4]), SPORGE = mm([14.5, 13.6, 13.3, 16.1, 13.3, 14.4, 12.6, 17.1, 12.1, 11.4, 20.5, 15.5, 12.6, 13.3, 16.1, 13.0, 16.3, 15.4, 12.7, 12.0]), GUANCIA = mm([89.7, 90.9, 89.0, 94.5, 90.3, 92.0, 94.4, 86.5, 94.8, 90.6, 92.6, 86.8, 94.2, 97.5, 93.8, 92.3, 94.7, 95.8, 92.6, 87.7])
 /** Le carnagioni stanno intorno a quella dei dodici, che è la foto com'è (0xbd856a): prima erano molto più chiare, da gesso. */
-const CARNAGIONI = { qui: [0xbf886c, 0xbd856a, 0xb87e62, 0xc08a6f, 0xb0765a, 0xba8267, 0xb67b5e, 0xad7357], latina: [0xaa7354, 0x9c6749, 0x8c5a3e], asia: [0xbf906f, 0xb58463, 0xa87655], africa: [0x7d5641, 0x6a4633, 0x5a392a, 0x4a2f22] }
+const CARNAGIONI = { qui: [0xba8366, 0xb88064, 0xb3795d, 0xbb8569, 0xab7155, 0xb57d61, 0xb17659, 0xa86f52], latina: [0xa56f4f, 0x986345, 0x88563a], asia: [0xba8b69, 0xb07f5e, 0xa37150], africa: [0x79533d, 0x674330, 0x573727, 0x482d20] }
 const lim = (x, a, b) => Math.min(b, Math.max(a, x))
 const TUTTE = Object.values(TESTE).flat()
 /** Il carattere: un naso, una mandibola e un'ossatura per ciascuno, dosi piene. Senza, i lineamenti restano tutti vicini alla media, corti e tondi, da ragazzo. */
@@ -30,13 +30,14 @@ export function ricetta(r, chi, R) {
   // labbra chiuse e occhi aperti il giusto: ogni testa stacca le labbra di un tanto e apre l'occhio di un tanto (misurati), e conta quella che dà la bocca, o gli occhi
   const g = R.f, boc = R.zone?.bocca ?? prima, ore = R.zone?.orecchie ?? prima, fine = O === 'qui' ? [17.8, 22] : [19.5, 26.5] // labbra: quanto sono spesse e larghe lo decide una misura, non il caso; le orecchie sporgono da 10 a 16 mm; niente guance gonfie
   g.labbra = lim((r.fra(...fine) - SPESSE[boc]) / 1.7, -1.6, 1); g.bocca = lim((r.fra(51.5, 57) - LARGA[boc]) / 2.8, -1.6, .6); g.orecchie = lim((r.fra(10, 16) - SPORGE[ore]) / 4.4, -1.8, .6); g.peso = Math.min(g.peso ?? 0, magro ? 0 : .75) - Math.max(0, GUANCIA[prima] * .5 + GUANCIA[boc] * .5 - 90) / 4.2 * .6
-  g.chiusa = lim((STACCA[boc] + .98 * Math.max(0, g.eta ?? 0) - .27 * g.labbra - .29 * g.peso + .10) / .6, -.4, 2); g.occhi_alti = lim((r.fra(1.05, 1.17) - 1.06 - APRE[R.zone?.occhi ?? prima] + .099 * Math.max(0, g.eta ?? 0)) / .085, -2, 3)
+  g.chiusa = lim((STACCA[boc] + .98 * Math.max(0, g.eta ?? 0) - .27 * g.labbra - .29 * g.peso + .10) / .6, -.4, 2); g.occhi_alti = lim((r.fra(.93, 1.08) - 1.06 - APRE[R.zone?.occhi ?? prima] + .099 * Math.max(0, g.eta ?? 0)) / .085, -2, 3)
   R.ciglia = r.fra(.55, .78); R.pelle = r.uno(CARNAGIONI[O]); return R
 }
 /** Mai due uomini con la stessa pelle: più o meno rossi di freddo, lustri o opachi, il viso fermo ognuno a modo suo. */
 export function pelle(spec, a, seme) {
-  const scura = a.pelle[1] < .17; a.freddo = scura ? .15 : .42 + .5 * caso(seme, 1); a.lucido = .5 + .9 * caso(seme, 2); a.pori = .9 + .5 * caso(seme, 6); a.macchie = .6 + .9 * caso(seme, 7); const R = spec.forma.tratti.ricetta, T = spec.tinte.filter((t) => t[0] === 0).at(-1)?.[1]; if (T !== undefined) a.pelle = [T >> 16, T >> 8 & 255, T & 255].map((x) => ((x / 255 + .055) / 1.055) ** 2.4) // la stessa del collo, com'è: schiarita e raffreddata diventava gesso
-  if (R.anni) a.eta = lim((R.anni - 27) / 42, 0, .75); a.orecchie = a.freddo * (.7 + .6 * caso(seme, 8)); a.labbra = .10 + .22 * caso(seme, 3)
+  const scura = a.pelle[1] < .17; a.freddo = scura ? .15 : .26 + .42 * caso(seme, 1); a.lucido = .5 + .9 * caso(seme, 2); a.pori = .9 + .5 * caso(seme, 6); a.macchie = .6 + .9 * caso(seme, 7); const R = spec.forma.tratti.ricetta, T = spec.tinte.filter((t) => t[0] === 0).at(-1)?.[1]; if (T !== undefined) a.pelle = [T >> 16, T >> 8 & 255, T & 255].map((x, i) => ((x / 255 + .055) / 1.055) ** 2.4 * [1.12, 1.17, 1.26][i]) // il rapporto fra questa pelle e quella del viso cucito, misurato in foto: avvicinandosi il colore non deve cambiare
+  a.luceIride = a.iride === 'nocciola' ? a.luceIride * .8 : a.iride === 'verde' ? .62 : .72; a.sopracciglia = .48 + .16 * caso(seme, 11)
+  if (R.anni) a.eta = lim((R.anni - 27) / 42, 0, .75); a.orecchie = a.freddo * (.7 + .6 * caso(seme, 8)); a.labbra = .03 + .12 * caso(seme, 3)
   // a riposo ognuno ha la sua bocca: neutra, appena sorridente, sorriso da un lato, labbra strette, angoli in giù
   const q = caso(seme, 4), k = caso(seme, 5), B = q < .30 ? { sorriso: .08 + .10 * k, stretta: -.04 } : q < .54 ? { sorriso: .34 + .20 * k, stretta: -.08 } : q < .68 ? { sorriso: .26, storto: k < .5 ? .8 : -.8, stretta: -.04 } : q < .84 ? { sorriso: .02, stretta: .16 + .14 * k } : { sorriso: 0, giu: .12 + .14 * k, stretta: 0 }
   a.riposo = { chiudi: .01 + .09 * caso(seme, 9), stupore: caso(seme, 10) < .2 ? .10 : 0, ...B }

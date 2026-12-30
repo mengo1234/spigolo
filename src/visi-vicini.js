@@ -53,11 +53,11 @@ float cs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 vec3 pelleFoto(vec2 u, float l, float e, float l2){ const vec3 M[${MEDIE.length}] = vec3[${MEDIE.length}](${MEDIE.map(v3).join(', ')}); int i = int(l + .5); vec3 c = texture(coloriT, vec3(u, l)).rgb / M[i]; if (e > .02) c = mix(c, texture(coloriT, vec3(u, l2)).rgb / M[int(l2 + .5)], e); return c; }
 mat3 telaio(vec3 p, vec3 N, vec2 u){ vec3 q0 = dFdx(p), q1 = dFdy(p); vec2 a = dFdx(u), b = dFdy(u); vec3 x = cross(q1, N), y = cross(N, q0), T = x * a.x + y * b.x, B = x * a.y + y * b.y; float d = max(dot(T, T), dot(B, B)), s = d == 0. ? 0. : inversesqrt(d); return mat3(T * s, B * s, N); }
-float gAO = 1., gDentro = 1., gLuc = 1., gRad = 0., gRuv = .5, gSpec = 1.; vec3 gAoc = vec3(1.); vec2 gSem = vec2(0.);
+float gAO = 1., gDentro = 1., gLuc = 1., gRad = 0., gRuv = .5, gSpec = 1.; vec3 gAoc = vec3(1.); vec2 gSem = vec2(0.), gGiro = vec2(0.);
 ${PEZZI.testa.replace('varying vec4 vS;', '').replace('uniform vec4 uPelle, uPelle2;', 'vec4 uPelle = vec4(0.), uPelle2 = vec4(0.);')}
 `
 /** La grana comincia da un punto diverso per ognuno: macchie, lentiggini e pori non si ripetono da una persona all'altra. */
-const sua = (t) => t.replace(/vU \* ([\d.]+)/g, '(vU + gSem) * $1')
+const sua = (t) => t.replace(/vU \* (17\.|11\.7)/g, '(vU + gSem) * $1').replace(/vU \* ([\d.]+)/g, '(gGiro + gSem) * $1') // le chiazze larghe girano attorno alla testa: sulle cuciture del disegno facevano una riga dritta su tempia e collo
 const COLORE = /* glsl */`
 { vec4 a0 = suo(0), a1 = suo(1), a2 = suo(2), a3 = suo(3), eS = suo(4), eD = suo(5), a6 = suo(6), a7 = suo(7), a8 = suo(11);
   float grana = ign(gl_FragCoord.xy); if (a0.y < .995 && grana > a0.y || grana > smoothstep(.42, .74, vVia)) discard;
@@ -66,7 +66,7 @@ const COLORE = /* glsl */`
     float giu = suo(7).x; if (vR.y < 1.507 + giu + .016 * grana) discard; // sotto c'è il collo del corpo
     vec2 u = vUv_(vU); vec3 c = pelleFoto(u, a0.z, a0.w, a8.y), pe = a1.rgb; diffuseColor.rgb = c * pe;
     vec2 q = vec2(abs(vR.x), vR.y - .5 * (eS.y + eD.y)); float av = smoothstep(.02, .07, vR.z);
-    uPelle = suo(13); uPelle2 = vec4(a1.w, a8.z * .5, 0., 0.); gSem = fract(vec2(.137, .291) * a6.w); // freddo, pori, macchie, lentiggini e lucido sono quelli di pelle-dodici.js; qui sotto la scottatura intorno al segno della mascherina
+    uPelle = suo(13); uPelle2 = vec4(a1.w, a8.z * .5, 0., 0.); gSem = fract(vec2(.137, .291) * a6.w); gGiro = vec2(atan(vR.x, vR.z - .012) * .09, vR.y) * 1.19; // freddo, pori, macchie, lentiggini e lucido sono quelli di pelle-dodici.js; qui sotto la scottatura intorno al segno della mascherina
     if (eS.w > .01) { float m = max(smoothstep(.054, .078, q.x), max(smoothstep(.020, .042, q.y), smoothstep(-.014, -.036, q.y + .010 * smoothstep(.016, .004, q.x)))); m *= smoothstep(-.02, .03, vR.z) * smoothstep(1.55, 1.59, vR.y - giu); diffuseColor.rgb *= mix(vec3(1.), vec3(.90, .77, .71), m * eS.w) ; diffuseColor.rgb *= mix(vec3(1.), vec3(1.05, .74, .70), eS.w * .7 * mc(q, vec2(0., -.034), vec2(.02, .016)) * av); }
     float li = smoothstep(1.15, 1.5, c.r / max(.05, c.g)) * mc(q, vec2(0., -.066), vec2(.038, .015)) * av; diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(1.02, .78, .74) * dot(c, vec3(.3, .5, .2)), li * (1. - a6.z)); { float ro = suo(7).y; diffuseColor.rgb *= mix(vec3(1.), ro < 1.5 ? vec3(.99, .74, .72) : ro < 2.5 ? vec3(1.02, .60, .66) : vec3(.92, .40, .42), li * a6.y * .8); } // lo stesso rossetto che ha da lontano. Labbra: quanto sono colorate cambia da persona a persona
     ${AD.COLORE_ADULTI}
@@ -78,7 +78,7 @@ const COLORE = /* glsl */`
      diffuseColor.rgb = mix(diffuseColor.rgb, a2.rgb * mix(.8, .50 + .50 * mix(.5, cs(vec2(floor(atan(vR.x, vR.z - .012) * 110.), 3.)), fine), sotto), gRad);
     diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.92, .62, .56), vE.z * .42); { float rad = gRad; ${sua(PEZZI.colore)} } // l'orlo umido della palpebra, non arrossato
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.10, .018, .014), vE.w); gDentro = 1. - vE.w; gRuv = .5; }
-  else if (vCh < 1.5) { vec3 c = texture(iridiT, vec3(vUv_(vU), a3.x)).rgb; float s = max(c.r, max(c.g, c.b)), sat = (s - min(c.r, min(c.g, c.b))) / max(.02, s); c *= mix(1., a3.y, smoothstep(.62, .40, s)); diffuseColor.rgb = c * mix(.26, 1., vE.x) * vec3(.68, .64, .61); gRuv = .12; gSpec = 1.4; }
+  else if (vCh < 1.5) { vec3 c = texture(iridiT, vec3(vUv_(vU), a3.x)).rgb; float s = max(c.r, max(c.g, c.b)), sat = (s - min(c.r, min(c.g, c.b))) / max(.02, s); c *= mix(1., a3.y, smoothstep(.62, .40, s)); diffuseColor.rgb = c * mix(.26, 1., vE.x) * vec3(.57, .535, .505); gRuv = .12; gSpec = 1.; }
   else if (vCh < 2.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.25, 1., f); diffuseColor.rgb = vec3(.70, .61, .47) * mix(.35, 1., gAO); gRuv = .22; }
   else if (vCh < 4.5) { float f = smoothstep(eS.z - .035, eS.z - .006, vR.z); gAO = mix(.2, 1., f); diffuseColor.rgb = vec3(.41, .115, .095) * mix(.35, 1., gAO); gRuv = .25; }
   else { diffuseColor.rgb = vec3(.014, .010, .008); gRuv = .8; gSpec = .2; } }
@@ -90,7 +90,7 @@ function materiale() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + COMUNE + VERT.replace('OCCHIO_D', K.INDICE.OcchioD).replace('OCCHIO_S', K.INDICE.OcchioS)).replace('#include <beginnormal_vertex>', 'testa(); vec3 objectNormal = normalize(gN);').replace('#include <begin_vertex>', 'vec3 transformed = gP;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = suo(0).y < .995 ? .005 : mix(.0014, -.0016, smoothstep(1.53, 1.57, vR.y - suo(7).x - .035 * smoothstep(.0, -.04, vR.z))); /* senza il viso di prima, peli e capelli del corpo stanno davanti alla pelle */ vec4 q = projectionMatrix * (mvPosition + vec4(0., 0., k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }').replace('#include <shadowmap_vertex>', VERTICE.ombra).replace('#include <fog_vertex>', '#include <fog_vertex>\nvNg = normalize(normalMatrix * objectNormal);')
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMUNE + '#define vUv_(x) (x)\n' + FRAG).replace('#include <map_fragment>', COLORE).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRuv; if (vCh < .5) ' + PEZZI.ruvido)
-      .replace('#include <normal_fragment_maps>', `if (vCh < .5) { vec4 a0 = suo(0); vec3 t = texture(normaliT, vec3(vU, a0.z)).xyz * 2. - 1.; if (a0.w > .02) t = mix(t, texture(normaliT, vec3(vU, suo(11).y)).xyz * 2. - 1., a0.w); t.xy *= ${AD.RILIEVO_ADULTI}; mat3 te_ = telaio(-vViewPosition, normal, vU); normal = normalize(te_ * t); normal = normalize(normal + te_ * vec3((gr_.rg - .5) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - gRad), 0.)); }`)
+      .replace('#include <normal_fragment_maps>', `if (vCh < .5) { vec4 a0 = suo(0); vec3 t = texture(normaliT, vec3(vU, a0.z)).xyz * 2. - 1.; if (a0.w > .02) t = mix(t, texture(normaliT, vec3(vU, suo(11).y)).xyz * 2. - 1., a0.w); t.xy *= ${AD.RILIEVO_ADULTI} + .4 * suo(7).w; mat3 te_ = telaio(-vViewPosition, normal, vU); normal = normalize(te_ * t); normal = normalize(normal + te_ * vec3((gr_.rg - .5) * .62 * uPelle.z * (.35 + .65 * clamp(vS.x + vS.z, 0., 1.)) * (1. - vE.z) * (1. - vE.w) * (1. - gRad), 0.)); }`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight){
   if (vCh > .5) { RE_Direct_Physical(directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); return; }
