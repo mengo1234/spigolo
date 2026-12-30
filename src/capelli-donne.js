@@ -4,7 +4,7 @@ import { attornoOrecchio, VESTE_ORECCHIO } from './orecchio.js'
 import { teloSciolto, teloRaccolto } from './telo-donne.js'
 import { teloCorto } from './telo-capelli.js'
 import { capelliSciolti } from './pettine.js'
-import { CRANI, MAGLIE, Nastri, TESTA, attaccatura, normaleCranio, onda, peli, raggio, sulCranio, sullaPelle, angolo, attorno, pettina, radici, sopraLinea, COLLOTESTA, nuca, FITTO, semina, lato, calotta, curva, coda, elastico, nascono, treccia } from './capelli.js'
+import { sopra, strada, CRANI, MAGLIE, Nastri, TESTA, attaccatura, normaleCranio, onda, peli, raggio, sulCranio, sullaPelle, angolo, attorno, pettina, radici, sopraLinea, COLLOTESTA, nuca, FITTO, semina, lato, calotta, curva, coda, elastico, nascono, treccia } from './capelli.js'
 // I tagli delle donne e delle bambine com'erano prima dei capelli folti: restano questi finché la versione nuova non piace. Chi li porta ha `prima: 1` nel capo dei capelli (persone-guardaroba.js, corpi-pista.js).
 // Quando arrivano quelli nuovi si toglie la scelta `DONNE_PRIMA` in scelta-chioma.js, e con lei questo file e telo-donne.js.
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), S = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, mis = (a, b, t) => a + (b - a) * t
@@ -32,18 +32,24 @@ function* sciolti(N, liv, c, seme, { fine, riga, mossi, frangia = false }) {
 }
 function* raccolta(N, liv, c, seme, T, solo = () => true, quante = 1) {
   if (liv) { teloRaccolto(N, liv, c, seme, T, solo([1, 0, 0]) && solo([-1, 0, 0]) ? 0 : solo([1, 0, 0]) ? 1 : -1, { raggio, attaccatura }, COLLOTESTA); yield* orlo(N, liv, c, .08, (q) => [T[0] - q[0], T[1] - q[1] + .06, T[2] - q[2]], .024, seme, (p) => solo(p)); return }
-  const m = sopraLinea(.08, .002), [, , pl, lar] = FITTO[liv], lente = seme % 3 === 0 ? .0045 : .002
-  for (const [p, i] of radici(liv ? Math.round(FITTO[liv][0] * .85) : 3400, c, (p) => m(p) && solo(p))) { if (!liv && i % 150 === 0) yield; if (!liv && Math.abs(p[0]) > .055 && p[1] < 1.704 && p[2] > -.026) continue /* qui ci pensa orecchio.js */; const passi = Math.max(2, Math.min(pl, 6)), a = uni([p[0] - CX, p[1] - CY, p[2] - CZ]), b = uni([T[0] - CX, T[1] - CY, T[2] - CZ]), fi = Math.acos(lim(pun(a, b), -1, 1)), pt = [], no = [], fin = 1 - .10 * caso(i, 1) , r1 = caso(i, 2)
-    for (let k = 0; k < passi; k++) { const t = k / (passi - 1) * fin, sa = Math.sin(fi) || 1e-3, u = uni([0, 1, 2].map((j) => a[j] * Math.sin((1 - t) * fi) / sa + b[j] * Math.sin(t * fi) / sa)), w = .012 * Math.sin(t * PI) * Math.sin(i * 1.7) * .4; u[0] += w; const q = uni(u), r = raggio(q, c) + .0012 + (liv ? 0 : .0030 * S(1.735, 1.775, CY + q[1] * .1) * S(0, .2, t)) + (lente + .0035 * r1) * Math.sin(Math.min(1, t * 1.6) * PI / 2) + .004 * S(.75, 1, t); pt.push([CX + q[0] * r, CY + q[1] * r, CZ + q[2] * r])
-      if (liv===0 && k>0) dietroOrecchio(pt[k], c===CRANI.maestro)
-      no.push(normaleCranio(pt[k], c))
-    }
-    const w0 = (liv ? .0066 : .00155) * lar * (.7 + .5 * caso(i, 3)); N.ciocca(pt, no, (t) => w0 * (liv ? 1 : mis(.4, 1, S(0, .05, t))) * (1 - .5 * t), { tinta: caso(i, 4) < .2 ? 3 : caso(i, 5) < .28 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 0, storta: liv < 2 ? (caso(i, 7) - .5) * .5 : 0, da: liv ? 0 : .17 }) }
-  yield* orlo(N, liv, c, .08, (q) => [T[0] - q[0], T[1] - q[1] + .06, T[2] - q[2]], .024, seme, (p) => solo(p))
-  // Sulla fronte i capelli tirati nascono fitti e sfalsati: fra una ciocca e l'altra si vedeva la pelle, a solchi.
-  let fatti = 0; for (const [p, i] of radici(9000, c, (p) => m(p) && solo(p) && p[2] > .012 && p[1] - attaccatura(angolo(p), .08) < .030)) { if (++fatti % 150 === 0) yield; if (Math.abs(p[0]) > .055 && p[1] < 1.704) continue
-    const q = sulCranio([p[0] + (caso(i, 21) - .5) * .005, p[1] + (caso(i, 22) - .5) * .004, p[2]], c), [pt, no] = pettina(q, .020 + .016 * caso(i, 23), 4, (r) => [T[0] - r[0] + (caso(i, 24) - .5) * .03, T[1] - r[1] + .06, T[2] - r[2]], (t) => .0006 + .0026 * t, c, 2), w = .00062 * (.7 + .6 * caso(i, 25))
-    N.ciocca(pt, no, (t) => w * (1 - .55 * t), { tinta: caso(i, 26) < .25 ? 3 : 0, seme: Math.floor(caso(i, 27) * 31.9), molle: 0 }) }
+  // Tirati: ogni ciocca nasce sull'attaccatura e scorre piatta fino all'elastico. Prima il corpo, ciocche larghe e fitte di fili (il riflesso ci corre sopra continuo); poi quelle medie, i fili sciolti e il bordo della fronte.
+  const m = sopraLinea(.08, .002), b = uni([T[0] - CX, T[1] - CY, T[2] - CZ]), e1 = uni(cro(b, [0, 1, .01])), e2 = cro(b, e1)
+  const suOrecchio = (p) => Math.abs(p[0]) > .055 && p[1] < 1.704 && p[2] > -.026 // qui ci pensa orecchio.js
+  const alzata = (a) => sopra(a, T) || (Math.abs(T[0]) > .03 ? .42 * S(.35, .80, a[2]) * S(1.0, .5, Math.abs(a[0])) : 0) // con le trecce i capelli della fronte girano sopra la tempia: diritti le passavano davanti, a strisce
+  const due = Math.abs(T[0]) > .03, bordo = (k) => (p) => { const d = p[1] - attaccatura(angolo(p), .08), x = Math.abs(p[0]); return d < k || due && (x < .55 * k || p[2] > .035 && x < .040 && d < .055 && caso(p[0] * 7e3 | 0, 31) < .5) || p[2] < -.015 && x > .045 && p[1] < 1.72 && caso(p[0] * 7e3 | 0, p[1] * 7e3 | 0) < .16 } // si parte dall'attaccatura, o dalla riga con le trecce: nate a metà testa facevano le tegole
+  const STRATI = [[2300, .0066, 11, .0008, 24, bordo(.016)], [5200, .0030, 9, .0015, 16, bordo(.018)], [380, .0010, 8, .0024, 8, () => true], [9000, .00100, 6, .0008, 8, (p) => p[2] > -.02 && p[1] - attaccatura(angolo(p), .08) < .014]]
+  for (const [s, [n, w0, passi, alto, posto, dove]] of STRATI.entries()) { let fatti = 0
+    for (const [p0, i] of radici(n, c, (p) => m(p) && solo(p) && dove(p) && !suOrecchio(p))) { if (++fatti % 100 === 0) yield; const h = i + s * 7000, p = s === 3 ? sulCranio([p0[0] + (caso(h, 21) - .5) * .005, p0[1] + (caso(h, 22) - .7) * .006, p0[2]], c) : p0, a = uni([p[0] - CX, p[1] - CY, p[2] - CZ]), fi = Math.acos(lim(pun(a, b), -1, 1)), giro = Math.atan2(pun(a, e2), pun(a, e1)), fin = s === 3 ? lim((.050 + .035 * caso(h, 1)) / (fi * .1), .2, 1) : 1 - .04 * caso(h, 1), pt = [], no = []
+      for (let k = 0; k < passi; k++) { const t = k / (passi - 1) * fin, u = strada(a, b, t, fi, alzata(a)), via = Math.sin(t * PI); { const g = .010 * via * Math.sin(giro * 9 + seme) + (s === 2 ? .012 * via * (caso(h, 2) - .5) : 0); u[0] += (e1[0] * -Math.sin(giro) + e2[0] * Math.cos(giro)) * g; u[1] += (e1[1] * -Math.sin(giro) + e2[1] * Math.cos(giro)) * g } // i ciuffi vicini piegano insieme
+        const q = uni(u), r = raggio(q, c) + .0012 + (alto + .0016 * (.5 + .5 * Math.cos(giro * 13 + seme * 2)) + .0024 * caso(h, 3)) * S(0, .16, t) + .0022 * S(1.735, 1.775, CY + q[1] * .1) * S(0, .25, t) + .004 * S(.8, 1, t); pt.push([CX + q[0] * r, CY + q[1] * r, CZ + q[2] * r]); if (k) dietroOrecchio(pt[k], c === CRANI.maestro); no.push(normaleCranio(pt[k], c)) }
+      const w1 = w0 * (.75 + .5 * caso(h, 4)); N.ciocca(pt, no, s === 3 ? (t) => w1 * (.55 + .45 * S(0, .3, t)) * (1 - .6 * t * t) : (t) => w1 * mis(s ? .22 : .08, 1, S(0, s ? .22 : .34, t)) * (1 - .55 * t), { tinta: caso(h, 5) < .16 ? 3 : caso(h, 6) < .22 ? 2 : 0, seme: posto + Math.floor(caso(h, 7) * 7.9), molle: 0, storta: 0, da: s === 3 ? .10 : .12 }) } }
+  yield* tempie(N, c, seme, solo)
+}
+/** I ciuffetti che scappano alle tempie: sottili, corti, uno diverso dall'altro. */
+function* tempie(N, c, seme, solo) {
+  for (const s of [1, -1]) for (let i = 0; i < 4 + seme % 2; i++) { const j = i + (s > 0 ? 0 : 9) + seme * 20, p = sulCranio([s * .08, 1.712 + .024 * caso(j, 1), .040 + .026 * caso(j, 2)], c); if (!solo(p)) continue; yield
+    const [pt, no] = pettina(p, .050 + .050 * caso(j, 3), 8, (q, t) => [s * (.28 + .16 * Math.sin(t * 6 + j)), -1, -.20 - .25 * t + .2 * Math.sin(t * 5 + j)], (t) => .002 + .008 * t, c, 1)
+    for (let f = 0; f < 9; f++) { const a = caso(j * 7 + f, 61) - .5, b = caso(j * 7 + f, 62) - .5, n = 5 + (caso(j * 7 + f, 63) * 4 | 0); N.ciocca(pt.slice(0, n).map((q, k) => [q[0] + a * .0024, q[1], q[2] + b * .0060 * mis(1, .3, k / 7) + .0010 * Math.sin(k * .9 + f)]), no.slice(0, n), (t) => .00085 * (1 - .8 * t * t), { seme: 8 + (f * 3 + j) % 8, molle: 6, tinta: f % 4 === 1 ? 3 : 0 }) } }
 }
 
 export const TAGLI_DONNE = {
