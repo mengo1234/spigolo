@@ -45,5 +45,5 @@ try {
   if (errori.length) { console.log('ERRORI', [...new Set(errori)].slice(0, 5).join('\n')); if (fase === 'dopo') male++ }
 } finally { await b.close() }
 // Sui Mac, sul ramo, seguono gli animali e i colpi nel gioco vero
-if (process.env.GITHUB_ACTIONS && !process.env.SOLO_STUDIO && fase === 'dopo') for (const a of [['animali', dove], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status) male++ }
+if (process.env.GITHUB_ACTIONS && !process.env.SOLO_STUDIO) for (const a of fase === 'prima' ? [['animali', dove, 'fughe,lupi'], ['animali', dove, 'fughe,lupi']] : [['animali', dove], ['animali', dove, 'fughe,lupi'], ['colpi', dove, 'animale']]) { const r = spawnSync(process.execPath, [`prove/${a[0]}.mjs`, ...a.slice(1)], { stdio: 'inherit', timeout: 14 * 60e3 }); console.log(a[0], 'esito', r.status, r.signal ?? ''); if (r.status && fase === 'dopo') male++ }
 process.exit(male ? 1 : 0)

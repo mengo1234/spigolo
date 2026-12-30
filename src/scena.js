@@ -8,6 +8,7 @@ import { ruzzolaTavola } from './tavola-cade.js'
 import { posaMale, soffri } from './male.js'
 import { cascoVia } from './casco-via.js'
 import { cameraA } from './atterraggio.js'
+import { giraTuffo, inquadraTuffo, posaTuffo, vediChiCade } from './tuffo.js'
 import { giraTrick, posaTrick } from './trick.js'
 import * as THREE from 'three'
 import { VISTA } from './ordine-triangoli.js'
@@ -54,7 +55,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z)
 const liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 const respiro = (ms = 0) => new Promise((si) => setTimeout(si, ms))
-import { bracciaTavola, armadio, casaTavola, inTavola, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
+import { bracciaTavola, armadio, casaTavola, inTavola, posaDi, sciaTavola, togliTavola, vetrina } from './tavola-scena.js'
 export class Scena {
   /** scelta: { livello: 'auto' o il nome, tacca: quella dell'ultima volta su questo dispositivo, adagio: la si costruisce scorrendo `passi`, così la copertina resta viva } */
   constructor(tela, scelta = {}) {
@@ -169,8 +170,12 @@ export class Scena {
     this.maestro.pronto?.then(() => respiro(1500)).then(() => this.compila([this.s], this.s, { pausa: 60, cede: true })).catch((e) => console.warn('[programmi]', e))
   }
 
+  /** Dietro al sipario: i programmi della tavola e degli scarponi morbidi. Nascevano al primo uso, e sul PC gli scarponi mancavano per sei secondi. Serve un quadro già disegnato: prima la guardia non sa su che immagine si disegna. */
+  preparaTavola() { const G = this.guardia, T = posaDi(this).T; if (!G.camera || !T.pronta) return; this.tavolaPronta = true; G.prepara([T.lama, ...T.attacchi, ...T.scarponi.map((q) => q.maglia)], this.scenaAp, G.camera) }
+
   /** La montagna aperta: i suoi effetti, il cielo, e tutti i programmi pronti prima di entrarci. */
   async arreda(mondo, x, z) {
+    if (!this.macchina.telefono) posaDi(this) // la tavola nasce durante il caricamento, anche se si parte con gli sci
     this.vesti(mondo); await respiro(); for (const _ of mondo.accosta(x, z)) await calma(); await mondo.rilievo.pronto; mondo.prepara(x, z); await respiro()
     this.applica(true)
     if (mondo.persone?.provino) { // i due materiali più pesanti (la gente e i suoi attrezzi) partono per primi, e non li aspetta nessuno
@@ -229,7 +234,7 @@ export class Scena {
   /** posa: quella dello sciatore; v: velocità ecc. dalla fisica */
   passo(dt, posa) {
     this.t += dt; dt = Math.min(dt, 0.05)
-    this.evid.f = this.d?.caduta ? 0 : Math.max(0, this.evid.f - dt / 2.6)
+    this.evid.f = this.d?.caduta || this.d?.aria || this.d?.tuffo ? 0 : Math.max(0, this.evid.f - dt / 2.6)
     this.tu.evidenzia(this.evid.parte, this.evid.f > 0 ? this.evid.f * (0.55 + 0.35 * Math.sin(this.t * 9)) : 0, this.evid.bene)
     if (this.modo === 'libero') {
       this.scorri(dt, posa); this.fxAp.sp.eroe.copy(this.tu.gruppo.position).y += 0.9; this.fxAp.sp.aggiorna(dt, this.c.position); this.meteoAp.aggiorna(dt, this.c, this.t); this.ap.mossa.passo(dt, this.d.x, this.d.z); this.fxAp.ricorda(this.d.x, this.d.z)
@@ -258,11 +263,11 @@ export class Scena {
     const p = raccorda(this, S, { ...this.anima.passo(posa, d, dt), spigolo: limita(d.spigolo * 0.55 + (d.piega ?? 0) * 0.45, -62, 62), rotta: 0, spazza: d.spazza ?? 0 }, dt); equilibra(this, d, p, posa, dt) // src/vita.js
     const sue = p.braccia; soffri(d, dt); posaMale(p, d, dt); d.vesti?.(p); d.posaCubi?.(p); if (d.caduta || d.trick || d.aria) this.gesto?.via(); this.gesto?.posa(p) // armi in mano, braccio che lancia (src/azione.js)
     if (d.attrezzo === 'tavola') bracciaTavola(p, posa, sue)
-    const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTrick(p, posa, d.trick, d), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
+    const K = inStacco(this, this.giro.stacco, p, dt), T = !K && inTavola(this, d, d.tuffo ? posaTuffo(p, d) : p, posa, dt); if (!T && !K) { const q = posaCaduta(posaTuffo(posaTrick(p, posa, d.trick, d), d), d.caduta); this.tu.applica(d.ritocca?.(q, dt) ?? q) } // src/tavola-scena.js, sopravvivi.js
     d.dopoPosa?.(this.tu) // la palla che si sta lanciando: src/cubi.js
     this.gesto?.segui(this.tu) // il telefono: src/gesto-telefono.js
-    this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick, d); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
-    const piedi = this.tu.piedi.map((f) => f.getWorldPosition(V())), dir = V(Math.sin(rot), 0, -Math.cos(rot))
+    this.tu.colloca(x, z, M, rot, quota - (d.affondo ?? 0)); if (T) ruzzolaTavola(this.tu.gruppo, d.caduta, this.posaT); giraTrick(this.tu.gruppo, d.trick, d); giraTuffo(this.tu.gruppo, d, dt, T ? null : this.tu.piedi); cascoVia(this.tu, d, M) // nella neve fresca sci e scarponi spariscono sotto
+    const piedi = this.tu.piedi.map((f) => { const q = f.getWorldPosition(V()); if (d.tuffo && !d.aria) q.y = Math.min(q.y, M.altezza(q.x, q.z)); return q }) /* di testa la neve scoppia a terra, non agli sci */, dir = V(Math.sin(rot), 0, -Math.cos(rot))
     if (!T) this.sbuffi(p, this.fxAp.sp, dt); d.passoSci = T || K || d.caduta || d.aria ? null : this.tu.passo
     if (this.salta) this.fxAp.salto(); else this.colpo(T ? sciaTavola(this.fxAp, this.posaT.T, dt, d, this.tu.gruppo.localToWorld(V()), dir, p.uovo) : this.fxAp.scia(dt, d, piedi, dir, p.uovo))
     this.fxAp.scrolla(dt, d, this.tu); if (this.salta) this.yaw = rot
@@ -272,11 +277,12 @@ export class Scena {
     const avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
     this.pendio = this.salta || this.pendio === undefined ? avanti : this.pendio + (avanti - this.pendio) * (1 - Math.exp(-dt * 2.2))
     const piano = quota - 0.8 * (d.onda?.h ?? 0) // la camera viaggia sul piano della pista: è l'omino che sale sulla gobba e scende nella conca
-    this.allarga(dt, d.v + (d.turbo ?? 0) * 12) // la spinta delle pedane allarga il mondo
     const giu = this.molleggia(dt)
     const px = x - fx * die, pz = z - fz * die, m = limita(this.pendio, -0.6, 0.35)
     const pos = V(px, Math.max(piano - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira = V(x + fx * 5, piano + 5 * m + (this.verticale ? 0.75 : 1.05), z + fz * 5)
+    const cade = inquadraTuffo(d, this.yaw, x, quota, z, pos, mira, dt); if (cade || d.vistaTuffo) pos.y = Math.max(pos.y, M.altezza(pos.x, pos.z) + 1.2); this.allarga(dt, d.v + (d.turbo ?? 0) * 12 + cade) // la spinta delle pedane allarga il mondo, la caduta anche: src/tuffo.js
     M.paesaggio?.sagome?.sguardo(pos, V(x, quota + 1.2, z)) // sopra le rocce, mai dentro
+    vediChiCade(d, M, this.yaw, x, quota, z, pos, mira, dt) // a terra contro un masso: la camera gira dove la persona si vede
     gira(this, dt, pos, mira, x, z) // appena scesi dalla seggiovia
     this.giro.stacco?.inquadra?.(this, pos, mira) // gli attacchi da vicino: src/sgancio.js
     d.regia?.(pos, mira) // valanga e botti spostano la camera (giochi.js)
@@ -419,6 +425,7 @@ export class Scena {
     G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.ripresa) && !G.spenta; G.accesa = G.viva
     G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa)
     const quanti = G.piano ? 4 : sipario ? 6 : 1
+    if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti)
     this.ritrae(); G.viva = false; G.passo(quanti); this.fusione?.passo()
     if (G.ripresa && G.libera && !G.mancano) G.ripresa = false
