@@ -56,6 +56,9 @@ void testa(){
 `
 const FRAG = /* glsl */`
 uniform highp sampler2DArray coloriT, normaliT, iridiT;
+#ifndef USE_FOG
+uniform float uInsieme; // luce.js lo dichiara solo con la nebbia: in una scena senza, la testa non compilava e spariva (il valore c'è sempre)
+#endif
 float mc(vec2 q, vec2 c, vec2 l){ q = (q - c) / l; return exp(-dot(q, q)); }
 float cs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(cs(i), cs(i + vec2(1., 0.)), f.x), mix(cs(i + vec2(0., 1.)), cs(i + 1.), f.x), f.y); }
