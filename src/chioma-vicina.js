@@ -30,7 +30,7 @@ function materiale(t) {
     vert(s, true)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', `vec4 tt = texture2D(ciocche, vU); diffuseColor.a = clamp((copre(tt) - .20) * 1.7 + (fract(vE.y * 7.31 + vE.z * 3.7) - .5) * .20, 0., 1.); if (diffuseColor.a < .06) discard;
       // radici più scure, punte più chiare; ogni ciuffo ha il suo tono, ogni capello il suo
-      float fondo = clamp(vE.w, 0., 1.), punta = smoothstep(.35, 1., vE.x); vec3 cc = mix(vA, vB, clamp(tt.r * .62 + (vE.y - .5) * .24 + (vE.z - .5) * .42 + punta * .26 - .14, 0., 1.)); cc *= mix(.60, 1.1, tt.g) * mix(.58, 1., smoothstep(.0, .16, vE.x)); diffuseColor.rgb = cc;`)
+      float fondo = clamp(vE.w, 0., 1.), punta = smoothstep(.35, 1., vE.x); vec3 cc = mix(vA, vB, clamp(tt.r * .62 + (vE.y - .5) * .24 + (vE.z - .5) * .42 + punta * .26 - .14, 0., 1.)); cc *= mix(.60, 1.1, tt.g) * mix(.66, 1., smoothstep(.0, .16, vE.x)); diffuseColor.rgb = cc;`)
       .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>
 float gT_ = 0., gO_ = 1.; vec3 gC_ = vec3(0.);
 void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight){
@@ -38,15 +38,15 @@ void Mia(const in IncidentLight directLight, const in vec3 geometryPosition, con
   reflectedLight.directDiffuse += directLight.color * BRDF_Lambert(material.diffuseColor) * mix(s_, 1., .3) * avvolto * gO_;
   // due bande morbide che seguono la curva della testa: una stretta e chiara, una larga del colore del capello, un poco più in basso
   float a1 = dot(normalize(T + geometryNormal * .10), H), a2 = dot(normalize(T - geometryNormal * .16), H), p1 = pow(max(0., 1. - a1 * a1), 48.), p2 = pow(max(0., 1. - a2 * a2), 12.);
-  reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.034) * p1 + (gC_ * .28 + .004) * p2);
+  reflectedLight.directSpecular += directLight.color * gO_ * smoothstep(-.1, .45, nl) * (vec3(.034) * p1 + (gC_ * .34 + .005) * p2);
   reflectedLight.directDiffuse += directLight.color * gC_ * .12 * pow(saturate(dot(-V, L)), 5.) * gO_; } // il bordo si accende solo dove il sole arriva davvero da dietro
 #undef RE_Direct
 #define RE_Direct Mia`)
       .replace('#include <lights_fragment_begin>', 'gT_ = (tt.r - .7) * .25; gO_ = mix(.52, 1., smoothstep(0., .7, fondo)) * mix(.65, 1., vRad); gC_ = diffuseColor.rgb;\n#include <lights_fragment_begin>')
-      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= gO_; reflectedLight.indirectSpecular *= gO_ * .20;')
+      .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse *= mix(.75, 1.15, gO_); reflectedLight.indirectSpecular *= gO_ * .20;')
   }
   buio = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); buio.customProgramCacheKey = () => 'chioma-vicina-ombra'
-  buio.onBeforeCompile = (s) => { vert(s, false); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', 'if (copre(texture2D(ciocche, vU)) < .5) discard;') }
+  buio.onBeforeCompile = (s) => { vert(s, false); s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', ''); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COPRE).replace('#include <map_fragment>', 'if (vU.x > .75 || copre(texture2D(ciocche, vU)) < .5) discard; // i pochi fili di sopra non fanno ombra: sul viso sembravano graffi') }
 }
 /** I colori della persona: scuro alla radice e in fondo, chiaro sulle punte e sulle mèches. */
 export function tinteDi(spec) { const T = (n) => spec.tinte.find((t) => t[0] === K.POSTO.capelli + n)?.[1], a = lineare(T(0) ?? 0x4a3322), m = lineare(T(2) ?? T(0) ?? 0x6a4a30); return { scuro: a.map((x) => x * .42), chiaro: a.map((x, i) => Math.min(.75, (x * 1.5 + m[i] * .6))) } }
