@@ -240,7 +240,7 @@ export function* cuciPiano(persone, livello) {
       if (c.disegno === DISEGNO.ciocche && !c.lana && c.testa && !c.prima) gonfia(p, c.n, c.testa, c.seme ?? 0, c.vol)
       if (sua?.bambino && !c.lana && FRONTE_LIBERA.includes(c.n) && p[2] > .045 && p[1] < 1.742) { const k = S(.045, .075, p[2]) * S(.085, .060, Math.abs(p[0])); p[1] += (1.742 - p[1]) * .5 * k } // ai bambini le ciocche corte finiscono sulla fronte, non sugli occhi
       if (c.lana && c.posto !== POSTO.pelle) { // compressione del capello e del suo movimento nel vento
-        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), lunga = LUNGHI.includes(c.n), gonfi = c.vol && !lunga, t0 = pressioneLana(c.lana, a, p[1] + (gonfi ? .0095 * (c.lana === 'fascia' ? 0 : 1) : 0), livello === 0 && lunga), t = gonfi ? Math.sqrt(t0) : t0 /* i tagli pieni si schiacciano già un poco sotto l'orlo */
+        const z = p[2] - .012, a = Math.abs(Math.atan2(p[0], z)), lunga = LUNGHI.includes(c.n), gonfi = c.vol && !lunga, t0 = pressioneLana(c.lana, a, p[1] + (gonfi ? .0095 * (c.lana === 'fascia' ? 0 : 1) : 0), livello === 0 && lunga, c.n), t = gonfi ? Math.sqrt(t0) : t0 /* i tagli pieni si schiacciano già un poco sotto l'orlo */
         // Nei quattro bit alti dello strato, liberi sulle ciocche, 15
         // blocca il vento sotto la maglia. Le punte libere restano mobili.
         if (livello < 2 && c.disegno === DISEGNO.ciocche) freno = 16 * Math.min(15,Math.round(22*t))
