@@ -63,10 +63,10 @@ globalThis.__fabbrica = { finito, passi: passiFatti, livello: ADESSO }
 // ───────── Le maglie
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }
 /** Da numeri stretti a geometria. */
-function geometria({ p, n, u, c, s, i, magri, ombra }) {
+function geometria({ p, n, u, c, s, i, magri, elencoOmbra }) {
   const g = new THREE.BufferGeometry(), S = new THREE.InterleavedBuffer(s, 4)
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true))
-  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return conOmbra(conMagri(g, magri), ombra)
+  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return conOmbra(conMagri(g, magri), elencoOmbra) /* m.ombra è già il sì o no di chi fa ombra */
 }
 /** La base subito, com'è uscita dal cantiere: senza ombra negli angoli, che arriva dopo. */
 function sciolta(v) {

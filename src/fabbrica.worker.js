@@ -20,14 +20,14 @@ async function trame(dove, lato) {
   for (let k = 0; k < FOGLI.length; k++) { const [c, r] = await Promise.all([punti(FOGLI[k] + '_c'), punti(FOGLI[k] + '_r')]); manda({ che: 'trama', k, c, r }, [c, r]) }
 }
 /** Da lontano dell'edificio resta il corpo (gruppo 0): di quello si preparano gli elenchi corti. I Krampus hanno già la loro copia. */
-const magra = (d) => (m) => { if (m.tipo === 'muratura' && !m.g && d.lavoro.tipo !== 'krampus') m.magri = magrezza(m.p, [[m.n, 4, 3, 127, 0.2], [m.c, 4, 4, 255, 0.3]], m.i); if (TELEFONO && !m.g) m.ombra = perOmbra(m.p, m.i); return m }
+const magra = (d) => (m) => { if (m.tipo === 'muratura' && !m.g && d.lavoro.tipo !== 'krampus') m.magri = magrezza(m.p, [[m.n, 4, 3, 127, 0.2], [m.c, 4, 4, 255, 0.3]], m.i); if (TELEFONO && !m.g) m.elencoOmbra = perOmbra(m.p, m.i); return m }
 onmessage = async ({ data: d }) => {
   if (d.che === 'trame') return void trame(d.dove, d.lato).catch((e) => postMessage({ che: 'errore', testo: 'trame: ' + e.message }))
   if (d.che === 'butta') return void fatti.delete(d.id)
   try {
     if (d.che === 'monta') {
       const { maglie: grezze, commesse, voxel, suolo, ...resto } = costruisci(d.lavoro), { maglie, vol } = rifinisci({ maglie: grezze, voxel, suolo })
-      fatti.set(d.id, { commesse, vol }); await pronta.catch(() => {}); maglie.forEach(magra(d)); manda({ che: 'monta', id: d.id, dati: { ...resto, maglie, box: vol.box } }, maglie.flatMap((m) => [m.p, m.n, m.u, m.c, m.s, m.i, ...(m.magri ?? []).map((q) => q[1]), ...(m.ombra ? [m.ombra] : [])]))
+      fatti.set(d.id, { commesse, vol }); await pronta.catch(() => {}); maglie.forEach(magra(d)); manda({ che: 'monta', id: d.id, dati: { ...resto, maglie, box: vol.box } }, maglie.flatMap((m) => [m.p, m.n, m.u, m.c, m.s, m.i, ...(m.magri ?? []).map((q) => q[1]), ...(m.elencoOmbra ? [m.elencoOmbra] : [])]))
     } else if (d.che === 'fini') {
       const f = fatti.get(d.id), celle = f ? pezzi(f.commesse, f.vol.cielo, d.suolo) : []
       manda({ che: 'fini', id: d.id, celle }, celle.flatMap((m) => [m.p, m.n, m.u, m.c, m.s, m.i]))
