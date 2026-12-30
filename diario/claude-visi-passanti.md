@@ -52,4 +52,8 @@ In partita niente: passaggio fra le due teste mentre ci si avvicina, chi parla, 
 - **Le foto le fanno i Mac** (`prove/visi-passanti-fogli.txt`); il PC serve solo ai ms.
 - **Donne**: nel gioco hanno ancora il viso di prima (`VISI_DONNE_PRIMA`).
 - **Occhi**: marroni leggibili, pupilla nera, palpebra più alta. Il puntino del sole mancava perché l'occhio era una palla liscia e il riflesso finiva sotto la palpebra: ora la cornea sporge (`visi-vicini.js`, `d_ * 1.4`).
-- **Resta**: al cambio alcune iridi passano da grigioverdi (cucito) a marroni o verdi (testa vera); la fronte cucita è 15-35% più chiara nei giovani.
+- **Iride**: il colore è uno solo, la tinta `P.viso + 2`, portata a una luce giusta da `irideUomo` (`persone-guardaroba.js`). La leggono il viso cucito e la testa vera; le tre foto dell'occhio danno solo il disegno.
+- **Naso**: `mira` (`visi-forme.js`) sceglie larghezza, lunghezza e sporgenza a misura, fra la più piccola e la più grande delle teste vere. `visi-mischiati-conti` stampa le misure.
+- **Attorno all'orecchio** la testa vera degli uomini prende la tinta dei capelli dove le ciocche non arrivano. La zona si misura dall'occhio (`fondo_`), perché le teste degli anziani stanno 3 cm più avanti.
+- **Rughe al sole**: `pari-vecchi.py` scurisce il fondo delle rughe anche in `nonno_c.jpg`.
+- **Resta**: la fronte cucita dei giovani è 15-35% più chiara; l'anello del collo degli anziani nel maglione; tutto visto solo nello studio.
