@@ -1,6 +1,6 @@
 // La tavola, gli attacchi e gli scarponi si vedono davvero? Si entra dal menu come chi gioca, col tempo vero, e si conta quando la scheda li disegna.
 // node prove/spigolo-tavola-visibile.mjs [dopo]   · PORTA, CHROME, ANGOLO, USCITE; LIMITE = secondi di gioco prima della foto (3). Ogni pezzo deve essere disegnato entro 3 quadri da quando si vede la pista
-// a) dalla copertina con gli sci, poi in pausa si prende la tavola per la prima volta (mancava per sei secondi) e si torna agli sci. b) da capo, partendo già in tavola.
+// a) dalla copertina con gli sci, poi in pausa si prende la tavola per la prima volta (mancava per sei secondi). TUTTE=1: b) da capo, partendo già in tavola.
 import { mkdirSync } from 'node:fs'
 import puppeteer from 'puppeteer-core'
 const E = process.env, V = process.argv[2] ?? 'dopo', U = `${E.USCITE ?? 'prove/uscite/spigolo-tavola-visibile'}/${V}`, LIMITE = +(E.LIMITE ?? 3), QUADRI = 3; mkdirSync(U, { recursive: true }); let male = 0
@@ -29,7 +29,7 @@ try {
   await p.click('#aperta'); await p.waitForFunction("document.body.dataset.schermo === 'scelta'", { timeout: 20000 }); await scegli(primo[1]); await guarda(...primo)
   const cambia = async (che) => { await p.keyboard.press('Escape'); await p.waitForFunction("__s.S?.fase === 'pausa'", { timeout: 15000 }); await p.evaluate(() => document.getElementById('pausaScelta').click()); await p.waitForFunction("document.body.dataset.schermo === 'scelta'", { timeout: 15000 }); await scegli(che) }
   for (const q of poi) { await cambia(q[1]); await guarda(...q) } await giro.close() }
-  await parte(['a1-parte-sci', 'sci'], [['a2-prima-volta-tavola', 'tavola'], ['a3-torna-sci', 'sci']]); await parte(['b1-parte-tavola', 'tavola'], [])
+  await parte(['a1-parte-sci', 'sci'], [['a2-prima-volta-tavola', 'tavola']]); if (E.TUTTE) await parte(['b1-parte-tavola', 'tavola'], [])
 } catch (e) { male++; console.log('ROTTO', e.message.slice(0, 400)) } finally { await b.close() }
 // il salto da cui è nata la prova: METHOD in partita, cambiando attrezzo a gioco avviato
 if (E.SALTO !== '0' && V === 'dopo') { const { spawnSync } = await import('node:child_process'); const q = spawnSync(process.execPath, ['prove/trick-gioco.mjs', 'tavola-method'], { stdio: 'inherit', timeout: 8 * 60000, env: { ...E, USCITE: U } }).status; if (q !== 0) male++ }

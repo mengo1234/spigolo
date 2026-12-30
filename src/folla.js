@@ -671,13 +671,13 @@ const POSE = {
     () => seduta(0.66, 24, [mano(0, 0.045, 0.86, 0.43, [1, -0.35, 0]), mano(1, 0.045, 0.875, 0.43, [1, -0.35, 0])], [-0.05, 0.1, 0]),
     () => ({ ...seduta(0.66, 22, [mano(0, 0.19, 0.84, 0.42, [1, -0.35, 0]), mano(1, 0.1, 0.93, 0.4, [1, -0.5, 0])], [0.08, -0.5, 0]), tazza: true }),
   ],
-  sospeso: [0, 1, 2].map((v) => () => { const p = POSE.cabina[v](), fai = p.rifinisci; return { ...p, rifinisci: (J) => { conSci(J); fai(J) } } }),
+  sospeso: [0, 1, 2].map((v) => () => { const p = POSE.cabina[v](null), fai = p.rifinisci; return { ...p, rifinisci: (J) => { conSci(J); fai(J) } } }),
   // chi ha la tavola: un piede solo nell'attacco, l'altro sulla neve (in coda) o penzoloni (sulla seggiola)
   codaTavola: [0, 1].map((v) => () => unPiede({ ...inclina(8 + v * 4, 0, -16), anca: V(0.03, 0.95, -0.02), piedi: [piede(0.1, SUOLA, 0.17, -1.05), piede(-0.15, SUOLA, -0.12, -0.45)], ginocchia: [V(-0.35, 0, 1), V(-0.3, 0, 1)], braccia: v ? [mano(0, 0.1, 1.12, 0.26, [1, -0.6, 0]), mano(1, 0.06, 1.1, 0.27, [1, -0.6, 0])] : dirs(GIU, [[0.26, -0.85, 0.3], [0.05, -0.75, 0.6]]), testa: [0, v ? -0.3 : 0.35, 0] }, 0)),
-  sospesoTavola: [0, 1].map((v) => () => unPiede({ ...POSE.cabina[v](), rifinisci: null, piedi: [piede(0.12, SUOLA, 0.31, -0.75), piede(-0.13, SUOLA + 0.06, 0.24, -0.1, 0.25)] }, 0.5)),
+  sospesoTavola: [0, 1].map((v) => () => unPiede({ ...POSE.cabina[v](null), rifinisci: null, piedi: [piede(0.12, SUOLA, 0.31, -0.75), piede(-0.13, SUOLA + 0.06, 0.24, -0.1, 0.25)] }, 0.5)),
   // in cabina gli sci stanno fuori, nei portasci
-  cabina: [0.35, -0.6, 0].map((giro, v) => () => ({
-    ...inclina(3 + v * 3), anca: V(0, 0.62, 0), piedi: [piede(0.11, SUOLA, 0.31, 0.05), piede(-0.11, SUOLA, 0.29 + v * 0.03, -0.05)], ginocchia: [V(0.06, 0.8, 1), V(-0.06, 0.8, 1)],
+  cabina: [0.35, -0.6, 0].map((giro, v) => (pende = [-7, -6, -8][v]) => ({ // la schiena appoggiata al guscio dei sedili
+    ...inclina(pende ?? 3 + v * 3), anca: V(0, 0.62, 0), piedi: [piede(0.11, SUOLA, 0.31, 0.05), piede(-0.11, SUOLA, 0.29 + v * 0.03, -0.05)], ginocchia: [V(0.06, 0.8, 1), V(-0.06, 0.8, 1)],
     braccia: v === 1 ? [mano(0, 0.19, 0.72, 0.26), mano(1, 0.05, 0.86, 0.3)] : [mano(0, 0.07, 0.84, 0.3), mano(1, 0.07, 0.86, 0.3)], testa: [v * 0.06, giro, 0], senzaZaino: true,
     rifinisci: (J) => (J.bastoni = impugnati(J, v === 1 ? [null, (i) => V(0.02, -1, 0.2)] : [(i) => V(-0.03, -1, 0.2), (i) => V(0.03, -1, 0.22)])),
   })),

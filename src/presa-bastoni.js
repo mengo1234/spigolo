@@ -2,6 +2,7 @@
 // all'avambraccio e fletterlo verso il mignolo o il pollice, entro due limiti.
 import { Vector3 } from 'three'
 import { POLSO } from './mani-addosso.js'
+import { versoFuori, giraAttorno, volta } from './scansa.js'
 
 const x = new Vector3(), giu = new Vector3()
 const limita = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -106,6 +107,13 @@ export function orientaBastone(i, polso, v, asta, posto, lunga, appeso, punta, u
     if (q<.001) break
     giu.addScaledVector(x,lato*q/c).normalize()
     x.crossVectors(giu,v)
+  }
+  // Per ultima la giacca: a uovo in curva il busto si sposta sopra l'asta. Qui gira solo il bastone nel pugno.
+  if (automatici && !appeso && gamba.petto && versoFuori(asta,gamba.fuori)) {
+    centro.copy(polso).addScaledVector(x,dx).addScaledVector(giu,dz*Math.sin(piega)).addScaledVector(v,-dz*Math.cos(piega))
+    let gira = 0
+    for (let j=0; j<=6; j++) gira = giraAttorno(p.lerpVectors(gamba.anca,gamba.petto,j/6),centro,tratto,.215,gira)
+    volta(asta,Math.min(.6,gira))
   }
   return asta
 }
