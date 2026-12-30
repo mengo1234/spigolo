@@ -5,11 +5,11 @@
 import * as THREE from 'three'
 import { caso, nuvole, F, scolpisci, scolpisciPiano, velo as veloPieno, tornio as tornioPieno, pallina as pallinaPiena, pezzo, filo as filoPieno, materia as materiaPiena, fondiMaterie, poni, ricco } from './scultura.js'
 import { FORME, VETRO, DENTRO } from './profili-bar.js'
-import { CIBI } from './dispensa.js'
+import { CIBI, carta as cartaDi } from './dispensa.js'
 import { caffeChiosco } from './caffe-chiosco.js'
 import { cassaChiosco } from './cassa-chiosco.js'
 import { spinaChiosco } from './spina-chiosco.js'
-import { NUOVI, MERCE, CARTELLINI, FRONTI } from './gazebi.js'
+import { NUOVI, MERCE, CARTELLINI, FRONTI, vociLavagna } from './gazebi.js'
 import { SEDILI } from './gazebi-pezzi.js'
 export { SPINA, leva } from './spina-chiosco.js'
 /** Un colore scritto come tre numeri vale per tutto il pezzo: scultura.js accetta solo nomi e funzioni, e senza questo il pezzo resta bianco. */
@@ -236,7 +236,7 @@ export function foglio(n, nome) {
     x.textAlign = 'center'; x.font = `italic 700 ${q.length > 7 ? 32 : 39}px Georgia, serif`; x.fillText(q, mx, Y + h * 0.72, w - 40); x.font = '600 15px Georgia, serif'; x.fillText('FATTO IN CASA', mx, Y + h * 0.84) })
   // sopra, i cartellini della merce: carta chiara, cornice, il nome scritto a mano
   CARTELLINI.forEach((q, i) => { const H = h / 2, X = (i % 4) * w, Y = W / 2 - (Math.floor(i / 4) + 1) * H; x.fillStyle = ['#f3ead2', '#efe2c4', '#f6f0e0'][i % 3]; x.fillRect(X, Y, w, H); for (let k = 0; k < 60; k++) { x.fillStyle = `rgba(110,75,30,${0.05 * caso(k + i * 7)})`; x.fillRect(X + caso(k * 3 + i) * w, Y + caso(k * 5 + i) * H, 9 * caso(k), 5 * caso(k * 7)) } x.strokeStyle = '#7c2a1c'; x.lineWidth = 4; x.strokeRect(X + 8, Y + 8, w - 16, H - 16); x.fillStyle = '#2e2018'; x.textAlign = 'center'; x.font = `italic 700 ${q.length > 8 ? 33 : 42}px Georgia, serif`; x.fillText(q, X + w / 2, Y + H * 0.5, w - 28); x.font = '700 34px Georgia, serif'; x.fillStyle = '#8c1f1c'; x.fillText(`${4 + (i * 7) % 13}`, X + w / 2, Y + H * 0.82) })
-  dipingiLavagna(c, nome, false)
+  dipingiLavagna(c, nome, false, n)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
 
@@ -247,7 +247,7 @@ export function rinominaLavagna(mappa, nome) {
   mappa.needsUpdate = true
 }
 
-function dipingiLavagna(c, nome, soloTitolo) {
+function dipingiLavagna(c, nome, soloTitolo, n) {
   const x = c.getContext('2d'), W = c.width, X = W / 2, V0 = 0, H = W
   if (soloTitolo) {
     x.save(); x.beginPath(); x.rect(X, 0, X, 232); x.clip()
@@ -256,7 +256,10 @@ function dipingiLavagna(c, nome, soloTitolo) {
   const gesso = (t, a, b, f, col, al = 'left', largo = 620) => { x.textAlign = al; x.font = f; x.fillStyle = col; x.globalAlpha = 0.86; x.fillText(t, a, b, largo); x.globalAlpha = 0.25; x.fillText(t, a + 1.5, b + 1, largo); x.globalAlpha = 1 }
   gesso(nome, X * 1.5, 150, 'italic 700 96px Georgia, serif', '#f5e7c0', 'center', 690); x.strokeStyle = '#d9c890'; x.lineWidth = 5; x.beginPath(); x.moveTo(X + 120, 196); x.quadraticCurveTo(X * 1.5, 222, W - 120, 192); x.stroke()
   if (soloTitolo) { x.restore(); return }
-  Object.values(CIBI).filter((q) => q.tipo !== 'zaino').forEach((q, i) => { const y = 316 + i * 128; gesso(q.nome, X + 62, y, '600 62px Georgia, serif', ['#f3f1e6', '#f2d9a0', '#e8efe9'][i % 3], 'left', 520); gesso(`${q.prezzo}`, W - 62, y, '700 66px Georgia, serif', '#f2c25e', 'right'); x.fillStyle = 'rgba(240,240,230,.4)'; for (let d = 0; d < 4; d++) x.fillRect(W - 210 + d * 19, y - 8, 6, 6) })
+  // prima la cucina della casa, in giallo; sotto la riga quello che si ordina, col suo prezzo vero
+  const voci = vociLavagna(n, CIBI, cartaDi), casa = voci.filter((q) => q[2]).length, passo = Math.min(128, (H - 480) / (voci.length - 1 + (casa ? 0.5 : 0))), corpo = Math.min(62, passo * 0.56)
+  voci.forEach(([q, prezzo, sua], i) => { const y = 306 + (i + (casa && !sua ? 0.5 : 0)) * passo; gesso(q, X + 62, y, `600 ${corpo}px Georgia, serif`, sua ? '#f2d08a' : ['#f3f1e6', '#e8efe9'][i % 2], 'left', 520); gesso(`${prezzo}`, W - 62, y, `700 ${corpo + 4}px Georgia, serif`, '#f2c25e', 'right'); x.fillStyle = 'rgba(240,240,230,.4)'; for (let d = 0; d < 4; d++) x.fillRect(W - 180 + d * 17, y - 8, 6, 6) })
+  if (casa) { const y = 306 + (casa - 0.35) * passo; x.strokeStyle = 'rgba(217,200,144,.55)'; x.lineWidth = 3; x.beginPath(); x.moveTo(X + 62, y); x.quadraticCurveTo(X * 1.5, y + 7, W - 62, y - 3); x.stroke() }
   gesso('Prosit!', X * 1.5, H - 70, 'italic 700 82px Georgia, serif', '#e98b7a', 'center')
 }
 

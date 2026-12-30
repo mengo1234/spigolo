@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// Pacchi, tagli e coltello su un banco di legno con la luce del gioco. Si usa con: node prove/carne-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { materia, pezzo, ricco } from '../src/scultura.js'
+import { paccoCarne, taglioCarne, coltelloCaccia } from '../src/carne-fresca.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.02, 500), SOLE = new THREE.Vector3(0.62, 0.55, 0.5).normalize()
+Object.assign(A.sole.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80); A.sole.shadow.normalBias = 0.002
+const banco = new THREE.Mesh(materia(pezzo(0.9, 0.04, 0.7, 0.005), '#8a6844', { tipo: 'legno', ruvido: 0.7, lungo: 0 }), ricco()); banco.position.y = -0.02; banco.receiveShadow = true; s.add(banco)
+const muro = new THREE.Mesh(new THREE.BoxGeometry(6, 4, 0.1), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); muro.castShadow = true; muro.position.copy(SOLE).multiplyScalar(3); muro.lookAt(0, 0, 0); s.add(muro)
+const G = new THREE.Group(); s.add(G)
+const COSE = { pacco0: () => paccoCarne(false), pacco1: () => paccoCarne(true), taglio0: () => taglioCarne(0), taglio1: () => taglioCarne(1), taglio2: () => taglioCarne(2), chiuso: () => { const o = coltelloCaccia(); o.rotation.set(0, 0.5, Math.PI / 2); o.position.y = 0.0085; const g = new THREE.Group(); g.add(o); return g }, aperto: () => { const o = coltelloCaccia(); o.apri(1); o.rotation.set(Math.PI / 2, 0, -1.1, 'ZXY'); o.rotation.set(0, Math.PI / 2 - 0.2, 0); o.position.y = 0.075; const g = new THREE.Group(); g.add(o); return g } }
+window.metti = (id, ombra, livello = 0) => { G.clear(); const o = COSE[id](); G.add(o); o.traverse((x) => x.livello?.(livello)); muro.visible = ombra }
+window.scatta = (P, T, fov = 30) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = fov; c.updateProjectionMatrix(); c.position.set(...P); c.lookAt(...T); c.updateMatrixWorld(); A.volta.position.copy(c.position); r.render(s, c); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
+/** Tutto insieme sul banco: tre pacchi, un taglio e il coltello. */
+window.costo = (giri = 40) => { G.clear(); for (const [id, x, z] of [['pacco0', -0.25, -0.15], ['pacco1', 0, -0.18], ['pacco0', 0.25, -0.15], ['taglio2', 0, 0.12], ['aperto', 0.3, 0.1]]) { const o = COSE[id](); o.position.set(x, 0, z); G.add(o) } muro.visible = false; const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { G.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], D = [], m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; giro(true); giro(false); for (let i = 0; i < giri; i++) { C.push(giro(true)); D.push(giro(false)) } G.visible = true; return +(m(C) - m(D)).toFixed(3) }
+window.pronto = true
+</script>
