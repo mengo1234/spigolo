@@ -7,7 +7,7 @@ export const foto = [{ nome: 'p_berta', media: [.520, .275, .179] }, { nome: 'p_
 const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), caso = (seme, k) => { const x = Math.sin(seme * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) }
 
 /** La carnagione vera: quanta luce rimanda la pelle. Quella chiara ne rimanda poco più di metà nel rosso; le tinte di prima arrivavano a tre quarti, come il gesso. */
-const NOSTRANA = [0xcf9e85, 0xc79379, 0xc08c70, 0xca9880, 0xb58166, 0xc28f78], CARNAGIONI = { asia: [0xc49877, 0xb88b69, 0xad7d5b], latina: [0xb58365, 0xa57556, 0x916247], africa: [0x7d5641, 0x6a4633, 0x5a392a, 0x4a2f22] }
+const NOSTRANA = [0xcf9e85, 0xc79379, 0xc08c70, 0xca9880, 0xb58166, 0xc28f78], CARNAGIONI = { asia: [0xc69c82, 0xba8f74, 0xab7d63], latina: [0xb58365, 0xa57556, 0x916247], africa: [0x7d5641, 0x6a4633, 0x5a392a, 0x4a2f22] }
 /** Le teste vere (strumenti/volti-nuovi/teste_adulti.py), con gli anni che hanno. Ognuna è una persona intera; le altre le prestano una zona, solo fra età vicine. */
 const DONNE = { d_alma: 28, d_dora: 22, d_fatima: 33, d_berta: 46 }, ALTROVE = { d_fatima: 33, d_hana: 30, d_zola: 26 }, NONNE = { d_rosa: 74, d_agnes: 68 }, NONNI = { d_alois: 77, d_bruno: 70 }, TUTTE = Object.keys({ ...DONNE, ...ALTROVE }), VECCHI = Object.keys({ ...NONNE, ...NONNI })
 const ORIGINE = { d_hana: 'asia', d_zola: 'africa', d_fatima: 'latina' }
@@ -16,7 +16,7 @@ const STACCA = { naso_largo: .11, labbra: -.26, fronte: .08, eta: 1.04, peso: -.
 
 export function ricetta(r, { donna, vecchio, robusto = 0 }, R) {
   const f = {}, s = R.s, g = () => (r() + r() + r() - 1.5) * 1.55, T = (n, k, c = 0) => { f[n] = c + g() * k }, da = !vecchio && r.si(.2), L = vecchio ? (donna ? NONNE : NONNI) : da ? ALTROVE : DONNE, nomi = Object.keys(L), prima = r.uno(nomi), O = da ? ORIGINE[prima] : null
-  f[prima] = r.fra(.94, 1.06); const anni = L[prima] + r.fra(-5, vecchio ? 6 : 16), e = lim((anni - (L[prima] > 45 ? L[prima] : 34)) / 38); R.anni = Math.round(anni) // gli anni che la testa ha già non si aggiungono due volte
+  f[prima] = r.fra(.94, 1.06); const anni = L[prima] + r.fra(-5, vecchio ? 6 : 16), e = lim((anni - (L[prima] > 45 ? L[prima] : 34)) / (vecchio ? 38 : 24)); R.anni = Math.round(anni) // gli anni che la testa ha già non si aggiungono due volte
   // i tratti suoi: poco, le teste sono già diverse
   T('naso_largo', .4); T('naso_fuori', .4); T('naso_su', .4); T('gobba', .35, .05); T('mandibola', .35); T('zigomi', .4); T('mento_giu', .4); T('mento_fuori', .3); T('occhi_larghi', .3); T('mandorla', .3); T('bocca', .5); T('fronte', .3); T('orecchie', .3, vecchio ? .2 : -.1); T('labbra', .5)
   f.peso = lim(robusto * .55 + g() * .3 - .1, -.5, .9)
@@ -37,11 +37,11 @@ export function pelle(spec, a, seme) {
   const R = spec.forma.tratti.ricetta, vecchio = !!spec.forma.vecchio, donna = !!spec.donna, c = (k) => caso(seme + (spec.tinte[0]?.[1] ?? 0) % 101, k), T = spec.tinte.filter((t) => t[0] === 0).at(-1)?.[1] // l'ultima tinta scritta è quella che ha anche il collo
   if (T !== undefined) a.pelle = [T >> 16, T >> 8 & 255, T & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 })
   const scura = a.pelle[1] < .15, anni = R.anni ?? spec.eta, scia = /sciat|maestro|montanaro/.test(spec.tipo)
-  a.eta = vecchio ? lim((anni - 40) / 34, .7, 1) : anni < 39 ? 0 : lim((anni - 39) / 30) * .5; if (donna && !vecchio) a.foto = [scura ? 'p_zola' : anni > 38 ? 'p_berta' : 'f001', 'nonna']
+  a.eta = vecchio ? lim((anni - 40) / 34, .7, 1) : anni < 39 ? 0 : lim((anni - 39) / 26) * .75; if (donna && !vecchio) a.foto = [scura ? 'p_zola' : anni > 38 ? 'p_berta' : 'f001', 'nonna']
   a.freddo = scura ? .12 : .08 + (vecchio ? .3 : .26) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .35 + .4 * c(4) : .45 + .6 * c(4); a.pori = vecchio ? 1.1 : .5 + .4 * c(11) + (anni > 40 ? .3 : 0); a.macchie = .5 + .7 * c(12); a.orecchie = a.freddo * (.8 + .6 * c(13))
   a.labbra = scura ? .04 : vecchio ? .08 + .14 * c(5) : .24 + .30 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else { a.trucco *= .35; if (c(6) > .25) a.rossetto = 0 }
   a.luceIride = a.iride === 'nocciola' ? (R.origine ? .62 + .3 * c(16) : .8 + .45 * c(16)) : .8 + .25 * c(16) // quelli scuri non sono mai neri
-  a.sopracciglia = vecchio ? .16 : .40 + .16 * c(7)
+  a.sopracciglia = vecchio ? .16 : .38 + .14 * c(7) + (R.arco < 10 ? .14 : 0)
   // ognuno ha la sua aria: serena, allegra, mezzo sorriso da una parte, curiosa, calda (gli occhi sorridono con la bocca). Le labbra restano chiuse
   const ARIE = [{ sorriso: .42 }, { sorriso: .62, chiudi: .05 }, { sorriso: .46, storto: .55 }, { sorriso: .34, stupore: .14 }, { sorriso: .54, chiudi: .09, storto: -.25 }], z = ARIE[c(8) * 5 | 0], q = vecchio ? .85 : 1
   a.riposo = { sorriso: z.sorriso * q + .06 * c(9), stretta: (vecchio ? -.16 : -.08 - .08 * c(9)) - (z.sorriso > .5 ? .10 : 0), chiudi: .01 + (z.chiudi ?? 0) + .03 * c(10), stupore: z.stupore ?? 0, storto: z.storto ?? 0 }

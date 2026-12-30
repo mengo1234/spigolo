@@ -67,7 +67,7 @@ const COLORE = /* glsl */`
   float grana = ign(gl_FragCoord.xy); if (a0.y < .995 && grana > a0.y || grana > smoothstep(.42, .74, vVia)) discard;
   float lont = length(vViewPosition), fine = 1. - smoothstep(1.6, 4.2, lont); gAO = vE.x; gLuc = a8.z;
   if (vCh < .5) {
-    float giu = suo(7).x; if (vR.y < 1.507 + giu + .002 * grana) discard; // sotto c'è il collo del corpo
+    float giu = suo(7).x; if (vR.y < 1.507 + giu + (.002 + .016 * step(99.5, suo(12).w)) * grana) discard; // sotto c'è il collo del corpo
     vec2 u = vUv_(vU); vec3 c = pelleFoto(u, a0.z, a0.w, a8.y), pe = a1.rgb; diffuseColor.rgb = c * pe;
     vec2 q = vec2(abs(vR.x), vR.y - .5 * (eS.y + eD.y)); float av = smoothstep(.02, .07, vR.z);
     uPelle = suo(13); uPelle2 = vec4(a1.w, a8.z * .5, 0., 0.); gSem = fract(vec2(.137, .291) * a6.w); gGiro = vec2(atan(vR.x, vR.z - .012) * .09, vR.y) * 1.19; // freddo, pori, macchie, lentiggini e lucido sono quelli di pelle-dodici.js; qui sotto la scottatura intorno al segno della mascherina

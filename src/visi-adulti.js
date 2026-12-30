@@ -10,7 +10,7 @@ export const COLORE_ADULTI = /* glsl */`{ vec4 ad = suo(12); if (ad.y > .5) { ve
   float n1 = mix(mix(cs(i1), cs(i1 + vec2(1., 0.)), f1.x), mix(cs(i1 + vec2(0., 1.)), cs(i1 + 1.), f1.x), f1.y), n2 = mix(mix(cs(i2), cs(i2 + vec2(1., 0.)), f2.x), mix(cs(i2 + vec2(0., 1.)), cs(i2 + 1.), f2.x), f2.y), n = n1 * .6 + n2 * .4;
   // la pelle viva non è di un colore solo: chiazze appena più rosse, e il freddo sulle guance che si rompe invece di fare un tondo
   diffuseColor.rgb *= 1. + (.5 - n) * vec3(.03, .12, .12) * (1. + ad.z); diffuseColor.rgb *= mix(vec3(1.), vec3(1.03, .80, .78), ad.z * smoothstep(.36, .66, n) * min(1., mc(w, vec2(106., 376.), vec2(44., 32.)) + .8 * mc(w, vec2(0., 372.), vec2(24., 20.))));
-  if (ad.w > 99.5) { float co = smoothstep(1.578, 1.527, vR.y - giu); diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.93, .865, .82) * (1. + (vn(gGiro * 190.) - .5) * vec3(.04, .09, .09)), co); gAO = mix(gAO, 1., smoothstep(1.550, 1.518, vR.y - giu)); } // scollata: in cinque centimetri la pelle della testa diventa quella del corpo (pelle-nuda.js: stessa tinta, stesse chiazze, niente ombre della foto)
+  if (ad.w > 99.5) { float co = smoothstep(1.578, 1.527, vR.y - giu); diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.95, .915, .89) * (1. + (vn(gGiro * 190.) - .5) * vec3(.04, .09, .09)), co); uPelle *= 1. - co; gAO = mix(gAO, 1., smoothstep(1.550, 1.518, vR.y - giu)); } // scollata: in cinque centimetri la pelle della testa diventa quella del corpo (pelle-nuda.js: stessa tinta, stesse chiazze, niente ombre della foto)
   diffuseColor.rgb *= mix(vec3(1.), vec3(1.20, .95, 1.03), li * smoothstep(.10, .22, pe.g) * (1. - .6 * a0.w)); // le labbra di chi non si trucca: più rosa, non marroni
   // nella foto le palpebre sono truccate: chi non si trucca le ha di pelle
   diffuseColor.rgb = mix(diffuseColor.rgb, pe * vec3(.90, .80, .77), .78 * (1. - .8 * ad.x) * mc(w, vec2(82., 289.), vec2(46., 14.)) * ap);
@@ -30,10 +30,10 @@ function* scollo(spec) { // la pelle attorno al collo, a triangoli: normale e ce
 function* posaCollo(spec, pos, nor, quanti) {
   const giu = colloGiu(spec.forma)
   const T = yield* scollo(spec), n = [0, 0, 0]; let mossi = 0; if (!T.length) return 0
-  for (let i = 0; i < quanti; i++) { const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; if (y > 1.562 + giu || y < 1.4) continue
+  for (let i = 0; i < quanti; i++) { const o = i * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2]; if (y > 1.568 + giu || y < 1.4) continue
     // la pelle del busto lì attorno: media dei triangoli vicini, se no fra uno e l'altro restavano pieghe
     let m = .0016, W = 0, nx = 0, ny = 0, nz = 0, e0 = 0; for (let t = 0; t < T.length; t += 6) { const dx = x - T[t + 3], dy = y - T[t + 4], dz = z - T[t + 5], d = dx * dx + dy * dy + dz * dz; if (d < m) m = d; if (d > .0008) continue; const p = Math.exp(-d / .00012); W += p; nx += p * T[t]; ny += p * T[t + 1]; nz += p * T[t + 2]; e0 += p * (dx * T[t] + dy * T[t + 1] + dz * T[t + 2]) } if (!W) continue
-    const l = Math.hypot(nx, ny, nz) || 1; n[0] = nx / l; n[1] = ny / l; n[2] = nz / l; const d = e0 / W, w = liscio(1.562, 1.530, y - giu) * (1 - liscio(.012, .026, Math.sqrt(m))), alto = .0007 - .0040 * liscio(1.514, 1.504, y - giu), s = (alto - d) * w; pos[o] = x + n[0] * s; pos[o + 1] = y + n[1] * s; pos[o + 2] = z + n[2] * s
+    const l = Math.hypot(nx, ny, nz) || 1; n[0] = nx / l; n[1] = ny / l; n[2] = nz / l; const d = e0 / W, w = liscio(1.568, 1.540, y - giu) * (1 - liscio(.016, .030, Math.sqrt(m))), alto = .0007 + .0006 * liscio(1.520, 1.535, y - giu) - .0040 * liscio(1.514, 1.504, y - giu), s = (alto - d) * w; pos[o] = x + n[0] * s; pos[o + 1] = y + n[1] * s; pos[o + 2] = z + n[2] * s
     const k = liscio(.0, .0193, 1.526 + giu - pos[o + 1]) * .075; pos[o] /= 1 - k; pos[o + 2] = (pos[o + 2] + .015 * k) / (1 - k) // il vertice in visi-vicini.js stringe l'orlo per chi ha il maglione: qui è già a posto
     if (nor) { const e = i * 4; for (let j = 0; j < 3; j++) nor[e + j] = nor[e + j] * (1 - w) + n[j] * 127 * w } if (++mossi % 120 === 0) yield }
   return mossi
