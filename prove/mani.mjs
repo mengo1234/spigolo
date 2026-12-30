@@ -85,5 +85,15 @@ Object.assign(SCENE, {
   barra: siede(1, [-0.3, 0.3, -0.45]), barra2: siede(1, [0.5, 0.25, 0.1]),
   caduta: async () => { await p.evaluate(async () => { F.esci(); const { cadi } = await import('/src/caduta.js'); F.S.giro.vai(F.posto.tu[0] + 25, F.posto.tu[1] + 25, 0.4); F.S.d.v = 8; F.vai(0.3); F.disegna(2); F.S.d.cade = true; F.S.d.immune = 0; cadi(F.S.d, 'avanti'); for (let t = 0; t < 1.5; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }); await intorno(1, [-1.4, 0.6, 0.35]) },
 })
+// un boccone di canederli, quadro per quadro: dal piatto alla bocca. da: quando comincia
+const boccone = (da, n = 14, passo = 1 / 15) => async () => {
+  await ordina('canederli', da)
+  for (let k = 0; k < n; k++) {
+    if (k) await p.evaluate((q) => { for (let t = 0; t < q - 1e-6; t += 1 / 30) { F.vai(1 / 30); F.disegna(1, 1 / 30, true) } }, passo)
+    console.log(JSON.stringify(await p.evaluate(() => { const L = F.L, c = L.pezzo('boccone'), P = L.pezzo('canederli'), v = new F.V3(0, 0.004, 0.066); c.updateWorldMatrix(true, false); P.updateWorldMatrix(true, false); c.localToWorld(v); const n = Math.max(0, Math.min(5, Math.floor(L.t - 1.05))), q = P.localToWorld(new F.V3(...P.userData.prese[n].punto)); return { t: +L.t.toFixed(2), boccone: n, cucchiaio_dal_punto_cm: +(v.distanceTo(q) * 100).toFixed(1), sul_cucchiaio: c.userData.boccone.visible, interi: P.userData.tagli.filter((o) => o.visible).length } })))
+    await banco([0.14, 1.16, 0.12], [-0.34, 1.46, -0.3]); await p.screenshot({ path: `${dove}/boccone-${da}-${String(k).padStart(2, '0')}.jpg`, type: 'jpeg', quality: 88 })
+  }
+}
+Object.assign(SCENE, { boccone1: boccone(1.05), boccone2: boccone(4.05) })
 for (const n of nomi.length ? nomi : Object.keys(SCENE)) { const t = Date.now(); try { await SCENE[n](); await p.screenshot({ path: `${dove}/${n}.jpg`, type: 'jpeg', quality: 92 }); console.log(n, ((Date.now() - t) / 1000).toFixed(0) + ' s'); if (process.env.DIMMI) console.log(JSON.stringify(await p.evaluate(process.env.DIMMI))) } catch (e) { console.log('NO', n, e.message.slice(0, 500)) } }
 await b.close()
