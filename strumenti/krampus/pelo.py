@@ -1,17 +1,20 @@
-# L'immagine del pelo della tuta: quattro ciuffi di peli sottili, arruffati, ognuno lungo a modo suo. Disegnata da noi, numeri a caso con seme fisso.
+# L'immagine del pelo della tuta: quattro gruppi di ciuffetti arruffati, ognuno lungo a modo suo, coi vuoti in mezzo. Disegnata da noi, numeri a caso con seme fisso.
 #   python strumenti/krampus/pelo.py public/krampus/pelo.png      rosso = pelo per pelo la macchia, verde = chiaro e scuro, trasparenza = dove c'è pelo. In alto la radice.
 import sys
 import numpy as np
 from PIL import Image
 L, Q = 1024, 2; H = L * Q; C = H // 4; r = np.random.default_rng(41)
 col = np.zeros((H, H, 2), np.float32); alfa = np.zeros((H, H), np.float32); fondo = np.zeros((H, H, 2), np.float32); y = np.arange(H); t0 = y / H
-for k, quanti in enumerate([120, 100, 84, 68]):
+for k in range(4):
     x0 = k * C; m = .04 * C; peli = []
-    punte = [(r.uniform(.2, .8), r.uniform(.55, .97)) for _ in range(5 + k)]  # i peli si riuniscono in punte sparse, non in una sola
-    for i in range(quanti):
-        a = r.uniform(.03, .97); b, fine = min(punte, key=lambda q: abs(q[0] - a) + r.uniform(0, .25)); fine = np.clip(fine * r.uniform(.62, 1.06), .3, .985); libero = r.random() < .16
-        if libero: b = np.clip(a + r.uniform(-.35, .35), .04, .96); fine = r.uniform(.5, .98)
-        peli.append((r.random(), a, b, fine, r.uniform(2.6, 5.4) * Q * (.75 if libero else 1), r.uniform(0, 6.3), r.uniform(.006, .028), r.uniform(1.2, 3.4), r.uniform(.15, 1), np.clip(r.normal(.55, .24), .08, 1)))
+    # ciuffetti grossi abbastanza da vedersi a due metri, coi vuoti in mezzo: ognuno finisce a punta dove vuole lui
+    n = [9, 8, 7, 6][k]
+    for i in range(n):
+        a0 = (i + r.uniform(.15, .85)) / n; b0 = np.clip(a0 + r.uniform(-.17, .17), .05, .95); lungo = r.uniform(.48, .97); ro = r.uniform(.1, 1); ve = np.clip(r.normal(.55, .30), .05, 1); f0, o0, g0 = r.uniform(0, 6.3), r.uniform(.010, .035), r.uniform(.7, 1.6); largo = .62 / n
+        for j in range(26):
+            e = r.uniform(-1, 1); peli.append((i * 1. + r.random(), np.clip(a0 + e * largo, .02, .98), b0 + e * largo * r.uniform(.05, .35), np.clip(lungo * (1 - .30 * abs(e) - .16 * r.random()), .25, .985), r.uniform(5, 9) * Q, f0 + e * .3, o0, g0, np.clip(ro + r.normal(0, .10), 0, 1), np.clip(ve + r.normal(0, .15), .04, 1)))
+    for i in range(16):
+        a = r.uniform(.04, .96); peli.append((99 + r.random(), a, np.clip(a + r.uniform(-.32, .32), .04, .96), r.uniform(.5, .985), r.uniform(3, 5) * Q, r.uniform(0, 6.3), r.uniform(.01, .03), r.uniform(1, 2.6), r.uniform(.2, 1), np.clip(r.normal(.65, .24), .1, 1)))
     peli.sort()
     for z, a, b, fine, w, fase, onda, giri, ro, ve in peli:
         t = t0 / fine; dentro = t < 1; s = t[dentro]; x = (a + (b - a) * (.75 * s ** 1.6) + onda * np.sin(s * giri * 6.3 + fase) * s) * (C - 2 * m) + m + x0
