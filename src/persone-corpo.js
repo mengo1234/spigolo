@@ -30,7 +30,7 @@ import { cappucciGiacca } from './cappuccio-giacca.js'
 import { colletti, V_COLLO, U_FIOCCO } from './colletto-camicia.js'
 import { dotazione } from './divisa.js'
 import { SPESSORE, BIANCO, GRUMI } from './manto-gente.js'
-import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA } from './cappuccio-su.js'
+import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA, righeAlzate } from './cappuccio-su.js'
 import { gonfia, allunga, taglio, taglioPiano, TAGLI, BARBE, LUNGHI } from './capelli.js'
 import { taglioDonna, taglioDonnaSubito } from './capelli-donne.js'
 import { ritocca } from './teste.js'
@@ -339,8 +339,8 @@ export function caricaTrame() {
   }).catch(e => { if (trameP === richiesta) trameP = null; throw e })
   return richiesta
 }
-export const datiOssa = new Float32Array(LARGA * PESO.posti * 4), datiTinte = new Uint8Array(SLOT * PESO.posti * 4)
-comune.ossaT.value = Object.assign(new THREE.DataTexture(datiOssa, LARGA, PESO.posti, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }); comune.tinteT.value = Object.assign(new THREE.DataTexture(datiTinte, SLOT, PESO.posti, THREE.RGBAFormat, THREE.UnsignedByteType), { needsUpdate: true })
+export const datiOssa = new Float32Array(LARGA * PESO.posti * 4), datiTinte = new Uint8Array(SLOT * (PESO.posti + righeAlzate(SLOT)) * 4) // sotto l'ultima persona, le forme del cappuccio alzato
+comune.ossaT.value = Object.assign(new THREE.DataTexture(datiOssa, LARGA, PESO.posti, THREE.RGBAFormat, THREE.FloatType), { needsUpdate: true }); comune.tinteT.value = Object.assign(new THREE.DataTexture(datiTinte, SLOT, PESO.posti + righeAlzate(SLOT), THREE.RGBAFormat, THREE.UnsignedByteType), { needsUpdate: true })
 export const RIGA = LARGA * 4
 /** Scrive una tinta: colore esadecimale (sRGB) e ruvidità 0..1. */
 export function tingi(riga, slot, hex, a = .7) { const o = (riga * SLOT + slot) * 4; datiTinte[o] = hex >> 16 & 255; datiTinte[o + 1] = hex >> 8 & 255; datiTinte[o + 2] = hex & 255; datiTinte[o + 3] = Math.round(a * 255); comune.tinteT.value.needsUpdate = true }
@@ -457,7 +457,7 @@ const COLORE = /* glsl */`
     else { col = fo * .80; float pu = smoothstep(.018, .010, abs(a - .40)) * step(.38, fract(y / 3.4)) * (1. - smoothstep(1., 2.4, px)); col *= 1. + .7 * pu; gAlt = -pu * .0002 * vic; gRuvido = .8; }
   } else if (tipo == 8) {                                           // la testa: pelle, rasatura, barba, trucco, rossore da freddo
     vec4 v0 = grezza(55.), v1 = grezza(56.); vec3 pe = texture(pelli, vec3(vUvp, floor(v0.x * 4. + .5))).rgb, m = texture(masch, vec3(vUvp, 8.)).rgb; bool occhio = vUvp.x > .2 && vUvp.y > .87, bocca = !occhio && vUvp.y > .615 && vRest.y > 1.55; vec4 t = tinta(0.);
-    if (occhio) { col = irideGente(pe, lin(grezza(57.)), vUvp, lont, vCav); gRuvido = .16; gNorm.xy = vec2(.5); if (v0.x < .4 && length(vUvp - vec2(.2627, .9322)) < .0195) { gOcc = .5; col *= 1.25; } /* uomini: il cielo riflesso ingrigiva l'iride, e avvicinandosi l'occhio cambiava colore */ }
+    if (occhio) { col = irideGente(pe, lin(grezza(57.)), vUvp, lont, vCav); gRuvido = .16; gNorm.xy = vec2(.5); }
     else if (bocca) { float smalto = smoothstep(.42, .60, pe.g / max(.01, pe.r)) * smoothstep(.035, .12, pe.r); /* nella foto i denti sono già in ombra: da lei si prende il disegno, non la luce */ col = mix(pe * vec3(1.35, .85, .82), vec3(.76, .69, .58) * mix(.50, 1., smoothstep(.05, .32, pe.r)), smalto); gRuvido = mix(.85, .26, smalto); gOcc = mix(.30, 1., smalto); /* lingua e guance dentro non vedono il cielo: se no diventano grigio-viola */ gDente = smalto; } // i denti stanno nell'ombra delle labbra
     else { pe = mix(PELLE, pe, smoothstep(.004, .075, vRest.y - 1.479 - max(0., .064 - vRest.z) * .34));
       vec2 mz = vec2(abs(vRest.x), vRest.y); float gote = exp(-pow((mz.x - .048) / .024, 2.) - pow((mz.y - 1.646) / .022, 2.)) + .9 * exp(-pow(mz.x / .018, 2.) - pow((mz.y - 1.648) / .017, 2.)) * step(.1, vRest.z) + .8 * smoothstep(.066, .076, mz.x) * step(abs(mz.y - 1.665), .04);
