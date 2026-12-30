@@ -13,8 +13,8 @@ import * as AD from './visi-adulti.js' // donne e anziani: foto con gli anni, ri
 const ANNI = AD.FOTO_PRONTE ? { nomi: AD.FOTO_ANNI, medie: AD.MEDIE_ANNI } : { nomi: ['f001v', 'm002v'], medie: null }
 
 /** Quante teste insieme, fin dove (m), lato delle foto. */
-// fino: da qui in qua si vede. presto: da qui si cuce, in disparte: chi cammina incontro ci mette qualche secondo, chi scia meno di uno, e la testa deve essere già pronta quando arriva
-export const VISI = { ultra: { quante: 6, fino: 4.4, presto: 11, foto: 1024 }, alta: { quante: 4, fino: 4, presto: 9, foto: 1024 }, media: { quante: 2, fino: 3.4, presto: 6, foto: 512 }, leggera: { quante: 1, fino: 2.6, presto: 4, foto: 512 } }
+// fino: da qui in qua si vede. presto: da qui si cuce, in disparte: chi cammina incontro ci mette qualche secondo, chi scia meno di uno, e la testa deve essere già pronta quando arriva. subito: file e programma si preparano appena c'è gente nel mondo, dietro al sipario
+export const VISI = { ultra: { quante: 6, fino: 4.4, presto: 11, foto: 1024, subito: true }, alta: { quante: 4, fino: 4, presto: 9, foto: 1024, subito: true }, media: { quante: 2, fino: 3.4, presto: 6, foto: 512 }, leggera: { quante: 1, fino: 2.6, presto: 4, foto: 512 } }
 /** Per le prove: spenti = tutti col viso cucito; subito = niente sfumatura. */
 export const PROVA = { spenti: false, subito: false }
 const LARGA = 13, POSTI = 16, NM = 13, LM = 512, dati = new Float32Array(LARGA * POSTI * 4), vivi = new THREE.DataTexture(dati, LARGA, POSTI, THREE.RGBAFormat, THREE.FloatType)
@@ -188,15 +188,15 @@ const vicino = (a, b) => a.dist - b.dist
 /** Una volta per quadro, dopo che tutti si sono proposti. */
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta
-  if (!F) { if (!PROVA.spenti && L.some((q) => q.dist < Q.presto * 2)) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
-  if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara subito, non quando la prima testa è già cucita: è l'attesa più lunga
+  if (!F) { if (!PROVA.spenti && (Q.subito || L.some((q) => q.dist < Q.presto * 2))) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
+  if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o, true) } // il programma della pelle si prepara subito, non quando la prima testa è già cucita: è l'attesa più lunga
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o); T.q = q } } else q.vuole = true }
   for (const T of TESTE) if (T.chi && !T.tiene) { // se ne va: torna il viso cucito, e questo svanisce sopra
     if (!T.pronta || !T.vista || !L.some((q) => q.chi === T.chi)) { T.lascia(); continue } if (T.sua) T.copre(false); T.entra -= PROVA.subito ? 1 : dt / .28; if (T.entra <= 0) T.lascia() }
   for (const q of L) if (q.vuole) { q.vuole = false; let T = TESTE.find((x) => !x.chi && x.rotta !== q.chi); if (!T && TESTE.length < Math.min(POSTI, Q.quante)) TESTE.push(T = new Testa(TESTE.length)); if (T) { T.prende(q); T.tiene = true; T.maglia = q.maglia } }
   let fette = 0; for (const T of TESTE) if (T.chi) {
-    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o))) continue; T.tempi.vista ??= performance.now() // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
+    T.maglia = T.q.maglia; if (T.sarta) { if (!fette++) T.cuce(ms) } if (!T.pronta || !(T.vista ||= disegnabile(T.o, true))) continue; T.tempi.vista ??= performance.now() // finché la scheda non ha pronto il programma resta il viso di prima: mai una testa vuota
     if (T.tiene) { if (T.q.qui !== false && T.q.dist < Q.fino * (T.entra > 0 ? 1.12 : 1)) { if (T.entra < 1) T.entra = Math.min(1, T.entra + (PROVA.subito ? 1 : dt / .28)); if (T.entra >= 1) T.copre(true) } else if (T.entra > 0) { if (T.sua) T.copre(false); T.entra = Math.max(0, T.entra - dt / .28) } } // si allontana: svanisce ma resta cucita, se torna c'è subito
     T.o.visible = T.entra > 0; if (T.o.visible) T.muove(dt, tempo) }
   if (TESTE.some((T) => T.pronta)) vivi.needsUpdate = true

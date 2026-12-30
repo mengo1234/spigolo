@@ -1,0 +1,10 @@
+// I bambini si distinguono fra loro: quanto è diverso, in media, il viso di uno da quello di un altro della stessa età (mm), e quanto cambia con gli anni. node prove/bambini-diversi.mjs
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+globalThis.fetch = async (f) => { const p = String(f).replace(/^\/+/, ''); return new Response(await readFile(p.startsWith('public') ? p : 'public/' + p)) }
+const K = await import('../src/persone-corpo.js'), { caricaForme, cuciViso } = await import('../src/visi-cuce.js'), { vesti } = await import('../src/persone-guardaroba.js'); await K.caricaCorpi(); const F = await caricaForme(), nv = F.pezzi[0].v
+const L = []; for (let s = 0; s < 40; s++) { const S = vesti('bambino', s, { cappello: true }), R = S.forma.tratti?.ricetta; if (!R) continue; const g = cuciViso(F, { ricetta: R, testa: 'tu', forma: { ...S.forma, bambino: 1 }, capo: { n: 'testa_tu' } }); let r; do r = g.next(); while (!r.done); L.push({ s, anni: R.anni, da: R.origine, pos: r.value.pos, chioma: S.chioma }) }
+const davanti = []; for (let i = 0; i < nv; i++) if (F.base.tu[i * 3 + 2] > .055 && F.base.tu[i * 3 + 1] > -.03 && F.base.tu[i * 3 + 1] < .12) davanti.push(i)
+const diverso = (a, b) => { const c = [0, 0, 0]; for (const i of davanti) for (let e = 0; e < 3; e++) c[e] += (a[i * 3 + e] - b[i * 3 + e]) / davanti.length; let s = 0; for (const i of davanti) s += Math.hypot(...[0, 1, 2].map((e) => a[i * 3 + e] - b[i * 3 + e] - c[e])); return s / davanti.length * 1000 }
+for (const q of L.slice(0, 24)) console.log('bambino#' + q.s, q.anni.toFixed(1), q.da, q.chioma); const D = []; for (const a of L) for (const b of L) if (a.s < b.s && Math.abs(a.anni - b.anni) < 2.5) D.push(diverso(a.pos, b.pos)); D.sort((a, b) => a - b); const med = D[D.length >> 1]; console.log('coppie', D.length, 'mediana mm', med.toFixed(2), 'le più simili', D[D.length * .05 | 0].toFixed(2))
+if (!process.env.VEDI) { assert(med > 3, 'si somigliano troppo'); assert(D[D.length * .05 | 0] > 1.3, 'ci sono quasi gemelli') } process.exit(0)

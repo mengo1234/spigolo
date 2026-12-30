@@ -3,6 +3,7 @@
 // Misure in millimetri: x dal mezzo in fuori, Y da 1600 in su (bocca 17, punta del naso 50, occhi 86, sopracciglia 100, attaccatura 150, mento -20), z in avanti.
 import { ricetta, sposta } from './visi-forme.js'
 import { DI } from './visi-di.js'
+import { piccino } from './visi-bambini.js'
 const S = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }, G = (x, c, l) => { const q = (x - c) / l; return Math.exp(-q * q) }
 /** I tratti: [x, Y, larghezza, altezza, dx, dy, dz, z minima della macchia]. Il lato destro è lo specchio; con x 0 la spinta dx vale in proporzione alla distanza dal mezzo. */
 const T = {
@@ -62,7 +63,7 @@ function macchie(L, k, x, y, z) { for (const [cx, cy, lx, ly, dx, dy, dz, zm] of
 const SEMPLICI = Object.keys(T).filter((k) => !['donna', 'vecchia', 'uomo', 'occhi'].includes(k))
 /** Sposta un punto della testa a riposo. p in metri, x già positiva. d: quanto è donna, b: quanto è bambino. */
 export function scolpisciViso(p, v, d, b, testa, lato) {
-  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { if (v.ricetta?.di) DI[v.ricetta.di].ritocca?.(p, v.ricetta, lato); const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d : b ? 1.4 : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
+  if (v.fatto || v.ricetta && sposta(p, v.ricetta, testa, lato)) { if (v.ricetta?.di) DI[v.ricetta.di].ritocca?.(p, v.ricetta, lato); const c = G((p[1] - 1.6) * 1000, -74, 34) * (d && !b ? d : b ? 1.4 + (v.ricetta?.di === 'bambini' ? 1.1 * piccino(v.ricetta.anni) : 0) : 0); p[0] -= p[0] * .085 * c; if (p[2] > 0) p[2] -= p[2] * .05 * c; return true }
   const x = p[0] * 1000, y = (p[1] - 1.6) * 1000, z = p[2] * 1000; if (y < -110 || y > 175) return
   O[0] = O[1] = O[2] = 0
   if (z > -20 && y > -60) {

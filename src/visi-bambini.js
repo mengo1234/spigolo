@@ -30,11 +30,21 @@ const UMORI = {
   concentrato: { sorriso: .16, stretta: -.26, chiudi: .04, stupore: 0 },
 }, MOSSI = Object.keys(UMORI)
 export function ricetta(r, chi, R) {
-  const anni = chi.anni ?? 8, g = () => (r() + r() + r() - 1.5) * 1.1, f = R.f = {}, s = R.s = {}, prima = pesca(r()), seconda = pesca(r(), prima), k = r.fra(.05, .32), P = lungo([[4, 1.12], [5, 1], [8, .62], [10, .28], [12, 0]], anni), Q = lungo([[5, 0], [8, .45], [10, .78], [12, 1], [14, .72], [16, .5]], anni)
-  f.piccolo = P * r.fra(.93, 1.07); f.ragazzo = Q; f[prima] = r.fra(.95, 1.2) - k * .5; f[seconda] = (f[seconda] ?? 0) + k
-  for (const [n, q] of [['naso_largo', .30], ['naso_su', .35], ['naso_fuori', .22], ['zigomi', .3], ['mandibola', .3], ['occhi_larghi', .2], ['occhi_alti', .22], ['mandorla', .25], ['labbra', .25], ['bocca', .3], ['mento_giu', .35], ['orecchie', .55]]) f[n] = g() * q
-  f.orecchie += .15; f.peso = lim(r.fra(-.25, .45) + .12 * P, -.3, .6); for (const n of ['zigomi', 'occhi_alti', 'bocca', 'orecchie']) s[n] = g() * .16
+  const anni = chi.anni ?? 8, g = () => (r() + r() + r() - 1.5) * 1.1, f = R.f = {}, s = R.s = {}, prima = pesca(r()), seconda = pesca(r(), prima), k = r.fra(.05, .38), P = lungo([[4, 1.12], [5, 1], [8, .62], [10, .28], [12, 0]], anni), Q = lungo([[5, 0], [8, .45], [10, .78], [12, 1], [14, .72], [16, .5]], anni)
+  f.piccolo = P * r.fra(.93, 1.07); f.ragazzo = Q; f[prima] = r.fra(1.12, 1.42) - k * .5; f[seconda] = (f[seconda] ?? 0) + k
+  for (const [n, q] of [['naso_largo', .30], ['naso_su', .35], ['naso_fuori', .22], ['zigomi', .3], ['mandibola', .3], ['occhi_larghi', .2], ['occhi_alti', .22], ['mandorla', .25], ['labbra', .25], ['bocca', .3], ['mento_giu', .35], ['orecchie', .55]]) f[n] = g() * q * 1.7
+  f.orecchie = lim(f.orecchie, -.7, .7) + .15; f.peso = lim(r.fra(-.25, .45) + .12 * P, -.3, .6); for (const n of ['zigomi', 'occhi_alti', 'bocca', 'orecchie']) s[n] = g() * .16
   R.origine = FACCE[prima]; R.ciglia = .55; R.anni = anni; R.umore = MOSSI[r() * MOSSI.length | 0]; const si = r(), quante = r(); R.lentiggini = R.origine === 'rossa' ? .65 + .35 * quante : R.origine === 'bionda' && si < .4 || R.origine === 'castana' && si < .25 ? .35 + .4 * quante : 0
+}
+const G = (x, a, l) => Math.exp(-((x - a) ** 2) / (l * l))
+/** Quanto è piccolo: 1 fino a sei anni, 0 da dieci in su. */
+export const piccino = (anni = 8) => lungo([[4, 1], [6, 1], [8, .5], [10, 0]], anni)
+/** Un bimbo di sei anni non ha il viso di uno di quattordici in piccolo: occhi più grandi, guance piene e basse, naso corto, mento piccolo e tondo. */
+export function ritocca(p, R) {
+  const k = piccino(R.anni); if (!k || p[1] < 1.53 || p[2] < 0) return; const [x, y, z] = p, av = lim((z - .035) / .035, 0, 1)
+  const occhio = k * .15 * av * Math.exp(-1 * (((x - .0335) / .021) ** 2 + ((y - 1.686) / .017) ** 2) ** 2)
+  const guancia = k * G(x, .041, .020) * G(y, 1.632, .021) * lim(z / .05, 0, 1), naso = k * av * G(x, 0, .015) * G(y, 1.652, .014), mento = k * lim((1.606 - y) / .030, 0, 1) * lim((y - 1.53) / .03, 0, 1) * av
+  p[0] = Math.max(0, x + (x - .0335) * occhio + .0046 * guancia - x * .12 * mento); p[1] = y + (y - 1.686) * occhio * 1.1 + .0060 * mento - .0008 * guancia; p[2] = z + .0030 * guancia - .0048 * naso - .0030 * mento
 }
 /** Da vicino: la foto da bambino, freddo su guance e naso, labbra del colore loro, niente trucco. */
 export function pelle(spec, a, seme) {
