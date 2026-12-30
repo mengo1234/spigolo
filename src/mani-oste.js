@@ -43,7 +43,7 @@ export class ManiOste extends ManiAddosso {
   nasce(p) {
     this.chi = p; this.nuovo = true; for (const m of this.mani) m.cosa = null; const tinta = p.spec.tinte.find((q) => q[0] === POSTO.pelle)[1], donna = p.spec.donna; this.s = (donna ? 0.93 : 1.0) * Math.min(1.03, p.spec.scala / (donna ? 0.95 : 1)); this.sinistre.clear()
     if (!this.pelle) {
-      this.pelle = pelle(tinta); this.pelle.userData.condivisa = true; LANA ??= lana(); this.matLana = ricco()
+      this.pelle = pelle(tinta); this.pelle.defines = { ...this.pelle.defines, RIMBALZO: 1 }; this.pelle.userData.condivisa = true; LANA ??= lana(); this.matLana = ricco()
       for (const q of this.pezzi) { q.nuda = q.vera = new Mano(q.lato, 'nuda', this.pelle, 0, q); q.lana = new THREE.Mesh(LANA, this.matLana); q.lana.castShadow = q.lana.receiveShadow = true; q.polso.add(q.lana); if (q.P) q.vera.metti(q.P) }
       this.pronte = true
     }
