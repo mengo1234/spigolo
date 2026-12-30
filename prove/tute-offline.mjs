@@ -60,6 +60,7 @@ globalThis.OffscreenCanvas = class {
 }
 globalThis.createImageBitmap = async () => ({close() {}})
 try {
+  K.comune.scritte.value ??= {image: {data: new Uint8Array(1024 * 4096 * 4)}} // nel gioco il foglio delle scritte c'è già; senza pagina no
   K.misure({tessuto: 32, maschere: 16, pelli: 16})
   let interruzione = true, caricate = 0
   globalThis.fetch = async f => {
