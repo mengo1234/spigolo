@@ -60,7 +60,7 @@ const NELLA_PAGINA = async () => {
   F.vai = async (n) => {
     if (vita()?.locanda?.attiva) vita().locanda.sgombra()
     S.R.extra.vivi.H.interrompi?.(); S.giro.salita = null; S.giro.riposo = 2; S.d.caduta = null; S.pilota = pilota; S.durata = 1e9; ogni = null; document.body.classList.remove('seggiovia'); if (M.cielo.nome !== 'sereno') { M.cielo.meteo('sereno', 0); M.nevicata.imposta({ posata: 0, addosso: 0, pista: 0, fuori: 0 }) } M.cielo.auto = false; if (Math.abs(M.cielo.h - 11) > 0.01) M.cielo.ora(11, 0)
-    if (n === 'rifugio') { if (S.passi) S.passi = null; for (let k = 0; !vita(); k++) { if (k > 100) throw Error('la sopravvivenza non parte: fase ' + S.fase); await dormi(200) } } // la sopravvivenza nasce al primo quadro senza lezione, e senza non si entra
+    if (n === 'rifugio') { if (S.passi) S.passi = null; const era = [S.demo, S.leva]; S.demo = false; S.leva = true /* nella dimostrazione non nasce: si gioca davvero per un attimo */; for (let k = 0; !vita(); k++) { if (k > 100) throw Error('la sopravvivenza non parte: fase ' + S.fase); await dormi(100) } S.demo = era[0]; S.leva = era[1] } // la sopravvivenza nasce al primo quadro senza lezione, e senza non si entra
     s.salta = true; ogni = posti[n]() ?? null; s.trAp?.azzera?.(); M.prepara(S.d.x, S.d.z); await M.pronto; s.salta = true; if (S.fase !== 'scia') S.fase = 'scia'
   }
   /** Tutto fermo in un posto: chi scia non si muove, la camera nemmeno. */
