@@ -60,6 +60,7 @@ export function inquadra(R, camera, D, compagnia, mondo, tu, dt) {
   }
   // Il posto si sceglie al taglio e poi non cambia: quello con meno roba davanti. Muri, alberi e pali contano più di tutto, poi una faccia coperta, poi una schiena che ruba il quadro; scavalcare la linea costa un poco.
   if (nuovo) {
+    BESTIE = (mondo.animali?.vivi ?? []).filter((b) => b.vivo !== false && !b.nascosto && Math.hypot(b.x - fa.x, b.z - fa.z) < 12) // il cane del rifugio
     const a = alto ? 0.8 : 0.66, escluso = m.chi === 'tu' ? null : C.chi.id, altro = m.piano === 'due' || m.piano === 'totale' ? C.chi.id : null, io = m.chi === 'tu' || m.piano !== 'primo' ? null : tu.occhio(new THREE.Vector3()), chiE = m.chi === 'tu' ? tu : compagnia.attori.get(C.chi.id), F = chiE?.fronte?.(new THREE.Vector3()) ?? null, G0 = F ? chiE.petto?.(new THREE.Vector3()) ?? F : null, G = G0 && G0.lengthSq() < 2 ? G0 : F /* una direzione, non un posto */, conta = m.piano === 'primo' ? 1 : 0.5; // anche in due si deve vedere in faccia chi parla
     let meglio = 1e9
     for (const [s, costa] of [[1, 0], [-1, 0.14]]) for (const [i, u] of (m.piano === 'primo' ? [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.55, -0.85] : m.piano === 'spalla' ? [a, 0.88, 0.4, 0.98, 0.15] : [a, 0.88, 0.4, 0.98, 0.15, -0.2, -0.88]).entries()) for (const q0 of m.piano === 'primo' ? [1, 0.72] : [1]) {
@@ -82,7 +83,7 @@ export function occupato(mondo, p, m) {
 export function pettoDi(s, v) { const a = s.punti?.assS; if (!a) return null; s.gruppo.updateWorldMatrix(true, false); return v.set(a.z, 0, -a.x).transformDirection(s.gruppo.matrixWorld) }
 /** Una faccia si guarda da davanti o di tre quarti: di profilo costa un po', di nuca tanto quanto averla coperta. */
 function diSpalle(F, faccia) { const x = P.x - faccia.x, z = P.z - faccia.z, k = (F.x * x + F.z * z) / ((Math.hypot(x, z) * Math.hypot(F.x, F.z)) || 1); return k > 0.75 ? 0 : 1.1 * (0.75 - k) + (k < 0 ? 2 : 0) }
-const O = V()
+const O = V(); let BESTIE = []
 /** Quanto quadro si prende la gente che sta fra l'obiettivo e chi si guarda: 0 niente, 1 tutto; molto di più se copre la faccia. io: gli occhi di chi gioca, o null se è lui il soggetto. */
 function ingombro(compagnia, chi, altro, io, faccia, fov, aspect, evita = []) {
   const dx = faccia.x - P.x, dz = faccia.z - P.z, l = Math.hypot(dx, dz) || 1, mx = M.x - P.x, mz = M.z - P.z, ml = Math.hypot(mx, mz) || 1, meta = Math.atan(Math.tan(fov * Math.PI / 360) * aspect), viso = Math.atan2(mx * dz - mz * dx, mx * dx + mz * dz)
@@ -92,6 +93,7 @@ function ingombro(compagnia, chi, altro, io, faccia, fov, aspect, evita = []) {
   }
   let s = io ? uno(io, 0.4) : 0; for (const a of compagnia.attori.values()) if (a.pronto && a.s.gruppo.visible && a.chi.id !== chi && a.chi.id !== altro) s += uno(a.occhio(O), 0.4)
   for (const q of evita) s += uno(q, 0.4) // chi parla ma non è della compagnia: i due agenti di un fermo
+  for (const b of BESTIE) s += 1.5 * Math.min(1, uno(b, 0.5)) // il cane davanti all'obiettivo: resta tagliato dal bordo basso
   for (const b of compagnia.piantati ?? []) if (b.visible) s += 0.6 * uno(b.position, 0.05) // i bastoni piantati nella neve
   return s
 }
