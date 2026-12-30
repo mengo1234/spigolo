@@ -31,3 +31,7 @@
 - `src/tunnel-cuccioli.js`: tunnel a -900, 1150. Tre cuccioli dormono nel nido, si svegliano, spruzzano 3 monete a testa, ti corrono dietro. All'uscita tre lupi veri: scappano se spari o se gli vai addosso sciando (+40 la prima volta, +10 dopo, mai più spesso di ogni 7 minuti). Senza arma si passa lo stesso. I cuccioli non si possono colpire.
 - Visto pulito nello studio (nido, risveglio, monete, pitture, corsa, discesa intera), **mai in partita**; i lupi nello studio non ci sono. Va su main per la consegna del 30 dicembre 2026, che non chiede la partita.
 - Peso non misurato.
+
+## Mirare dentro il ghiaccio
+- La camera che resta nella galleria spostava anche il punto guardato: accanto alla parete, mirando, si guardava fino a 42° via dal colpo. Ora mentre si mira la direzione non cambia; con gli occhi suoi (e nel cannocchiale) l'occhio resta dov'è. `prove/tunnel.mjs` lo misura, `prove/spigolo-mira-tunnel.mjs` lo guarda in partita.
+- `tunnel.sguardo` lo chiama già `montagna-mani.js`, per ultimo, anche dentro il cannocchiale. In `armi.js` `this.M.tunnel` non c'è (il tunnel sta in `mondo.montagna`): quella riga non fa niente e si può togliere.

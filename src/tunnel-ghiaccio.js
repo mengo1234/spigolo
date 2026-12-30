@@ -244,11 +244,13 @@ export class Tunnel {
     const B = T.S?.baule, W = G.mezza(q.s) - 0.75 - (B && q.l * B.l > 0 ? 0.55 * liscio(2.4, 1, abs(q.s - B.s)) : 0), alto = G.fondo(q.s) + G.volta(q.s) - 2.1; if (d.aria && d.y > alto) { d.y = alto; d.vy = min(d.vy ?? 0, -0.5) } // sotto la volta non si salta più in alto di così
     if (abs(q.l) > W) { const p = G.posto(q.s, sign(q.l) * W), R = atan2(p.tx, -p.tz), g = atan2(sin(R - d.rotta), cos(R - d.rotta)); d.x = p.x; d.z = p.z; if (d.s !== undefined) d.s = -d.z; if (abs(g) < 1.9) d.rotta += g * min(1, dt * 7); d.v = max(min(3, d.v), d.v * (1 - 0.8 * dt)); if (!T.graffio && d.v > 4) { T.graffio = 0.4; this.R.G?.soffio?.(2600, 1500, 0.22, 0.10, { tipo: 'bandpass' }); vivo.manda('tunnel', { stato: 'graffio', id: G.id, x: d.x, z: d.z, lato: sign(q.l) }) } }
   }
-  /** La telecamera resta nella galleria: né oltre il ghiaccio né sotto il fondo. */
+  /** La telecamera resta nella galleria: né oltre il ghiaccio né sotto il fondo. Mentre si mira la direzione non cambia (se no non si guarda dove va il colpo), e con gli occhi suoi l'occhio sta dov'è. */
   sguardo(pos, mira) {
     const T = this.lista.find((t) => t.dentro) ?? this.lista.find((t) => t.S && t.qui && t.qui.s > t.G.a && t.qui.s < t.G.a + 7 && abs(t.qui.l) < t.G.mezza(t.G.a)); if (!T) return; const { G } = T
-    const stringi = (p, bordo, tetto) => { const q = G.dove(p.x, p.z, this.w ??= {}); if (!q || q.s < G.da - 2.5 || q.s > G.a + 0.5) return; const s = lim(q.s, G.da, G.a), W = G.mezza(s) - bordo; if (abs(q.l) > W) { const c = G.posto(q.s, sign(q.l) * W); p.x = c.x; p.z = c.z; q.l = sign(q.l) * W } const e = min(0.95, abs(q.l) / G.mezza(s)), H = G.fondo(s) + G.volta(s) * sqrt(1 - e * e) - tetto; p.y = max(G.fondo(s) + 0.75, min(p.y, H)) }
-    stringi(pos, 0.95, 0.75); stringi(mira, 0.5, 0.6)
+    const armi = this.R.S?.R?.extra?.azione?.armi, k = lim(armi?.kk ?? 0, 0, 1), o = lim(max(armi?.occ ?? 0, armi?.ko ?? 0), 0, 1), dx = mira.x - pos.x, dy = mira.y - pos.y, dz = mira.z - pos.z
+    const stringi = (p, bordo, tetto, piede = 0.75) => { const q = G.dove(p.x, p.z, this.w ??= {}); if (!q || q.s < G.da - 2.5 || q.s > G.a + 0.5) return; const s = lim(q.s, G.da, G.a), W = G.mezza(s) - bordo; if (abs(q.l) > W) { const c = G.posto(q.s, sign(q.l) * W); p.x = c.x; p.z = c.z; q.l = sign(q.l) * W } const e = min(0.95, abs(q.l) / G.mezza(s)), H = G.fondo(s) + G.volta(s) * sqrt(1 - e * e) - tetto; p.y = max(G.fondo(s) + piede, min(p.y, H)) }
+    stringi(pos, 0.95 - 0.65 * o, 0.75 - 0.45 * o, 0.75 - 0.6 * o); stringi(mira, 0.5, 0.6)
+    if (k > 0) { mira.x += (pos.x + dx - mira.x) * k; mira.y += (pos.y + dy - mira.y) * k; mira.z += (pos.z + dz - mira.z) * k }
   }
   butta() { this.zitto?.(); for (const T of this.lista) { T.S?.g.removeFromParent(); OSPITI[T.G.id]?.butta(T.S) } }
 }
