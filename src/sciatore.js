@@ -247,8 +247,8 @@ export class Sciatore {
     const c = LUCE.uFresca.value.z, prima = this.posata ?? 0, mira = LUCE.uAddosso.value * (1 - 0.72 * limita((o.v - 5) / 14, 0, 1))
     this.posata = o.caduto ? Math.max(0, prima - dt * 0.25) : mira > prima ? Math.min(mira, prima + dt * (0.004 + 0.02 * c)) : Math.max(mira, prima - dt * (0.012 + 0.0035 * o.v))
     const k = LUCE.uAddosso.value > 0.002 ? limita(this.posata / LUCE.uAddosso.value, 0, 1) : 0
-    if (!this.miei || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.miei = new Set(); this.gruppo.traverse((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
-    for (const u of this.miei) { u.value.z = k; u.value.w = this.interno ?? 0 } // interno: le plafoniere del mezzo in cui sei, 0 all'aperto (luce.js)
+    if (!this.miei || this.internoEra !== this.interno || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.internoEra = this.interno; this.miei = new Set(); this.gruppo.traverse((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
+    for (const u of this.miei) { u.value.z = k; u.value.w = this.interno ?? 0 } // interno: le plafoniere del mezzo in cui sei, 0 all'aperto (luce.js). Appena cambia si rifà l'elenco: casco, zaino e sci arrivati dopo restavano spenti
     if (this.mio) BRINA.value = 0.12 + 0.52 * this.posata // e sul casco
     // chi cade in neve si ritrova la lente bianca dai bordi: l'aria e il calore la puliscono in una ventina di secondi
     this.schizzo = o.caduto ? Math.min(1, (this.schizzo ?? 0) + dt * 1.6) : Math.max(0, (this.schizzo ?? 0) - dt * (0.035 + 0.0022 * o.v)); if (this.lente) this.lente.value = Math.min(0.86, 0.12 + 0.52 * this.posata + 0.62 * this.schizzo)
