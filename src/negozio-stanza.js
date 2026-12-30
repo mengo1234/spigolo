@@ -81,26 +81,33 @@ export class NegozioStanza {
   async prepara() {
     const r = await fetch(`${import.meta.env?.BASE_URL ?? '/'}interni/negozio.bin`); if (!r.ok) throw new Error('manca la stanza del negozio'); let b = await r.arrayBuffer(); const t = new Uint8Array(b, 0, 2)
     if (t[0] === 0x1f && t[1] === 0x8b) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() // chi serve i file a volte li apre da solo
-    const q = leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
+    const q = await leggi(b), m = materiali(q.testa, this.comuni), o = this.o = new THREE.Mesh(q.g, m); q.g.addGroup(0, q.testa.solidi, 0); if (q.testa.indici > q.testa.solidi) q.g.addGroup(q.testa.solidi, q.testa.indici - q.testa.solidi, 1)
     o.userData.senzaUrto = o.userData.fatto = true; o.castShadow = o.receiveShadow = false
     o.onBeforeRender = (R, s, c) => {
-      const U = m[0].uniforms; if (!this.comuni.fotoSi.value && !this.scatta) this.fotografa(R); U.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert())
+      const U = m[0].uniforms; if (!this.comuni.fotoSi.value && !this.scatta && !this.aspetta) this.fotografa(R); U.occhio.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(this.inv.copy(o.matrixWorld).invert())
       const Q = this.comuni.piedi.value, io = DENTRO_NEGOZIO.io; Q.forEach((v, i) => { const c = !this.scatta && this.gruppo?.pronto && this.gruppo.gente[i]?.corpo; if (c) v.set(c.x, c.z, c.giro ?? 0, 1); else v.set(0, 0, 0, 0) }); if (io && !this.scatta) Q[2].set(io.x, io.z, io.giro, 1)
       const su = LUCE.uCubo.value[2], k = NEGOZIO_LUCE.fuori + (NEGOZIO_LUCE.dentro - NEGOZIO_LUCE.fuori) * DENTRO.k; this.comuni.forza.value = this.scatta ? 1 : Math.max(LUCE.uGiorno.value.w, (su.x + su.y + su.z) / 3 * k); m[0].uniformsNeedUpdate = m[1].uniformsNeedUpdate = true
     }
     this.G.add(o)
   }
-  /** La foto della stanza vuota, dal centro, per i riflessi. Una volta sola, fuori dal disegno in corso. */
+  /** La foto della stanza vuota, dal centro, per i riflessi. Una volta sola, fuori dal disegno in corso, e solo coi programmi già pronti: sono piccoli, ma in fila dietro a quelli lunghi della terrazza fermavano il gioco undici secondi. */
   fotografa(R) {
-    this.scatta = true; queueMicrotask(() => {
-      if (!this.o) { this.scatta = false; return }
-      const T = this.foto = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), K = new THREE.CubeCamera(0.05, 20, T), S = new THREE.Scene(), o = new THREE.Mesh(this.o.geometry, this.o.material), ombre = R.shadowMap.autoUpdate, lin = LUCE.uLineare?.value
+    this.aspetta = true; queueMicrotask(() => {
+      if (!this.o) { this.aspetta = false; return }
+      const T = this.foto = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), K = new THREE.CubeCamera(0.05, 20, T), S = new THREE.Scene(), o = new THREE.Mesh(this.o.geometry, this.o.material)
       o.onBeforeRender = (r, s, c) => { this.o.material[0].uniforms.occhio.value.setFromMatrixPosition(c.matrixWorld); this.comuni.forza.value = 1; this.o.material[0].uniformsNeedUpdate = this.o.material[1].uniformsNeedUpdate = true }
-      S.add(o); K.position.set(...CENTRO); R.shadowMap.autoUpdate = false; if (lin !== undefined) LUCE.uLineare.value = 1
+      S.add(o); K.position.set(...CENTRO); const mia = this.o, dove = R.getRenderTarget(); R.setRenderTarget(T); R.compile(S, K.children[0]); R.setRenderTarget(dove)
+      const prova = () => {
+      if (this.o !== mia) { T.dispose(); return } // nel frattempo si è andati via
+      if (!mia.material.every((m) => [...R.properties.get(m).programs?.values() ?? []].every((w) => w.isReady()))) { setTimeout(prova, 60); return }
+      this.aspetta = false
+      const ombre = R.shadowMap.autoUpdate, lin = LUCE.uLineare?.value; this.scatta = true; R.shadowMap.autoUpdate = false; if (lin !== undefined) LUCE.uLineare.value = 1
       const era = this.comuni.foto.value; this.comuni.foto.value = null; K.update(R, S); this.comuni.foto.value = T.texture ?? era; this.comuni.fotoSi.value = 1; R.shadowMap.autoUpdate = ombre; if (lin !== undefined) LUCE.uLineare.value = lin; this.scatta = false
+      }
+      prova()
     })
   }
   popola() { const P = STUBN.mondo?.persone; if (this.gruppo || !P || !this.o) return; this.capo = P; this.gruppo = P.gruppo({ G: this.G, nome: 'negozio', suolo: () => STANZA.piano, seme: 57, gente: CHI.map((q) => ({ ...q })) }); this.gruppo.ormaNelMondo = (o) => { o.x = 1e6 } } // sul gres non restano orme di neve: per chi le disegna stanno fuori portata
   vuota() { const g = this.gruppo, P = this.capo; if (!g) return; const i = P.gruppi.indexOf(g); if (i >= 0) P.gruppi.splice(i, 1); g.via = true; if (g.pronto) g.spegni(); this.gruppo = null }
-  via() { this.vuota(); this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
+  via() { this.vuota(); this.aspetta = false; this.o.geometry.dispose(); for (const m of this.o.material) m.dispose(); this.o.removeFromParent(); this.o = null; this.foto?.dispose(); this.foto = null; this.comuni.foto.value = null; this.comuni.fotoSi.value = 0; this.G.visible = false }
 }

@@ -1,2 +1,1 @@
-[{"dove":"ubuntu","nome":"strizza","fai":"USCITE=prove/uscite/nuvola LENTO=1 node prove/strizza.mjs"}]
-                                                                                                                                                                                                                                                                                                                                                                                                                           
+[{"dove":"ubuntu","nome":"stoffe","fai":"LENTO=1 USCITE=prove/uscite/nuvola node prove/stoffe-strette.mjs"},{"dove":"ubuntu","nome":"stoffealta","fai":"LATO=1024 LENTO=1 USCITE=prove/uscite/nuvola node prove/stoffe-strette.mjs"}]
