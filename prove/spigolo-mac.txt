@@ -1,3 +1,3 @@
-a0f06fddd55a8b1b6ec580a2ae52e7e6962da48a specchi-magri node
-a0f06fddd55a8b1b6ec580a2ae52e7e6962da48a 1798628511
-magri abitacoli rifugi protetti-urti granate-protetti bambini-salvi mezzi malghe
+435c2dd89965846936cea5ca809fa6f0c62757f4 specchi-magri node
+435c2dd89965846936cea5ca809fa6f0c62757f4 1798629016
+magri abitacoli protetti-urti granate-protetti bambini-salvi malghe
