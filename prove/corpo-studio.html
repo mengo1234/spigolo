@@ -21,5 +21,5 @@ window.striscia = (nome, { viste = ['tre', 'dietro'], w = 230, h = 300, tempi } 
   return { foto: tela.toDataURL('image/jpeg', 0.86) }
 }
 for (let i = 0; i < 3; i++) { for (const n of ['tavola-lancio', 'sci-lancio']) striscia(n, { tempi: [0.1, 1.6] }); await new Promise((f) => setTimeout(f, 700)) }
-window.nomi = Object.keys(SCENE); window.pronto = true
+window.nomi = Object.keys(SCENE); window.tu = tu; window.pronto = true
 </script>
