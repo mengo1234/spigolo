@@ -1,3 +1,4 @@
 donne dirndl#raccolti=Dirndl coi raccolti,dirndl#raccolti=Raccolti di lato=85,dirndl#lunghi=Dirndl coi lunghi,dirndl#trecce=Dirndl con le trecce
-caschi pista#fl0=Donna col casco,pista#ml0=Uomo col casco,bambina#coda=Bambina con la coda=85,bambina#trecce=Bambina con le trecce
-uomini tirolese#5=Anziano,sciatore#ricci=Uomo coi ricci,bambino#4=Bambino di 6 anni,bambino#8=Ragazzo di 14 anni
+colletti bambina#31=Bambina 31,bambina#12=Bambina 12,bambina#39=Bambina 39,tirolese#5=Anziano 5
+sopracciglia sciatore#ricci=Uomo coi ricci,tirolese#37273=Tirolese,bambino#8=Ragazzo di 14 anni,nonno#41739=Nonno
+caschi pista#fl0=Donna col casco,pista#ml0=Uomo col casco,bambina#coda=Bambina con la coda=85,bambino#4=Bambino di 6 anni
