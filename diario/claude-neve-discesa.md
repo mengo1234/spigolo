@@ -143,3 +143,4 @@ Un passaggio di 4 minuti, con la cabina nuova (main 947898f4). Il gioco ha impie
 - In corso: cabina con e senza specchi, poi terrazza, sulla punta 36ac51a0 (52748987712).
 - Corretto e consegnato: `cimaDi` cercava una scatola buttata via (`src/fuori-dal-campo.js`, prova `scatola-mancante`).
 - Da fare: turno PC delle foto (specchio guidando, Rinner, terrazza), ms degli edifici pieni.
+- Esito (13:45): cabina con e senza specchi sulla punta 36ac51a0 regge 4 su 4 (52748987712); magri in tutto 5 su 5 accesi e 5 su 5 spenti. Le cadute non si riproducono senza le foto della prova: sospetto rimasto, non provato. La pausa di 12-36 s all'arrivo in terrazza c'è in tutte le versioni.
