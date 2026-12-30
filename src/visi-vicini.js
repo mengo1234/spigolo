@@ -9,7 +9,7 @@ import { senzaViso } from './ordine-triangoli.js'
 import { ombraBarba, SEGNI } from './barbe-forme.js'
 import { disegnabile } from './guardia.js'
 import { passoChiome } from './chiome-vicine.js'
-import { crudi, numeri, prende } from './visi-cuce.js'
+import { crudi, numeri, prende, dietroOrecchio } from './visi-cuce.js'
 import { DI, FOTO_IN_PIU } from './visi-di.js'
 import { grana, segni, PEZZI, RISPOSTA, VERTICE } from './pelle-dodici.js' // la pelle è quella dei dodici: un codice solo
 import { conSole } from './luce-pelle.js'
@@ -22,8 +22,14 @@ const ANNI = AD.FOTO_PRONTE ? { nomi: AD.FOTO_ANNI, medie: AD.MEDIE_ANNI } : { n
 export const VISI = { ultra: { quante: 6, fino: 4.4, presto: 11, foto: 2048, subito: true }, alta: { quante: 4, fino: 4, presto: 9, foto: 1024, subito: true }, media: { quante: 2, fino: 3.4, presto: 6, foto: 512 }, leggera: { quante: 1, fino: 2.6, presto: 4, foto: 512 } }
 /** Per le prove: spenti = tutti col viso cucito; subito = niente sfumatura. */
 export const PROVA = { spenti: false, subito: false }
-/** Il programma della testa vera si prepara per ultimo, dopo quello di tutta la gente (scena.js): finché aspetta, ognuno tiene il viso cucito. */
+/** Il programma della testa vera si prepara fra lo svelto e l'intero della gente (scena.js): è corto, mentre l'intero su Windows ci mette decine di secondi. Finché aspetta, ognuno tiene il viso cucito. */
 export const CODA = { aspetta: false }
+/** Tocca alla testa: la lascia partire e torna quando la scheda sa disegnarla. Dopo `tetto` ms torna comunque, e subito ai livelli che la preparano solo quando c'è qualcuno vicino. */
+export async function primaLaTesta(livello = 'alta', { tetto = 12000, ogni = 100 } = {}) {
+  CODA.aspetta = false; if (!(VISI[livello] ?? VISI.alta).subito || PROVA.spenti) return calda
+  for (const t0 = performance.now(); !calda && performance.now() - t0 < tetto;) await new Promise((f) => setTimeout(f, ogni))
+  return calda
+}
 /** Quanto deve scendere la palpebra della testa vera per aprire l'occhio come il viso cucito (prove/due-teste.mjs). Vale dove si passa dall'uno all'altra: venendo vicino l'occhio si apre piano. */
 export const PARI = .38
 let soglia = 4.4 // da quanti metri si vede la testa vera, al livello di adesso
@@ -137,7 +143,7 @@ export function caricaVisi(foto = 1024) {
     await K.caricaCorpi(); const [{ J, b }, { J: CJ, b: cb }] = await Promise.all([prende('gente'), prende('comune')])
     const ci = J.ciglia, da = crudi(b, ci.da); let NV = 0; for (const [, v] of J.pezzi) NV += v; const N = NV + ci.n * ci.q * 2, pel = CJ.pezzi.pelle0
     const uv = new Uint16Array(N * 2), ext = new Uint8Array(N * 4), ext2 = new Uint8Array(N * 4), oi = new Uint8Array(N * 4), op = new Uint8Array(N * 4), mv = new Uint16Array(N), OI = crudi(cb, pel.oi), OP = crudi(cb, pel.op), e2 = crudi(cb, pel.ext2), ao = crudi(b, J.ao), rD = crudi(b, J.radiceD), rU = crudi(b, J.radiceU), ba = crudi(b, J.barba), ossa = CJ.ossa.slice(0, 5).map((n) => K.INDICE[n]), testa = K.INDICE.Head
-    uv.set(crudi(cb, pel.uv)); for (let i = 0; i < 12532; i++) { ext[i * 4] = ao[i]; ext[i * 4 + 2] = e2[i * 2]; ext[i * 4 + 3] = e2[i * 2 + 1]; ext2[i * 4] = rD[i]; ext2[i * 4 + 1] = rU[i]; ext2[i * 4 + 2] = ba[i]; for (let k = 0; k < 4; k++) { oi[i * 4 + k] = ossa[OI[i * 4 + k]] ?? testa; op[i * 4 + k] = OP[i * 4 + k] } }
+    uv.set(crudi(cb, pel.uv)); dietroOrecchio(numeri(b, J.base.tu).subarray(0, 12532 * 3), crudi(cb, pel.idx[0]), uv); for (let i = 0; i < 12532; i++) { ext[i * 4] = ao[i]; ext[i * 4 + 2] = e2[i * 2]; ext[i * 4 + 3] = e2[i * 2 + 1]; ext2[i * 4] = rD[i]; ext2[i * 4 + 1] = rU[i]; ext2[i * 4 + 2] = ba[i]; for (let k = 0; k < 4; k++) { oi[i * 4 + k] = ossa[OI[i * 4 + k]] ?? testa; op[i * 4 + k] = OP[i * 4 + k] } }
     const L = [[], []], M = CJ.mosse.map(() => new Float32Array(N * 3)); let v0 = 0
     for (const [n, v] of J.pezzi) { const p = CJ.pezzi[n], che = n.slice(0, -1), k = +n.at(-1); for (const l of [0, 1]) { const I = p.idx[l] && crudi(cb, p.idx[l]); if (I) for (const x of I) L[l].push(x + v0) }
       if (che !== 'pelle') for (let i = v0; i < v0 + v; i++) { ext[i * 4] = 255; oi[i * 4] = testa; op[i * 4] = 255; ext2[i * 4 + 3] = (che === 'occhio' ? 1 : 2 + p.che) * 40 }
@@ -214,7 +220,7 @@ const puntiDi = (chi) => { const T = TESTE.find((x) => x.chi === chi && x.pronta
 export function passoVisi(dt, livello = 'alta', ms = .8) {
   const L = proposte; proposte = PRIMA; PRIMA = L; proposte.length = 0; tempo += dt; const Q = VISI[livello] ?? VISI.alta; soglia = Q.fino
   if (!F) { if (!PROVA.spenti && (Q.subito || L.some((q) => q.dist < Q.presto * 2))) caricaVisi(Q.foto); return } // i file in comune: appena c'è qualcuno a portata, non quando è già in faccia
-  if (CODA.aspetta) return // prima tutti gli altri programmi
+  if (CODA.aspetta) return // prima lo svelto di tutta la gente
   if (!calda) { if (!TESTE.length) TESTE.push(new Testa(0)); calda = disegnabile(TESTE[0].o) } // il programma della pelle si prepara appena tocca a lui, non quando la prima testa è già cucita: è l'attesa più lunga
   L.sort(vicino); let n = 0; for (const T of TESTE) T.tiene = false
   for (const q of L) { if (n >= Q.quante || PROVA.spenti) break; const T = TESTE.find((x) => x.chi === q.chi); if (q.dist > Q.presto * (T ? 1.12 : 1)) break; n++; if (T) { T.tiene = true; if (T.q !== q || T.maglia !== q.maglia) { if (T.maglia !== q.maglia && T.pronta) q.maglia.add(T.o); T.q = q } } else q.vuole = true }

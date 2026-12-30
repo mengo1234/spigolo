@@ -60,3 +60,17 @@ export function* cuciViso(F, { ricetta, testa, forma, capo }) {
     for (const s of [0, 1]) { const v = NV + (i * ci.q + k) * 2 + s, d = s ? 1 : -1; P[v * 3] = P[r] + (S[o] - ty * d) * folte; P[v * 3 + 1] = P[r + 1] + (S[o + 1] + tx * d) * folte; P[v * 3 + 2] = P[r + 2] + S[o + 2] * folte; nor[v * 4 + 1] = 60; nor[v * 4 + 2] = 110 } } }
   return { pos: P, nor, occhi, apre }
 }
+/** La foto della pelle è presa di fronte: la pelle dietro l'orecchio cadeva sullo stesso pezzo di foto, e coi capelli corti lì si vedeva dipinto un secondo orecchio.
+ *  Si parte da dietro e si cammina sulla pelle fino all'orlo dell'orecchio; quei punti si specchiano sulla pelle liscia lì accanto. P: la testa media (y da terra meno 1,6), I: i triangoli, uv: 0…65535, cambiata sul posto. Torna i punti trovati. */
+export function dietroOrecchio(P, I, uv, n = P.length / 3) {
+  const id = new Int32Array(n), posto = new Map(), N = new Float32Array(n * 3), vicini = new Map(), ORLO = .205 * 65535
+  for (let i = 0; i < n; i++) { const k = [0, 1, 2].map((c) => Math.round(P[i * 3 + c] * 1e5)).join(); if (!posto.has(k)) posto.set(k, i); id[i] = posto.get(k) } // dove la foto è tagliata lo stesso punto c'è due volte
+  const lega = (a, b) => (vicini.get(a) ?? vicini.set(a, []).get(a)).push(b)
+  for (let t = 0; t < I.length; t += 3) { const v = [id[I[t]], id[I[t + 1]], id[I[t + 2]]], d = (a, c) => P[v[a] * 3 + c] - P[v[0] * 3 + c], u = [d(1, 0), d(1, 1), d(1, 2)], w = [d(2, 0), d(2, 1), d(2, 2)], m = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+    for (let k = 0; k < 3; k++) { for (let c = 0; c < 3; c++) N[v[k] * 3 + c] += m[c]; lega(v[k], v[(k + 1) % 3]); lega(v[k], v[(k + 2) % 3]) } }
+  const li = (i) => Math.abs(P[i * 3]) > .055 && P[i * 3 + 1] > -.01 && P[i * 3 + 1] < .12 && P[i * 3 + 2] > -.04 && P[i * 3 + 2] < .024, indietro = (i) => P[i * 3 + 2] < .004 || N[i * 3 + 2] < .32 * Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2])
+  const visti = new Set([...posto.values()].filter((i) => li(i) && P[i * 3 + 2] < -.018)), fila = [...visti]
+  while (fila.length) for (const j of vicini.get(fila.pop()) ?? []) if (!visti.has(j) && li(j) && indietro(j)) { visti.add(j); fila.push(j) }
+  const trovati = []; for (let i = 0; i < n; i++) if (visti.has(id[i]) && uv[i * 2 + 1] < .45 * 65535) { trovati.push(i); const u = uv[i * 2], s = u < 32768; if (s ? u > ORLO : u < 65535 - ORLO) uv[i * 2] = s ? 2 * ORLO - u : 2 * (65535 - ORLO) - u }
+  return trovati
+}
