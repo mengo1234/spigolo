@@ -33,6 +33,7 @@ export function pelle(spec, a, seme) {
   const R = spec.forma.tratti.ricetta, vecchio = !!spec.forma.vecchio, donna = !!spec.donna, c = (k) => caso(seme + (spec.tinte[0]?.[1] ?? 0) % 101, k), T = spec.tinte.filter((t) => t[0] === 0).at(-1)?.[1] // l'ultima tinta scritta è quella che ha anche il collo
   if (T !== undefined) a.pelle = [T >> 16, T >> 8 & 255, T & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 })
   const scura = a.pelle[1] < .15, anni = R.anni ?? spec.eta, scia = /sciat|maestro|montanaro/.test(spec.tipo)
+  if (vecchio && !donna) a.pelle = a.pelle.map((x, i) => x * [1.18, 1.34, 1.48][i]) // lo stesso colore del viso cucito, misurato in foto: avvicinandosi non si abbronzano
   a.eta = vecchio ? lim((anni - 40) / 34, .7, 1) : lim((anni - 32) / 46) * .85
   a.freddo = scura ? .12 : .14 + (vecchio ? .36 : .46) * c(1); a.sole = scura || !scia || c(2) > .5 ? 0 : .35 + .45 * c(3); a.lucido = vecchio ? .3 + .35 * c(4) : .35 + .45 * c(4)
   a.labbra = scura ? .04 : vecchio ? .08 + .16 * c(5) : .14 + .26 * c(5); if (!donna) a.labbra *= .5; if (vecchio) { a.trucco = donna && c(6) < .3 ? .4 : 0; a.rossetto = a.trucco ? 1 : 0 } else a.trucco *= .5
