@@ -69,7 +69,7 @@ export class KrampusScena {
   /** H: il Copione (copione.js), che porta con sé palco e mondo. */
   constructor(H) {
     this.H = H; const palco = this.palco = H.scena, M = this.M = H.mondo; this.G = new THREE.Group(); this.G.name = 'krampus'; this.G.position.set(OX, 0, OZ); M.scena.add(this.G); this.vivi = new Map(); this.bimbiQui = []; this.T = {}; this.tuM = { x: 0, y: 0, z: 0, k: 1, testa: {}, petto: {} }; this.piani = POSTI.capanne.map((c) => ({ c, y: pavimento(c, (x, z) => M.altezza(x, z)) }))
-    this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), chi: CHI.filter((c) => KRAMPUS[c.id] && PRONTI.has(c.id)) /* solo chi ha già un corpo */, vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
+    this.K = new Krampus({ mondo: { quota: (x, z) => M.altezza(x, z), pista: pistaDi(H.vie), posti: posti(), chi: CHI.filter((c) => KRAMPUS[c.id] && PRONTI.has(c.id)) /* solo chi ha già un corpo */, vede: (x, z) => this.vede(x, z), libera: (a, b, x, z) => this.libera(a, b, x, z), difesa: (x, z) => (M.lotta?.tu?.L.P.attivo ? M.lotta.difesa?.stato(x, z) : null) ?? null, bimbi: (x, z, r) => { for (const _ of protetti(M, this.gente(), x, z, r)) return true; return false } },
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.K.lite.freddo = lim(+H.io.trama?.krampus?.freddo || 0, 0, 4000); this.salvato = 0
     // spari e botti si sentono; i colpi delle mani e delle armi li dà chi fa i danni con colpito()
     this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) }), vivo.su('krampus:colpisci', (e) => { e.esito = this.colpisci(e) })]; M.krampusVicino = (x, z, r) => this.vicino(x, z, r)
@@ -89,7 +89,7 @@ export class KrampusScena {
   }
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
-    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.preso && d.botta) this.addosso(d); if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (che === 'preso') { v.botte.preso(d, tu); return } if (che === 'aTerra' && v.botte.aTerra(tu)) return
+    vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.botta) this.addosso(d) /* anche se schivato: è il corpo di chi gioca a saperlo */; if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (che === 'preso') { v.botte.preso(d, tu); return } if (che === 'aTerra' && v.botte.aTerra(tu)) return
     if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d), m = g && { tu, ...g[1] }; if (g && !(che === 'stordito' && v.M.R) && !v.botte.dopo(g[0], m)) v.M.chiedi(g[0], m); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
   }
   /** Il colpo di uno di loro arriva addosso a chi gioca: a piedi reagisce il suo corpo (lotta.js), sugli sci è una botta che rallenta. Il danno e la fine della lite li conta krampus-lite.js. */
