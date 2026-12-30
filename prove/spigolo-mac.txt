@@ -1,3 +1,3 @@
-80ac4d242bda59450ad15c48559d71a461712123 krampus node
-80ac4d242bda59450ad15c48559d71a461712123 1798614881
+549554d213c0943ef9e83e5f11ec106edc34c2b9 krampus node
+549554d213c0943ef9e83e5f11ec106edc34c2b9 1798614913
 krampus krampus-compila krampus-maschere krampus-corpo-conti krampus-sobrio krampus-lite-corpi krampus-inmano krampus-distanza krampus-smonta krampus-offline krampus-scarica krampus-incontro

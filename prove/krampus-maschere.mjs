@@ -1,9 +1,9 @@
 // L'ordine in cui arrivano le maschere piene. node prove/krampus-maschere.mjs
 import assert from 'node:assert/strict'
 import { Maschere, MASCHERE } from '../src/krampus-maschere.js'
-const finto = (id, male = 0) => ({ id, su: false, n: 0, piena() { this.n++; return new Promise((si, no) => { this.fine = () => { if (male-- > 0) no(new Error('rete')); else { this.su = true; si(true) } } }) }, leggera() { this.su = false } }), poi = () => new Promise((f) => setTimeout(f, 0))
+const finto = (id, male = 0) => ({ id, su: false, n: 0, piena() { this.n++; return new Promise((si, no) => { this.fine = () => { this.fine = null; if (male-- > 0) no(new Error('rete')); else { this.su = true; si(true) } } }) }, leggera() { this.su = false } }), poi = () => new Promise((f) => setTimeout(f, 0))
 { const M = new Maschere(), L = [9, 3, 6, 11, 40].map((d, i) => ({ corpo: finto(i), d })), n = () => L.map((q) => q.corpo.n).join('')
-  M.passo(L, .1, true); assert.equal(n(), '00000', 'prima nascono tutti'); M.passo(L, .1); M.passo(L, .1); M.passo(L, .1); assert.equal(n(), '01100', 'due alla volta, dal più vicino'); L[1].corpo.fine(); await poi(); M.passo(L, .1); assert.equal(n(), '11100'); L[2].corpo.fine(); L[0].corpo.fine(); await poi(); M.passo(L, .1); M.passo(L, .1); assert.equal(n(), '11110', 'chi è lontano no')
+  M.passo(L, .1, true); assert.equal(n(), '00000', 'prima nascono tutti'); M.passo(L, .1); M.passo(L, .1); M.passo(L, .1); assert.equal(n(), '01100', 'due alla volta, dal più vicino'); L[1].corpo.fine?.(); await poi(); M.passo(L, .1); assert.equal(n(), '11100'); L[2].corpo.fine(); L[0].corpo.fine(); await poi(); M.passo(L, .1); M.passo(L, .1); assert.equal(n(), '11110', 'chi è lontano no')
   L[1].d = 20; M.passo(L, .1); assert(L[1].corpo.su, 'fra 12 e 25 metri la tiene'); L[1].d = MASCHERE.lascia + 1; M.passo(L, .1); assert(!L[1].corpo.su); L[1].d = 2; L[3].corpo.fine(); await poi(); M.passo(L, .1); assert.equal(L[1].corpo.n, 2, 'se torna la riprende') }
 { const M = new Maschere(), c = finto(0, 1), L = [{ corpo: c, d: 2 }]; M.passo(L, .1); c.fine(); await poi(); M.passo(L, .1); assert.equal(c.n, 1, 'non insiste a ogni quadro'); M.passo(L, MASCHERE.riprova); assert.equal(c.n, 2, 'riprova') }
 { const M = new Maschere(null, true), c = finto(0); M.passo([{ corpo: c, d: 1 }], .1); assert.equal(c.n, 0, 'sul telefono mai') }
