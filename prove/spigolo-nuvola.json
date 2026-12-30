@@ -1,1 +1,2 @@
 [{"dove":"ubuntu","nome":"costruzione","fai":"npx vite build"},{"dove":"ubuntu","nome":"prove-1","fai":"node strumenti/prove-nuvola.mjs prove protetti-urti acqua"},{"dove":"ubuntu","nome":"prove-2","fai":"node strumenti/prove-nuvola.mjs prove furto-auto lago"},{"dove":"ubuntu","nome":"prove-3","fai":"node strumenti/prove-nuvola.mjs prove guida-auto gente-ferma"},{"dove":"ubuntu","nome":"prove-4","fai":"node strumenti/prove-nuvola.mjs prove mezzi affidati-media"}]
+                                                              
