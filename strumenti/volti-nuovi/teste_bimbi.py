@@ -23,9 +23,9 @@ def pelle(n,seme,tono,lenti=0,chiazze=.06,nei=0):
         if r.random()<.15: x,y=r.uniform(390,710),r.uniform(190,540)
         macchia(x,y,r.uniform(.8,1.9),r.uniform(.10,.38),[.55,1.,1.25])
     for _ in range(nei): macchia(549+r.choice([-1,1])*r.uniform(70,135),r.uniform(330,500),r.uniform(1.6,2.4),.62,[.85,1.,1.05])
-    Image.fromarray((np.where(X<.0031308,X*12.92,1.055*np.clip(X,1e-6,1)**(1/2.4)-.055).clip(0,1)*255).round().astype(np.uint8)).save(f'pulite/{n}_c.jpg',quality=92,subsampling=0)
-    g=gf(r.normal(size=(S,S)),1.6); g/=g.std(); N=nb.copy(); N[...,0]+=np.gradient(g,axis=1)*.04; N[...,1]+=np.gradient(g,axis=0)*.04; N[...,2]=np.sqrt(np.maximum(.05,1-N[...,0]**2-N[...,1]**2)); Image.fromarray(((N*.5+.5)*255+.5).astype(np.uint8)).save(f'pulite/{n}_n.jpg',quality=90) # grana finissima, diversa per ognuno
+    Image.fromarray((np.where(X<.0031308,X*12.92,1.055*np.clip(X,1e-6,1)**(1/2.4)-.055).clip(0,1)*255).round().astype(np.uint8)).save(f'pulite/b_{n}_c.jpg',quality=92,subsampling=0)
+    g=gf(r.normal(size=(S,S)),1.6); g/=g.std(); N=nb.copy(); N[...,0]+=np.gradient(g,axis=1)*.04; N[...,1]+=np.gradient(g,axis=0)*.04; N[...,2]=np.sqrt(np.maximum(.05,1-N[...,0]**2-N[...,1]**2)); Image.fromarray(((N*.5+.5)*255+.5).astype(np.uint8)).save(f'pulite/b_{n}_n.jpg',quality=90) # grana finissima, diversa per ognuno
 import sys
 for n,p in P.items():
-    q=p.pop('pelle'); 'forme' in sys.argv or pelle(n,p['seme'],**q); json.dump(dict(nome=n,foto=n,ciglia=.82,ciglio=dict(alto=-6.5,arco=-1.5,spesso=1.45 if p.get('maschio') else 1.25,n=330,peli=.0062),**p),open(n+'.json','w'))
+    q=p.pop('pelle'); 'forme' in sys.argv or pelle(n,p['seme'],**q); json.dump(dict(nome=n,foto='b_'+n,ciglia=.82,ciglio=dict(alto=-6.5,arco=-1.5,spesso=1.45 if p.get('maschio') else 1.25,n=330,peli=.0062),**p),open(n+'.json','w'))
 print('fatte',*P)
