@@ -89,3 +89,5 @@ Tempi di apertura delle trame a 2048, prima e dopo: Radeon 890M 1519 e 1562 ms, 
 
 ### Il programma della gente cade su Windows (30 dicembre)
 Da `6a6120a42` (tinozza, pelle e costume bagnati) il programma completo della gente non nasce più in Chrome su Windows e la scheda si perde; svelto e ombra nascono. Non è delle stoffe: cade anche main da solo. Si vede con `prove/programmi-nascono.mjs` su una macchina Windows di `giro-nuvola.sh`. `programmi-windows.mjs` non bastava: cronometra fuori da Chrome e lì cadeva solo quello con le ferite. La prova delle stoffe con le foto tutte vuote diceva «differenza 0»: ora le foto devono essere diverse fra loro.
+
+Corretto nel ramo della consegna (`50f260e83`, `67c52bf54`): il 30 dicembre i sette programmi nascono tutti su Windows online, e le stoffe strette sono verdi col programma completo (2048 e 1024).

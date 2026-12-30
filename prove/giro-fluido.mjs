@@ -41,6 +41,7 @@ const NELLA_PAGINA = async () => {
     paese: () => { const P = M.paese?.macchine?.posti?.[0]; const c = M.case.filter((q) => q.p).map((q) => q.p); const [x, z] = window.__paese ?? (P ? [P.x, P.z] : c[0]); S.giro.vai(x, z, 0); S.pilota = fermo; return gira() },
     // i tre punti del paese, fissi: a quaranta metri dalla fermata guardando l'autobus fermo; la via con più case attorno; il parcheggio davanti alla sala, il più pieno in centro. In traffico.js i punti sono [x, quota, z]
     fermata: () => { S.giro.vai(228, -1383, Math.atan2(263 - 228, 1366 - 1383)); S.pilota = fermo; return () => { S.d.v = 0; const T = M.paese?.traffico, c = T?.auto.find((q) => q.bus); if (c?.ferma) c.ferma.t = Math.min(c.ferma.t, 2); else if (!c && T?.bus) T.nasciBus(S.d.x, S.d.z, true, M.paese.macchine) /* non si aspetta il prossimo passaggio */ } },
+    incrocio: () => { S.giro.vai(196, -1384.5, Math.PI / 2); S.pilota = fermo }, // dove la via che scende sopra la fermata entra nella strada della valle (prove/strada-fermata.mjs)
     centro: () => { S.giro.vai(829, -1508, 4.19); S.pilota = fermo; return gira(0) },
     parcheggio: () => { S.giro.vai(278, -1361, 1.39); S.pilota = fermo; return gira(0) },
     bordo: () => { S.giro.vai(194.7, -1387.7, Math.atan2(-0.989, 0.137)); S.pilota = fermo; F.occhio = [[191.74, -507.06, -1388.1], [-0.989, -0.047, -0.137], 60]; return gira(0) }, // da dove guarda chi è seduto sull'autobus, senza l'autobus (misurato da mezzi)
@@ -151,6 +152,11 @@ const NELLA_PAGINA = async () => {
     if (M.boschi?.ombre) chi['mio ombre bosco'] = [() => { M.boschi.ombre.spegni(true); return () => M.boschi.ombre.spegni(false) }] // il guadagno qui è negativo: è quanto si paga a disegnarle tutte
     { const { bordiRGB } = await import('/src/bordi-rgb.js'); chi['mio bordi RGB'] = [() => { bordiRGB(R, true); return () => bordiRGB(R, false) }] } // solo dove il gioco non la usa già
     chi['mio profondità'] = [() => { CARTE.colore = true; M.sole.shadow.map.dispose(); return () => { CARTE.colore = false; M.sole.shadow.map.dispose() } }, true]
+    if (window.__soloPesi?.some((q) => q.startsWith('stoffe'))) { // le stoffe della gente strette (come nel gioco) contro intere, nello stesso fotogramma: il guadagno negativo è quello che le intere costano in più
+      const P = await import('/src/persone-corpo.js'), { STOFFE } = await import('/src/stoffe-strette.js'), U = P.comune.rilievo, L = P.PESO.tessuto; let intere = F.stoffeIntere
+      if (!intere) { STOFFE.spente = true; try { intere = F.stoffeIntere = await P.pila([...Array(12)].map((_, k) => `${L > 1024 && k < 8 ? 'alta/' : ''}r${k}.jpg`), L, false, 128, true) } finally { STOFFE.spente = false } } console.error(`stoffe: strette ${!!U.value?.isExternalTexture}, intere ${!intere.isExternalTexture} a ${L}`)
+      const gente = (o) => /^persone|media/i.test(o.material?.customProgramCacheKey?.() ?? '') || !!o.material?.userData?.gente
+      chi['stoffe: intere'] = [() => { const era = U.value; U.value = intere; return () => { U.value = era } }]; chi['stoffe: niente cambia'] = [() => () => {}]; chi['stoffe: senza gente'] = senza(gente) }
     if (window.__soloPesi?.includes('doppia')) for (const k of Object.keys(f)) if (/^m[A-Z]/.test(k) && f[k]?.isMaterial) chi[`doppia ${k}`] = [() => { const fai = f.fai; f.fai = function (m, d) { fai.call(this, m, d); if (m === this[k]) for (let i = 0; i < 4; i++) fai.call(this, m, d) }; return () => { delete f.fai } }] // ogni passata cinque volte invece di una: il peso è un quarto della differenza
     if (window.__soloPesi?.includes('fine')) { // l'ultima passata a pezzi: ognuno disegnato quattro volte in più, sulla tela o su un'immagine a parte
       const m0 = f.mFine, frag = m0.fragmentShader, varia = (testo) => { const m = m0.clone(); m.uniforms = m0.uniforms; m.fragmentShader = testo; m.toneMapped = true; m.userData.insieme = [0, 0]; return m }
