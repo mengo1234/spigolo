@@ -22,13 +22,13 @@ const M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), A = V3(), B = V3(), MA
 // ───────── Le pose
 /** posto: 's' chi guida, 'd' chi siede accanto. o: { gira, lean, fianco, guarda, respiro }. */
 export function seduto(M, posto, { gira = 0, lean = 0, fianco = 0, guarda = null, mani = 0, come = null } = {}) {
-  const S = M.siede, c = come ?? NIENTE, l = posto === 'd' ? -1 : 1, guida = posto === 's', o = S.o * l, k = guida ? stretto(M) : 0, W = M.volante, piedi = W.z + 0.12, b = { p: [o - 0.045 * k, S.y + c.y, S.z + c.z], psi: 0, lean: lean - 6 + c.lean, fianco }
+  const S = M.siede, c = come ?? NIENTE, l = posto === 'd' ? -1 : 1, guida = posto === 's', o = S.o * l, k = stretto(M), W = M.volante, piedi = W.z + 0.12, b = { p: [o - l * (guida ? 0.045 : 0.015) * k, S.y + c.y, S.z + c.z], psi: 0, lean: lean - 6 + c.lean, fianco }
   b.B = busto(b); b.piedi = guida ? [{ p: [o + 0.11, M.piano, piedi], psi: 4, giu: 1, u: 0 }, { p: [o - 0.11, M.piano, piedi], psi: -4, giu: 1, u: 0 }] : [{ p: [o + 0.13, M.piano, piedi - 0.05], psi: 6, giu: 1, u: 0 }, { p: [o - 0.12, M.piano, piedi - 0.12], psi: -6, giu: 1, u: 0 }]
   b.mani = [0, 1].map((i) => { const w = i ? -1 : 1; return guida ? { p: corona(W, w * MANI, gira), k: 0, dove: 'volante' } : { p: addosso(b, b.B, w * (0.13 - 0.07 * mani), 0.07 + 0.05 * mani, 0.33 - 0.10 * mani), k: 0, dove: '' } }); risolvi(b); if (guida) for (const m of b.mani) m.k = 1 /* a portare le mani alla corona ci pensa il sedile (comodo): se si sporgeva il bacino la testa finiva nel tetto */; if (guarda) b.guarda = guarda; b.stretto = k; return b
 }
 /** Mani in grembo di chi non guida: palmi giù sulle cosce, dita morbide. */
 export function inGrembo(P, b, intreccio) {
-  const k = P.scala; for (const i of [0, 1]) { const l = i ? 'R' : 'L', w = i ? -1 : 1, m = P.M[l], g = m.stinco * 3, a = m.coscia * 3, u = 0.60, x = P.P[a] + (P.P[g] - P.P[a]) * u, y = P.P[a + 1] + (P.P[g + 1] - P.P[a + 1]) * u, z = P.P[a + 2] + (P.P[g + 2] - P.P[a + 2]) * u; P.mano(l, x + (w * 0.02 - x) * intreccio, y + (0.118 + (i ? 0.03 : 0) * intreccio) / k, z - 0.075 - 0.10 * intreccio, w * 0.7, -0.7, -0.6); P.palmo(l, -w * (0.28 + 0.6 * intreccio), -0.10, 0.95 - 0.5 * intreccio, 0, -1, -0.12); P.dita(l, 0.24 + 0.12 * intreccio, 0.2) }
+  const k = P.scala; for (const i of [0, 1]) { const l = i ? 'R' : 'L', w = i ? -1 : 1, m = P.M[l], g = m.stinco * 3, a = m.coscia * 3, u = 0.60, x = P.P[a] + (P.P[g] - P.P[a]) * u, y = P.P[a + 1] + (P.P[g + 1] - P.P[a + 1]) * u, z = P.P[a + 2] + (P.P[g + 2] - P.P[a + 2]) * u; P.mano(l, x + (w * 0.02 - x) * intreccio, y + (0.118 + (i ? 0.03 : 0) * intreccio) / k, z - 0.075 - 0.10 * intreccio, w * (0.7 - 0.6 * (b.stretto ?? 0)), -0.7, -0.6); P.palmo(l, -w * (0.28 + 0.6 * intreccio), -0.10, 0.95 - 0.5 * intreccio, 0, -1, -0.12); P.dita(l, 0.24 + 0.12 * intreccio, 0.2) }
   P.avanti()
 }
 /** Chi sta su un mezzo della neve. P è nelle coordinate del telaio (z verso il muso). gira: quanto è girato manubrio o volante, in radianti. Torna quanto le mani mancano la presa, in metri. */
