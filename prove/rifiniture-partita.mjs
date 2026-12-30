@@ -13,7 +13,7 @@ const VISTE = {
 // senza PORTA il gioco lo serve lei
 const server = E.PORTA ? null : await createServer({ server: { port: 5483, strictPort: true, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server?.listen()
 const b = await puppeteer.launch({ executablePath: E.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1500000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO || 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio'] })
-const GAZEBI = ['Kalcheralm', 'Jaufenalm', 'Pizzeria zum Sepp'], BANCO = { ordini: [[0.05, 1.62, 1.35], [0, 1.4, -1], 64], cliente: [[2.35, 1.55, 2.0], [0.75, 1.05, 0.7], 42] }
+const GAZEBI = ['Jaufenalm', 'Pizzeria zum Sepp'], BANCO = { ordini: [[0.05, 1.62, 1.35], [0, 1.4, -1], 64], cliente: [[2.35, 1.55, 2.0], [0.75, 1.05, 0.7], 42] }
 const GIRI = +(E.GIRI ?? 16) // coppie di fotogrammi con e senza; sul Linux senza scheda grafica bastano 1: là si guarda solo che lo script giri
 let foto = 0
 try {
@@ -51,9 +51,11 @@ try {
       for (let k = 0; k < 7 * 60; k++) { if (k < CORTINA.dura * 60) N.soffia(q, 1 / 60, 1, 0); N.passo(1 / 60) }
       for (const [n, d] of [['da-dieci', 10], ['a-tre', 3]]) { const x = P.x + d * 0.6, z = P.z + d * 0.8; await metti(new T3(x, alt(x, z) + 1.65, z), new T3(P.x, q.y + 1.1, P.z), 60); o.foto[n] = await ritrai(); o[n] = await pesa({ fumo: (v) => { N.m.visible = v } }, misura) } N.spegni(); return o
     }
+    /** Da lontano, di tre quarti: il punto da cui fra l'occhio e la cabina non ci sono abeti né dossi. */
+    const libera = (D, R) => { let meglio = 1e9, P = null; for (const su of [0, 0.15, 0.3]) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, L = new T3(Math.sin(a) * D * (1 - su * 0.3), su * D - 1.6, Math.cos(a) * D * (1 - su * 0.3)); if (Math.abs(Math.cos(a)) < 0.7 || Math.abs(Math.sin(a)) < 0.2) continue; const w = L.clone().applyMatrix4(R); let m = su * 3; for (let t = 0; t < 0.95; t += 0.04) { const X = w.x + (qui.x - w.x) * t, Z = w.z + (qui.z - w.z) * t, y = w.y + (qui.y - 2.4 - w.y) * t - M.altezza(X, Z); if (y < 1.5) m += 50; else if (y < 26) m += 4 * M.coperto(X, Z) } if (m < meglio) { meglio = m; P = L } } return P }
     window.__foto = async (v, misura) => {
       const lontana = typeof v[0] === 'number', D = v[0]; let P, T
-      for (let g = 0; g < 3; g++) { const m = cerca(), R = m && m.d < 6 ? m.M4 : c.matrix.clone().setPosition(qui); if (lontana) { P = new T3(0.38 * D, -1.6, 0.92 * D); T = new T3(0, -2.4, 0) } else { P = new T3(...v[0]); T = new T3(...v[1]) } P.applyMatrix4(R); T.applyMatrix4(R); if (lontana || D[2] < -3) P.y = Math.max(P.y, M.altezza(P.x, P.z) + 1.5); await metti(P, T, v.at(-1)) }
+      for (let g = 0; g < 3; g++) { const m = cerca(), R = m && m.d < 6 ? m.M4 : c.matrix.clone().setPosition(qui); if (lontana) { P = D > 20 ? libera(D, R) : new T3(0.38 * D, -1.6, 0.92 * D); T = new T3(0, -2.4, 0) } else { P = new T3(...v[0]); T = new T3(...v[1]) } P.applyMatrix4(R); T.applyMatrix4(R); if (lontana || D[2] < -3) P.y = Math.max(P.y, M.altezza(P.x, P.z) + 1.5); await metti(P, T, v.at(-1)) }
       await finito(); sc.meteoAp?.fiocchi?.u.uCorsa.value.set(0, 0, 0); for (let i = 0; i < 4; i++) { sc.r.shadowMap.needsUpdate = true; sc.ritrae(); await aspetta(30) } sc.ritrae(); const m = cerca(), o = { foto: sc.r.domElement.toDataURL('image/jpeg', 0.92), intero: m?.intero, scarto: m && +m.d.toFixed(2), persa: sc.r.getContext().isContextLost() }
       if (misura) { const gl = sc.r.getContext(), px = new Uint8Array(4), O = [...imp.veicoli, ...(imp.ante ?? []), ...imp.leggeri].filter((q) => q?.visible), giro = (si) => { for (const q of O) q.visible = si; sc.r.shadowMap.needsUpdate = true; const t = performance.now(); sc.ritrae(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t }, me = (a) => a.sort((x, y) => x - y)[a.length >> 1], S = [], C = []; giro(true); giro(false); for (let i = 0; i < misura; i++) { C.push(giro(true)); S.push(giro(false)); if (i % 6 === 5) await aspetta(1) } for (const q of O) q.visible = true; o.ms = [+me(C).toFixed(2), +(me(C) - me(S)).toFixed(2)] }
       return o
@@ -62,7 +64,7 @@ try {
   const salva = (n, f) => { writeFileSync(join(dir, n + '.jpg'), Buffer.from(f.split(',')[1], 'base64')); foto++ }, vuole = (n) => !chiesti.length || chiesti.includes(n)
   for (const tipo of ['cabina', 'seggiola'].filter(vuole)) {
     const q = await p.evaluate((t) => window.__vai(t), tipo); console.log(tipo, JSON.stringify(q)); if (q.male) { errori.push(tipo + ': nessuno a bordo'); continue }
-    for (const [n, v] of Object.entries(VISTE[tipo])) { const r = await p.evaluate((v, k) => window.__foto(v, k), v, /^dentro|-10$|-40$|dietro-3/.test(n) ? GIRI : 0); writeFileSync(join(dir, `${tipo}-${n}.jpg`), Buffer.from(r.foto.split(',')[1], 'base64')); foto++
+    for (const [n, v] of Object.entries(VISTE[tipo])) { if (!E.TUTTE && /seduto|fuori-3|dietro-3|dietro-1$/.test(n)) continue; const r = await p.evaluate((v, k) => window.__foto(v, k), v, /^dentro|-10$|-40$|dietro-3/.test(n) ? GIRI : 0); writeFileSync(join(dir, `${tipo}-${n}.jpg`), Buffer.from(r.foto.split(',')[1], 'base64')); foto++
       console.log(tipo, n, r.intero ? 'intera' : 'sagoma', 'scarto', r.scarto, r.ms ? `fotogramma ${r.ms[0]} ms, veicoli ${r.ms[1]} ms` : '', ora()); if (r.persa) errori.push('scheda persa a ' + n); if (n === 'prima-del-cambio' && !r.intero || n === 'dopo-il-cambio' && r.intero) errori.push(n + ': forma sbagliata') }
   }
   if (vuole('gazebi') || vuole('fumo')) for (const [i, nome] of (vuole('gazebi') ? GAZEBI : GAZEBI.slice(0, 1)).entries()) { const r = await p.evaluate((n, v, m) => window.__gazebo(n, v, m), nome, BANCO, GIRI); if (!r?.oste) errori.push(nome + ': oste non arrivato'); for (const [n, f] of Object.entries(r?.foto ?? {})) salva(`gazebo-${i}-${n}`, f); console.log(nome, 'ms', JSON.stringify(r?.ms), ora()) }

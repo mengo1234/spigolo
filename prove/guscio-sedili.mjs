@@ -43,9 +43,11 @@ for (const nome of Object.keys(STILI)) for (const posti of [2, 6, 8]) {
   for (const x of fitto(L / 2 - 0.03, Array.from({ length: posti - 1 }, (_, i) => (i + 1) * L / posti - L / 2), 0.4)) for (const y of [-2.9, -2.75, -2.6, -2.45, -2.40]) if (y < -2.5 || Math.abs(x) < L / 2 - 0.12) assert(spara(o, [x, y, 1], [0, 0, -1]), `${nome} ${posti}: fessura a x ${x.toFixed(2)} y ${y}`)
   const vasca = spara(o, [0.013, -2.6, -2], [0, 0, 1]); assert(vasca && vasca.face.normal.z < 0, `${nome} ${posti}: retro girato`)
   // il bordo segue le sedute: più alto dietro i posti che fra l'uno e l'altro, e gli angoli in alto sono tondi
-  const V = maglia(colorati([vascaSeggiola(L - 0.02, 0x20262d, posti)[0]])), orlo = (x) => { const s = spara(V, [x, -1.5, -0.36], [0, -1, 0]); return s ? s.point.y : -9 }, P = L / posti
+  let magra; sgrossata(() => { magra = vascaSeggiola(L - 0.02, 0x20262d, posti)[0]; return new T.BoxGeometry() })
+  for (const G of [vascaSeggiola(L - 0.02, 0x20262d, posti)[0], magra]) { // da vicino e da lontano
+  const V = maglia(colorati([G])), orlo = (x) => { const s = spara(V, [x, -1.5, -0.36], [0, -1, 0]); return s ? s.point.y : -9 }, P = L / posti
   if (posti > 2) for (let k = 1; k < posti - 2; k++) assert(orlo(-L / 2 + (k + 0.5) * P) > orlo(-L / 2 + (k + 1) * P) + 0.09, `${nome} ${posti}: bordo dritto al posto ${k}`)
-  assert(orlo(-L / 2 + 0.12) > orlo(-L / 2 + 0.035) + 0.05, `${nome} ${posti}: angolo vivo`)
+  assert(orlo(-L / 2 + 0.12) > orlo(-L / 2 + 0.035) + 0.05, `${nome} ${posti}: angolo vivo`) }
   for (const [q] of vascaSeggiola(L - 0.02, 0x20262d, posti).slice(1, 1 + 2 * posti)) { q.computeVertexNormals(); assert(q.attributes.normal.getZ(5) < -0.5, `${nome} ${posti}: nervatura girata, da dietro non si vede`) }
   conta[`${nome} ${posti}`] = tri(S.sedili)
 }
