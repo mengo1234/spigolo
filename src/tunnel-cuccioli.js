@@ -2,7 +2,7 @@
 // I cuccioli non si possono colpire. I lupi sono quelli veri del gioco (mondo.animali.branco): si scacciano sparando, oppure andandogli incontro sciando.
 import * as THREE from 'three'
 import { nuvole, caso } from './scultura.js'
-import { forme, Mammut } from './mammut.js'
+import { forme, Mammut, voceCucciolo } from './mammut.js'
 import { vivo } from './vivo.js'
 import { OSPITI, TUNNEL } from './tunnel-ghiaccio.js'
 
@@ -34,7 +34,7 @@ export const cuccioli = {
     if (typeof document !== 'undefined') for (const [k, s0, seme] of [[-1, G.sala - 3.4, 1], [1, G.da + 8, 0]]) { const n = 72, q = new THREE.PlaneGeometry(1, 1, n, 34), A = q.attributes.position; for (let i = 0; i < A.count; i++) { const a = s0 + (A.getX(i) * -k + 0.5) * 5.4, su = 0.62 + (A.getY(i) + 0.5) * 2.5; const w = G.muro(a, k, su), c = G.posto(a); A.setXYZ(i, w[0] - c.tz * k * 0.09, w[1], w[2] + c.tx * k * 0.09) } q.computeVertexNormals(); const m = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ map: pitture(seme), transparent: true, depthWrite: false, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.renderOrder = 1; g.add(m); (S.pitture ??= []).push(m); yield }
     S.cuccioli = { L: [], stato: 'dorme', t: 0, branco: null, salvi: 0 }; forme(0).then((F) => { S.cuccioli.forme = F })
   },
-  voce(R, forte = 1, f = 520) { const s = R.A?.suono; s?.nota?.(f, 0.16, 0.10 * forte); s?.nota?.(f * 1.5, 0.34, 0.12 * forte, 0.10); s?.nota?.(f * 1.36, 0.22, 0.07 * forte, 0.36); if (s?.buf) s.soffio(s.buf, 'bandpass', 1200, 0.06 * forte, 0.4) },
+  voce: voceCucciolo,
   passo(dt, U, T, k) {
     const { R } = U, { S, G } = T, C = S.cuccioli, d = k.d, M = R.M, q = T.qui; if (!C?.forme) return
     if (!C.L.length) { for (const [i, c] of CHI.entries()) { const m = new Mammut(C.forme, { alto: c.alto, seme: i + 1, quota: (x, z) => M.altezza(x, z), gusci: 12 }), p = G.posto(S.nido.s + c.ds, S.nido.l - 1.4 + c.l); Object.assign(m, { x: p.x, z: p.z, rotta: atan2(-p.tz, p.tx) + 0.7 * (i - 1), siede: 1, siedeV: 1, chi: c, i, stato: 'dorme', aspetta: 0.3 + 0.5 * i, casa: { s: S.nido.s + c.ds, l: S.nido.l - 1.4 + c.l } }); m.U.uDentro.value.set(0.32, 0.46, 0.56); R.scena.add(m.o); C.L.push(m) } }

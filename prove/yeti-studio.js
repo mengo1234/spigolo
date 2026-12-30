@@ -1,8 +1,9 @@
 // Gli yeti da soli nello studio: PAGINA='yeti-studio.html' PORTA=5410 node prove/montagna-studio.mjs cartella [adulto pose piccoli notte]
 import * as THREE from 'three'
-import { Foglio, M, peso, r, scatto, scena, tu } from './montagna-studio.js'
+import { Foglio, M, persona, peso, posa, r, scatto, scena, tu } from './montagna-studio.js'
 import { CorpoYeti } from '../src/yeti-corpo.js'
 import { YetiPiccoli } from '../src/yeti-piccoli.js'
+import { Anima } from '../src/anima.js'
 import { LUCE } from '../src/luce.js'
 window.pronto = false; const V = (...a) => new THREE.Vector3(...a); for (const k in PEZZI) delete PEZZI[k]; tu.gruppo.visible = false
 const conta = () => ({ chiamate: r.info.render.calls, triangoli: r.info.render.triangles }), W = 960, H = 760
@@ -28,6 +29,14 @@ PEZZI.notte = async () => {
 }
 PEZZI.distanze = async () => { // a 1, 5 e 20 metri, di giorno e di notte
   const F = new Foglio('yeti-distanze', 3, 4, 800, 520); for (const n of [0, 1]) { const luce = n ? buio() : () => {}; for (const e of [1, 0]) { const C = await metti(e, e ? 1.12 : 0.40, 0, 0, 2.7); sta(C, 'fermo', 0, n); const h = osso(C, 2).add(V(0, e ? 0.2 : 0.07, 0)); for (const [i, m] of [1, 5, 20].entries()) { C.lontano(e ? m : m * 1.6); const c = m === 1 ? h : V(0, e ? 1.6 : 0.55, 0), d = m + (m === 1 && e ? 0.5 : 0); F.metti(i, n * 2 + 1 - e, scatto(V(0.42 * d, c.y + 0.1 * d, -0.9 * d), c, { w: 800, h: 520, fov: 40, raggio: 4, centro: c }), `${e ? 'grande' : 'piccolo'}, ${m} m${n ? ', notte' : ''}`) } C.butta() } luce() } return conta()
+}
+/** Una persona ferma accanto, per la misura. */
+const accanto = (x, z, rotta) => { const d = Object.assign(persona(), { x, z, v: 0, rotta }), a = new Anima(); a.gioco = true; for (let i = 0; i < 40; i++) posa(d, a, 1 / 60); tu.gruppo.visible = true }
+PEZZI.secca = async () => { // sei foto e via
+  const F = new Foglio('yeti-secca', 3, 2, W, H), G = await metti(1, 1.12, 0, 0, 2.6), L = [await metti(0, 0.40, 20, 0, 2.6), await metti(0, 0.36, 21.1, 0.4, 2.2), await metti(0, 0.33, 19, 0.4, 2.9)], c = V(0, 1.6, 0), s = (a, q, f, ra) => scatto(a, q, { w: W, h: H, fov: f, raggio: ra, centro: q }); sta(G, 'fermo', 0); sta(L[0], 'fermo', 0); sta(L[1], 'lancia', 0.45); sta(L[2], 'seduto', 0)
+  accanto(1.9, -0.3, 0.4); F.metti(0, 0, s(V(3.0, 1.9, -5.6), V(0.7, 1.5, 0), 40, 5), 'accanto a una persona'); { const h = osso(G, 2).add(V(0, 0.22, 0)); F.metti(1, 0, s(V(1.35, h.y + 0.05, -1.75), h, 28, 1.5), 'il muso'); sta(G, 'ruggisce', 0.5); const q = osso(G, 2).add(V(0, 0.15, 0)); F.metti(2, 0, s(V(1.9, q.y + 0.1, -2.3), q, 36, 2), 'ruggisce') }
+  accanto(18, 0.2, 0.4); { const y = M.altezza(20, 0); F.metti(0, 1, s(V(21.6, y + 1.2, -3.9), V(19.7, y + 0.7, 0), 38, 3), 'i piccoli e una persona'); const h = osso(L[0], 2).add(V(0, 0.08, 0)); F.metti(1, 1, s(h.clone().add(V(0.62, 0.05, -1.0)), h, 28, 0.7), 'il musetto') } tu.gruppo.visible = false
+  { const luce = buio(); sta(L[0], 'fermo', 0, 1); sta(L[1], 'corre', 1, 1); const q = V(20.2, M.altezza(20, 0) + 0.55, 0.1); F.metti(2, 1, s(q.clone().add(V(1.2, 0.4, -2.7)), q, 36, 2), 'di notte'); luce() } for (const C of [G, ...L]) C.butta(); return conta()
 }
 PEZZI.ms = async () => { const o = {}, C = await metti(1, 1.12, 0, 0, 2.5); sta(C, 'fermo', 0); for (const [n, m] of [['adulto a 3 m', 3], ['adulto a 8 m', 8], ['adulto a 25 m', 25]]) { C.lontano(m); o[n] = await peso([C.g], V(0.3 * m, 1.8, -m), V(0, 1.6, 0)) } C.butta(); const L = [await metti(0, 0.40, 0, 0, 2.5), await metti(0, 0.36, 1.2, 0.5, 2.2), await metti(0, 0.33, -1.1, 0.4, 2.9)]; for (const [n, m] of [['tre piccoli a 3 m', 3], ['tre piccoli a 8 m', 8]]) { L.forEach((c) => { sta(c, 'fermo', 0, 0, 5); c.lontano(m * 1.6) }); o[n] = await peso(L.map((c) => c.g), V(0, 1.2, -m), V(0, 0.5, 0)) } L.forEach((c) => c.butta()); return o }
 window.pronto = true

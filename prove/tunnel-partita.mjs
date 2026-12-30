@@ -21,6 +21,7 @@ try {
   ok(!!inizio, `il tunnel c'è nella partita: ${JSON.stringify(inizio)}`)
   for (let i = 0; i < 400 && (await p.evaluate(() => { corri(0.2, () => { const a = al(-22), d = __s.S.d; Object.assign(d, { x: a.x, z: a.z, rotta: a.rotta, v: 0, caduta: null, immune: 1 }) }); return T.stato })) !== 'pronto'; i++) await new Promise((r) => setTimeout(r, 25)); ok(await p.evaluate(() => T.stato === 'pronto'), 'costruito mentre si aspetta fuori')
   const foto = async (n) => { const u = await p.evaluate(() => { const sc = __s.scena; sc.ritrae ? sc.ritrae() : sc.r.render(sc.ap.scena, sc.c); return sc.r.domElement.toDataURL('image/jpeg', 0.9) }); writeFileSync(`${USCITE}/partita-${ID}-${n}.jpg`, Buffer.from(u.split(',')[1], 'base64')); console.log(`  foto  partita-${ID}-${n}.jpg`) }
+  if (E.SOLO === 'mammut') { await (await import('./mammut-partita.js')).mammutPartita(p, foto, ok); throw 'solo' } // una tappa sola
   await p.evaluate(() => { corri(0.4, () => void tieni()) })
   // giù un fotogramma alla volta, disegnato: quanto dura ciascuno e dove si è
   const scendi = (fino) => p.evaluate(async (fino) => { const gl = __s.scena.r.getContext(), L = [], px = new Uint8Array(4); let s = -99; for (let i = 0; i < 500 && s < fino; i++) { s = tieni(); const t = performance.now.vero(); unPasso(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const d = __s.S.d; L.push([+s.toFixed(1), +(performance.now.vero() - t).toFixed(1), d.caduta ? 1 : 0, +d.v.toFixed(1)]) } return L }, fino)
@@ -47,5 +48,5 @@ try {
   // con la nevicata, e di notte
   for (const [n, meteo, ora] of [['8-nevica-dentro', 'nevicata', 11.5], ['9-notte', 'sereno', 22]]) { await p.evaluate(async (meteo, ora) => { const M = __s.scena.ap, a = al(30); M.cielo.meteo?.(meteo, 0); M.cielo.ora?.(ora, 0); __s.S.giro.vai(a.x, a.z, a.rotta); __s.scena.salta = true; M.prepara(a.x, a.z); await M.pronto; for (let i = 0; i < 45; i++) { tieni(); __s.S.d.v = 5; unPasso() } }, meteo, ora); await foto(n) }
   if (await p.evaluate(() => !!__s.scena.ap.montagna?.mammut)) await (await import('./mammut-partita.js')).mammutPartita(p, foto, ok)
-} catch (e) { ko++; console.log('NO', String(e.stack).slice(0, 900)) } finally { await b.close() }
+} catch (e) { if (e !== 'solo') ko++; if (e !== 'solo') console.log('NO', String(e.stack).slice(0, 900)) } finally { await b.close() }
 console.log(ko ? `${ko} NO` : 'tutto bene'); process.exit(ko ? 1 : 0)
