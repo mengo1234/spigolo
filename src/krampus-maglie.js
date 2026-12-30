@@ -119,10 +119,31 @@ export function* snellisci(R) {
     toccato: () => L.some((s) => rotta(s) || (vesti.has(s.m) && !vesti.get(s.m).includes(s.m.material))),
     /** Quello che la copia fusa sostituisce: [geometria, triangoli all’errore di tre centimetri, triangoli del guscio]. */
     fondi: () => { const F = []; for (const G of gruppi) if (vesti.has(G.m)) F.push([G.h, G.V[Math.min(G.V.length - 1, FONDO - INTERA)], G.V.at(-1)]); for (const s of soli) if (vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.h, s.V[Math.min(s.V.length - 1, FONDO)], s.V.at(-1)]); return F },
-    nascondi: () => { for (const G of gruppi) if (vesti.has(G.m)) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) if (vesti.has(s.m)) s.m.visible = false }, veste: () => [...vesti.values()][0],
+    /** Vetri e neve pestata, che hanno un materiale loro: [maglia, geometria, triangoli]. */
+    altri: () => { const F = []; for (const G of gruppi) if (!vesti.has(G.m)) F.push([G.m, G.h, G.V.at(-1)]); for (const s of soli) if (!vesti.has(s.m) && !s.minuzia && !s.dentro) F.push([s.m, s.h, s.V.at(-1)]); return F },
+    nascondi: () => { for (const G of gruppi) { G.m.visible = false; if (G.o) G.o.visible = false } for (const s of L) s.m.visible = false }, veste: () => [...vesti.values()][0],
   }
 }
 
+/** Più maglie dello stesso materiale in una sola, ferma, coi punti già al loro posto. [[pezzo, geometria, [da, quanti]], …] */
+function salda(Q, O) {
+  const H = Q[0][1].attributes, nomi = Object.keys(H), usati = []; let n = 0, t = 0
+  for (const [, h, [da, q]] of Q) { const I = h.index.array, u = new Map(); for (let i = da; i < da + q; i++) if (!u.has(I[i])) u.set(I[i], n++); usati.push(u); t += q }
+  const T = new Uint32Array(t), g = new THREE.BufferGeometry(), misti = new Map(); let j = 0; for (const [k, [, h, [da, q]]] of Q.entries()) for (let i = da; i < da + q; i++) T[j++] = usati[k].get(h.index.array[i])
+  for (const a of nomi) { const { data, itemSize: w, offset, normalized, array } = H[a], chi = data ?? a; if (!misti.has(chi)) { const passo = data?.stride ?? w, Y = new array.constructor(n * passo); Q.forEach(([, h], k) => { const X = h.attributes[a].array; for (const [v, o] of usati[k]) for (let e = 0; e < passo; e++) Y[o * passo + e] = X[v * passo + e] }); misti.set(chi, data ? new THREE.InterleavedBuffer(Y, passo) : Y) } const B = misti.get(chi); g.setAttribute(a, data ? new THREE.InterleavedBufferAttribute(B, w, offset, normalized) : new THREE.BufferAttribute(B, w, normalized)) }
+  const P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(); Q.forEach(([R], k) => { for (const o of usati[k].values()) { P.setXYZ(o, ...v.fromBufferAttribute(P, o).applyMatrix4(R.matrix).sub(O).toArray()); if (N) N.setXYZ(o, ...v.fromBufferAttribute(N, o).applyQuaternion(R.quaternion).clampLength(0, 1) /* non sono lunghe uno: girate uscirebbero dalla scala */.toArray()) } })
+  g.setIndex(new THREE.BufferAttribute(T, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g
+}
+const fumoso = (o) => o.isMesh && !!(o.geometry.attributes.pennac || o.geometry.attributes.vampa) && !Array.isArray(o.material)
+/** Vetri, neve pestata, fumi e fiamme di un posto: un disegno per materiale invece di uno per casa. Fumi e fiamme (disegni.js, fiamme.js) si piegano da sé partendo dal posto nel mondo: insieme sono identici. */
+export function* fusiAltri(pezzi) {
+  const O = pezzi[0].R.position.clone(), per = new Map(), fumi = [], out = []; for (const { R } of pezzi) R.updateMatrix()
+  const metti = (m, R, h, V) => { const k = m.material.uuid + Object.keys(h.attributes); if (!V[1] || !h.index) return false; if (!per.has(k)) per.set(k, { m, Q: [] }); per.get(k).Q.push([R, h, V]); return true }
+  for (const { R, magre } of pezzi) { for (const [m, h, V] of magre.altri()) metti(m, R, h, V); for (const o of R.children) if (fumoso(o)) { o.updateMatrix(); if (o.matrix.equals(DRITTA) && metti(o, R, o.geometry, [0, o.geometry.index.count])) fumi.push(o) } yield }
+  for (const { m, Q } of per.values()) { const aria = fumoso(m), g = salda(Q, O), o = new THREE.Mesh(g, m.material); if (aria) g.boundingSphere.radius += 9 /* il pennacchio esce dal camino */; o.name = 'krampus-fusi'; o.position.copy(O); o.renderOrder = aria ? m.renderOrder : POI + 0.95; o.receiveShadow = m.receiveShadow; if (Object.hasOwn(m, 'onBeforeRender')) o.onBeforeRender = m.onBeforeRender; o.visible = false; o.raycast = () => {}; o.userData = { breccia: true, senzaUrto: true, fino: true, mio: true, aria }; out.push(o); yield }
+  return { L: out, /** I fumi delle case si spengono coi loro strati: `visible` lo comanda già fabbrica.js. */ spegni: (via) => { for (const o of fumi) via ? o.layers.disableAll() : o.layers.set(0) } }
+}
+const DRITTA = new THREE.Matrix4()
 /** Da qui la copia fusa più leggera; e da qui niente ombra, vetri e veli di neve smossa: sono sotto il punto. */
 const REMOTA = 115
 export const NIENTE = 150
