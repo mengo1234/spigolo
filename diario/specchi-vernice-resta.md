@@ -1,0 +1,20 @@
+# Specchi e vernice sui mezzi: da continuare online
+Ramo `claude/spigolo-specchi-vernice`, hash 1fee6b1d6, spinto e pulito. Niente prove sul PC: solo Node online e foto dai Mac.
+
+**Fatto**
+1. Specchi arancioni della compatta (1eb4a2971): lo spazzaneve in coda entrava di un metro nell'auto. `src/traffico.js`, `src/mezzi-strada.js`, `src/specchietti.js`, prova in `prove/strade.mjs`.
+2. Vernice su auto, vetri, autobus, spazzaneve, gatti, motoslitte e reti: `src/vernice-mezzi.js`, agganci in `src/vernice.js` e `src/vernice-gioco.js`, prova `prove/vernice-mezzi.mjs`. Mai su bambini, scuola sci, maestri, né su un mezzo con un bambino a bordo, neanche schizzi.
+
+Verdi: costruzione, protetti-urti, strade, guida-auto, abitacoli, furto-auto, vernice-mezzi, vernice-getto, vernice-protetti, vernice-conti, granata-vernice, granate-protetti.
+
+**Resta**
+- Foto specchi: giro Mac 52764970803 (compatta-neve, compatta-fermo, compatta-neve-fuori, compatta-sera-neve), in corso all'ultimo controllo.
+- Foto vernice, mai viste: scena `auto` di `prove/vernice-studio.mjs` (auto, auto-portiera, auto-fascia, rete, rete-vicino). `prove/spigolo-vernice.mjs` legge `SOLO`, che di base fa `giacca,partita`: aggiungere `auto`. `strumenti/giro-mac.sh` prende `origin/claude/spigolo-<tema>`; `claude/spigolo-vernice` è antenato di questo ramo.
+- Il programma grafico della rete (`materiaRete`) non è mai stato compilato in un browser: controllare gli errori e che il gioco si apra.
+- Consegna: ultimo commit «PRONTO: …» con prove e difetti. Niente main.
+
+**Difetti noti**: da dentro l'auto la macchia sul vetro non si vede; scheda grafica non misurata (processore 0,5-0,8 ms in Node col getto fisso su un'auto); spazzaneve, gatti e motoslitte non provati, autobus solo con una sagoma semplice.
+
+**Da furto-auto (ha letto gli agganci, vanno bene; non ha rilanciato le prove)**: `vernice.js` e `vernice-gioco.js` restano a questo ramo fino al PRONTO. Nelle foto guardare: la macchia attaccata a un'auto che gira e frena, le colature su carrozzeria inclinata e vetri, che cosa si vede dall'interno attraverso il vetro. Peso totale in Ultra (limite 2 ms, scheda compresa): una volta sola, sul PC, quando la regia riapre la fila, con `prove/vernice-pc.mjs misure`.
+
+**Aggiornamento**: il giro 52764970803 è scaduto (Mac lento, taglio a 8 minuti), nessuna foto degli specchi. Ramo ora a 87f327046 con `prove/spigolo-specchi-vernice.mjs` (specchi e scena `auto` della vernice insieme). Giro nuovo: 52767002687 sul ramo `claude/spigolo-mac-specchi-vernice`, già partito: guardarne le foto invece di rilanciarlo. La chat autobus si è fermata, continua la chat online.
