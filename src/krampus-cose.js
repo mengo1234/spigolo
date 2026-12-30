@@ -127,4 +127,5 @@ export function bidone(C, K, seme = 1, vampa = 0.75) {
 /** Un sasso. */
 export const sasso = (C, K, w, h, d, seme, p, m = K.sasso) => C.metti(mossa(w, h, d, Math.min(w, h, d) * 0.42, Math.max(w, d) / 7, (x, y, z) => w * (0.22 * (nuvole(x / w * 2.1 + seme, y / h * 2, z / d * 2.1, 3) - 0.5))), m, ...p, 0.2 * caso(seme), seme * 2.3, 0.2 * caso(seme + 4))
 /** Una corda che pende fra due punti. */
-export const corda = (C, m, a, b, pancia = 0.1, r = 0.009) => C.metti(curvo((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], () => r, 7, 18, (u, v) => 1 + 0.18 * Math.sin(u * 3 + v * 120)), m)
+/** Una corda tesa: più è lunga, più è grossa, se no da lontano si spezza in trattini. */
+export const corda = (C, m, a, b, pancia = 0.1, r = 0.009) => C.metti(curvo((t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - pancia * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t], () => Math.max(r, Math.min(0.018, 0.0028 * Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]))), 7, 18, (u, v) => 1 + 0.18 * Math.sin(u * 3 + v * 120)), m)
