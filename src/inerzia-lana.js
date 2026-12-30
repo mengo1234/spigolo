@@ -2,6 +2,7 @@
 // corrente. Solo la parte libera di lana risponde al moto della cucitura.
 import { Vector2, Vector3, Quaternion, MeshDepthMaterial, RGBADepthPacking } from 'three'
 import { molla } from './urti-conti.js'
+import { disegnabile } from './guardia.js'
 
 const teste = new WeakMap()
 const asse = () => ({ a:0, w:0, resta:0 })
@@ -117,11 +118,22 @@ function prepara(G) {
       materiali.set(m,programma(c,nodi))
     }
     pezzi.push([o,m,o.customDepthMaterial])
-    o.material = materiali.get(m)
-    if (o.castShadow) o.customDepthMaterial = ombra
   })
-  return { nodi, libera() {
-    for (const [o,m,h] of pezzi) { o.material=m; o.customDepthMaterial=h }
+  // Il materiale che oscilla è un programma nuovo: messo subito, il berretto
+  // spariva finché la scheda non l'aveva pronto e sotto si vedeva la testa
+  // liscia. Si prepara in disparte, e il cambio si fa quando è pronto.
+  const prove = pezzi.map(([o,m]) => Object.create(o,{ material:{ value:materiali.get(m) } }))
+  const tutte = { traverse: (f) => prove.forEach(f) }
+  return { nodi, messa:false, metti() {
+    if (this.messa) return true
+    if (!disegnabile({ userData:{}, ...tutte })) return false
+    for (const [o,m] of pezzi) {
+      o.material = materiali.get(m)
+      if (o.castShadow) o.customDepthMaterial = ombra
+    }
+    return (this.messa = true)
+  }, libera() {
+    if (this.messa) for (const [o,m,h] of pezzi) { o.material=m; o.customDepthMaterial=h }
     for (const m of materiali.values()) m.dispose()
     ombra.dispose()
   } }
@@ -166,6 +178,7 @@ export function oscillaLana(testa,dt,vento=0) {
     return
   }
   t.lana ??= prepara(G)
+  if (!t.lana.metti()) return
   G.matrixWorld.decompose(p,q,scala)
   q.invert()
   let campioni = 2
