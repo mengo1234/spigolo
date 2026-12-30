@@ -183,13 +183,50 @@ const FAI = {
 const fatte = new Map(); let MAT = null
 /** Un materiale solo per tutto: lo stesso programma, nessuna luce in più. */
 export const materiale = () => (MAT ??= ricco())
+const nome = (id, variante, fine) => `${id}${variante % CARTA[id].varianti}/${fine}`
 /** Le geometrie di un oggetto, condivise fra tutti quelli uguali: { corpo, … }. fine: 1 da vicino, 0,4 da lontano. */
 export function forme(id, variante = 0, fine = 1) {
-  const q = variante % CARTA[id].varianti, chiave = `${id}${q}/${fine}`; let r = fatte.get(chiave); if (r) return r
+  const q = variante % CARTA[id].varianti, chiave = nome(id, variante, fine); let r = fatte.get(chiave); if (r) return r
   k = fine; const L = FAI[id](q); k = 1; r = {}; for (const [nome, l] of Object.entries(Array.isArray(L) ? { corpo: L } : L)) r[nome] = fondiMaterie(l); fatte.set(chiave, r); return r
 }
-/** Costruisce le forme una alla volta, da vicino e da lontano: un passo per fotogramma e non si sente. for (const _ of prepara(['mazza', 'corno'])) … */
-export function* prepara(quali = Object.keys(CARTA)) { for (const id of quali) for (let v = 0; v < Math.min(CARTA[id].varianti, QUANTI[id]); v++) for (const f of [0.4, 1]) { forme(id, v, f); yield } }
+/** Le geometrie in numeri sciolti, da passare fra il lavoratore e la pagina senza copiarle: [dati, cosa si trasferisce]. */
+export function imballa(F) {
+  const dati = {}, via = new Set(); for (const [n, g] of Object.entries(F)) {
+    if (!g.boundingSphere) g.computeBoundingSphere(); const { center: c, radius } = g.boundingSphere, a = (q) => { via.add(q.array.buffer); return [q.array, q.itemSize, q.normalized] }
+    dati[n] = { attributi: Object.fromEntries(Object.entries(g.attributes).map(([k, q]) => [k, a(q)])), indice: g.index && a(g.index), sfera: [c.x, c.y, c.z, radius] }
+  } return [dati, [...via]]
+}
+/** Il contrario di imballa: nessun conto, solo gli stessi numeri rimessi in una geometria. */
+export function sballa(dati) {
+  const F = {}, a = ([v, passo, norma]) => new THREE.BufferAttribute(v, passo, norma); for (const [n, { attributi, indice, sfera: [x, y, z, r] }] of Object.entries(dati)) { const g = F[n] = new THREE.BufferGeometry(); for (const k in attributi) g.setAttribute(k, a(attributi[k])); if (indice) g.setIndex(a(indice)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r) } return F
+}
+let operaio, arrivate = []; const chieste = new Set()
+function chiudi(perche) { if (perche) console.warn('[armi dei Krampus] le finisce la pagina:', perche); operaio?.terminate(); operaio = perche ? null : undefined; chieste.clear() }
+function chiedi(L) {
+  if (operaio === null || typeof Worker === 'undefined') return false
+  try {
+    if (!operaio) { operaio = new Worker(new URL('./krampus-armi.worker.js', import.meta.url), { type: 'module' }); operaio.onmessage = ({ data }) => { if (data.errore) chiudi(data.errore); else arrivate.push(data) }; operaio.onerror = (e) => chiudi(e.message || 'lavoratore fermo') }
+    const nuove = L.filter((q) => !chieste.has(nome(...q))); for (const q of nuove) chieste.add(nome(...q)); if (nuove.length) operaio.postMessage(nuove); return true
+  } catch (e) { chiudi(e.message); return false }
+}
+/** Vero se quell'arma si può prendere in mano senza calcolare niente. oggetto() funziona anche prima, ma la modella lì per lì. */
+export const pronta = (id, variante = 0) => fatte.has(nome(id, variante, 1)) && fatte.has(nome(id, variante, 0.4))
+/**
+ * Prepara le forme, da vicino e da lontano. Le modella un lavoratore: qui, a ogni passo, se ne mette via al massimo una già fatta.
+ * Il passo rende true se ne è arrivata una e false se c'è solo da aspettare: a quel punto basta riprovare al fotogramma dopo. Finisce quando ci sono tutte.
+ * Senza lavoratori, o se si rompe, le modella la pagina come prima, una per passo.
+ */
+export function* prepara(quali = Object.keys(CARTA)) {
+  const L = []; for (const id of quali) for (let v = 0; v < Math.min(CARTA[id].varianti, QUANTI[id]); v++) for (const f of [0.4, 1]) L.push([id, v, f])
+  for (;;) {
+    const mancano = L.filter((q) => !fatte.has(nome(...q))); if (!mancano.length) break
+    const d = arrivate.shift(); if (d) { const n = nome(...d.q); chieste.delete(n); if (!fatte.has(n)) fatte.set(n, sballa(d.dati)); if (!chieste.size && !arrivate.length) chiudi(); yield true; continue }
+    if (chiedi(mancano)) { yield false; continue }
+    forme(...mancano[0]); yield true
+  }
+  if (operaio) { arrivate = []; chiudi() } // finite prima dalla pagina: quelle ancora in lavorazione non servono
+}
+
 const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), GIU = new THREE.Vector3(0, -1, 0), SU = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3()
 export const ANELLI = 37, PASSO = 0.0355
 /** L'oggetto pronto da mettere in mano. Le geometrie sono condivise: quando se ne va basta toglierlo dalla scena. */
