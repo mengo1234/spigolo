@@ -10,4 +10,4 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: python -I pezzi-gente/pezzi.py pezzi-gente/gente.hlsl strumenti/cronometra-hlsl.py
+      - run: python -I pezzi-gente/coppie.py pezzi-gente/gente.hlsl strumenti/cronometra-hlsl.py
