@@ -57,6 +57,7 @@ export class Trick {
 
   /** avanti: metri al ciglio del prossimo salto grande, o null. Restituisce l'evento di questo istante. */
   passo(dt, d, m, avanti, prova = false) {
+    if (d.tuffo) { if (this.ora || d.trick) this.togli(d); this.lento = 1; return null } // giù da un precipizio non si fanno figure: src/tuffo.js
     const lista = d.attrezzo === 'tavola' ? TRICK_TAVOLA : TRICK; if (m?.leva) return passoLeva(this, dt, d, m, avanti, lista) // src/trick-leva.js
     const T = this.ora
     this.pausa = Math.max(0, this.pausa - dt)

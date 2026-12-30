@@ -22,7 +22,7 @@ function lontano(pesi, i, nome) {
 
 function misura(i, nome, fps, livello, ritorna) {
   const {n,o} = sciatore(i,2,false,i%2 ? 'sciatrice' : 'sciatore')
-  const Q=QUALITA_PISTA[livello], C=Object.assign(Object.create(CorpiPista.prototype),{
+  const Q=QUALITA_PISTA[livello], C=Object.assign(Object.create(CorpiPista.prototype),{ persone:()=>null,
     Q,giro:0,usati:0,pronti:new Map([[n,o]])
   })
   const {P}=o, dx=1/fps, pesi=n.maglie[0].morphTargetInfluences
