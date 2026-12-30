@@ -72,3 +72,16 @@ Segnalato da Fabio: al banco si vedeva la ragazza senza camicetta. Il vestito cu
 Il banco (`src/bancone.js`, regola in `src/sopravvivi.js`) sta ad almeno 3,4 m da rastrelliere e attrezzi della pista: prima gli sci coprivano chi ordina.
 **File d’altri toccati:** `src/guardia.js`, `src/persone.js`, `src/sopravvivi.js` (una riga ciascuno), `src/abito-oste.js` (due).
 **Visto in partita** sui Mac (giro 52607371347, PC, qualità media): prima svestita per 8 fotogrammi, dopo 0; tre rifugi senza sci davanti al banco. A 7-13 fps chi serve può comparire in ritardo o sfumando.
+
+## Gomiti, polsi e mani di tutta la gente
+Chiesto da Fabio: gomiti brutti e mani che sembravano staccate, da rifare in Blender per tutti.
+- **Braccia nude:** rifatte in Blender (`strumenti/gente/braccia-da.mjs`, `braccia.py`, `braccia_impacca.py`) in `public/gente/braccia.bin`, 62 KB. Sostituiscono quelle dei due livelli vicini e sono cucite alla mano (`src/braccia-nude.js`). Se il file manca restano le vecchie. I due livelli lontani non cambiano.
+- **Gomito:** punta d'osso e incavo chiuso nel vertice (`src/gomito-gente.js`), anche sotto camicie e giacche.
+- **Polso:** la mano aveva una sua immagine e più luce rossa sotto la pelle, e sulla cucitura si vedeva una riga. Ora tutto sfuma nella pelle del braccio con `versoPolso()` (`src/persone-corpo.js`).
+- **Chi serve compare tutto insieme** (`insieme()` in `src/guardia.js`): corpo, vestito, mani vere e quello che tengono. Prima si vedevano la camicia vuota, due mani che versavano da sole, o il barista senza mani.
+**File d'altri toccati:** `persone-corpo.js`, `corpo-nudo.js`, `pelle-nuda.js`, `guardia.js`, `abito-oste.js`, `mani-oste.js`, `oste.js`.
+**Prove:** `spigolo-braccia` e `spigolo-ostessa` (foto), `chi-serve-intero` (solo Node).
+**Già rosse su main, non per questo lavoro:** `mondo-vestiti-personale`, `maniche-festa`, `mondo-maniche-famiglia`, `mondo-corpi`.
+Vale anche per la figura semplice di chi è lontano, che prima restava fuori dalla regola: si vedeva la testa del barista da sola.
+**Banco e servizio in tempo:** il chiosco si cominciava a costruire solo a gioco partito, a pezzettini di 8 ms, e ne servono circa 1.400 (misurato in Node: da 640 a 1.680 secondo il rifugio). Ora quello vicino alla partenza nasce dietro al caricamento (`preparaVivi`, `Bancone.prepara`), dietro allo schermo nero si lavora a pezzi da 250 ms e in gioco per un quarto del fotogramma (con 8 ms fissi, a 5 fotogrammi al secondo il banco del primo rifugio non c'era ancora al momento di ordinare: visto sui Mac). In locanda il nero si alza quando banco, vestito e persona sono pronti anche per la scheda grafica. In coda alla guardia chi serve passa davanti a boschi e rocce. Righe in file altrui: `bancone.js`, `sopravvivi.js`, `main.js`, `guardia.js`. `prove/lavagna-rifugi.mjs` è rossa anche su main (il suo banco finto non ha `rovina`).
+**Camicia del barista:** le pieghe dell'ascella giravano tutto attorno e facevano una stella sul petto; ora sono due o tre tiranti (`src/abito-oste.js`).

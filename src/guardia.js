@@ -22,7 +22,7 @@ export class Guardia {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove) && !(this.ultimo.has(oggetto) && this.miei(oggetto))) return
           if (!this.vede(materiale, oggetto, camera, r.getRenderTarget(), true)) return
-        } else if (scena === this.ora) { this.camera = camera; const dove = r.getRenderTarget(); if (!dove?.texture.generateMipmaps) this.dove = dove /* quella con le miniature è la copia che serve ai vetri */; const V = oggetto.userData.veste; if (V && (!V.visible || !this.solito(V, V.material, dove) && !this.vede(V.material, V, camera, dove))) return /* chi ha il vestito cucito a parte (src/abito-oste.js) non si disegna finché il vestito non è pronto: sotto c'è il corpo nudo */; if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) { if (this.mio && !altrove(dove)) this.tiene(materiale, oggetto, (g, m) => disegna.call(r, camera, scena, g, m, oggetto, gruppo)); return } if (this.piano && !this.suoTurno(oggetto, materiale, dove)) return }
+        } else if (scena === this.ora) { this.camera = camera; const dove = r.getRenderTarget(); if (!dove?.texture.generateMipmaps) this.dove = dove /* quella con le miniature è la copia che serve ai vetri */; const u = oggetto.userData; if ((u.veste || u.corpi) && !this.insieme(u, oggetto, camera, dove)) return; if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) { if (this.mio && !altrove(dove)) this.tiene(materiale, oggetto, (g, m) => disegna.call(r, camera, scena, g, m, oggetto, gruppo)); return } if (this.piano && !this.suoTurno(oggetto, materiale, dove)) return }
       }
       disegna.call(r, camera, scena, geometria, materiale, oggetto, gruppo)
     }
@@ -46,6 +46,14 @@ export class Guardia {
     const k = specie(o) * 2 + (altrove(dove) ? 1 : 0); let v = this.disegnati.get(m); if (!v) this.disegnati.set(m, (v = new Set())); if (v.has(k)) return !this.anteprima
     if (this.nuovi >= NUOVI) { this.mancano++; return false } this.nuovi++; v.add(k); return true
   }
+  pronto(o, camera, dove) { return this.solito(o, o.material, dove) || this.vede(o.material, o, camera, dove) }
+  /** Chi ha il vestito cucito a parte e le mani vere (src/abito-oste.js, mani-oste.js) compare tutto insieme: mai il corpo nudo sotto, né il vestito vuoto, né le mani che versano da sole o le maniche senza mani.
+   *  Si guarda solo se il programma è pronto, non se l'altro è già disegnato: nessuno resta ad aspettare chi aspetta lui. */
+  insieme(u, o, camera, dove) {
+    const C = u.corpi?.(), V = u.veste ?? (u.mani ? o : C?.find((c) => c?.visible)?.userData.veste); if (V && V !== o && (!V.visible || !this.pronto(V, camera, dove))) return false
+    if (C && !C.some((c) => c?.visible && this.pronto(c, camera, dove))) return false
+    let si = true; for (const m of V?.userData.mani?.() ?? []) if (!this.pronto(m, camera, dove) && m.parent?.visible) si = false /* si preparano anche da nascoste, già da lontano */; return si
+  }
   /** Già disegnato così, sullo schermo (o su un'immagine: lì i colori escono in un altro modo e il programma è un altro), con la stessa forma. */
   solito(o, m, dove) { const via = altrove(dove), u = (via ? this.fuori : this.ultimo).get(o), s = this.stati.get(m); return u === m && this.forma.get(o) === o.geometry && s?.versione === m.version && this.giri[+via].get(o) === s.giro } // giro: quante volte il materiale ha cambiato programma. Senza, chi era stato ritoccato saltava un quadro solo e al secondo si disegnava col programma ancora in cottura, fermando tutto
   stato(m) {
@@ -57,7 +65,7 @@ export class Guardia {
     const S = this.stato(m), k = specie(o) | (altrove(dove) && !ombra ? FUORI : 0) | (ombra ? m.side << LATO : 0); let s = S.get(k) // le ombre usano lo stesso materiale per tutti, girato ogni volta in un altro modo
     if (s === 2 && !ombra && this.immagini(m, this.r.properties.get(m)).length) s = 0 // il programma c'è, ma le sue immagini sono arrivate dopo
     if (s === 2) { if (!ombra) { const via = altrove(dove); (via ? this.fuori : this.ultimo).set(o, m); this.giri[+via].set(o, S.giro); this.forma.set(o, o.geometry) } return true }
-    if (!s) { S.set(k, 1); this.fila.push({ m, k, o, camera, scena: this.ora, dove: ombra || altrove(dove) ? dove : null, lato: ombra ? m.side : null }) }
+    if (!s) { S.set(k, 1); const u = o.userData ?? {}, q = { m, k, o, camera, scena: this.ora, dove: ombra || altrove(dove) ? dove : null, lato: ombra ? m.side : null }; q.primo = !!(u.veste || u.corpi || u.mani); if (q.primo) this.fila.unshift(q); else this.fila.push(q) /* chi serve al banco passa davanti: in coda a boschi e rocce il servizio finiva senza nessuno */ }
     return false
   }
   /** È di chi gioca (`mio`: il suo gruppo)? */
@@ -89,7 +97,7 @@ export class Guardia {
     for (let n = 0; n < quanti && this.fila.length; n++) {
       const q = this.fila.shift(), finto = Object.create(q.o, { material: { value: q.m } }), prima = r.getRenderTarget(), lato = q.m.side, foschia = q.scena?.fog
       // le ombre three.js le disegna senza scena, quindi senza foschia: preparate con la foschia erano un altro programma, e quello vero si compilava lo stesso al primo disegno, fermando tutto
-      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera, q.scena); this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
+      try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera, q.scena); q.primo ? this.corso.unshift(q) : this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
     }
     if ((this.corso.length || this.dopo.length) && !this.segno) { const g = r.getContext(); this.segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); this.attesa = 0 }
   }
