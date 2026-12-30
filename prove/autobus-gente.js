@@ -19,7 +19,7 @@ export class GenteAutobus {
   }
   recita(p, dt, i, capo, y, x, z) {
     const c = p.corpo, t = p.t, m = p.m; if (!p.fisso) { p.fisso = true; const era = c.quadro.bind(c); c.quadro = (h, r) => { c.x = x; c.z = z - 0.03; c.y = PIANO; c.giro = 0; c.vx = c.vz = 0; era(h, r) } }
-    c.x = x; c.z = z - 0.03; c.y = PIANO; c.giro = 0; if (!capo) { const L = this.g.gente.slice(1), V = (this.accanto ??= vicini(L.map((q) => ({ p: q, x: q.d.x, z: q.d.z })))); return passatempo(p, { t, lato: Math.sign(x), amico: V[i - 1], cose: p.gruppo.capo.cose, fa: this.fa }) }
+    c.x = x; c.z = z - 0.03; c.y = PIANO; c.giro = 0; if (!capo) { const L = this.g.gente.slice(1), V = (this.accanto ??= vicini(L.map((q) => ({ p: q, x: q.d.x, z: q.d.z })))); return passatempo(p, { t, lato: Math.sign(x), amico: V[i - 1], cose: p.gruppo.capo.cose, fa: this.fa, v: 8 }) }
     const sed = y - PIANO + 0.045, tav = sed + 0.115; Object.assign(m, { quota: sed, tavolo: tav, bicchiere: -1 }); m.ora = 'guarda'; AZIONI.siede(c, t, m); const k = c.k
     if (capo) { // le mani alle nove e un quarto, che seguono il volante
       const a = this.sterzo ?? 0; for (const j of [0, 1]) { const s = j ? -1 : 1, q = -a + s * 1.35, u = Math.sin(q) * VOLANTE.r, v = Math.cos(q) * VOLANTE.r, dx = VOLANTE.x + u - x, dy = VOLANTE.y + v * Math.cos(0.62) * 0.85 - PIANO, dz = VOLANTE.z + v * Math.sin(0.62) - z + 0.03; c.mano(j, dx / k, dy / k, dz / k, 1); c.palmo(j, -s * 0.85, -0.10, 0.45, s * 0.25, 0.75, 0.6); c.dita(j, 0.85, 0.6); c.gomito(j, s * 0.7, -0.8, -0.2) }
