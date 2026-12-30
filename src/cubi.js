@@ -11,6 +11,9 @@ import { fumetto } from './gente-pista.js'
 import { parlata } from './parlata.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
+import { PalleCorpo } from './palle-corpo.js'
+import { protetto } from './armi.js'
+import { TIRO, lanciaInPista, tempi } from './lancio-pista.js'
 import { Fronte, PallaInMano, Rotolone, RAGGIO, buco, materiaNeve, pallaPigiata, schianto } from './palle-neve.js'
 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
@@ -59,7 +62,7 @@ export class Cubi {
     Object.assign(this, { scena, altezza, polvere, gente, sorprese, urto, mondo, t: 0, braccio: 9, posto: new THREE.Matrix4(), gesti: new Gesti(), ho: null, palle: [], ultimo: null })
     // file di due o tre attraverso la pista: se ne prende uno
     this.lista = posti.flatMap((p, k) => { const n = p.w > 24 ? 3 : 2; return Array.from({ length: n }, (_, i) => { const l = (i - (n - 1) / 2) * 3.4, x = p.x + p.tz * l, z = p.z - p.tx * l; return { x, z, y: altezza(x, z), rotto: 0, fase: k * 1.7 + i * 0.8, tx: p.tx, tz: p.tz } }) })
-    this.crea(); this.o = new THREE.Object3D()
+    this.crea(); this.o = new THREE.Object3D(); this.corpo = new PalleCorpo(this)
   }
 
   crea() {
@@ -107,8 +110,11 @@ export class Cubi {
   }
   /** Chi scia curva mentre la palla è in volo: la traiettoria si ritocca appena, entro un limite, così un tiro giusto non gli passa a un metro. Chi è già caduto o passato non attira più niente. */
   segue(b, dt) {
-    const n = b.b.o; if (!n.vivo || n.giu > 0) return
+    const n = b.b.o; if (!n.vivo || n.giu > 0 || n.rotto !== undefined) return
     const [vx, vz] = this.corsa(n), dx = n.x - b.x, dz = n.z - b.z, l = Math.hypot(dx, dz), v = Math.hypot(b.vx, b.vz); if (dx * b.vx + dz * b.vz <= 0 || l < 0.4) return
+    if (l < 4.5) { // da vicino va verso un punto vero del corpo, scelto quando è partita
+      const P = this.corpo.mirino(n, b.q ??= Math.random()), t = Math.max(0.03, l / Math.max(4, v - (vx * dx + vz * dz) / l)), a = [(P[0] - b.x) / t + vx - b.vx, (P[1] - b.y) / t + 3.6 * t - b.vy, (P[2] - b.z) / t + vz - b.vz], k = Math.min(1, 90 * dt / (Math.hypot(...a) || 1)); b.vx += a[0] * k; b.vy += a[1] * k; b.vz += a[2] * k; return
+    }
     const t = Math.max(0.08, l / Math.max(4, v - (vx * dx + vz * dz) / l)), ax = 2 * (dx + (vx - b.vx) * t) / (t * t), az = 2 * (dz + (vz - b.vz) * t) / (t * t), k = Math.min(1, CURVA / (Math.hypot(ax, az) || 1)) * dt
     b.vx += ax * k; b.vz += az * k
   }
@@ -145,16 +151,19 @@ export class Cubi {
     const L = Math.hypot(vx, vz) || 1, ux = vx / L, uz = vz / L, y = (n.y ?? this.altezza(n.x, n.z)) + 1.1; this.sbuffo(n.x - ux * 0.3, y, n.z - uz * 0.3, forte ? 1.6 : 1, vx, vz)
     const m = this.macchie.reduce((a, b) => (a.t > b.t ? a : b)); m.t = 0; m.g.visible = true; n.g.add(m.g)
     const loc = n.g.worldToLocal(new THREE.Vector3(n.x - ux, 0, n.z - uz)); loc.y = 0; loc.normalize(); m.g.position.set(loc.x * 0.2, 1.18, loc.z * 0.2); m.g.rotation.y = Math.atan2(loc.x, loc.z)
-    const G = S.gente, cade = !n.fermo && !(n.giu > 0) && !n.sta && (n.v ?? 0) > 1
+    const G = S.gente, cade = !n.fermo && !(n.giu > 0) && !n.sta && !protetto(n) && (n.v ?? 0) > 1
     if (cade && G?.butta) { G.butta(n, Math.random() < 0.5 ? -1 : 1, n.x - ux * 2.4, n.z - uz * 2.4); return 'cade' }
+    this.dico(n, G); return 'sporco'
+  }
+  /** Quello che dice chi resta in piedi. */
+  dico(n, G) {
     const nuove = SPLAT.filter((t) => !parlata.detta(t, true)), testo = nuove[Math.random() * nuove.length | 0]
-    if (G && testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); G.detto = testo }
-    return 'sporco'
+    if (testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
   }
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */
   passo(dt, S, A, G) {
-    const d = S.d, out = []; this.t += dt; this.carta(document.getElementById('sci') ?? document.body)
+    const d = S.d, out = []; this.t += dt; this.carta(document.getElementById('sci') ?? document.body); this.corpo.passo(dt, S, A, G)
     // ── i cubi
     const o = this.o; let k0 = 0; for (const f of this.finezze) f.k = 0 // si mandano alla scheda grafica solo quelli vicini
     this.lista.forEach((q) => {
@@ -180,9 +189,15 @@ export class Cubi {
       this.tieni(h, l === 'S' ? 0 : 1, d, A, dt)
       const B = O.gesto === 'lancio' && h.id === 'palla' ? this.bersaglio(d) : null; this.mirino.visible = !!B; if (B) { this.mirino.position.set(B.x, B.y, B.z); const k = 0.075 + 0.006 * Math.sin(this.t * 9); this.mirino.scale.set(k, k, 1); this.mirino.material.rotation = this.t * 1.4 }
       if (h.finita) { this.beve += dt / 1.5; riempi(this.mani.tazza, 1 - limita((this.beve - 0.3) / 0.45, 0, 1)); if (this.beve > 1) this.posa() }
+      else if (via && O.gesto === 'lancio' && (S.m?.leva || S.demo)) { if (this.tira == null || this.tira > 0.7) { this.tira = 0; this.partita = false } else this.coda = via } // prima ci si carica, la palla parte in cima al gesto
       else if (via) { const e = this.usa(d, G, A.mano?.(via.mano === 'S' ? 0 : 1)); if (e) out.push(e) }
     } else { this.coda = null; for (const q of Object.values(this.mani)) q.visible = false }
-    this.braccio += dt; this.urlo = this.urlo > 0 && this.urlo < 1.15 ? this.urlo + dt : 0; d.posaCubi = (p) => this.vesti(p, S)
+    if (this.tira != null) {
+      this.tira += dt; if (!this.partita && (d.caduta || d.trick || OGGETTI[this.ho?.id]?.gesto !== 'lancio')) this.tira = null // chi cade o fa un trick la tiene in mano
+      else if (!this.partita && this.tira >= TIRO.parte) { this.partita = true; const e = this.usa(d, G, A.mano?.(1)); if (e) out.push(e) }
+      if (this.tira >= TIRO.fine) this.tira = null
+    }
+    this.braccio += dt; this.urlo = this.urlo > 0 && this.urlo < 1.15 ? this.urlo + dt : 0; d.posaCubi = (p) => { this.vesti(p, S); this.corpo.vesti(p) }; d.dopoPosa = (T) => { const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']; if (m?.visible && m.parent === T.gruppo && this.tira != null) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) } } // nel lancio la mano corre: la palla si rimette fra le dita a corpo già messo
 
     // ── le palle in volo e quelle che rotolano
     this.palle = this.palle.filter((b) => {
@@ -197,10 +212,10 @@ export class Cubi {
       if (b.b) this.segue(b, dt)
       b.vy -= 7.2 * dt; const n0 = 3; let fine = false
       for (let k = 0; k < n0 && !fine; k++) {
-        b.x += b.vx * dt / n0; b.y += b.vy * dt / n0; b.z += b.vz * dt / n0
-        for (const n of this.gente()) if (n.vivo && !(n.giu > 0 && n.giu < 1.2) && Math.hypot(n.x - b.x, n.z - b.z) < 0.85 && Math.abs((n.y ?? 0) + 1 - b.y) < 1.15) { G.splat(); out.push({ tipo: 'colpito', come: this.colpisci(n, b.vx, b.vz, S) }); fine = true; break }
+        const da = [b.x, b.y, b.z], a = [b.x += b.vx * dt / n0, b.y += b.vy * dt / n0, b.z += b.vz * dt / n0]
+        if (b.da) { if (this.corpo.provaTe(b, da, a)) { fine = true; break } } else { const m = this.corpo.trova(da, a, 0.05); if (m) { out.push({ tipo: 'colpito', come: this.corpo.prendi(m.n, m.h, [b.vx, b.vy, b.vz]) }); fine = true; break } }
         if (!fine && this.sfascia(b.x, b.z, 0.8, b.vx, b.vz, out, G)) fine = true
-        if (!fine && b.y < this.altezza(b.x, b.z)) { this.sbuffo(b.x, b.y + 0.05, b.z, 0.7, b.vx, b.vz); if (this.mondo?.fx) buco(this.mondo.fx, b.x, b.z, b.vx, b.vz, 0.09, this.mondo.fx.fresca?.(b.x, b.z) ?? 0); G.splat(); fine = true }
+        if (!fine && b.y < this.altezza(b.x, b.z)) { this.sbuffo(b.x, b.y + 0.05, b.z, 0.7, b.vx, b.vz); if (this.mondo?.fx) buco(this.mondo.fx, b.x, b.z, b.vx, b.vz, 0.09, this.mondo.fx.fresca?.(b.x, b.z) ?? 0); G.splat(); fine = true; if (b.da) this.corpo.mancata(b.da) }
       }
       if (!fine && this.mondo?.fx) for (let k = Math.floor(dt * 70 + Math.random()); k > 0; k--) this.mondo.fx.sp.lancia(b.x, b.y, b.z, b.vx * 0.55 + (Math.random() - 0.5), b.vy * 0.5 + (Math.random() - 0.5), b.vz * 0.55 + (Math.random() - 0.5), k % 5 ? 0.006 + Math.random() * 0.01 : 0.09, k % 5 ? 0 : 1, b.y - 3, 0.6, 1.6) // perde farina
       b.a += dt * 11; return !fine && b.t < 4
@@ -220,7 +235,7 @@ export class Cubi {
   }
   /** La mano: la presa vera, con le dita chiuse attorno; la cosa sta appesa al corpo e quindi non trema mai. */
   tieni(h, i, d, A, dt) {
-    const T = A.corpo?.(), id = h.id === 'pallone' ? 'palla' : h.id, m = this.mani[id], si = !!T && !d.caduta; for (const q of Object.values(this.mani)) q.visible = q === m && si; if (!si) { if (id === 'palla' && !d.caduta) this.palla.t += dt; return } if (m.parent !== T.gruppo) T.gruppo.add(m)
+    const T = A.corpo?.(), id = h.id === 'pallone' ? 'palla' : h.id, m = this.mani[id], si = !!T && !d.caduta; for (const q of Object.values(this.mani)) q.visible = q === m && si; if (this.partita && this.tira != null && this.tira < 0.6) { m.visible = false; return } /* la prossima si prende a gesto finito */ if (!si) { if (id === 'palla' && !d.caduta) this.palla.t += dt; return } if (m.parent !== T.gruppo) T.gruppo.add(m)
     LAB.set(0, -0.115, -0.115).applyEuler(T.testa.rotation).add(T.testa.position) // la testa com'è disegnata: qui la posa nuova non è ancora cominciata
     this.inMano = i; T.dita.dove(i, PRESA[h.id], this.posto); this.posto.decompose(m.position, m.quaternion, m.scale)
     if (id === 'palla') { const k = h.id === 'pallone' ? 1.25 : 1; this.palla.passo(dt, RAGGIO * k); const f = this.mondo?.fx, s = this.palla.stretta; if (f && s > 0.3 && Math.random() < dt * 60) { const p = T.gruppo.localToWorld(m.position.clone()); f.sp.lancia(p.x, p.y - 0.05, p.z, Math.sin(d.rotta) * d.v * 0.9 + (Math.random() - 0.5), 0.2, -Math.cos(d.rotta) * d.v * 0.9 + (Math.random() - 0.5), 0.006 + Math.random() * 0.012, 0, p.y - 2, 0.9) } } // quello che le mani non tengono cade
@@ -229,18 +244,17 @@ export class Cubi {
   }
   /** Le braccia quando si gioca con le levette (con la fotocamera comandano le tue): pigia, tira, beve. */
   vesti(p, S) {
-    const h = this.ho, i = this.inMano ?? 1, lancia = this.braccio < 0.55; if (h && !lancia) p.mani = i ? [p.mani?.[0], PRESA[h.id]] : [PRESA[h.id], p.mani?.[1]]; else if (lancia) p.mani = [p.mani?.[0], 'tesa']
-    if (!S.m?.leva && !S.demo && !(h?.finita)) return; if (!h && !lancia && !(this.urlo > 0)) return
+    const h = this.ho, i = this.inMano ?? 1, T = tempi(this.tira), lancia = this.braccio < 0.3; if (h && !lancia) p.mani = i ? [p.mani?.[0], PRESA[h.id]] : [PRESA[h.id], p.mani?.[1]]; else if (lancia) p.mani = [p.mani?.[0], 'tesa']
+    if (!S.m?.leva && !S.demo && !(h?.finita)) return; if (!h && !T && !(this.urlo > 0)) return
     const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, j) => v + (b[j] - v) * u), via = (l, a, b, k) => { B['sopra' + l] = m(B['sopra' + l] ?? a, a, k); B['sotto' + l] = m(B['sotto' + l] ?? b, b, k) }; let kD = 0, kS = 0
-    if (lancia) { const u = liscia(0, 0.13, this.braccio); kD = 1 - liscia(0.25, 0.55, this.braccio); via('D', m([0.72, 0.42, -0.4], [0.3, 0.15, 0.95], u), m([0.1, 0.97, -0.25], [-0.1, -0.1, 1], u), kD); p.giroSpalle = (p.giroSpalle ?? 0) + (-24 + 50 * u) * -kD }
-    else if (h?.id === 'tazza') { // dritta davanti al petto; quando bevi l'orlo arriva alle labbra e si piega man mano che finisce
+    if (h?.id === 'tazza') { // dritta davanti al petto; quando bevi l'orlo arriva alle labbra e si piega man mano che finisce
       const su = liscia(0.02, 0.26, this.beve) * (1 - liscia(0.82, 1, this.beve)), k = liscia(0.05, 0.4, h.t) * (1 - liscia(0.92, 1, this.beve)), prima = p.tiene; kD = 0; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.testaS = (p.testaS ?? 0) + 15 * su; via('D', [0.3, -0.6, 0.74], [-0.45, 0.45, 0.77], k)
       if (k > 0.001) p.tiene = (tu, ...a) => [prima?.(tu, ...a)?.[0] ?? { k: 0 }, this.porta(tu, su, k)] }
     else if (h?.id === 'palla' || h?.id === 'pallone') { const u = this.palla.t / this.palla.dura, s = this.palla.stretta; kS = 1 - liscia(0.85, 1.12, u); kD = Math.max(kS, 0.55); via('D', [0.22, -0.72, 0.62], [-0.46 + 0.05 * s, 0.24, 0.86], kD); if (kS > 0.01) via('S', [-0.16, -0.72, 0.64], [0.66 + 0.12 * s, 0.24 + 0.04 * s, 0.72], kS) }
     else if (this.urlo > 0) {}
-    else { kD = 0.6; via('D', [0.25, -0.75, 0.6], [-0.15, 0.4, 0.9], kD) }
+    else if (h) { kD = 0.6; via('D', [0.25, -0.75, 0.6], [-0.15, 0.4, 0.9], kD) }
     if (this.urlo > 0) { const k = liscia(0, 0.12, this.urlo) * (1 - liscia(0.8, 1.15, this.urlo)); kS = kD = k; via('S', [-0.8, 0.45, 0.3], [-0.3, 0.92, 0.22], k); via('D', [0.8, 0.45, 0.3], [0.3, 0.92, 0.22], k); p.bustoAvanti = (p.bustoAvanti ?? 0) - 16 * k; p.testaS = (p.testaS ?? 0) + 12 * k }
-    p.braccia = B; p.appeso = [Math.max(kS, p.appeso?.[0] ?? 0), Math.max(kD, p.appeso?.[1] ?? 0)]
+    p.braccia = B; p.appeso = [Math.max(kS, p.appeso?.[0] ?? 0), Math.max(kD, p.appeso?.[1] ?? 0)]; lanciaInPista(p, S.d, T)
   }
   /** La mano destra con la tazza: dove sta e come è girata, nel sistema del corpo. */
   porta(tu, su, k) {

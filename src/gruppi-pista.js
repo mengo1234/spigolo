@@ -231,6 +231,6 @@ export class Gruppi {
       return g.aggiorna(h, d)
     })
     if (!G.fermiPronti && G.soste) return; let prove = primo ? 60 : 1; if (!primo && (this.attesa -= h) > 0) return; this.attesa = 0.7
-    while (this.lista.reduce((a, g) => a + (g.tipo !== 'pattuglia'), 0) < AFFOLLA.gruppi && prove-- > 0) this.nasce(d, primo)
+    while (this.lista.reduce((a, g) => a + (g.tipo !== 'pattuglia'), 0) < Math.round(AFFOLLA.gruppi * (G.quanta?.adesso ?? 1)) && prove-- > 0) this.nasce(d, primo)
   }
 }
