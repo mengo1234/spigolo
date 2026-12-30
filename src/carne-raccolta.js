@@ -7,10 +7,11 @@ import { dentro } from './sopravvivi.js'
 import { modello, prepara } from './cibi.js'
 import { materia, pezzo, velo, ricco, fondiMaterie } from './scultura.js'
 import { liscio, misto } from './posa-piedi.js'
+import { OSSA } from './animali-corpo.js'
 import { punti } from './animali-ferite.js'
 import { daCarne, infila, liberi, resa, sequestra, SELVAGGINA } from './selvaggina.js'
 
-const COL_COLTELLO = 2.7, SENZA = 1.6, M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
+const DURE = new Set(['corna', 'orecchioS', 'orecchioD'].map((n) => OSSA.indexOf(n))), COL_COLTELLO = 2.7, SENZA = 1.6, CODA = 0.28 /* il tempo di riportare la mano dallo zaino con calma */, M = new THREE.Matrix4(), UNO = new THREE.Vector3(1, 1, 1)
 /** Il coltello da tasca: manico di corno, lama corta. La lama va verso −z, il filo in giù, come vuole la presa «coltello». */
 function coltello() {
   const lama = velo((u, v) => { const a = u * Math.PI * 2, z = -0.055 - v * 0.098, punta = 1 - Math.max(0, (v - 0.55) / 0.45) ** 2.2, c = Math.cos(a), s = Math.sin(a); return [c * 0.0013 * (s > 0 ? 1 : 1 + s * 0.85), s > 0 ? s * 0.006 * (0.35 + 0.65 * punta) : s * 0.011 * punta, z] }, 24, 30)
@@ -51,8 +52,9 @@ export class Raccolta {
   /** Dove si appoggiano le mani: due punti veri della pelle, davanti a chi si china, nel suo riferimento (x a destra, y da terra, z indietro). */
   palpa(b) {
     const I = this.I, d = I.P.d, s = Math.sin(d.rotta), c = Math.cos(d.rotta), y0 = I.M.altezza(d.x, d.z), qui = (x, y, z) => [(x - d.x) * c + (z - d.z) * s, y - y0, (z - d.z) * c - (x - d.x) * s]
-    let P = null; try { P = punti(b.X, b.C, 2).P } catch { /* senza pelle da toccare si va sul centro */ }
-    const o = qui(b.x, b.y, b.z), L = [-0.1, 0.1].map((x) => { let m = null, v = 9; for (let i = 0; i < (P?.length ?? 0); i += 3) { if (!P[i] && !P[i + 2]) continue; const q = qui(P[i], P[i + 1], P[i + 2]), k = Math.hypot(q[0] - x, q[2] + 0.46) - 1.1 * q[1]; if (k < v && Math.abs(q[0] - x) < 0.14 && q[2] < -0.28 && q[2] > -0.75) { v = k; m = q } } return m ?? [x * 0.6 + o[0], o[1] + 0.09, Math.min(-0.3, Math.max(-0.6, o[2]))] })
+    let P = null, G = null; try { G = punti(b.X, b.C, 2); P = G.P } catch { /* senza pelle da toccare si va sul centro */ }
+    const duro = (i) => { for (let j = 0; j < 4; j++) if (G.w[i * 4 + j] && DURE.has(G.o[i * 4 + j])) return true; return false } // corna e orecchie stanno più in alto del corpo ma non ci si appoggia
+    const o = qui(b.x, b.y, b.z), L = [-0.1, 0.1].map((x) => { let m = null, v = 9; for (let i = 0; i < (P?.length ?? 0); i += 3) { if (!P[i] && !P[i + 2]) continue; const q = qui(P[i], P[i + 1], P[i + 2]), k = Math.hypot(q[0] - x, q[2] + 0.46) - 1.1 * q[1]; if (k < v && Math.abs(q[0] - x) < 0.14 && q[2] < -0.28 && q[2] > -0.56 && !duro(i / 3)) { v = k; m = q } } return m ?? [x * 0.6 + o[0], o[1] + 0.09, Math.min(-0.3, Math.max(-0.6, o[2]))] })
     if (L[1][0] - L[0][0] < 0.12) { const m = (L[0][0] + L[1][0]) / 2; L[0][0] = m - 0.06; L[1][0] = m + 0.06 } return L
   }
   /** Un istante della fase. */
@@ -60,7 +62,7 @@ export class Raccolta {
     const I = this.I, D = F.lama ? COL_COLTELLO : SENZA, b = F.b; if (I.S.d.caduta) { I.fase = null; return }
     if (!this.pacco) this.pacco = modello('pacco') // si fa mentre ci si china, non quando compare in mano
     if (F.lama && F.t > 0.55 && F.t < 1.5 && F.t > (F.suono ?? 0)) { F.suono = F.t + 0.34; I.suona('neve', 0.16) }
-    if (!F.preso && F.t > D - 1.05) { F.preso = true; this.prende(b) } if (!F.dentro && F.t > D - 0.28) { F.dentro = true; I.suona('attacco', 0.35) } if (F.t > D) I.fase = null
+    if (!F.preso && F.t > D - 1.05) { F.preso = true; this.prende(b) } if (!F.dentro && F.t > D - 0.28) { F.dentro = true; I.suona('attacco', 0.35) } if (F.t > D + CODA) I.fase = null
   }
   prende(b) {
     const I = this.I, v = this.v, q = this.resta(b); if (!q || !infila(v, b.nome, q.resa.q)) return; q.presi++; dentro().fiato.salva(); this.kg = SELVAGGINA[b.nome].kg; I.suona('neve', 0.3)
@@ -72,11 +74,11 @@ export class Raccolta {
 
   // ───────── Il corpo e le cose in mano
   posa(f, F, p) {
-    const D = f.lama ? COL_COLTELLO : SENZA, t = f.t, c = liscio(0, 0.42, t) * (1 - liscio(D - 0.75, D - 0.2, t)), su = liscio(D - 1.05, D - 0.8, t), sega = f.lama ? Math.sin(t * 13) * liscio(0.45, 0.7, t) * (1 - liscio(1.4, 1.62, t)) : 0, dietro = liscio(D - 0.55, D - 0.2, t) * (1 - liscio(D - 0.12, D, t))
+    const D = f.lama ? COL_COLTELLO : SENZA, t = f.t, c = liscio(0, 0.42, t) * (1 - liscio(D - 0.75, D - 0.2, t)), su = liscio(D - 1.05, D - 0.8, t), sega = f.lama ? Math.sin(t * 13) * liscio(0.45, 0.7, t) * (1 - liscio(1.4, 1.62, t)) : 0, dietro = liscio(D - 0.55, D - 0.2, t) * (1 - liscio(D - 0.1, D + CODA, t))
     // più è basso quello che si tocca, più ci si accuccia: il braccio arriva a mezzo metro dalla spalla
     const [S, R] = f.dove, basso = 1 - liscio(0.12, 0.36, Math.min(S[1], R[1])), avanti = 0.72 + 0.16 * basso
     F.a[1] -= (0.4 + 0.17 * basso) * c; F.a[2] += (0.1 + 0.1 * basso) * c; misto(F.su, [0, 0.64 - 0.2 * basso, -avanti], c); misto(F.fr, [0, -avanti, -0.68 + 0.2 * basso], c); F.te[0] += (24 - 8 * basso) * c
-    const k = Math.max(c, su * (1 - liscio(D - 0.18, D, t))), sale = liscio(D - 0.8, D - 0.45, t), polso = (q, x, su0) => [q[0] + x, q[1] + su0 + (0.82 - q[1]) * sale, q[2] - 0.005 + (-0.36 - q[2]) * su]
+    const k = Math.max(c, su * (1 - liscio(D - 0.1, D + CODA, t))), sale = liscio(D - 0.8, D - 0.45, t), polso = (q, x, su0) => [q[0] + x, q[1] + su0 + (0.82 - q[1]) * sale, q[2] - 0.005 + (-0.36 - 0.3 * basso * (1 - liscio(D - 0.6, D - 0.35, t)) - q[2]) * su]
     misto(F.m[0], polso(S, -0.035 - 0.012 * sega, 0.07), k); misto(F.m[1], polso(R, 0.035 + 0.02 * sega, 0.075 + 0.02 * (f.lama ? 1 - su : 0)).map((v, i) => (i === 2 ? v + 0.03 * sega : v)), k * (1 - dietro)); misto(F.g[0], [-0.8, -0.35, 0.3], k); misto(F.g[1], [0.85, -0.25, 0.3], k)
     if (dietro > 0) { misto(F.m[1], [0.3 + F.a[0], F.a[1] + 0.42, 0.16], dietro); misto(F.g[1], [0.8, 0.3, 0.1], dietro) }
     if (f.lama && t > 0.3 && t < D - 1.05) (p.mani ??= ['sciolta', 'sciolta'])[1] = 'coltello'
