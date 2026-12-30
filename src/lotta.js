@@ -59,7 +59,7 @@ class Colpito {
 class InPista extends Colpito {
   constructor(L, n, o) {
     const k = 0.35 + 0.65 * caso(n.i * 3.3 + 1), P = o.P, c = new Corpo(P, n.i * 1.7 + 2, 0.5); super(L, c, { coraggio: n.servizio ? 0.95 : caso(n.i * 5.1 + 4), robusto: n.servizio ? 0.8 : k * (o.C?.donna ? 0.72 : 1), nervi: caso(n.i * 8.7) })
-    this.n = n; this.o = o; this.M = L.P.M; this.x0 = n.x; this.z0 = n.z; this.y0 = this.M.altezza(n.x, n.z); this.sci = true; const g = o.g; n.g.updateMatrixWorld(true); g.updateMatrixWorld(true); const era = g.matrixWorld.clone(); this.era = era
+    this.n = n; this.o = o; this.M = L.P.M; this.x0 = n.x; this.z0 = n.z; this.y0 = this.M.altezza(n.x, n.z); this.sci = true; const g = o.g; n.g.updateMatrixWorld(true); g.updateMatrixWorld(true); this.molla(); const era = g.matrixWorld.clone(); this.era = era
     c.giro = Math.atan2(era.elements[8], era.elements[10]); c.x = c.z = 0; c.suolo = (x, z) => this.M.altezza(this.x0 + x, this.z0 + z) - this.y0 + (this.sci ? 0.036 : 0.012); c.y = c.suolo(0, 0); P.avanti() // le ossa sono ancora dove le ha messe chi scia
     L.scena.add(g); g.position.set(this.x0, this.y0, this.z0); g.quaternion.identity(); g.scale.setScalar(1); g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert().multiply(era); this.giro = inv; for (const m of [...(o.sci?.isInstancedMesh ? [o.sci, o.aste, o.lacci] : [o.sci, o.aste].flat()), o.tavola].filter(Boolean)) { m.applyMatrix4(inv); m.updateMatrix() }
     P.x = 0; P.z = 0; P.y = c.y; P.giro = c.giro; P.piega = P.lato = 0; this.R.corpo(); this.R.va('vede', 0.5); n.maglie[0].parent.visible = false
@@ -71,6 +71,11 @@ class InPista extends Colpito {
   muro(x, z) { const X = x + this.x0, Z = z + this.z0, u = this.L.P.muro(X, Z); return u && [u[0] - this.x0, u[1] - this.z0] }
   amico(x, z, vx, vz) { const v = Math.hypot(vx, vz); if (v < 0.5) return null; for (const q of this.L.gente?.lista ?? []) if (q !== this.n && q.vivo && !q.azione && q.stato === 'fermo') { const dx = q.x - this.x0 - x, dz = q.z - this.z0 - z, l = Math.hypot(dx, dz); if (l < 0.62 && (dx * vx + dz * vz) / v > 0.3 * l) { if (!protetto(q)) q.corpo.rotation.x = 0.12 * Math.sign(Math.cos(Math.atan2(dx, dz) - q.yaw)); return [dx + x, dz + z, q] } } return null }
   voce(k) { if (!this.n.servizio && Math.random() < 0.6) this.detto = this.azione.t + 2.2, dice(this.n, VOCI[k][Math.random() * VOCI[k].length | 0], 2, 2.2) }
+  /** Quello che teneva in mano (telefono, cartina, borraccia: in-mano.js) gli vola via al primo colpo: restava in aria dov'era la mano. */
+  molla() {
+    const q = this.o.inMano, F = this.M.persone?.sfuse; if (!q?.visible) return; q.visible = false; if (!F) return
+    const m = new THREE.Mesh(q.geometry, q.material); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.userData.condivisa = true; this.L.scena.add(m); F.lancia('casco', q.matrixWorld.clone(), [tra(-0.7, 0.7), tra(0.6, 1.4), tra(-0.7, 0.7)], [tra(-5, 5), tra(-3, 3), tra(-5, 5)], { o: m, scatola: misura(m) })
+  }
   /** Gli attacchi scattano: sci (o tavola) e bastoncini restano lì, cose vere sulla neve. */
   scatta() {
     if (!this.sci) return; this.sci = false; const n = this.n, o = this.o; for (const m of [o.sci, o.aste, o.lacci, o.tavola].flat().filter(Boolean)) m.visible = false; if (!this.azione.perso?.sci) this.sfila(); this.azione.perso = { sci: true, asta: true }; this.L.suoni('attacco', 0.7, this)
@@ -134,8 +139,9 @@ export class Tu extends Colpito {
   muro(x, z) { const u = this.L.P.muro(x + this.x0, z + this.z0); return u && [u[0] - this.x0, u[1] - this.z0] }
   amico = null
   prende(e, chi) {
-    const P = this.L.P, d = P.d, c = this.c, R = this.R; if (!P.attivo || d.caduta || this.occupato || P.volo) return 0; this.chi = chi
+    const P = this.L.P, d = P.d, c = this.c, R = this.R; if (!P.attivo || d.caduta || this.occupato || P.volo) return 0; this.chi = chi; const nome = e.dove === 'pancia' || e.dove === 'petto' ? e.dove : 'testa', vista = !this.attivo && e.da && { ...this.punto(nome) } // la testa che l'altro ha visto e mirato: quella disegnata
     if (!this.attivo) { if (I.Pelvis === undefined) return 0; this.attivo = true; this.x0 = d.x; this.z0 = d.z; this.y0 = P.neve(d.x, d.z); c.x = c.z = 0; c.y = c.suolo(0, 0); c.giro = PI - d.rotta; c.nuovo = true; c.cade = c.leva = null; R.A = null; R.giu = R.lev = false; R.cede = null; R.vx = P.vx; R.vz = P.vz; R.barcolla = 0; R.va('sta'); c.riposo(); c.vx = c.vz = 0; c.quadro(1 / 60, -1); this.eredita(P.passi); this.k = 0 }
+    if (vista) { const q = this.punto(nome); for (const a of ['x', 'y', 'z']) { const s = q[a] - vista[a]; e.da[a] += s; e.a[a] += s } } // il corpo coi muscoli parte qualche centimetro più in là di quello disegnato: le nocche lo seguono
     const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, k = e.da ? this.toccato(e.da, e.a, 0.04) : null, punto = k?.punto ?? e.dove, zona = ZONA[punto] ?? e.dove, testa = zona === 'testa', giu = R.prende({ ...e, dove: punto, parte: k?.lato || 0, lato, fermo: 0.05 }); this.ultimo = { punto, tocco: k, che: e.che }; if (testa) this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: testa ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: testa && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(testa ? 'testa' : zona === 'pancia' ? 'pancia' : 'petto', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
   }
   /** I piedi restano dove li aveva il passo: quello a terra regge, quello in aria finisce la sua discesa. Poi i passi per non cadere li sceglie il corpo, uno alla volta. */
