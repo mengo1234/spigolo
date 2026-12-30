@@ -10,14 +10,14 @@ import { LUCE_STOFFA } from './luce-stoffa.js'
 import { sera } from './lanterne.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
 
-/** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro. */
 /** Chi non sta nella lista della pista ma usa le stesse figure: la fila, le seggiole (gente-impianti.js). Ognuno è una scheda come quelle di gente-pista.js. */
 export const ALTRI = new Set()
 /** Dove sta: chi è seduto su un mezzo ha il gruppo dentro il mezzo, e dice lui il posto nel mondo (gente-affidata.js). */
 const posto = (n) => n.dove ?? n.g.position, siVede = (n) => n.vivo && n.g.visible && !n.nascosta
 /** La maglia leggera di chi ha il corpo vero di un altro mestiere la accende e la spegne corpo-vero.js: qui si toglie solo dal disegno. */
 const vela = (n, si) => { if (!!n.velata === si) return; n.velata = si; for (const m of n.maglie) m.layers?.set(si ? 31 : 0) }
-export const MEDIA = { posti: 160, vertici: 4900, indici: 24600, pose: 14, fini: 46, medie: 17, ombra: 45 }
+/** posti: quante persone; vertici e indici: la casella di ognuna; pose: quante se ne rifanno al massimo in un quadro; riserva: caselle che chi non si vede ancora non può prendere. */
+export const MEDIA = { posti: 160, vertici: 4900, indici: 24600, pose: 14, fini: 46, medie: 17, ombra: 45, riserva: 30 }
 /** Triangoli di ogni pezzo ai tre livelli, e quanti millimetri può sbagliare. */
 const QUANTI = { corpo: [2700, 1000, 330], capelli: [420, 170, 60], guscio: [300, 180, 90], sotto: [360, 200, 70], lente: [100, 40, 16], cappuccio: [200, 90, 36], zaino: [300, 130, 50], sci: [210, 110, 44], tavola: [430, 240, 90], asta: [130, 64, 30] }, MM = [5, 16, 60], PRECISI = [3, 6, 24]
 const TIPO = { liscio: 0, giacca: 1, calzoni: 2, pelle: 3, lucido: 4, capelli: 5, lente: 6, asta: 7, stoffa: 8 }
@@ -251,16 +251,17 @@ export class GenteMedia {
 
   /** Una volta per quadro, quando tutti si sono mossi. */
   passo(lista, dt) {
-    this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
+    this.ora += dt; this.sporca = true; const O = this.occhio, fila = []; let attesa = null, dopo = null, vicino = 1e9; if (O.c) TRONCO.setFromProjectionMatrix(O.pv)
     for (const n of lista) {
-      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!siVede(n)) { if (n.soloMedia) vela(n, false); if (!o && n.prepara && vicino > 200) { vicino = 200; attesa = n } if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
+      const o = n.media, lod = n.maglie[0].parent, vero = n.corpoVero; if (!siVede(n)) { if (!o && !dopo && !n.ossuto && !ALTRI.has(n)) dopo = n; if (n.soloMedia) vela(n, false); if (!o && n.prepara && vicino > 200) { vicino = 200; attesa = n } if (o) { o.cop = 0; o.quando = -1; o.mix = 1 } continue }
       const p = posto(n), l = O.c ? Math.hypot(p.x - O.x, p.y + 1 - O.y, p.z - O.z) : 50
       if (!o) { if (n.stoffa && l < vicino && !n.ossuto) { vicino = l; attesa = n } continue }
       const suo = n.soloMedia && n.ossuto, strano = n.ossuto && !suo || n.azione && (n.azione.monco || n.azione.aperto || n.azione.perso), c = vero ? vero.copre ?? 1 : 0 // ferite e pezzi persi li sa mostrare solo il corpo vero, o la figura leggera
       if (strano) { o.cop = o.mix = 0; if (n.soloMedia) vela(n, false); else if (!vero && !n.ossuto) lod.visible = true; continue }
       // Tre figure, una posa sola. Dalla leggera: si nasce nella posa sua, a dissolvenza finita si prende la propria (cambio-presa.js). Col corpo vero: finché si vedono tutti e due la posa è la sua, osso per osso.
       if (vero && !vero.daMedia) { o.cop = o.mix = 0; o.quando = -1; continue } // è venuto dalla leggera: finisce il suo cambio con lei
-      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = Math.min(1, o.mix + dt * 3); const nasce = Math.min(1, o.mix / fineDissolvenza)
+      // chi non è inquadrato cambia di colpo
+      if (vero) o.mix = 1; else if (o.mix < 1) o.mix = O.c && !TRONCO.intersectsSphere(PALLA.set(DOVE_C.copy(p).setY(p.y + .9), PALLA.radius)) ? 1 : Math.min(1, o.mix + dt * 3); const nasce = Math.min(1, o.mix / fineDissolvenza)
       o.cop = vero ? (c >= 1 ? 0 : c > 0 ? -c - (vero.cose ? 2 : 0) : 2) : nasce >= 1 ? 2 : nasce; if (n.soloMedia) { vela(n, nasce >= 1); if (suo?.mix > 0) o.cop = suo.mix >= 1 ? 0 : -suo.mix - 2 } else lod.visible = nasce < 1; o.l = l; if (n.sfuma > 0 && !vero) o.cop = Math.min(o.cop, Math.max(0, 1 - n.sfuma)); if (!o.cop) { o.quando = -1; continue }
       if (vero) { this.copia(o, vero); continue }
       PALLA.center.set(p.x, p.y + .9, p.z); o.dentro = !O.c || TRONCO.intersectsSphere(PALLA); const ppm = O.ppm / Math.max(1, l)
@@ -269,6 +270,8 @@ export class GenteMedia {
       const vuole = o.dentro ? ppm > 60 || subito ? 0 : ppm > 30 ? .045 : ppm > 17 ? .08 : ppm > 8 ? .16 : .25 : .5; const eta = this.ora - o.quando; if (o.quando < 0 || eta >= vuole * .98) fila.push([o.quando < 0 || subito ? 1e6 : (eta + dt) / (vuole + .012) * (o.dentro ? 1 : .2), o, vuole])
     }
     fila.sort((a, b) => b[0] - a[0]); let q = 0; for (const [, o, vuole] of fila) { if (q >= MEDIA.pose && !(o.quando < 0 && q < MEDIA.pose * 3)) break; q++; this.posa(o, vuole) } this.conto.pose = q
+    // Chi deve ancora comparire si cuce quando nessuno in vista aspetta: nasce già con la figura sua e la leggera non si vede mai. Trenta caselle restano a chi arriva.
+    if (!attesa && dopo && this.libere.length > MEDIA.riserva) { attesa = dopo; dopo.stoffa ??= this.pezzi.corporatura(dopo) }
     if (!this.lavoro && attesa && this.libere.length && this.guasti < 4) { const n = attesa; this.lavoro = this.cuoci(n).catch((e) => { this.guasti++; console.warn('[gente media]', e) }).finally(() => { this.lavoro = null }) }
   }
   /** La posa del corpo vero, com'è adesso: nel passaggio le due figure non si staccano di un millimetro. */
