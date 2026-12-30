@@ -1,3 +1,4 @@
+import { TELEFONO } from './edifici-livelli.js'
 import { SOPRA_COSCE, SOTTO_ORLO } from './giacca-cosce.js'
 import { gomitoSegue, portata, ricorda } from './gomito.js'
 import { FORMA } from './gamba-viva.js'
@@ -24,6 +25,7 @@ const MODELLI = {}, TUTE = {}
 async function tuta() { // la stessa per tutti e due: stesso corpo, colori diversi
   const base = `${import.meta.env.BASE_URL}atleti/tuta`, car = new THREE.TextureLoader()
   const [t, b, rilievo, pezze] = await Promise.all([fetch(base + '.json').then((r) => r.json()), fetch(base + '.bin').then((r) => r.arrayBuffer()), car.loadAsync(base + '_n.jpg'), caricaPezze(`${import.meta.env.BASE_URL}atleti/`)])
+  if (TELEFONO) { const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = 1024; x.imageSmoothingQuality = 'high'; x.drawImage(rilievo.image, 0, 0, 1024, 1024); rilievo.image = k } // un punto per 2 mm di stoffa: lo schermo del telefono non ne mostra di più, e sono 16 MB in meno sulla scheda
   rilievo.anisotropy = 8
   let o = 0; const leggi = (T, k) => { const a = new T(b, o, k); o += Math.ceil(a.byteLength / 4) * 4; return a }, V = t.vertici, g = new THREE.BufferGeometry()
   for (const [nome, T, k] of [['position', Float32Array, 3], ['normal', Float32Array, 3], ['disegno', Float32Array, 4], ['skinWeight', Float32Array, 4], ['skinIndex', Uint16Array, 4], ['uv', Float32Array, 2]]) g.setAttribute(nome, new THREE.BufferAttribute(leggi(T, V * k), k))
