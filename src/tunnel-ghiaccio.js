@@ -5,6 +5,7 @@ import { LUCE } from './luce.js'
 import { neveAttorno } from './appoggio.js'
 import { nuvole, rumore } from './scultura.js'
 import { vivo } from './vivo.js'
+import { colpito, inVista, mazzetti } from './tunnel-colpi.js'
 import { arreda } from './tunnel-arredo.js'
 
 const { sin, cos, abs, max, min, hypot, PI, exp, sign, atan2, floor, round, sqrt } = Math
@@ -196,11 +197,13 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
     const scende = (t) => { const y = sin(PI * t), n = nuvole(t * 9 + s, 3, v, 3) - 0.5; return lim(0.30 + 0.34 * liscio(0.62, 0.1, y) + 0.75 * n, 0.12, 0.66) }
     nevica(griglia(12, 110, (u, t) => { const c = faccia(1 - scende(t) * u, t), P = G.posto(s), n = nuvole(c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, 3) - 0.5, o = v * (u < 0.02 ? 0 : (0.10 + 0.34 * sin(PI * min(1, u * 0.86 + 0.08)) + 0.22 * n) * (1 - liscio(0.86, 1, u) * 1.35)), giu = 0.16 * sin(PI * u) * sin(PI * t); return [c[0] + P.tx * o, c[1] - giu * liscio(0.6, 1, u) + 0.12 * sin(PI * u), c[2] + P.tz * o] }, -v), (i) => { const t = (i % 111) / 110, u = floor(i / 111) / 12; return liscio(0.015, 0.09, t) * liscio(0.985, 0.91, t) * (1 - 0.9 * liscio(0.86, 1, u)) }); yield
     vesti(h, { luce: (q, y) => 0.62 + 0.3 * y, spesso: (q, l, y) => 0.75 + 0.7 * (1 - y), brina: (q, l, y) => 1.1 * liscio(1.5, 0.1, y * G.volta(s) - G.ala(s, l, G.posto(s, l).x, G.posto(s, l).z)) + 0.14 + 0.5 * liscio(0.95, 1.22, y) + 0.6 * liscio(0.3, 0.02, y) + 0.5 * liscio(3.6, 6, abs(l)) }) } yield
-  yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
+  const fuori = new Set(g.children); yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
+  { const b = new THREE.Box3(), sf = new THREE.Sphere(), geodi = new Set(S.geodi.map((e) => e.m)); S.arredi = g.children.filter((m) => !fuori.has(m) && !geodi.has(m)).map((m) => { m.updateMatrixWorld(true); b.setFromObject(m).getBoundingSphere(sf); return { m, x: sf.center.x, y: sf.center.y, z: sf.center.z, r: hypot(sf.center.x - G.centro[0], sf.center.z - G.centro[1]) > G.raggio ? 99 /* le fiammelle si mettono al posto da sole */ : sf.radius } }); S.punti = []; for (let s = da + 1.5; s < a - 1; s += 6) { const p = G.posto(s); S.punti.push([p.x, G.fondo(s) + 1.6, p.z]) } }
   // un pezzo solo per tutto il ghiaccio
   const tot = pezzi.reduce((q, h) => q + h.attributes.position.count, 0), H = new THREE.BufferGeometry(), I = []; let base = 0; for (const [n, k] of [['position', 3], ['normal', 3], ['dati', 4], ['asse', 3]]) { const A = new Float32Array(tot * k); let i = 0; for (const h of pezzi) { A.set(h.attributes[n].array, i); i += h.attributes[n].array.length } H.setAttribute(n, new THREE.BufferAttribute(A, k)) }
   for (const h of pezzi) { const n = h.attributes.position.count; if (h.index) for (const i of h.index.array) I.push(i + base); else for (let i = 0; i < n; i++) I.push(i + base); base += n; h.dispose() } H.setIndex(I)
   yield* conche(); const m = fette(H, materialeGhiaccio(note, yield* trama()), G); g.add(m)
+  yield; for (const f of m.children) { mazzetti(f.geometry); yield } mazzetti(g.userData.duna.geometry)
   g.userData.ghiaccio = m; for (const e of S.geodi) e.m.material = m.material; return Object.assign(S, { g })
 }
 let neveFinta = null
@@ -236,9 +239,17 @@ export class Tunnel {
       if (T.stato === 'nasce') { const da = performance.now(); let q; do q = T.lavoro.next(); while (!q.done && performance.now() - da < 2); if (q.done) { T.S = q.value; T.stato = 'pronto'; T.lavoro = null; R.scena.add(T.S.g); T.S.g.updateMatrixWorld(true) } continue }
       const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; OSPITI[T.G.id]?.passo(dt, this, T, k); continue }
       const I = S.g.userData.ghiaccio; if (I) { I.visible = l < 240; if (camera && l < 60) I.ordina(camera.position) }
+      if (camera) this.sfoltisci(T, camera.position)
       T.note.uTu.value.set(d.x, d.y ?? R.M.altezza(d.x, d.z), d.z); this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera); this.occhio = camera?.position; OSPITI[T.G.id]?.passo(dt, this, T, k)
     }
   }
+  /** Baule, nido, polvere, fiammelle, geodi: da fuori, dietro la duna o lontani, non si disegnano. Un terzo per fotogramma. */
+  sfoltisci(T, c) {
+    const { G, S } = T, giro = S.giro = ((S.giro ?? -1) + 1) % 3, vedi = (e) => (e.r > 4 ? S.punti.some(([x, y, z]) => inVista(G, c, x, y, z, 1)) : inVista(G, c, e.x, e.y, e.z, e.r))
+    S.arredi.forEach((e, i) => { if (i % 3 === giro) e.m.visible = vedi(e) }); S.geodi.forEach((e, i) => { if (i % 3 === giro) e.m.visible = !e.rotto && inVista(G, c, e.x, e.y, e.z, 0.45) })
+  }
+  /** Dove si ferma un colpo (armi.js): sul ghiaccio che si vede, o sulla neve della duna. */
+  colpito(o, v, t) { return colpito(this.lista, o, v, t) }
   /** Le pareti ti fanno scivolare lungo, non ti buttano giù. */
   scia(dt, d, T, k) {
     const { G } = T, q = G.dove(d.x, d.z, T.o ??= {}), era = T.dentro; T.dentro = !!q && G.dentro(q.s, q.l); T.qui = q; T.graffio = max(0, (T.graffio ?? 0) - dt)

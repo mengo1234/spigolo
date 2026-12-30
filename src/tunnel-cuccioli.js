@@ -1,5 +1,6 @@
 // Il tunnel dei cuccioli di mammut: dormono in un nido di paglia, si svegliano quando arrivi, ti spruzzano monete e ti corrono dietro fino all'uscita, dove aspettano i lupi.
 // I cuccioli non si possono colpire. I lupi sono quelli veri del gioco (mondo.animali.branco): si scacciano sparando, oppure andandogli incontro sciando.
+import { inVista } from './tunnel-colpi.js'
 import * as THREE from 'three'
 import { nuvole, caso } from './scultura.js'
 import { forme, Mammut, voceCucciolo } from './mammut.js'
@@ -54,7 +55,7 @@ export const cuccioli = {
       m.v += lim(vuole - m.v, -7 * dt, 4.5 * dt); if (mira) { const a = atan2(mira.x - m.x, m.z - mira.z); m.rotta += lim(giro(a - m.rotta), -2.8 * dt, 2.8 * dt); m.v *= 1 - 0.6 * min(1, dt * 6 * max(0, abs(giro(a - m.rotta)) - 0.7)) } else if (m.guarda && !m.siede && m.v < 0.3) { const a = giro(atan2(d.x - m.x, m.z - d.z) - m.rotta); if (abs(a) > 0.9) m.rotta += lim(a, -1.2 * dt, 1.2 * dt) }
       m.x += sin(m.rotta) * m.v * dt; m.z -= cos(m.rotta) * m.v * dt; for (const o of C.L) if (o !== m) { const a = m.x - o.x, b = m.z - o.z, h = hypot(a, b) || 1, r = 0.42 * (m.alto + o.alto); if (h < r) { m.x += a / h * (r - h) * 0.5; m.z += b / h * (r - h) * 0.5 } } { const a = m.x - d.x, b = m.z - d.z, h = hypot(a, b) || 1; if (h < 0.95) { m.x += a / h * (0.95 - h); m.z += b / h * (0.95 - h) } }
       const w = G.dove(m.x, m.z, m.q); if (w && w.s > G.da && w.s < G.a) { const W = G.mezza(w.s) - 0.55; if (abs(w.l) > W) { const p = G.posto(w.s, sign(w.l) * W); m.x = p.x; m.z = p.z } } const luce = fuori ? 0.05 : 0.28 * giorno; m.U.uDentro.value.lerp((this.c ??= new THREE.Vector3()).set(luce * 0.9, luce * 1.25, luce * 1.5), min(1, dt * 3))
-      m.lontano(hypot((U.occhio?.x ?? d.x) - m.x, (U.occhio?.z ?? d.z) - m.z)); m.passo(dt)
+      m.lontano(hypot((U.occhio?.x ?? d.x) - m.x, (U.occhio?.z ?? d.z) - m.z)); m.passo(dt); m.o.visible = !U.occhio || inVista(G, U.occhio, m.x, G.fondo(w?.s ?? 0) + 0.7, m.z, 1)
     }
   },
   /** I lupi: compaiono fuori quando stai per uscire e girano attorno alla bocca. Non toccano né te né i cuccioli. */

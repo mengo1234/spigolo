@@ -36,5 +36,9 @@
 - Da fermi si affondava fino a mezza gamba: per il gioco lì la neve era fresca, e il pavimento del tunnel non si scava. Ora dentro è pesta e la nevicata non si accumula sotto la volta. Visto il difetto sui Mac (giro 52743212947); la correzione è provata solo in Node.
 - Accanto alla parete, mirando, la camera guardava fino a 42 gradi via dal colpo: ora la direzione non cambia. Provato solo in Node.
 ## Mirare dentro il ghiaccio
-- La camera che resta nella galleria spostava anche il punto guardato: accanto alla parete, mirando, si guardava fino a 42° via dal colpo. Ora mentre si mira la direzione non cambia; con gli occhi suoi (e nel cannocchiale) l'occhio resta dov'è. `prove/tunnel.mjs` lo misura, `prove/spigolo-mira-tunnel.mjs` lo guarda in partita.
+- La camera che resta nella galleria spostava anche il punto guardato: accanto alla parete, mirando, si guardava fino a 42° via dal colpo. Ora mentre si mira la direzione non cambia; con gli occhi suoi (e nel cannocchiale) l'occhio resta dov'è. `prove/tunnel.mjs` lo misura, `prove/spigolo-ghiaccio-duro.mjs` lo guarda in partita.
 - `tunnel.sguardo` lo chiama già `montagna-mani.js`, per ultimo, anche dentro il cannocchiale. In `armi.js` `this.M.tunnel` non c'è (il tunnel sta in `mondo.montagna`): quella riga non fa niente e si può togliere.
+
+## Il ghiaccio ferma i colpi, gli arredi nascosti non si disegnano (30 dicembre 2026, sera)
+- `src/tunnel-colpi.js`: `colpito` cerca il primo triangolo vero del ghiaccio, a mazzetti di 48 con la loro scatola (0,2-0,3 ms a colpo in Node). `armi.js` lo chiede in `raggio`: schegge azzurre, foro e suono di sasso sul ghiaccio; da fuori la duna ferma i colpi come neve.
+- `inVista`: baule, nido, polvere, fiammelle, geodi e cuccioli non si disegnano se in mezzo ci sono parete e duna, o se da lontano sono più piccoli di cinque punti. Nel dubbio si disegnano.
