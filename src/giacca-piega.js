@@ -49,8 +49,9 @@ void piega(vec3 p, inout vec3 t, inout vec3 nn){
   for (int k = 0; k < ${POSE}; k++) { float w = k < 4 ? b[k] : b5, e = k < 4 ? a[k] : a5, l = float(k) * 6.;
     if (man < .995 && w > .02) { db += w * (textureLod(giaccaT, vec3(ub, l), 0.).xyz * 255. - 128.); nb += w * (textureLod(giaccaT, vec3(ub, l + 1.), 0.).xyz * 255. - 128.); }
     if (man > .005 && e > .02) { dm += e * (textureLod(giaccaT, vec3(um, l + strato * 2.), 0.).xyz * 255. - 128.); nm += e * (textureLod(giaccaT, vec3(um, l + strato * 2. + 1.), 0.).xyz * 255. - 128.); } }
+  db *= (1. - man) * ${(SCALA / 127).toFixed(7)}; nb *= (1. - man) * ${(2 / 127).toFixed(7)};
   vec4 B0 = texelFetch(ossaT, ivec2(33, y), 0), B1 = texelFetch(ossaT, ivec2(34, y), 0), B2 = texelFetch(ossaT, ivec2(35, y), 0);
-  db *= (1. - man) * ${(SCALA / 127).toFixed(7)}; dm *= man * ${(SCALA / 127).toFixed(7)}; nb *= (1. - man) * ${(2 / 127).toFixed(7)}; nm *= man * ${(2 / 127).toFixed(7)};
+  man *= 1. - smoothstep(.40, .54, v); /* sotto il gomito resta la manica di sempre: a braccio piegato quella simulata faceva punte */ dm *= man * ${(SCALA / 127).toFixed(7)}; nm *= man * ${(2 / 127).toFixed(7)};
   t += vec3(dot(B0.xyz, db) + dot(o0.xyz, dm), dot(B1.xyz, db) + dot(o1.xyz, dm), dot(B2.xyz, db) + dot(o2.xyz, dm)); if (capp) return;
   float lu = max(length(nn), 1e-5), kk = 1. / max(length(B0.xyz), 1e-4); vec3 q = nn / lu + kk * vec3(dot(B0.xyz, nb) + dot(o0.xyz, nm), dot(B1.xyz, nb) + dot(o1.xyz, nm), dot(B2.xyz, nb) + dot(o2.xyz, nm)); float lq = length(q); if (lq > .15) nn = q / lq * lu; }
 `
