@@ -11,6 +11,10 @@ export function dati(g, scala = 1) {
   return { I: Uint32Array.from(g.index.array), n: A.position.count, P, Q: A.normal && fila(A.normal, 3), U: u && fila(u, 2), M }
 }
 const nudo = (a) => ({ v: a.array.byteLength === a.array.buffer.byteLength ? a.array : a.array.slice(), passo: a.itemSize, count: a.count, norma: !!a.normalized })
+/** I vertici di chi scia che serviranno a `spoglia`: finché un pezzo non ha i suoi elenchi la copia nella pagina resta (una-copia.js), se no andrebbe riletta dalla scheda. */
+export function daTenere(gruppo) {
+  const S = new Set(); gruppo?.traverse((m) => { const g = m.geometry; if (!m.isMesh || m.userData.corto || !(g.index?.count >= 4500)) return; for (const k of ['normal', 'uv', 'metri', 'giuP', 'skinIndex', 'skinWeight']) { const a = g.attributes[k]; if (a) S.add(a.data ?? a) } for (const a of g.morphAttributes.position ?? []) S.add(a.data ?? a) }); return S
+}
 /** Solo i numeri della maglia, da mandare all'operaio così come sono. */
 export function spoglia(g) {
   const A = {}; for (const k of ['position', 'normal', 'uv', 'metri', 'giuP', 'skinIndex', 'skinWeight']) { const a = g.attributes[k]; if (a) A[k] = a.isInterleavedBufferAttribute ? { v: fila(a, a.itemSize), passo: a.itemSize, count: a.count, norma: false } : nudo(a) }
