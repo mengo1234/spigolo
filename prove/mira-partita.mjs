@@ -11,20 +11,21 @@ await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5473}/`); await p.waitForF
 await p.evaluate(() => { const s = __s.scena; s.scegli('media'); s.bloccaQualita = true; s.disegna = () => {}; document.getElementById('giretto').click() })
 await p.waitForFunction("document.body.dataset.schermo === 'sci' && window.__s.S?.R?.extra?.azione && window.__s.S.fase === 'scia'", { timeout: 300000 }); console.log('in pista dopo', ((Date.now() - T0) / 1000).toFixed(0), 's')
 const r = await p.evaluate(async (FOTO) => {
-  const S = __s.S, sc = __s.scena, M = sc.ap, d = S.giro.d, X = S.R.extra, A = X.azione.armi, C = __s.comandi ?? null, { posaIdeale } = await import('/src/sciatore.js'), { incontri } = await import('/src/avventura.js'), { vivo } = await import('/src/vivo.js')
+  const { disegnabile: dis } = await import('/src/guardia.js'), stati = [], S = __s.S, sc = __s.scena, M = sc.ap, d = S.giro.d, X = S.R.extra, A = X.azione.armi, C = __s.comandi ?? null, { posaIdeale } = await import('/src/sciatore.js'), { incontri } = await import('/src/avventura.js'), { vivo } = await import('/src/vivo.js')
   S.fase = 'foto'; S.demo = false; S.passi = null; const passo = sc.passo.bind(sc); sc.passo = () => {}; S.fluida = posaIdeale(0); const zitto = new Proxy({}, { get: (_, k) => (k === 'c' ? null : () => null) }), muto = new Proxy(function () {}, { get: (_, k) => (k === 'suono' ? zitto : muto), apply: () => null }), dt = 1 / 60, out = [], foto = []
   const giro = (n, L) => { for (let i = 0; i < n; i++) { d.eventi.length = 0; const P = M.pedone; if (P?.attivo) P.passo({ passo: L ?? { x: 0, y: 0 } }, dt); else d.passo(null, dt); incontri(S, dt, muto); if (!X.azione.vale) X.azione.passo(S, dt, muto); passo(dt, posaIdeale(0)) } }
-  const mira = (gx, gy) => vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: 0, gx, gy, svelta: true }), scatta = async (nome) => { if (!FOTO) return; const D = Object.getPrototypeOf(sc).disegna; let u = ''; for (let k = 0; k < 60; k++) { D.call(sc, 1 / 60); u = sc.r.domElement.toDataURL('image/jpeg', .88); if (k > 12 && u.length > 40000) break; await new Promise((r) => setTimeout(r, 120)) } foto.push([nome, u]) } // disegnato davvero, aspettando i materiali che si preparano
+  const mira = (gx, gy) => vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: 0, gx, gy, svelta: true }), scatta = async (nome) => { if (!FOTO) return; const D = Object.getPrototypeOf(sc).disegna; let u = ''; for (let k = 0; k < 220; k++) { giro(1); D.call(sc, 1 / 60); u = sc.r.domElement.toDataURL('image/jpeg', .88); if (k > 40 && u.length > 40000 && !sc.guardia.mancano && dis(A.mirino) && dis(A.gruppo)) break; await new Promise((r) => setTimeout(r, 120)) } foto.push([nome, u]); stati.push([nome, { mirino: A.mirino.visible, pronto: dis(A.mirino), a: A.mirino.U.uA.value, fucile: !!A.gruppo?.visible && !!A.gruppo.parent, fucilePronto: dis(A.gruppo), kk: +A.kk.toFixed(2), ko: +A.ko.toFixed(2), mancano: sc.guardia.mancano }]) } // disegnato davvero, aspettando i materiali che si preparano
   const centro = () => { sc.c.updateMatrixWorld(); const v = A.mirino.position.clone().project(sc.c); return [+v.x.toFixed(3), +v.y.toFixed(3)] }
   giro(30); X.azione.raccogli('caccia', S, muto); const t0 = performance.now(); while (performance.now() - t0 < 20000 && !(A.gruppo?.userData.pezzi)) { giro(1); await new Promise((r) => setTimeout(r, 50)) } giro(90)
   for (const [nome, prima] of [['sci', () => {}], ['piedi', () => { d.v = 0; if (!M.pedone) throw Error('nessun pedone'); M.pedone.scendi() }]]) {
     prima(); giro(30); mira(0, 0); giro(60); out.push([nome + ' avanti', centro(), +A.k.toFixed(2), d.v]); await scatta(nome + '-avanti')
     for (const [gx, gy] of [[.35, .1], [-.7, -.2]]) { if (M.pedone?.attivo) M.pedone.yaw += gx; mira(gx, gy); giro(30); out.push([`${nome} ${gx} ${gy}`, centro(), +(A.mirato?.t ?? 0).toFixed(1), A.mirato?.tipo]) } await scatta(nome + '-girato'); vivo.manda('comando', { che: 'mira', giu: false, dx: 0, dy: 0 }); giro(90)
   }
-  return { out, foto }
+  return { out, foto, stati }
 }, !!FOTO)
 
 if (process.env.FOTO_REGISTRO) for (const [nome, u] of r.foto) for (let k = 0, q = u.split(',')[1]; k * 3000 < q.length; k++) console.log(`FOTO ${nome} ${k} ${q.slice(k * 3000, k * 3000 + 3000)}`) // si rimettono insieme dal registro del giro
 for (const [n, c, ...x] of r.out) ok(Math.hypot(...c) < .06, `${n}: il mirino al centro`, { c, x })
 for (const [nome, u] of r.foto) ok(u.length > 40000, `${nome}: la foto non è nera`, String(u.length))
+for (const [n, q] of r.stati) ok(q.mirino && q.pronto && q.a > .9 && q.fucile && q.fucilePronto, `${n}: fucile e mirino si vedono`, q)
 await b.close(); console.log(male ? `DA SISTEMARE: ${male}` : 'TUTTO BENE', ((Date.now() - T0) / 1000).toFixed(0), 's'); process.exit(male ? 1 : 0)
