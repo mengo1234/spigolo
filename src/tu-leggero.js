@@ -3,7 +3,6 @@
 //   const L = new TuLeggero(tu); L.passo(camera, alto)   gli elenchi li fa un operaio a parte; se il gioco cambia un capo (sci, casco, zaino) il pezzo nuovo resta pieno finché i suoi non sono pronti
 import * as THREE from 'three'
 import { dati, spoglia } from './tu-elenchi-dati.js'
-import { COPIA } from './una-copia.js'
 import { conFasce, fasceDi, ombraCorta } from './ordine-triangoli.js'
 export { dati, PIEGA } from './tu-elenchi-dati.js'
 export const MEZZO = .5, MINIMO = 1500, STOFFA = 1.45, VESTITO = [2, 2.2, 2.2] /* una per fascia: il primo cambio serve alla distanza di gioco, gli altri restano prudenti. Con 2,2 anche lì, a 1080p, alla distanza normale di gioco (266 punti al metro), restava sempre tutto pieno: prova in pieghe-leggere.mjs. Tuta, zaino e pezzi fittissimi (attacchi con la piastra): a 3 m si vedeva sparire una piega della manica e muoversi la coda della piastra */, FITTO = 25000 // stoffa: rannicchiato, l'errore cresce ancora un poco (misurato in prove/pieghe-leggere.mjs): si dichiara, e il cambio avviene più lontano. Per il metallo di attacchi e scarponi la stessa prudenza: a 2 m si vedevano muovere le molle
@@ -32,7 +31,7 @@ export class TuLeggero {
     m.userData.corto = true; ombraCorta(m); m.userData.intera.userData.condivisa = true /* stessi vertici: non scendono dalla scheda (magazzino.js) */; this.pezzi.push(m)
   }
   async prepara(m) {
-    const g = m.geometry; this.fatte.set(g, null); await COPIA.piano?.([...Object.values(g.attributes), ...g.morphAttributes.position ?? []]) /* se i vertici stanno solo sulla scheda si aspettano senza fermare il gioco */; m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, Z, S); const e = await this.conto({ ...(this.w ? { g: spoglia(g), scala: S.x || 1 } : dati(g, S.x || 1)), stoffa: !!(m.userData.zaino || m.userData.tuta || m.name === 'scaldacollo') }) /* gli scarponi si piegano ma sono plastica */; const c = conElenchi(g, e, !!(m.userData.zaino || m.userData.tuta) || g.index.count / 3 > FITTO)
+    const g = m.geometry; this.fatte.set(g, null); m.updateWorldMatrix(true, false); m.matrixWorld.decompose(V, Z, S); const e = await this.conto({ ...(this.w ? { g: spoglia(g), scala: S.x || 1 } : dati(g, S.x || 1)), stoffa: !!(m.userData.zaino || m.userData.tuta || m.name === 'scaldacollo') }) /* gli scarponi si piegano ma sono plastica */; const c = conElenchi(g, e, !!(m.userData.zaino || m.userData.tuta) || g.index.count / 3 > FITTO)
     this.fatte.set(g, c); this.tu.gruppo.traverse((o) => { if (o.isMesh && o.geometry === g) this.metti(o, c) }); return c
   }
   passo(camera, alto) {
