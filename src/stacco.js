@@ -6,6 +6,7 @@ import { reggiSci } from './presa-sci.js'
 import { SUOLA_SCI } from './scarponi.js'
 import { inTavolaAPiedi } from './tavola-scena.js'
 import { traverso } from './vita.js'
+import { ritmo, SVELTO } from './fretta.js'
 
 export const TOGLI = 1.35, METTI = 1.15
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -24,6 +25,7 @@ export class Stacco {
     return { su, via, s, avanti: 0.09 * via + GRATTA.corsa * s, punta: su * (0.075 + 0.03 * s) }
   }
   passo(dt, d) {
+    if (this.fretta) { this.svelto = ritmo(this.svelto ?? (this.fretta() ? SVELTO : 1), this.fretta(), dt); dt *= this.svelto } // di corsa, se c'è motivo: fretta.js
     this.t += dt; d.spigolo *= Math.exp(-dt * 9); d.derapata = 0; d.sbando = 0; d.spazza = 0
     const x0 = d.x, z0 = d.z, M = d.mondo; d.v = d.v > 0.05 ? Math.max(0, d.v - Math.max(9, d.v * 4.5) * dt) : 0
     const x = x0 + Math.sin(d.rotta) * d.v * dt, z = z0 - Math.cos(d.rotta) * d.v * dt; if (M.urto(x, z)) d.v = 0; else { d.x = x; d.z = z } M.barriere?.ferma(d, x0, z0, dt)
