@@ -23,7 +23,7 @@ export class StoffeTelefono {
     this.lavoro = this.stringi(N, L, t.anisotropy, this.G, async (k) => (S ? S[k] : D.subarray(k * n, (k + 1) * n)), 'eac', t.wrapS === RepeatWrapping).then((s) => {
       if (!s) return; if (vita !== this.vita) { s.sourceTexture = null; return } // era della scheda di prima
       if (posto.value !== t) { s.dispose(); return } // nel frattempo è cambiata la qualità
-      this.intere.set(posto, t); posto.value = s; t.dispose(); this.fatte++
+      s.userData.pesa = n / 4 * 4 / 3 * (N + Math.ceil(N / 2)) /* un byte per punto, miniature comprese: lo conta il magazzino */; this.intere.set(posto, t); posto.value = s; t.dispose(); this.fatte++
     }).catch((e) => console.warn('[stoffe]', e)).finally(() => { this.fa = false })
   }
 }

@@ -15,6 +15,7 @@ try {
   const r = await p.evaluate(async (dove) => (await import('/prove/muri-telefono-pagina.js')).gira(dove), `/${DOVE}/`), J = JSON.stringify
   ok(r.presto, 'finché mancano dei fogli non si stringe niente'); ok(r.senza.every(([m]) => m > 2), 'il rilievo nelle foto si vede: toglierlo le cambia', J(r.senza))
   ok(r.stretta && !r.guai && !guai.length, 'la pila stretta è in uso, nessun errore', [...new Set(guai)].slice(0, 4).join(' | ')); ok(r.mb[1] < r.mb[0], 'immagini sulla scheda', `${r.mb[0]} → ${r.mb[1]} MB`)
+  ok(r.conta === Math.round(r.mb[1] - r.mb[0] + 43), 'il magazzino la conta per quello che pesa, e non la manda via', `${r.conta} MB`)
   ok(r.confronto.every(([m]) => m < 1), 'stessa immagine [media, massima] su 255', J(r.confronto)); ok(r.torna && r.subito.every(([m]) => m < .05), 'cambiando app tornano subito interi', J(r.subito)); ok(r.fatte === 2 && r.dopo.every(([m]) => m < .05), 'e poi di nuovo stretti', J(r.dopo))
   if (E.FOTO) { mkdirSync('prove/uscite/nuvola', { recursive: true }); writeFileSync('prove/uscite/nuvola/muri-telefono.png', Buffer.from(r.foto.split(',')[1], 'base64')) }
 } catch (e) { male++; console.log('NO ', String(e.stack ?? e).slice(0, 600)) } finally { await b.close(); vite.kill() }
