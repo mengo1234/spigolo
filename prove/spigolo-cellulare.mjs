@@ -7,8 +7,8 @@ import { INVENTARIO } from './inventario-scheda.js'
 import { spiaScheda } from './scheda-spia.mjs'
 import { LIBRO } from './libro-memoria.js'
 import { spawnSync } from 'node:child_process'
-const CHE = process.env.CHE ?? 'profilo' // 'apertura': il giro Mac misura l'apertura sul computer invece del telefono (i giri non prendono opzioni)
-if (CHE === 'partita') { for (const t of ['fiato', 'fiato']) console.log(`===== ${t} esce con`, spawnSync(process.execPath, [`prove/${t}.mjs`], { stdio: 'inherit', timeout: 480000 }).status); process.exit(spawnSync(process.execPath, ['prove/spigolo-cellulare-apertura.mjs', process.argv[2] ?? 'dopo'], { stdio: 'inherit', env: { ...process.env, VOLTE: '1', PROFILO: '1' } }).status ?? 1) } // la prova del fiato due volte e un'apertura col profilo, su main e sul ramo
+const CHE = process.env.CHE ?? 'partita' // 'apertura': il giro Mac misura l'apertura sul computer invece del telefono (i giri non prendono opzioni)
+if (CHE === 'partita') { for (const [t, ...q] of [['comandi', 'tasti'], ['fiato'], ['comandi', 'tasti'], ['fiato'], ['comandi', 'tasti']]) console.log(`===== ${t} ${q} esce con`, spawnSync(process.execPath, [`prove/${t}.mjs`, ...q], { stdio: 'inherit', timeout: 420000 }).status); process.exit(0) } // le prove che a volte sono rosse, più volte, su main e sul ramo
 if (CHE === 'profilo') process.exit(spawnSync(process.execPath, ['prove/spigolo-cellulare-apertura.mjs', process.argv[2] ?? 'dopo'], { stdio: 'inherit', env: { ...process.env, VOLTE: '3', PROFILO: '1' } }).status ?? 1) // tre aperture, e chi lavora nelle fermate più lunghe
 if (CHE === 'apertura') process.exit(spawnSync(process.execPath, ['prove/spigolo-cellulare-apertura.mjs', process.argv[2] ?? 'dopo'], { stdio: 'inherit' }).status ?? 1)
 if (process.platform === 'darwin') { process.env.PESI ??= '1'; process.env.CPU ??= '1'; process.env.PROVA ??= '1'; process.env.SECONDI ??= '4' } // i Mac di GitHub hanno una scheda Apple, della stessa famiglia degli iPhone: lì i pesi contano, e gira anche la prova di Fabio
