@@ -221,7 +221,7 @@ export class GentePaese {
     m.lato_ = (m.lato_ ?? 0) + (Math.max(-0.9, Math.min(0.9, spinta)) - (m.lato_ ?? 0)) * Math.min(1, dt * (N.lato ? 5 : 3.5)); const l = Math.abs(m.lato_) < 0.01 ? 0 : m.lato_ /* ci si scosta e si rientra piano: da un fotogramma all'altro faceva zigzag */, ux = dx - dz * -l, uz = dz + dx * -l, n = Math.hypot(ux, uz) || 1, nx = c.x + ux / n * m.v * dt, nz = c.z + uz / n * m.v * dt
     const lm = 0.34 * Math.sign(l), muro = l && (this.P.tipo(nx + this.ox, nz + this.oz) === 0 || this.P.tipo(x + dz * lm, z - dx * lm) === 0) /* scostandosi non si striscia la spalla sul muro */; vira(m, (muro ? dx : ux / n) * m.v + M.x, (muro ? dz : uz / n) * m.v + M.z, dt); c.vx = m.mx; c.vz = m.mz; c.x += c.vx * dt; c.z += c.vz * dt; const y = c.suolo(c.x, c.z); c.sale(y, dt)
     if (m.v > 0.08 || vuole > 0.02) c.giro += gira(Math.atan2(ux, uz) - c.giro) * Math.min(1, dt * 6); if (m.v <= 0.08) c.vx = c.vz = 0
-    if (m.v > 0.08) { AZIONI.cammina(c, p.t, m); spalla(p, N, dt); const io = p.gruppo.gente.indexOf(p), con = p.gruppo.gente[io + 1]; if (con?.d.capo === io && con.rif.stato === 'festa' && !N.lato) occhiata(p, con.corpo) } else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
+    if (m.v > 0.08) { AZIONI.cammina(c, p.t, m); spalla(p, N, dt, E.x - c.x, E.z - c.z); const io = p.gruppo.gente.indexOf(p), con = p.gruppo.gente[io + 1]; if (con?.d.capo === io && con.rif.stato === 'festa' && !N.lato) occhiata(p, con.corpo) } else { AZIONI.sta(c, p.t, VUOTO); if (fermo) c.T[B.ty] += 55 * Math.sin(p.t * 1.5 + p.seme) } // guarda di qua e di là
     return false
   }
   sta(p, s, dt) {
@@ -302,12 +302,13 @@ export class GentePaese {
       const o = q.corpo; if (q === p || q.rif.stato !== 'festa' || Math.abs(o.x - c.x) > 4 || Math.abs(o.z - c.z) > 4 || Math.abs(o.y - c.y) > 2) continue
       for (const t of [0, 0.5, 1, 1.5]) l = Math.min(l, sciDa(c, c.giro, o.x + (o.vx - c.vx) * t, o.z + (o.vz - c.vz) * t) - t * 0.1)
     }
+    { const E = p.gruppo.eroe, tu = this.tu_; if (E && Math.abs(E.x - c.x) < 4 && Math.abs(E.z - c.z) < 4 && Math.abs(E.y - c.y) < 2) for (const t of [0, 0.4]) l = Math.min(l, sciDa(c, c.giro, E.x + ((tu?.vx ?? 0) - c.vx) * t, E.z + ((tu?.vz ?? 0) - c.vz) * t)) } // anche per te: ti si fermava davanti con le code sul petto
     if (l < 0.62) m.stretti = 1.6; else if (l > 0.85) m.stretti = Math.max(0, (m.stretti ?? 0) - dt)
     const v = m.stretti > 0 ? 1 : -1, d = c.nuovo || m.alti === undefined ? 1 : dt / 0.85; return m.alti = Math.max(0, Math.min(1, (m.alti ?? 0) + v * d))
   }
   /** Gli sci sulla spalla destra, come chi sale sul tetto in follie.js ma senza mai posarli. */
   sci(p, eng, dt) {
-    p.corpo.ingombro = true; const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
+    p.corpo.ingombro = true; const c = p.corpo, m = p.m, H = p.cose.filter((q) => q.tipo === 'scio').map((q) => q.h); if (H.length < 2) return; if (eng.cose.siVede && !(eng.cose.siVede(H[0]) && eng.cose.siVede(H[1]))) { m.sci = null; m.alti = 0; return } c.mano(1, -0.25, 1.32, 0.34); c.palmo(1, 0.3, 0.4, 0.7, 0.6, -0.7, 0); c.dita(1, 0.8, 0.5); c.gomito(1, -0.7, -1, -0.1)
     const alti = this.dritti(p, dt), u = alti * DRITTI; m.sci = alti < 0.5 ? 'spalla' : 'dritti'; if (p.dist > eng.Q.cose * 2.4) return; const coppia = (m.sciTetto ??= [{ dx: 0, dy: 0, dz: 0 }, { dx: 0, dy: 0, dz: 0 }]), guanti = (m.guantiSci ??= p.spec?.capi.some((k) => k.n === 'guanti') ?? true), Q = SPALLA
     if (c.nuovo) { Q.x = c.x - 0.2 * c.k * Math.cos(c.giro); Q.y = c.y + 1.4 * c.k; Q.z = c.z + 0.2 * c.k * Math.sin(c.giro) } else { c.posa.punto(Q, 'R_UpperArm'); const a = c.giro - c.posa.giro, dx = Q.x - c.posa.x, dz = Q.z - c.posa.z; Q.x = c.x + dx * Math.cos(a) + dz * Math.sin(a); Q.z = c.z - dx * Math.sin(a) + dz * Math.cos(a); const su = c.y - c.posa.y; Q.y += c.cala && Math.abs(su) < 0.3 ? c.cala[3] / 60 : su /* sui gradini la spalla sale col corpo, non coi piedi */ }
     const limite = eng.Q.casco; for (const i of [0, 1]) { const h = H[i], q = mettiSci(c, i, Q, c.piedi[i], 0, u, coppia[i]); q.h = h; afferraSci(c, i, q, u, B, guanti); if (limite > 0 && h.v.inAttesa && p.dist < limite + 8) h.v.pronta ??= eng.cose.preparaVicino(h.v); q.lontano = limite <= 0 || p.dist > limite * (h.banda ? 1 : 1.15) }

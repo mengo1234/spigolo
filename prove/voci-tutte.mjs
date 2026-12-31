@@ -17,7 +17,7 @@ const grezzo = leggi('src/voci-gente-indice.json', { testi: [], voci: {} }), I =
 // Le voci arrivano a gruppi (strumenti/pacchi-gente.py): di un gruppo portato non manca niente, tranne le dubbie scritte una per una.
 const GRUPPI = [/^[ntb][mf]$/, /^g\d[mf]$/, /^bomba$/, null, /^p\d$/], fatti = leggi('strumenti/voci-gruppi.json', []), dubbie = new Set(leggi('strumenti/voci-dubbie.json', [])), gruppo = (v) => { const i = GRUPPI.findIndex((r) => r?.test(v)); return i < 0 ? 4 : i + 1 }
 const L = await frasiVicine(), D = await dialoghiVicini(), mute = new Map(), manca = (chi, t) => mute.set(chi, [...(mute.get(chi) ?? []), t]), visti = new Set(); let casi = 0
-for (const q of L) for (const v of VOCI_PER[q.chi]) { const k = v + '/' + q.testo; if (visti.has(k)) continue; visti.add(k); casi++; if (!I[v]?.has(q.testo) && !F[k]) manca(v, q.testo) } // certi richiami dei carabinieri stanno fra i dialoghi, con la stessa voce
+for (const q of L) for (const v of q.voci ?? VOCI_PER[q.chi]) { const k = v + '/' + q.testo; if (visti.has(k)) continue; visti.add(k); casi++; if (!I[v]?.has(q.testo) && !F[k]) manca(v, q.testo) } // certi richiami dei carabinieri stanno fra i dialoghi, con la stessa voce
 for (const t of [...Object.values(RISPOSTE).flat(), ...Object.values(TRAMA).flat().map((q) => q.testo)]) { casi++; if (!I.bomba?.has(t)) manca('bomba', t) }
 for (const q of D) { if (q.chi === 'bomba' && GESTI.has(q.testo)) continue; casi++; if (!F[q.chi + '/' + q.testo]) manca(q.chi, q.testo) }
 const totMute = [...mute.values()].reduce((s, l) => s + l.length, 0)
