@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { GIUNTI, PANNO } from './abito-taglio.js'
 import { tagliaFuori } from './abito-fuori.js'
+import { gradino } from './gradini-armi.js'
 import { cuci, scheletro, comune, tingi, INDICE, POSTO } from './persone-corpo.js'
 
 const SEGUE = /* glsl */`
@@ -65,6 +66,15 @@ export const ABITI = [
   { corpo: '#5a1a2c', pettorina: '#2a2226', filo: '#d8b25a', grembiule: '#4f6b57', righe: '#d8cfae', fiocco: 0.6, collo: 'catenina', scollo: 1.385, corpetto: 1.338, manica: 0.16, seme: 5 },
 ]
 
+/** Le versioni sfoltite dell'abito (abito-leggero.js): a ogni disegno quella il cui errore sta sotto mezzo punto dello schermo. Le ombre guardano la grana della loro mappa. */
+const OCCHIO = new THREE.Vector3(), CHI_E = new THREE.Vector3()
+function leggero(A) {
+  const o = A.mesh, g = o.geometry, G = g.userData.gradini; if (!G) return; const metti = (k) => g.setDrawRange(...G[k])
+  o.onBeforeRender = (r, s, c) => { const q = A.p?.corpo, d = c.isPerspectiveCamera ? Math.max(0.05, OCCHIO.setFromMatrixPosition(c.matrixWorld).distanceTo(CHI_E.set(q?.x ?? 0, (q?.y ?? 0) + 1.2, q?.z ?? 0).applyMatrix4(o.matrixWorld)) - 0.65) : 1; /* meno il braccio teso */ metti(gradino(2 * d / (c.projectionMatrix.elements[5] * r.domElement.height))) }
+  o.onBeforeShadow = (r, q, c, luce) => { const k = gradino(2 / (luce.projectionMatrix.elements[5] * (r.getRenderTarget()?.height ?? 2048))); metti(k === 3 ? 4 : k) }
+  o.onAfterRender = o.onAfterShadow = () => metti(0)
+}
+
 export class Abito {
   /** spec: quella che darà vesti() alla stessa persona. Si cuce prima che nasca, così nessuno la vede mai mezza svestita. */
   constructor(spec, st) { this.spec = spec; this.st = st; this.p = null; this.mesh = null }
@@ -72,7 +82,7 @@ export class Abito {
     const { forma: f, capi, donna } = this.spec, pezzi = [], sk = scheletro(f), giunti = Object.fromEntries(GIUNTI.map((n) => [n, [...sk.slice(INDICE[n] * 3, INDICE[n] * 3 + 3)]]))
     for (const [n, extra] of [['busto'], ['braccia'], [capi.find((c) => c.n.startsWith('testa')).n], donna ? ['dirndl'] : ['cuoio', { ...capi.find((c) => c.n === 'cuoio'), posto: 0, disegno: 0 }]]) { pezzi.push(pezzo1(n, f, extra)); yield }
     const g = yield* tagliaFuori({ donna: !!donna, st: this.st, giunti, pezzi }); yield
-    this.mesh = new THREE.Mesh(g, panno(0)); this.mesh.customDepthMaterial = buio(0); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.name = 'abito'
+    this.mesh = new THREE.Mesh(g, panno(0)); this.mesh.customDepthMaterial = buio(0); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.name = 'abito'; leggero(this)
   }
   /** La persona è nata: da vicino il vestito è questo. Del vecchio resta la gonna, e la pelle non porta i laccetti del costume da bagno. */
   indossa(p) {

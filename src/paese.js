@@ -18,6 +18,7 @@ import { Macchine } from './auto.js'
 import { fianco } from './passeggio.js'
 import { vivo } from './vivo.js'
 import { pezzi, lampioni, segniATerra, rampa } from './marciapiedi.js'
+import { Conducenti } from './gente-ferma.js'
 import { GentePaese } from './gente-paese.js'
 import { GenteSentieri } from './gente-sentieri.js'
 import { Traffico } from './traffico.js'
@@ -185,6 +186,19 @@ export function tracciati() {
   const vie = [fa(valle, 7), ...laterali.map(([largo, punti]) => fa(punti, largo)), ...STATALE.map((q) => fa(q, 7.5))]
   // sotto la sala la via che scende da Sant'Andrea finiva nove metri prima della strada della valle, sospesa sulla scarpata con le auto a metà nel vuoto: qui ci entra di fianco, dove hanno la stessa quota
   const scesa = vie.find(({ p }) => Math.hypot(p.at(-1)[0] - 230.1, p.at(-1)[1] + 1386.9) < 3); scesa?.p.push([226.1, -1386.5], [222.2, -1385.8], [218.3, -1384.9], [214.4, -1383.8], [210.5, -1383.1])
+  // dove due fogli di mappa si coprono la stessa via era disegnata due volte, dieci metri più in là: si toglie il doppione e si ricuce con una curva dolce, se no le auto passavano da una all'altra sulla neve
+  const capo = (x, z, k) => vie.find(({ p }) => Math.hypot(p.at(k)[0] - x, p.at(k)[1] - z) < 3)?.p
+  for (const [fine, inizio, togli] of [[[-391.4, -1470.4], [-469.2, -1508.8], 28], [[-51.4, -1481.8], [-63.2, -1492.8], 5], [[-51.4, -1302], [-63.2, -1312], 9], [[758.6, -1525.9], [746.1, -1526.3], 10]]) {
+    const A = capo(...fine, -1), B = capo(...inizio, 0); if (!A || !B) continue
+    B.splice(0, togli); const [a, b] = [A.at(-1), B[0]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dir = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l * L, (q[1] - p[1]) / l * L] }, u = dir(A.at(-3), a), v = dir(b, B[2]), n = Math.max(1, Math.round(L / 4))
+    for (let j = 1; j < n; j++) { const t = j / n, f = t * t * (3 - 2 * t), g = t * (1 - t) ** 2, h = t * t * (t - 1); A.push([0, 1].map((i) => a[i] * (1 - f) + b[i] * f + u[i] * g + v[i] * h)) }
+    A.push(...B); vie.splice(vie.findIndex((q) => q.p === B), 1) // una strada sola: a pezzi il terreno sotto i due capi non si spianava
+  }
+  // due imbocchi si fermavano con due-cinque metri di neve prima dell'asfalto dell'altra strada: si allungano fin dentro la carreggiata
+  for (const [x, z, k] of [[846.2, -1411, 0], [341.1, -1406.9, 0]]) {
+    const P = capo(x, z, k); if (!P) continue; const e = P.at(k); let b = null; for (const { p } of vie) if (p !== P) for (const q of p) { const d = Math.hypot(q[0] - e[0], q[1] - e[1]); if (!b || d < b.d) b = { q, d } }
+    const n = Math.max(1, Math.round(b.d / 4)); for (let j = 1; j <= n; j++) { const q = [0, 1].map((i) => e[i] + (b.q[i] - e[i]) * j / n); if (k) P.push(q); else P.unshift(q) }
+  }
   return (TRACCIATI = vie)
 }
 /** Una strada non sale e scende a ogni gobba: se ne liscia il profilo e si porta il terreno (lontano dalle piste) a quel livello. */
@@ -602,7 +616,7 @@ export class Paese {
   /** Le case vicine si montano strada facendo. */
   aggiorna(x, z, tutto) { this.quartiere.aggiorna(x, z, tutto); this.macchine.aggiorna(x, z); this.grumi?.aggiorna(x, z); this.steccati?.aggiorna(x, z); if (!this.viottolo && this.mondo.matNeve) this.gruppo.add(this.viottolo = viottolo(this.mondo, VIOTTOLO, 2, (a, b) => this.suolo(a, b))) }
   /** A ogni fotogramma: il traffico. */
-  passa(t, x, z) { this.gente ??= new GentePaese(this); (this.sentieri ??= new GenteSentieri(this)).passa(t, x, z); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)) }
+  passa(t, x, z) { this.gente ??= new GentePaese(this); (this.sentieri ??= new GenteSentieri(this)).passa(t, x, z); this.traffico.muovi(t, x, z, this.macchine, ADESSO.nome, this.gente.passa(t, x, z)); (this.conducenti ??= new Conducenti(this.mondo)).passo(this.traffico, this.macchine, x, z, t) }
   occupa(x, z, r) { for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) this.celle.add(i * 8192 + j) }
   /** Qui c'è una casa, una strada, un parcheggio o il villaggio dei Krampus: niente alberi. */
   occupato(x, z) { return nelVillaggio(x, z) || this.celle.has(Math.floor(x / 4) * 8192 + Math.floor(z / 4)) }

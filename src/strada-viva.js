@@ -96,5 +96,7 @@ export function mezzoPasso(M, N, ex, ez, vx, vz, ox, oz, dt, passa) {
   } else M.lato = 0
   const k = Math.min(1, dt * 7); M.x = (M.x ?? 0) + (ux - (M.x ?? 0)) * k; M.z = (M.z ?? 0) + (uz - (M.z ?? 0)) * k; if (Math.abs(M.x) + Math.abs(M.z) < 0.004) M.x = M.z = 0; return M
 }
-/** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. */
-export function spalla(p, N, dt) { const m = p.m, c = p.corpo; m.taglio_ = (m.taglio_ ?? 0) + ((N.stretto ?? 0) * -(N.lato || 0) - (m.taglio_ ?? 0)) * Math.min(1, dt * 5); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }
+/** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. (ex, ez): dov'è chi passa; resta di taglio finché non l'ha passato, prima tornava dritto proprio mentre ci si affiancava. */
+export function spalla(p, N, dt, ex = 9, ez = 9) {
+  const m = p.m, c = p.corpo, s = Math.sin(c.giro), h = Math.cos(c.giro), lato = ex * h - ez * s, av = ex * s + ez * h, l = Math.hypot(ex, ez); let vuole = (N.stretto ?? 0) * -(N.lato || 0)
+  if (l < 1.45 && av > -0.55 && Math.abs(lato) > 0.15) vuole = Math.sign(lato) * Math.max(vuole * Math.sign(lato), 1 - liscio(0.95, 1.45, l)); m.taglio_ = (m.taglio_ ?? 0) + (vuole - (m.taglio_ ?? 0)) * Math.min(1, dt * 7); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }

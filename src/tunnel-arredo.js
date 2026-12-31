@@ -151,7 +151,7 @@ export const arreda = {
     }
     S.volo = S.volo.filter((v) => { v.t += dt / 0.42; const u = min(1, v.t), e = u * u * (3 - 2 * u), ax = sin(d.rotta) * 0.9, az = -cos(d.rotta) * 0.9; if (v.t >= 1) { Q.scoppia(ax, 2.15, az, v.fila); return false } P.position.set(d.x + v.x + (ax - v.x) * e, y0 + v.y + (2.15 - v.y) * e, d.z + v.z + (az - v.z) * e); P.rotation.set(0, v.giro + 15 * u, 0); P.scale.setScalar(v.k * (1 - 0.35 * u)); P.updateMatrix(); Q.metti(P.matrix, 3); return true }); Q.finisci()
     if (!B.preso && T.dentro && k.puoToccare && !d.caduta && q && abs(q.s - B.s) < 1.7 && abs(q.l - B.l) < 2.4) { B.preso = true; B.oro.visible = false; U.segna(G.id, 'baule'); S.zampillo.parti([B.x, B.z, B.y + 0.8]); R.A?.moneta?.(30); R.A?.avviso?.('Il baule nel ghiaccio! +30', 'bene', 2600); vivo.manda('tunnel', { stato: 'baule', id: G.id, x: B.x, z: B.z }); S.canne.forEach((c, i) => { if (i % 9 === 0) S.coda = [...S.coda ?? [], { t: t + i * 0.022, c }] }) }
-    if (S.schegge) S.schegge.passo(dt, G, P); if (l0 > 150) for (const e of S.geodi) if (e.rotto && t - e.rotto > 90) { e.rotto = 0; e.m.visible = true }
+    if (S.schegge) S.schegge.passo(dt, G, P); if (l0 > 150) for (const e of S.geodi) if (e.rotto && t - e.rotto > 90) { e.rotto = 0 }
     S.zampillo.passo(dt, d); if (S.coda?.length) S.coda = S.coda.filter((e) => { if (e.t > t) return true; this.suona(T, e.c, 0.8, R.A?.suono); return false })
     // ogni tanto una goccia, e una canna risponde piano
     if (T.dentro && (S.goccia = (S.goccia ?? 1.5) - dt) < 0) { S.goccia = 1.6 + 3 * Math.random(); const c = S.canne[Math.floor(Math.random() * S.canne.length)]; if (c) this.suona(T, c, 0.22, R.A?.suono) }

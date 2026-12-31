@@ -1,0 +1,12 @@
+// Chi ti passa accanto si mette di taglio proprio mentre vi affiancate, e se gli vai addosso la spalla cede e torna. node prove/spalla.mjs
+import { paeseVivo } from './giornata-banco.mjs'
+import { piazza, B } from './prossimita-banco.mjs'
+let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }, mezzo = (L) => L.sort((a, b) => a - b)[L.length >> 1]
+{ const vicini = []; for (const seme of [1, 2, 3]) for (const scarto of [0.3, 0.45]) { const b = paeseVivo({ h: 10, seme }); b.passo(); b.va(8); const fatti = new Set(); for (let k = 0; k < 3; k++) {
+    const p = b.g.gente.find((p) => p.d.capo === undefined && p.rif.stato === 'festa' && p.m.v > 0.5 && !p.m.storia && p.m.piano?.[p.m.n]?.k === 'vai' && !p.rif.bambino && !fatti.has(p)); if (!p) { b.va(3); continue } fatti.add(p)
+    const c = p.corpo, a = c.giro, s = Math.sin(a), h = Math.cos(a), V = b.V; b.eroe.set(c.x + V.ox + s * 5.5 + h * scarto, 0, c.z + V.oz + h * 5.5 - s * scarto); V.tu_ = null; b.passo(); let m = 9, busto = 0, v = 0
+    b.va(6, () => { b.eroe.x -= s * 1.3 / 60; b.eroe.z -= h * 1.3 / 60; const dx = b.g.eroe.x - c.x, dz = b.g.eroe.z - c.z, l = Math.hypot(dx, dz); if (l < m) { m = l; v = p.m.v ?? 0; busto = c.X[B.sy] * Math.sign(dx * Math.cos(c.giro) - dz * Math.sin(c.giro)) } }); if (m < 0.96 && v > 0.3) vicini.push(busto) } b.fine() }
+  ok(vicini.length >= 4 && mezzo(vicini) > 28, 'mentre vi affiancate il busto è di taglio verso di te', `${vicini.length} passaggi stretti, a metà ${mezzo(vicini).toFixed(0)}°, il meno ${vicini[0].toFixed(0)}°`) }
+for (const hz of [30, 60, 120]) { const b = piazza({ chi: [{ k: 'sta', ruolo: 'attesa', x: 0, z: 0, giro: 0, seme: 7 }], hz }), c = b.g.gente[0].corpo; b.va(3, () => [0.35, 5]); let z = 5, su = -99, fine = 0, prima = null, scatto = 0, era = c.X[B.sy]; b.va(6, (t) => { const d = Math.hypot(0.35 - c.x, z - c.z); if (t < 4.2 && d > 0.6) z -= 1.5 / hz; return [0.35, z] }, (_, t) => { const y = c.X[B.sy]; if (Math.hypot(0.35 - c.x, z - c.z) > 1) prima = y; su = Math.max(su, y); scatto = Math.max(scatto, Math.abs(y - era) * hz); era = y; fine = y })
+  ok(su - prima > 8 && fine < su - 4, `${hz} al secondo: gli vai addosso e la spalla cede, poi torna`, `da ${prima.toFixed(0)}° a ${su.toFixed(0)}°, poi ${fine.toFixed(0)}° · al massimo ${scatto.toFixed(0)}°/s`) }
+console.log(male ? `${male} da sistemare` : 'tutto giusto'); process.exit(male ? 1 : 0)

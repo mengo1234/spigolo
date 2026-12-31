@@ -43,3 +43,6 @@ export function chiomaPista(C, i, sua) {
   if (C.berretto) return C.donna ? ['lisci', 'boccoli', 'caschetto', 'treccia', 'ricci'][k % 5] : ['corti', 'scalato', 'spettinato', 'mosso', 'mediolungo', 'riga', 'ricci'][k % 7]
   return C.donna ? ['treccia', 'codabassa', 'mediolungo'][k % 3] : C.bimbo ? null : k % 5 === 0 ? 'mediolungo' : null
 }
+/** I colori dei capelli delle donne, da vicino e da lontano gli stessi: un biondo non è mai verde, un rosso è ramato e non pomodoro, un moro non è mai nero pieno. */
+export const lineare = (h) => [h >> 16, h >> 8 & 255, h & 255].map((x) => { x /= 255; return x < .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 })
+export function naturale(h) { const [r, g, b] = lineare(h); if (r > .1 && Math.min(g, b) > .68 * r) return h /* i capelli grigi e bianchi restano tali */; const k = Math.max(1, .030 / Math.max(r, 1e-4)), c = [r * k, Math.min(g * k, r * k * (.60 + .09 * Math.min(1, Math.max(0, (r - .16) / .28)))) /* i biondi tengono più giallo: con lo stesso tetto dei castani diventavano rosa */, b * k]; c[1] = Math.max(c[1], c[0] * .34); c[2] = Math.min(Math.max(c[2], c[0] * .16), c[1] * .75); return c.reduce((s, x) => s * 256 + Math.round(255 * Math.min(1, x < .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055)), 0) }

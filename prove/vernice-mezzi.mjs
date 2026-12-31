@@ -1,0 +1,55 @@
+// La vernice resta su auto, vetri e reti, e viaggia con l'auto che parte. node prove/vernice-mezzi.mjs
+import * as THREE from 'three'
+import { atletiPronti } from '../src/atleta.js'
+await atletiPronti.catch((e) => { if (!e.message.includes('BASE_URL')) throw e })
+const { modelli } = await import('./mondo-auto.mjs'), { Vernice } = await import('../src/vernice.js'), { VerniceMezzi, MISURE } = await import('../src/vernice-mezzi.js'), { metti } = await import('../src/qualita.js'); metti('ultra')
+let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d !== '' ? ' · ' + d : ''}`) }
+globalThis.document ??= { createElement: () => ({ getContext: () => new Proxy({}, { get: () => () => ({ data: [] }), set: () => true }) }) }
+const scena = new THREE.Scene(), K = { modelli, posti: [], celle: new Map() }, T = { auto: [] }, bambini = [], M = { scena, paese: { macchine: K, traffico: T }, mezzi: { lista: [], autisti: { auto: {} } }, barriere: { celle: new Map() } }
+const parcheggia = (k, x, z, giro = 0) => { const p = { k, m: new THREE.Matrix4().makeRotationY(giro).setPosition(x, 0, z), x, z }; K.posti.push(p); const c = Math.floor(x / 16) * 8192 + Math.floor(z / 16); (K.celle.get(c) ?? K.celle.set(c, []).get(c)).push(p); return p }
+const V = new Vernice(scena, { quota: () => 0, mondo: null, protetti: (x, z, r) => bambini.filter((b) => Math.hypot(b.x - x, b.z - z) < r) }); V.U.uF.value = {}; V.mezzi = new VerniceMezzi(V, M); const Z = V.mezzi, dt = 1 / 60
+const corri = (t, f) => { for (let i = 0; i < t / dt; i++) { f?.(i * dt); V.passo(dt) } }, verso = (a, b) => { const d = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).normalize(); return { x: a[0], y: a[1], z: a[2], dx: d.x, dy: d.y, dz: d.z } }
+const macchie = (S) => S?.pelle.L.length ?? 0, dove = (S) => { const s = S.pelle.s, L = []; for (const q of S.pelle.L) for (let i = 0; i < q.n * 3; i++) { const o = (q.da * 3 + i) * 14; L.push([s[o], s[o + 1], s[o + 2]]) } return L }
+
+// ogni auto: palla sul cofano, sulla portiera e sul finestrino, a distanza vera
+for (const [k, m] of modelli.entries()) {
+  Z.via(); K.posti.length = 0; K.celle.clear(); const p = parcheggia(k, 40 * k, 7, 0.7), w = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(p.m).toArray(), X = m.largo / 2, cintura = m.dentro.cintura
+  V.volo.length = 0; corri(0.6, () => Z.prepara(p.x, p.z)); corri(0.4, () => V.palla(verso(w(X + 5, 1.4, 0.2), w(X, cintura + 0.22, 0.2)), 'fucsia')); corri(0.8); const S = Z.sporchi[0], lamiera = macchie(S); corri(0.1, () => V.palla(verso(w(-X - 4, cintura + 0.3, -0.1), w(0, cintura + 0.17, -0.1)), 'lime')); corri(0.8); const P = dove(S), vetro = P.filter((q) => q[0] < 0 && q[1] > cintura).length, fuori = P.filter((q) => { const { a, b } = S.pelle.I; return q[0] < a.x - 0.03 || q[0] > b.x + 0.03 || q[1] < a.y - 0.03 || q[1] > b.y + 0.03 || q[2] < a.z - 0.03 || q[2] > b.z + 0.03 }).length
+  ok(Z.sporchi.length === 1 && lamiera > 2 && vetro > 5 && !fuori, `${m.nome}: resta su lamiera e vetri`, `${macchie(S)} macchie, ${P.length / 3 | 0} facce, sul finestrino ${vetro}, fuori sagoma ${fuori}, caselle ${S?.pelle.I.celle.size}`)
+}
+{ // l'auto parte: le macchie vanno con lei, anche quando cambia scheda perché la si guida
+  Z.via(); K.posti.length = 0; K.celle.clear(); const p = parcheggia(0, 3, 3), S0 = verso([9, 1.3, 3.2], [3.8, 1.15, 3.2]); V.volo.length = 0; corri(0.5, () => Z.prepara(3, 3)); V.palla(S0, 'fucsia'); corri(1.2); const S = Z.sporchi[0], n = macchie(S)
+  const telaio = new THREE.Object3D(); telaio.matrixAutoUpdate = false; telaio.matrixWorld.copy(p.m); K.posti.length = 0; M.mezzi.lista.push({ vera: { p: { ...p }, g: { visible: true }, telaio } }); corri(0.6); for (let i = 0; i < 90; i++) { telaio.matrixWorld.setPosition(3, 0, 3 + i * 0.2); V.passo(dt) }
+  ok(n > 0 && macchie(S) === n && Math.abs(S.pelle.m.matrixWorld.elements[14] - 20.8) < 0.3 && S.pelle.m.visible, 'chi la ruba se la porta via sporca', `${n} macchie, a z ${S.pelle.m.matrixWorld.elements[14].toFixed(1)}`)
+  // mentre va si prende altra vernice, sempre sulla lamiera
+  for (let i = 0; i < 80; i++) { const z = 20.8 + i * 0.2; telaio.matrixWorld.setPosition(3, 0, z); if (i < 30) V.palla(verso([8, 1.2, z + 3], [3, 0.8, z + 4.6]), 'celeste'); V.passo(dt) } ok(macchie(S) > n, 'in corsa si colpisce lo stesso', `${macchie(S)} macchie`); M.mezzi.lista.length = 0; corri(2); ok(Z.sporchi.length === 0, 'quando l’auto non c’è più spariscono le macchie')
+}
+{ // il getto fa una fascia; dopo il limite si lava la più vecchia; i protetti restano puliti
+  Z.via(); K.posti.length = 0; K.celle.clear(); for (let i = 0; i < 7; i++) parcheggia(i, i * 9, 0); corri(1.5, () => Z.prepara(20, 0)); let ms = 0, peggio = 0, q = 0; for (let i = 0; i < 7; i++) corri(0.8, (t) => { const a = performance.now(); V.spruzza(verso([i * 9, 1.5, 7], [i * 9 - 0.6 + t * 1.4, 0.7, 0]), dt, 1, 'arancio'); void a }); V.lascia(); corri(0.5)
+  ok(Z.sporchi.length === MISURE.mezzi, 'mai più mezzi sporchi del limite', Z.sporchi.length); ok(macchie(Z.sporchi.at(-1)) > 8, 'il getto lascia una fascia', `${macchie(Z.sporchi.at(-1))} pezzi`)
+  for (let i = 0; i < 240; i++) { V.spruzza(verso([54, 1.5, 6], [54 + Math.sin(i / 20), 0.8, 0]), dt, 1, 'arancio'); const a = performance.now(); V.passo(dt); const b = performance.now() - a; ms += b; q++; peggio = Math.max(peggio, b) } console.log(`    getto fisso su un'auto: ${(ms / q).toFixed(2)} ms a quadro, il peggiore ${peggio.toFixed(1)}`); ok(ms / q < 1.5, 'costa poco')
+  Z.via(); V.via(); bambini.push({ x: 0, y: 0, z: 1.9 }); V.palla(verso([4, 1.4, 6], [0, 0.8, 0]), 'fucsia'); corri(1); ok(!Z.sporchi.length, 'accanto a un bambino non si sporca niente'); bambini.length = 0
+}
+{ // le ruote girano: la palla ci batte e schizza, ma non resta niente; e sulla portiera sì
+  Z.via(); V.via(); K.posti.length = 0; K.celle.clear(); parcheggia(4, 0, 0); const m = modelli[4], [y, z] = m.assi[0], X = m.largo / 2; corri(0.8, () => Z.prepara(0, 0)); let schizzi = 0; const era = V.schizza; V.schizza = function (...a) { schizzi++; return era.apply(this, a) };
+  V.palla(verso([X + 4, y + 0.1, z], [X - 0.1, y, z]), 'fucsia'); for (let i = 0; i < 40 && !schizzi; i++) V.passo(dt); V.schizza = era; const sporca = macchie(Z.sporchi[0]), P = Object.assign(Object.create(Object.getPrototypeOf(Z.occhio)), { t: 0, L: [], I: Z.occhio.I }), attorno = P.facceDi({ p: [X, y, z], larga: 0.2, lunga: 0.2 }), gira = P.I.facce.filter((f) => f.ruota).length
+  ok(schizzi > 0 && !sporca && gira > 50 && !attorno.some((f) => f.ruota), 'sulla ruota schizza e non resta sospesa', `${schizzi} schizzi, ${sporca} macchie, ${gira} facce che girano`)
+}
+{ // tutti i posti occupati e se ne va un mezzo solo, a turno: si lava proprio lui (con un conto unico per tutti se ne seguiva sempre lo stesso)
+  const n = MISURE.mezzi, esiti = []; for (let via = 0; via < n; via++) {
+    Z.via(); V.via(); K.posti.length = 0; K.celle.clear(); for (let i = 0; i < n; i++) parcheggia(i, i * 9, 0); corri(1, () => Z.prepara(n * 4, 0)); for (let i = 0; i < n; i++) V.palla(verso([i * 9 + 5, 1.4, 0.2], [i * 9 + 0.8, 1.15, 0.2]), 'fucsia'); corri(0.8); const prima = Z.sporchi.length, chi = K.posti[via]
+    K.posti.splice(via, 1); for (const L of K.celle.values()) if (L.includes(chi)) L.splice(L.indexOf(chi), 1); corri(1.5); esiti.push(prima === n && Z.sporchi.length === n - 1 && !Z.sporchi.some((s) => s.chi === chi)) }
+  ok(esiti.every(Boolean), 'si seguono tutti i mezzi sporchi, non uno solo', esiti.join(' '))
+}
+{ // bambini a bordo: un'auto in marcia col seggiolino, un autobus con un bambino seduto. Né macchie né schizzi; gli stessi mezzi senza bambini sì
+  const { SEGGIOLINO } = await import('../src/occupanti-auto.js'); K.posti.length = 0; K.celle.clear(); const colpo = () => { Z.via(); V.via(); V.volo.length = 0; corri(0.5, () => Z.prepara(0, 0)); let schizzi = 0; const era = V.schizza; V.schizza = function (...a) { schizzi++; return era.apply(this, a) }; V.palla(verso([6, 1.4, 0.2], [1, 1.15, 0.2]), 'fucsia'); corri(0.34); V.schizza = era; const r = [Z.sporchi.length, schizzi]; V.volo.length = 0; return r }
+  const posa = { k: 2, s: 0.5, m: new THREE.Matrix4(), chi: [0, -1], modello: modelli[2], cose: SEGGIOLINO }; T.auto.push({ posa }); const con = colpo(); posa.cose = 0; const senza = colpo(); ok(con[0] === 0 && con[1] === 0, 'auto con un bambino a bordo: pulita', con.join(' ')); ok(senza[0] === 1 && senza[1] > 0, 'la stessa senza bambino si sporca', senza.join(' '))
+  let tutte = 0, uguali = 0; const { cose } = await import('../src/abitacolo.js'); for (let i = 0; i < 200; i++) { Object.assign(posa, { s: i / 200, cose: undefined }); const vera = !!(cose(posa.s * 977 + 2, modelli[2].dentro, { ferma: false, accanto: false }) & SEGGIOLINO), b = [...Z.attorno(0, 0, 5)][0]; tutte += vera; uguali += b.bimbo === vera } ok(uguali === 200 && tutte > 5, 'il seggiolino si riconosce anche se l’auto non è ancora stata disegnata', `${tutte} su 200`); T.auto.length = 0
+  const g = new THREE.Group(), c = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 8.6, 4, 4, 12)); c.position.y = 1.7; g.add(c); g.updateMatrixWorld(true); const A = M.mezzi.autisti.auto; A.vive = { mezzi: { bus: { g } }, bordo: { dentro: [{ spec: { forma: {} }, rif: { bimbo: true } }] } }; const bc = colpo(); A.vive.bordo.dentro = [{ spec: { forma: { bambino: true } } }]; const bf = colpo(); A.vive.bordo.dentro = [{ spec: { forma: {} }, rif: {} }]; const bs = colpo(); ok(!bc[0] && !bc[1] && !bf[0] && !bf[1], 'autobus con un bambino a bordo: pulito'); ok(bs[0] === 1, 'autobus di soli adulti si sporca', bs.join(' ')); Z.via(); V.palla(verso([6, 1.4, 0.2], [1, 1.15, 0.2]), 'fucsia'); corri(0.6); const sporco = Z.sporchi.length; A.vive.bordo.dentro.push({ spec: { forma: { bambino: true } } }); corri(0.4); ok(sporco === 1 && Z.sporchi.length === 0, 'se sale un bambino l’autobus sporco si lava', `${sporco} ${Z.sporchi.length}`); A.vive = null
+}
+{ // la rete vera di arredo.js
+  const { rete } = await import('../src/arredo.js'), G = rete([[0, 100], [12, 100]], '#e8581c', 1.3), s = { ax: 0, az: 100, bx: 12, bz: 100, ...G.userData.muri[0] }; G.updateMatrixWorld(true); for (const i of [0, 1]) for (const j of [8]) M.barriere.celle.set(i * 8192 + j, [s]); let prese = 0; K.posti.length = 0
+  for (let i = 0; i < 40; i++) V.palla(verso([3 + i % 6, 1.4, 104], [3 + i % 6, 0.8, 100]), 'lime') && corri(0.1); corri(1); const R = Z.reti, A = R.g.attributes; prese = R.L.length; ok(prese > 5 && R.m.visible, 'sulla rete resta', `${prese} macchie`); const Q = R.L[0], i0 = Q.i * 30; ok(Math.abs(A.position.getZ(i0) - 100) < 0.15 && A.position.getY(i0) < 1.5, 'proprio sulla maglia')
+  const P = s.maglia.geometry.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, P.getZ(i) + 0.5); P.needsUpdate = true; corri(0.05); ok(Math.abs(A.position.getZ(i0) - 100.5) < 0.15, 'se la rete si piega la vernice la segue')
+}
+console.log(male ? `${male} cose non vanno` : 'tutto bene'); process.exit(male ? 1 : 0)
