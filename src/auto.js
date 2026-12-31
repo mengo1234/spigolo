@@ -229,8 +229,12 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
     m.customProgramCacheKey = () => 'macchine' + vetri; return m
   })
 }
-/** L'ombra morbida sotto la scocca: un rettangolo sfumato steso a terra. */
-const sotto = () => { const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 q; void main(){ vec2 d=smoothstep(vec2(1.),vec2(.45,.62),abs(q)); gl_FragColor=vec4(.02,.03,.06,.7*d.x*d.y); }' }); return [g, m] }
+/** L'ombra morbida sotto la scocca: un rettangolo sfumato steso a terra. Sotto ogni ruota c'è lo scuro stretto del contatto: senza, l'auto sembrava sospesa anche se toccava.
+ *  `piedi`, per ogni auto: mezza carreggiata, z delle ruote davanti e di dietro, mezza larghezza del rettangolo; `lunga`: mezza lunghezza. */
+const sotto = (quante) => {
+  const g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); g.setAttribute('piedi', new THREE.InstancedBufferAttribute(new Float32Array(quante * 4), 4)); g.setAttribute('lunga', new THREE.InstancedBufferAttribute(new Float32Array(quante), 1))
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, vertexShader: 'attribute vec4 piedi; attribute float lunga; varying vec2 q, a; varying vec4 vPiedi; void main(){ q=uv*2.-1.; a=vec2(position.x*2.*piedi.w,position.z*2.*lunga); vPiedi=piedi; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }',
+    fragmentShader: 'varying vec2 q, a; varying vec4 vPiedi; void main(){ vec2 d=smoothstep(vec2(1.),vec2(.45,.62),abs(q)); float x=max(0.,abs(abs(a.x)-vPiedi.x)-.1), z=min(abs(a.y-vPiedi.y),abs(a.y-vPiedi.z)); float tocca=exp(-x*x/.005-z*z/.014), intorno=exp(-x*x/.016-z*z/.055), k=.7*d.x*d.y; k=1.-(1.-k)*(1.-.55*intorno)*(1.-.85*tocca); gl_FragColor=vec4(mix(vec3(.02,.03,.06),vec3(.008,.01,.016),max(tocca,intorno)),k*smoothstep(1.,.93,abs(q.x))); }' }); return [g, m] }
 
 const POSA = new THREE.Matrix4(), SEDUTO = new THREE.Matrix4(), SFERA = new THREE.Sphere(), PUNTO = new THREE.Vector3()
 /** Modello e colore: si tirano a sorte più volte e si tiene l'accoppiata meno vista tra le macchine `vicine` ({ k, tinta, d }). */
@@ -263,7 +267,7 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     const vicine = this.posti.map((p) => [Math.hypot(p.x - x, p.z - z), p]).filter(([d]) => d < VIA).sort((a, c) => a[0] - c[0])
     this.ferme4 = []; for (const [d, p] of vicine) { p.vere = !!this.ruote?.pronte && d < VERE + 4 && d < pieno && this.ferme4.length < (RUOTATE[ADESSO.nome] ?? 1); if (p.vere) this.ferme4.push(p) }
     vicine.forEach(([d, p], i) => { const l = d < pieno && i < quante ? 0 : d < medio ? 1 : 2; L[p.k][l].push(p); if (l < 2) L[p.k][3].push(p); if (d < 120) ombre.push(p) })
-    L.forEach((q, k) => { q.forEach((lista, l) => this.riempi(this.maglie[k][l], lista)); const o = this.dentro[k]; o.ferme = Math.min(q[0].length, o.posti); for (let i = 0; i < o.ferme; i++) this.arreda(o, i, q[0][i]); this.mostra(o, o.ferme) }); const o = this.sotto; o.ferme = o.count = ombre.length; o.visible = !!o.count; ombre.forEach((p, i) => o.setMatrixAt(i, this.pianta(p))); o.instanceMatrix.needsUpdate = true
+    L.forEach((q, k) => { q.forEach((lista, l) => this.riempi(this.maglie[k][l], lista)); const o = this.dentro[k]; o.ferme = Math.min(q[0].length, o.posti); for (let i = 0; i < o.ferme; i++) this.arreda(o, i, q[0][i]); this.mostra(o, o.ferme) }); const o = this.sotto; o.ferme = o.count = ombre.length; o.visible = !!o.count; ombre.forEach((p, i) => this.stendi(i, p)); this.stese()
   }
   /** L'abitacolo della i-esima: la posa, che cosa c'è dentro, il seme dei colori, gli strumenti accesi. */
   arreda(o, i, p) { p.cose ??= cose(p.s * 977 + p.k, this.modelli[p.k].dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); o.setMatrixAt(i, p.m); o.abita.setXYZW(i, p.cose, p.s, p.chi ? 1 : 0, 0) }
@@ -298,10 +302,10 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     let ombre = this.sotto.ferme ?? 0
     for (const p of lista) {
       const d = Math.hypot(p.x - x, p.z - z), l = this.livello(d); metti(this.maglie[p.k][l], p); if (!intera(p, d)) continue; if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
-      if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { if (!p.chiVero?.s) dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0 && !p.chiVero?.d) dentro[p.chi[1]].push([p, -1]) } // chiVero: la persona vera di gente-ferma.js
+      if (d < 120) this.stendi(ombre++, p); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { if (!p.chiVero?.s) dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0 && !p.chiVero?.d) dentro[p.chi[1]].push([p, -1]) } // chiVero: la persona vera di gente-ferma.js
     }
     const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else { this.chiudi(o, o.ferme + (uso.get(o) ?? 0)); if (o.visible && viste.has(o)) this.aspettano(o, viste.get(o)) }
-    if (this.sotto.visible = ombre > 0) { this.sotto.count = ombre; this.sotto.instanceMatrix.needsUpdate = true }
+    if (this.sotto.visible = ombre > 0) { this.sotto.count = ombre; this.stese() }
     dentro.forEach((q, i) => { if (q.length) this.persona(i); const o = this.gente[i]; if (!o?.isMesh) return; o.visible = q.length > 0; o.count = Math.min(q.length, 6); q.slice(0, 6).forEach(([p, lato], j) => { const [a, b, c] = this.modelli[p.k].volante; o.setMatrixAt(j, POSA.copy(p.m).multiply(SEDUTO.makeScale(0.93, 0.93, 0.93).setPosition(a * lato, b - 1.09, c - 0.37))) }); if (q.length) o.instanceMatrix.needsUpdate = true })
   }
   /** Chi guida si costruisce la prima volta che serve, nell'operaio della folla. */
@@ -310,7 +314,9 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
     modellata('guida', posa, 1).then((g) => { O.indicizza(g); g.morphAttributes = {}; { const I = g.index.array, y = g.attributes.position; g.setIndex(Array.from({ length: I.length / 3 }, (_, k) => [I[k * 3], I[k * 3 + 1], I[k * 3 + 2]]).filter((t) => t.some((v) => y.getY(v) > 0.62)).flat()) } // sotto il cruscotto non si vede niente
     const m = O.materialePersona({ ...O.vestito(chi), corpo: posa % 2 ? 7 : 3, viso: posa % 2 ? 2 : [0, 1, 3][chi % 3] }), o = new THREE.InstancedMesh(g, m, 6); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; this.gruppo.add(o); this.gente[i] = o })
   }
-  pianta(p) { const { largo, lungo } = this.modelli[p.k]; return POSA.copy(p.m).multiply(SEDUTO.makeScale(largo * 1.1, 1, lungo * 1.02).setPosition(0, 0.03, 0)) }
+  /** L'ombra i è quella dell'auto p. */
+  stendi(i, p) { const { largo, lungo, ruote: R } = this.modelli[p.k], o = this.sotto, { piedi, lunga } = o.geometry.attributes, l = largo * 1.14, h = lungo * 1.02; o.setMatrixAt(i, POSA.copy(p.m).multiply(SEDUTO.makeScale(l, 1, h).setPosition(0, 0.03, 0))); piedi.setXYZW(i, Math.abs(R[0][0]), R[0][2], R[2][2], l / 2); lunga.setX(i, h / 2) }
+  stese() { const o = this.sotto; o.instanceMatrix.needsUpdate = o.geometry.attributes.piedi.needsUpdate = o.geometry.attributes.lunga.needsUpdate = true }
   monta(M) {
     this.modelli = M; this.gente = []; const n = M.map((_, k) => this.posti.filter((p) => p.k === k).length)
     this.maglie = M.map(({ livelli, materiali }, k) => [...livelli, livelli[1].clone()].map((g, l) => { // la quarta fa solo ombra: il modello di mezzo, contato zero quando si disegna
@@ -319,6 +325,6 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
       o.castShadow = o.ombra = l === 3; o.receiveShadow = true; if (l === 3) { o.onBeforeShadow = () => { o.count = o.quante }; o.onAfterShadow = () => { o.count = 0 } } o.count = 0; o.visible = false; this.gruppo.add(o); return o
     }))
     this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.corpo = this.maglie[k][0]; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); if (d.base) d.g.setDrawRange(0, d.base); /* le cuciture solo sull'auto che si guida */ serieNelCampo([o]); o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })
-    this.sotto = new THREE.InstancedMesh(...sotto(), this.posti.length + IN_MOTO); this.sotto.frustumCulled = false; this.sotto.visible = false; this.sotto.renderOrder = 1; this.gruppo.add(this.sotto)
+    this.sotto = new THREE.InstancedMesh(...sotto(this.posti.length + IN_MOTO), this.posti.length + IN_MOTO); this.sotto.frustumCulled = false; this.sotto.visible = false; this.sotto.renderOrder = 1; this.gruppo.add(this.sotto)
   }
 }
