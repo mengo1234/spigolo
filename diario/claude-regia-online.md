@@ -92,3 +92,8 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Nel gioco vero (Mac): `mira-partita` verde coi comandi veri, sugli sci e a piedi, scarto dal centro 0; `scontri-gioco` tutto verde (giro 52868540549). Quella prova pretendeva di investire i bambini: il gioco si ferma prima, ora controlla quello.
 - Se la prova attraversa l'arco di partenza la gara comincia e le armi si spengono: è voluto (`azione.puo`), non è la mira. Per le foto si aspetta `disegnabile` su fucile e mirino, se no mancano.
 - Unito cellulare 882768dc: via `COPIA.piano`, che nella versione online poteva fermare il gioco qualche secondo. I suoi vecchi numeri di apertura non valgono.
+
+## 31 dicembre, 02:20: pubblicato il terzo aggiornamento
+- **Online `spigolo-aa48d9472b62`, main 52087fb7.** Mira libera, persone solide, sci in spalla, trecce e code, scuro sotto le ruote, armi, cellulare 882768dc.
+- Verdi: nuvola 52875066930, partita Mac 52875053728, comandi 52872962661 (37 su 37, come prima), mira 52872956096, scontri 52868540549.
+- I tempi a fotogramma dei Mac virtuali ballano troppo (stesso main al bosco 87 e 132 ms): non dicono se si è perso qualcosa. Da misurare sul PC di Fabio.
