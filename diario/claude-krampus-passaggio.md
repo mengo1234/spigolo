@@ -1,19 +1,24 @@
-# Krampus: a che punto siamo (30 dicembre 2026, 15:10, per chi continua online)
+# Krampus: a che punto siamo (31 dicembre 2026, per chi continua online)
 
-**Ramo su cui lavorare:** `claude/spigolo-krampus-neve` (contiene anche `claude/spigolo-krampus-camera` a390f93e5). Main è 9fd5c85d4. Su main spinge solo la regia: si consegna con un ultimo commit «PRONTO: …», con prove e difetti nel testo.
+**Ramo consegnato:** `claude/lucid-hawking-873xss`, partito da `claude/spigolo-krampus-neve` con dentro main 9fd5c85d4 e `claude/spigolo-krampus-camera`. Su main spinge solo la regia.
 
-## Da vedere in partita, sui Mac (mai sul PC di Fabio)
-`bash strumenti/giro-mac.sh <tema> dopo` lancia `prove/spigolo-<tema>.mjs` del ramo `claude/spigolo-<tema>`: per il tema `krampus-neve` quel file manca ancora, va fatto (può chiamare le prove qui sotto).
-1. **Camera del dialogo**: `FUOCO=1 BREVE=1 node prove/spigolo-krampus.mjs dopo`. Si devono vedere le facce di chi parla e di Bomba, senza schiene in mezzo; i Krampus vicini alla camera disegnati da vicino. Prima: la schiena di Ploff copriva il centro.
-2. **Neve, parata, schivata, lite in tre**: `DIFESA=1 node prove/con-server.mjs prove/krampus-lite-partita.mjs`. Mai lanciata nel gioco: può avere errori suoi.
-3. **Conferma dell'errore col tempo zero**: come la 1, con `TEMPO_ZERO=1`. Serve solo a sapere la riga di «undefined is not iterable». In gioco il tempo zero non esiste, quindi non blocca niente.
+## Fatto e visto
+Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dopo` rifà tutto (`prove/spigolo-krampus-online.mjs`: re, dialogo, lite, zero).
+- **Camera del dialogo, in partita:** 13 tagli, due discorsi, nessun Krampus copre l'inquadratura. Chi parla con Bomba può stare di spalla fino al 45% del quadro: scelta mia, le foto sono buone.
+- **Chi traduce resta lì, in partita:** prima Murl se ne andava a metà discorso passando dentro Bomba.
+- **Neve fresca, parata, schivata, lite con più Krampus, in partita:** Bomba e il Krampus affondano uguale (38 e 39 cm), restano le conche; un colpo alla volta anche in due o tre.
+- **«undefined is not iterable»: escluso.** Mai visto in partita, neanche col tempo zero. La causa possibile (un posto senza numero) è protetta, provata coi conti.
+- **Re liscio di notte a 25 metri, nello studio col cielo vero.** In partita, da sotto il balcone, non fotografato.
+- **Gigante di paglia:** da dietro non aveva la testa, restavano nell'aria corna e occhi. Ora ha la nuca, vista nello studio e in partita. `public/krampus/lontano.dat` è rifatto: se cambia un pezzo del villaggio, `node prove/krampus-cotto.mjs 0/4 … 3/4` e poi `node strumenti/krampus-lontano.mjs`.
 
 ## Da fare
-- Pelo del re: di notte, da 25 metri, sembra fatto di schegge triangolari chiare e scure. Cabina, trono e tappeto della scala del villone sono approvati: non toccarli.
+- **Da misurare sul PC (Radeon):** il dialogo coi corpi vicini, il re a ciocche fino a 45 metri con la criniera più fine, il fuoco (15,5 ms contro 13, misura vecchia e sporca).
+- Chi cammina dentro il quadro dopo il taglio non fa cambiare la camera: il posto si sceglie una volta sola.
 - Nella neve fonda i Krampus non rallentano, Bomba sì.
-- Costo al fuoco 15,5 ms contro un limite di 13 (misura sporca). Costo dei corpi da vicino nel dialogo mai misurato.
+- Fuori dal villaggio i Krampus non conoscono i mucchi su cui Bomba sale: ci restano piantati dentro (visto in partita vicino a una pista, 211.9, 1251.8).
+- Sui Mac la scheda ogni tanto si perde e il gioco si riapre da solo: due volte in nove giri, sempre nella prova `zero`.
 - Il momento del colpo: controllare che mano e arma tocchino il corpo.
-- Guardie: ramo `claude/spigolo-krampus-guardie` 7e9849e3 da unire e agganciare a `krampus:tenda`. Fabio per ora non vuole che si entri nel villone.
+- Guardie: ramo `claude/spigolo-krampus-guardie` 7e9849e3 da unire e agganciare a `krampus:tenda`. Per ora non si entra nel villone. Cabina, trono e tappeto della scala sono approvati: non toccarli.
 
 ## Regole che contano
 - I testi dei Krampus e della storia sono fermi: una riga cambiata va detta prima ad audio, perché ogni battuta ha la sua voce incisa. Ploff non parla.
