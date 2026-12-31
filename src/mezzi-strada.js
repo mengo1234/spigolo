@@ -12,7 +12,7 @@ const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5
 const NERO = 0x17191b, SCURO = 0x24282b, FERRO = 0x4a5054, LEGA = 0xb4b9bb, BIANCO = '#ecebe4', PETROLIO = '#17606b', SABBIA = '#d9a441', ARANCIO = '#e0661a'
 const PORTE = VANI.map((p) => [p.z, p.l * 2]) // centro e larghezza dei vani, sul fianco destro
 export const AUTOBUS = { nome: 'autobus', largo: 2.44, alto: 3.0, lungo: 8.6, assi: [[0.45, 2.2, 0.45], [0.45, -2.35, 0.45]] }
-export const SPAZZANEVE = { nome: 'spazzaneve', largo: 2.44, alto: 3.05, lungo: 7.0, assi: [[0.52, 1.75, 0.52], [0.52, -1.95, 0.52]] }
+export const SPAZZANEVE = { nome: 'spazzaneve', largo: 2.44, alto: 3.05, lungo: 7.0, muso: 5.0 /* fin dove arriva la lama, dal centro */, assi: [[0.52, 1.75, 0.52], [0.52, -1.95, 0.52]] }
 
 // ───────── Attrezzi
 /** I costruttori lavorano a fette (generatori): in partita una fetta per fotogramma, nelle prove tutto insieme. */
@@ -62,7 +62,7 @@ const vernice = (F, col = 0xffffff) => new THREE.MeshPhysicalMaterial({ color: F
 
 function* ruote(g, m, w) {
   const L = [], gomma = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), acciaio = metallo(0.42)
-  for (const [a, [y, z, r]] of m.assi.entries()) { yield; const G = ruotaPesante(r, w, !!a); for (const s of [1, -1]) { const p = new THREE.Group(), o = new THREE.Group(), dentro = new THREE.Group(); for (const [f, mat, n] of [[G.gomma, gomma, 'Gomma'], [G.cerchio, acciaio, 'Cerchio']]) { const e = new THREE.Mesh(f, mat); e.name = n; e.castShadow = e.receiveShadow = true; dentro.add(e) } if (s < 0) dentro.rotation.y = Math.PI; o.add(dentro); p.position.set(s * (m.largo / 2 - w / 2 - 0.045), y, z); p.add(o); g.add(p); L.push({ p, o, davanti: !a }) } }
+  for (const [a, [y, z, r]] of m.assi.entries()) { yield; const G = ruotaPesante(r, w, !!a); for (const s of [1, -1]) { const p = new THREE.Group(), o = new THREE.Group(), dentro = new THREE.Group(); p.userData.ruota = true; for (const [f, mat, n] of [[G.gomma, gomma, 'Gomma'], [G.cerchio, acciaio, 'Cerchio']]) { const e = new THREE.Mesh(f, mat); e.name = n; e.castShadow = e.receiveShadow = true; dentro.add(e) } if (s < 0) dentro.rotation.y = Math.PI; o.add(dentro); p.position.set(s * (m.largo / 2 - w / 2 - 0.045), y, z); p.add(o); g.add(p); L.push({ p, o, davanti: !a }) } }
   return (giro, sterzo) => { for (const { p, o, davanti } of L) { o.rotation.x = giro; if (davanti) p.rotation.y = sterzo } }
 }
 /** Neve vera sopra un piano: una coltre bitorzoluta con l'orlo che si assottiglia. */

@@ -14,7 +14,7 @@ const striscia = async (nome, k, ogni) => { for (let i = 0; i < k; i++) { const 
 const scena = async (nome, f) => { if (SOLO && !SOLO.test(nome)) return; for (let volta = 0; volta < 2; volta++) { const da = n; for (let k = 0; persa && k < 3; k++) { persa = false; try { await apri() } catch { persa = true } } await una(nome, f); if (!persa) return; for (let k = da; k < n; k++) rmSync(`${dir}/${nomi[k]}`, { force: true }) } dico(false, nome + ': la scheda grafica è caduta due volte, niente foto') }
 const una = async (nome, f) => { nota(`— ${nome}`); try { await p.evaluate(() => __d.azzera()); await f(); const m = await p.evaluate(() => __d.misure()); tutto[nome] = m; nota(JSON.stringify(m)) } catch (e) { dico(false, nome, e.stack?.split('\n').slice(0, 2).join(' | ')) } }
 async function apri() {
-  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 180000 })
+  await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`, { waitUntil: 'domcontentloaded', timeout: 150000 }) /* il primo avvio del server sul PC occupato passa i 30 secondi */; await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo', { timeout: 180000 })
   await p.evaluate(() => { __s.scena.bloccaQualita = true; __s.avvia(__s.LIBERO) }); await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario')", { timeout: 240000 }); await p.waitForFunction('__s.S?.giro && !__s.S.demo && !__s.S.passi', { timeout: 60000 })
   await p.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important } .schermo, .schermo * { visibility: hidden !important }' })
   const i = await p.evaluate(async (liv) => {

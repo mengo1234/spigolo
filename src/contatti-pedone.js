@@ -2,6 +2,7 @@
 // Il pedone li incontra soltanto quando i due corpi occupano la stessa quota.
 import { toccaCerchio } from './urti-conti.js'
 import { conSci, contro } from './sci-in-spalla.js'
+import { spallata, steso } from './contatti-sci.js'
 
 function separa(P,q,r,x0,z0,y,alto,margine) {
   if(q.y!=null && (q.y>y+1.62 || q.y+alto<y+.08))return false
@@ -16,7 +17,10 @@ function separa(P,q,r,x0,z0,y,alto,margine) {
   if(spingi<=1e-8)return false
   d.x+=nx*spingi; d.z+=nz*spingi
   const entra=P.vx*nx+P.vz*nz
-  if(entra<0){P.vx-=nx*entra; P.vz-=nz*entra}
+  if(entra<0){
+    if(entra<(P.piuForte?.entra??0))P.piuForte={entra,q,ex:nx*entra,ez:nz*entra}
+    P.vx-=nx*entra; P.vz-=nz*entra
+  }
   return true
 }
 
@@ -52,16 +56,24 @@ export function contattiPedone(P,x0,z0,dt) {
     const q=p.rif
     if(q.stato!=='via' && q.stato!=='giu' && Math.abs(q.x-x0)<2+lungo && Math.abs(q.z-z0)<2+lungo && conSci(p))sci.push(p)
   }
-  if(!pista.length && !clienti.length && !sci.length)return
+  const fermi=P.fermiVicini??=[]
+  fermi.length=0
+  for(const C of M.urti?.comparse??[])if(C.visibile!==false && (C.fa==='fermo' || C.fa==='seduto') && Math.abs(C.x-x0)<raggio && Math.abs(C.z-z0)<raggio)fermi.push(C)
+  P.piuForte=null
+  if(!pista.length && !clienti.length && !sci.length && !fermi.length)return
   const y=d.y??P.neve(x0,z0)
   // Una seconda persona può chiudere il passaggio dopo la prima correzione.
   for(let i=0;i<5;i++) {
     let urto=false
     for(const n of pista)if(separa(P,n,.56,x0,z0,y,1.76,margine))urto=true
-    for(const q of clienti)if(q.stato!=='giu' && separa(P,q,.50,x0,z0,y,q.alto??1.76,margine))urto=true
+    for(const q of clienti)if(!steso(M.persone,q) && separa(P,q,.50,x0,z0,y,q.alto??1.76,margine))urto=true
+    for(const C of fermi)if(separa(P,C,.45,x0,z0,y,1.76,margine))urto=true
     for(const p of sci)if(fermaSci(P,p,x0,z0,y))urto=true
     if(!urto)break
   }
+  // Di corsa l'altro si prende la spallata: si vede e si sente.
+  const forte=P.piuForte
+  if(forte && !fermi.includes(forte.q))spallata(P,clienti.includes(forte.q)?'festa':'pista',forte.q,forte.ex,forte.ez)
   if(d.x===x && d.z===z)return
   const l=Math.hypot(d.x-x0,d.z-z0)
   if(l>lungo+margine) {
