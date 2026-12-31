@@ -275,7 +275,7 @@ export class Carabinieri {
     this.arresto = { t: 0, come, stelle, agente: L[0], guardia: L[1], multa: 0, ritmo: caso(0.92, 1.1), lato: Math.random() < 0.5 ? -1 : 1 }; for (const u of L) { u.arrivato = false; u.tappe = u.giro = null; u.pensa = u.dev = u.guarda = 0; u.mira = 0; u.carica = 0 } this.parla(L[0], come === 'resa' ? 'Così va bene. Mani in alto.' : 'È finita. Mani in alto.', 2); this.suoni.fischietto()
   }
   scena(S, dt, A) {
-    const Q = this.arresto, d = S.d, prima = Q.t; if (d.caduta && Q.t < 0.4 && (Q.aspetta = (Q.aspetta ?? 0) + dt) < 3.6) { this.vesteTutti(dt, d); return } Q.vero = (Q.vero ?? 0) + dt; Q.t += dt * Q.ritmo
+    const Q = this.arresto, d = S.d, prima = Q.t; if (d.caduta && Q.t < 0.4 && (Q.aspetta = (Q.aspetta ?? 0) + dt) < 3.6) { this.vesteTutti(dt, d); return } Q.vero = (Q.vero ?? 0) + dt; Q.ritmo ??= caso(0.92, 1.1) /* arriva anche da fermo-scena.js */; Q.t += dt * Q.ritmo
     // le manette scattano quando lui è arrivato davvero, non al secondo giusto; se proprio non arriva, si va al buio senza
     if (!Q.fatto && !Q.salto && prima <= DURA.mani && Q.t > DURA.mani && !(Q.agente?.arrivato && Q.pronto)) { Q.t = DURA.mani; if (!Q.agente || Q.agente.terra || (Q.manca = (Q.manca ?? 0) + dt) > 5) { Q.salto = true; Q.t = DURA.manette } }
     const t = Q.t
@@ -291,14 +291,18 @@ export class Carabinieri {
     if (Q.fatto) d.v = Math.min(d.v, 0.5)
     if (t >= DURA.fine) { this.arresto = null; this.buio = 0; vivo.lascia('arresto'); A.avviso(Q.multa ? `Multa: ${Q.multa} monete` : 'Rilasciato', 'info', 2600) }
   }
+  guardaAttorno(d, dt) { this.sede.passo(dt); if (this.arresto) this.arresto.y = d.y ?? this.T.altezza(d.x, d.z)
+    this.attorno = [...(this.gente?.lista ?? []).filter((c) => c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 9), ...(this.M.persone?.vicine?.(d.x, d.z, 9, []) ?? [])]
+  }
+  /** Sugli sci ci si sposta di due passettini fino a (x, z); chi è a piedi ci va coi suoi piedi. */
+  passetti(Q, x, z, d, dt) { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); Q.va = Math.min((Q.va ?? 0) + dt * 2.5, 1.3, l * 3 + 0.05); if (l > 0.01) { const k = Math.min(1, Q.va * dt / l); d.x += dx * k; d.z += dz * k; d.s = -d.z } }
   /** Dove si mettono tutti e tre, guardando che cosa c'è attorno, e come ci arrivano. */
   posti(Q, d, dt) {
-    const H = this.sede; H.passo(dt); Q.y = d.y ?? this.T.altezza(d.x, d.z)
-    this.attorno = [...(this.gente?.lista ?? []).filter((c) => c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 9), ...(this.M.persone?.vicine?.(d.x, d.z, 9, []) ?? [])]
+    const H = this.sede; this.guardaAttorno(d, dt)
     if (!Q.q && d.v < 0.3 && !d.caduta) { Q.q = H.scegli({ x: d.x, z: d.z, r: d.rotta }, Q.lato); Q.lato = Q.q.lato; Q.daQ = Q.vero; if (d.piedi && Math.hypot(Q.q.x - d.x, Q.q.z - d.z) + Math.abs(verso(d.rotta, Q.q.r)) > 0.08) d.piedi.porta = { x: Q.q.x, z: Q.q.z, rotta: Q.q.r, svelto: false, fine: () => {} } }
     const q = Q.q ?? { x: d.x, z: d.z, r: d.rotta }
     if (Q.q && !d.piedi) { // sugli sci: due passettini e ci si gira
-      const dx = q.x - d.x, dz = q.z - d.z, l = Math.hypot(dx, dz), g = verso(d.rotta, q.r); Q.va = Math.min((Q.va ?? 0) + dt * 2.5, 1.3, l * 3 + 0.05); if (l > 0.01) { const k = Math.min(1, Q.va * dt / l); d.x += dx * k; d.z += dz * k; d.s = -d.z } Q.gira = Math.min((Q.gira ?? 0) + dt * 5, 2.2, Math.abs(g) * 4 + 0.02); d.rotta += Math.sign(g) * Math.min(Math.abs(g), Q.gira * dt)
+      const g = verso(d.rotta, q.r); this.passetti(Q, q.x, q.z, d, dt); Q.gira = Math.min((Q.gira ?? 0) + dt * 5, 2.2, Math.abs(g) * 4 + 0.02); d.rotta += Math.sign(g) * Math.min(Math.abs(g), Q.gira * dt)
     }
     Q.pronto = !!Q.q && Math.hypot(q.x - d.x, q.z - d.z) < 0.15 && Math.abs(verso(d.rotta, q.r)) < 0.2
     const io = { x: d.x, z: d.z, r: 0.6 }, va = (u, x, z, a, svelto) => H.cammina(u, x, z, a, dt, [io, ...[Q.agente, Q.guardia].filter((o) => o && o !== u).map((o) => ({ x: o.x, z: o.z, r: 0.6 }))], svelto), avanti = Math.atan2(Math.sin(q.r), -Math.cos(q.r))
