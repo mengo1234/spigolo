@@ -5,6 +5,7 @@ import { LUCE } from './luce.js'
 import { neveAttorno } from './appoggio.js'
 import { nuvole, rumore } from './scultura.js'
 import { vivo } from './vivo.js'
+import { colpito, inVista, mazzetti } from './tunnel-colpi.js'
 import { arreda } from './tunnel-arredo.js'
 
 const { sin, cos, abs, max, min, hypot, PI, exp, sign, atan2, floor, round, sqrt } = Math
@@ -196,11 +197,13 @@ export function* costruisci(G, M, note, quota = (x, z) => M.altezza(x, z)) { // 
     const scende = (t) => { const y = sin(PI * t), n = nuvole(t * 9 + s, 3, v, 3) - 0.5; return lim(0.30 + 0.34 * liscio(0.62, 0.1, y) + 0.75 * n, 0.12, 0.66) }
     nevica(griglia(12, 110, (u, t) => { const c = faccia(1 - scende(t) * u, t), P = G.posto(s), n = nuvole(c[0] * 1.3, c[1] * 1.3, c[2] * 1.3, 3) - 0.5, o = v * (u < 0.02 ? 0 : (0.10 + 0.34 * sin(PI * min(1, u * 0.86 + 0.08)) + 0.22 * n) * (1 - liscio(0.86, 1, u) * 1.35)), giu = 0.16 * sin(PI * u) * sin(PI * t); return [c[0] + P.tx * o, c[1] - giu * liscio(0.6, 1, u) + 0.12 * sin(PI * u), c[2] + P.tz * o] }, -v), (i) => { const t = (i % 111) / 110, u = floor(i / 111) / 12; return liscio(0.015, 0.09, t) * liscio(0.985, 0.91, t) * (1 - 0.9 * liscio(0.86, 1, u)) }); yield
     vesti(h, { luce: (q, y) => 0.62 + 0.3 * y, spesso: (q, l, y) => 0.75 + 0.7 * (1 - y), brina: (q, l, y) => 1.1 * liscio(1.5, 0.1, y * G.volta(s) - G.ala(s, l, G.posto(s, l).x, G.posto(s, l).z)) + 0.14 + 0.5 * liscio(0.95, 1.22, y) + 0.6 * liscio(0.3, 0.02, y) + 0.5 * liscio(3.6, 6, abs(l)) }) } yield
-  yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
+  const fuori = new Set(g.children); yield* arreda.riempi({ G, g, vesti, S, note, giorno, quota }); if (OSPITI[G.id]) yield* OSPITI[G.id].riempi({ G, g, S, M })
+  { const b = new THREE.Box3(), sf = new THREE.Sphere(), geodi = new Set(S.geodi.map((e) => e.m)); S.arredi = g.children.filter((m) => !fuori.has(m) && !geodi.has(m)).map((m) => { m.updateMatrixWorld(true); b.setFromObject(m).getBoundingSphere(sf); return { m, x: sf.center.x, y: sf.center.y, z: sf.center.z, r: hypot(sf.center.x - G.centro[0], sf.center.z - G.centro[1]) > G.raggio ? 99 /* le fiammelle si mettono al posto da sole */ : sf.radius } }); S.punti = []; for (let s = da + 1.5; s < a - 1; s += 6) { const p = G.posto(s); S.punti.push([p.x, G.fondo(s) + 1.6, p.z]) } }
   // un pezzo solo per tutto il ghiaccio
   const tot = pezzi.reduce((q, h) => q + h.attributes.position.count, 0), H = new THREE.BufferGeometry(), I = []; let base = 0; for (const [n, k] of [['position', 3], ['normal', 3], ['dati', 4], ['asse', 3]]) { const A = new Float32Array(tot * k); let i = 0; for (const h of pezzi) { A.set(h.attributes[n].array, i); i += h.attributes[n].array.length } H.setAttribute(n, new THREE.BufferAttribute(A, k)) }
   for (const h of pezzi) { const n = h.attributes.position.count; if (h.index) for (const i of h.index.array) I.push(i + base); else for (let i = 0; i < n; i++) I.push(i + base); base += n; h.dispose() } H.setIndex(I)
   yield* conche(); const m = fette(H, materialeGhiaccio(note, yield* trama()), G); g.add(m)
+  yield; for (const f of m.children) { mazzetti(f.geometry); yield } mazzetti(g.userData.duna.geometry)
   g.userData.ghiaccio = m; for (const e of S.geodi) e.m.material = m.material; return Object.assign(S, { g })
 }
 let neveFinta = null
@@ -229,16 +232,24 @@ export class Tunnel {
   /** In che tunnel è (x, z), se è al coperto. */
   sotto(x, z) { const o = (this.q ??= {}); for (const T of this.lista) if (T.S && T.G.dove(x, z, o) && T.G.dentro(o.s, o.l)) return T; return null }
   passo(dt, k, camera) {
-    const { R } = this, d = k.d; this.t += dt; this.uT.value = this.t; this.sottoIlTetto(); if (!d) return
+    const { R } = this, d = this.chi = k.d; this.t += this.dt = dt; this.uT.value = this.t; this.sottoIlTetto(); if (!d) return
     for (const T of this.lista) {
       const { G } = T, l = hypot(d.x - G.centro[0], d.z - G.centro[1])
       if (T.stato === 'lontano') { if (l < 420) { T.lavoro = costruisci(G, R.M, T.note, this.prima); T.stato = 'nasce' } continue }
       if (T.stato === 'nasce') { const da = performance.now(); let q; do q = T.lavoro.next(); while (!q.done && performance.now() - da < 2); if (q.done) { T.S = q.value; T.stato = 'pronto'; T.lavoro = null; R.scena.add(T.S.g); T.S.g.updateMatrixWorld(true) } continue }
       const S = T.S, vede = l < 380; S.g.visible = vede; if (!vede) { T.dentro = false; T.qui = null; OSPITI[T.G.id]?.passo(dt, this, T, k); continue }
       const I = S.g.userData.ghiaccio; if (I) { I.visible = l < 240; if (camera && l < 60) I.ordina(camera.position) }
+      if (camera) this.sfoltisci(T, camera.position)
       T.note.uTu.value.set(d.x, d.y ?? R.M.altezza(d.x, d.z), d.z); this.scia(dt, d, T, k); arreda.passo(dt, this, T, k, camera); this.occhio = camera?.position; OSPITI[T.G.id]?.passo(dt, this, T, k)
     }
   }
+  /** Baule, nido, polvere, fiammelle, geodi: da fuori, dietro la duna o lontani, non si disegnano. Un terzo per fotogramma. */
+  sfoltisci(T, c) {
+    const { G, S } = T, giro = S.giro = ((S.giro ?? -1) + 1) % 3, vedi = (e) => (e.r > 4 ? S.punti.some(([x, y, z]) => inVista(G, c, x, y, z, 1)) : inVista(G, c, e.x, e.y, e.z, e.r))
+    S.arredi.forEach((e, i) => { if (i % 3 === giro) e.m.visible = vedi(e) }); S.geodi.forEach((e, i) => { if (i % 3 === giro) e.m.visible = !e.rotto && inVista(G, c, e.x, e.y, e.z, 0.45) })
+  }
+  /** Dove si ferma un colpo (armi.js): sul ghiaccio che si vede, o sulla neve della duna. */
+  colpito(o, v, t) { return colpito(this.lista, o, v, t) }
   /** Le pareti ti fanno scivolare lungo, non ti buttano giù. */
   scia(dt, d, T, k) {
     const { G } = T, q = G.dove(d.x, d.z, T.o ??= {}), era = T.dentro; T.dentro = !!q && G.dentro(q.s, q.l); T.qui = q; T.graffio = max(0, (T.graffio ?? 0) - dt)
@@ -252,8 +263,19 @@ export class Tunnel {
     const T = this.lista.find((t) => t.dentro) ?? this.lista.find((t) => t.S && t.qui && t.qui.s > t.G.a && t.qui.s < t.G.a + 7 && abs(t.qui.l) < t.G.mezza(t.G.a)); if (!T) return; const { G } = T
     const armi = this.R.S?.R?.extra?.azione?.armi, k = lim(armi?.kk ?? 0, 0, 1), o = lim(max(armi?.occ ?? 0, armi?.ko ?? 0), 0, 1), dx = mira.x - pos.x, dy = mira.y - pos.y, dz = mira.z - pos.z
     const stringi = (p, bordo, tetto, piede = 0.75) => { const q = G.dove(p.x, p.z, this.w ??= {}); if (!q || q.s < G.da - 2.5 || q.s > G.a + 0.5) return; const s = lim(q.s, G.da, G.a), W = G.mezza(s) - bordo; if (abs(q.l) > W) { const c = G.posto(q.s, sign(q.l) * W); p.x = c.x; p.z = c.z; q.l = sign(q.l) * W } const e = min(0.95, abs(q.l) / G.mezza(s)), H = G.fondo(s) + G.volta(s) * sqrt(1 - e * e) - tetto; p.y = max(G.fondo(s) + piede, min(p.y, H)) }
+    const spalla = k * (1 - o) > 0.01 && T.dentro && this.chi ? this.accorcia(G, this.chi, pos, dx, dy, dz) : null
     stringi(pos, 0.95 - 0.65 * o, 0.75 - 0.45 * o, 0.75 - 0.6 * o); stringi(mira, 0.5, 0.6)
+    if (!spalla) this.corto = null; else { stringi(spalla, 0.45, 0.45); pos.lerp(spalla, k * (1 - o)) }
     if (k > 0) { mira.x += (pos.x + dx - mira.x) * k; mira.y += (pos.y + dy - mira.y) * k; mira.z += (pos.z + dz - mira.z) * k }
+  }
+  /** Mirando dalla spalla con la parete a destra o alle spalle: la camera si avvicina a lui invece di scivolare lungo il ghiaccio, e dove manca posto sale a guardare sopra il casco. */
+  accorcia(G, d, pos, dx, dy, dz) {
+    const n = hypot(dx, dz) || 1, fx = dx / n, fz = dz / n, px = pos.x - d.x, pz = pos.z - d.z, b = max(0.1, -(px * fx + pz * fz)), r = pz * fx - px * fz, w = {}
+    const libero = (x, z) => { const q = G.dove(x, z, w); return !q || q.s < G.da || q.s > G.a || abs(q.l) < G.mezza(q.s) - 0.7 }
+    const fino = (x, z, ux, uz, m) => { let a = 0, c = 0; for (let i = 1; i <= 8 && !c; i++) if (libero(x + ux * m * i / 8, z + uz * m * i / 8)) a = m * i / 8; else c = m * i / 8; if (!c) return m; for (let i = 0; i < 7; i++) { const h = (a + c) / 2; if (libero(x + ux * h, z + uz * h)) a = h; else c = h } return a }
+    let r1 = fino(d.x, d.z, -fz * sign(r), fx * sign(r), abs(r)); const b1 = fino(d.x - fz * sign(r) * r1, d.z + fx * sign(r) * r1, -fx, -fz, b); r1 = min(r1, max(0.3, b1 * abs(r) / b)); const C = this.corto ??= [r1, b1, 1], e = 1 - exp(-(this.dt ?? 1) * 8); r1 = C[0] += (r1 - C[0]) * e; const b2 = C[1] += (b1 - C[1]) * e, manca = 1 - min(1, r1 / (abs(r) || 1), b2 / b)
+    const P = new THREE.Vector3(d.x - fz * sign(r) * r1 - fx * b2, pos.y + dy / n * b * (1 - b2 / b) + 0.5 * liscio(0, 0.6, manca), d.z + fx * sign(r) * r1 - fz * b2), testa = new THREE.Vector3(d.x, (d.y ?? this.R.M.altezza(d.x, d.z)) + 1.6, d.z), v = P.clone().sub(testa), m = v.length() || 1, c = this.colpito(testa, v.multiplyScalar(1 / m), m + 0.25), u = c ? max(0.15, (c.t - 0.25) / m) : 1 // canne e colonna sporgono dalla parete: la camera non ci passa attraverso
+    C[2] += (u - C[2]) * (u < C[2] ? 1 - exp(-(this.dt ?? 1) * 12) : e); return testa.addScaledVector(v, m * C[2])
   }
   butta() { this.zitto?.(); for (const T of this.lista) { T.S?.g.removeFromParent(); OSPITI[T.G.id]?.butta(T.S) } }
 }

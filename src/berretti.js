@@ -10,7 +10,7 @@ import { qualita } from './qualita.js'
 import { impuntura, ricamo, spicchi } from './frontino.js'
 import { apriFili, sagomaPompon } from './pompon-rifugi.js'
 import { Banco, caso } from './banco.js'
-import { tipografia } from './sostanze.js'
+import { tipografia, treTinte } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
 import { colbacco, colbaccoPiano, corna, cornaPiano, tirolese } from './cappelli-festa.js'
 import { Pelle, ciuffo, fibra, pelo, pezzo, filato } from './copricapi.js'
@@ -398,7 +398,7 @@ function cappellino(G, T, C, d) {
     impuntura(B, inizio, larghezza, lunghezza, .93, d ? 40 : 62)
   }
   // la toppa ricamata davanti
-  const z = tipografia().zona(`toppa:${C.secondo}:${C.terzo}`, 192, 128, (x, w, h) => { x.fillStyle = C.terzo; x.fillRect(0, 0, w, h); x.fillStyle = C.secondo; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill(); x.lineWidth = 9; x.strokeStyle = C.terzo; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 21); x.stroke(); x.fillStyle = C.terzo; x.beginPath(); x.moveTo(w * 0.14, h * 0.62); x.lineTo(w * 0.36, h * 0.2); x.lineTo(w * 0.5, h * 0.44); x.lineTo(w * 0.62, h * 0.28); x.lineTo(w * 0.86, h * 0.62); x.fill(); x.font = 'italic 800 32px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SPIGOLO', w / 2, h * 0.78); for (let i = 0; i < w; i += 3) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.12)'; x.fillRect(i, 0, 1, h) } })
+  const z = treTinte('toppa', 192, 128, (x, w, h, T) => { x.fillStyle = T.fondo; x.fillRect(0, 0, w, h); x.fillStyle = T.segno; x.beginPath(); x.roundRect(0, 0, w, h, 26); x.fill(); x.lineWidth = 9; x.strokeStyle = T.fondo; x.beginPath(); x.roundRect(6, 6, w - 12, h - 12, 21); x.stroke(); x.fillStyle = T.fondo; x.beginPath(); x.moveTo(w * 0.14, h * 0.62); x.lineTo(w * 0.36, h * 0.2); x.lineTo(w * 0.5, h * 0.44); x.lineTo(w * 0.62, h * 0.28); x.lineTo(w * 0.86, h * 0.62); x.fill(); x.font = 'italic 800 32px "Barlow Condensed", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SPIGOLO', w / 2, h * 0.78); }, { passo: 3, scuro: 0.12, chiaro: 0.12 }) // una sola per tutti: i colori li mette ricamo()
   if (d < 2) ricamo(B, C, d, z, su)
   G.add(finito(B.maglia()))
 }
