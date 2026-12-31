@@ -37,3 +37,5 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 ## Richieste da un padrone all'altro
 (una riga: chi, a chi, file, che cosa)
+- Fluidità → Gente, capelli e cappelli: `persone-cose.js` (`vascaPiano`) con `berretti.js`: arrivando a una festa i berretti si fanno ancora in un colpo solo (in Node pompon 58 ms, norvegese 38, marinaio 28); colbacco e corna sono già a passi. Lo stesso gli occhiali di `sole3`. Basta un `piano` come `cappelloPiano`, forma identica.
+- Fluidità → tutti: i secondi delle fermate sui Mac di GitHub non valgono come quelli del PC, la macchina finisce la memoria e rallenta fino a 33 volte (`diario/claude-festa-lenta.md`).
