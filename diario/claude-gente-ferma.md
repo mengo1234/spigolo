@@ -65,3 +65,10 @@
 - Il filo e il microfono della radio del gatto non passano più nei capelli di chi guida (`cabina-gatto.js`).
 - **Prove**: Mac 52779679743 bene, zero errori, `carrozzerieInRitardo.resti` 0 su 671 quadri (189 con la carrozzeria ancora in arrivo); nuvola 52779701420 verde (costruzione, protetti-urti, bambini-salvi, gente-ferma, occupanti-auto, furto-auto, gente-compila su Windows). Foglio: `prove/fogli/conducenti-consegna-3012.jpg`.
 - **Difetti**: arrivando di colpo in paese la strada resta senza qualche auto finché le carrozzerie non sono pronte (37 s sui Mac online, sul PC da vedere). Nelle foto le ruote sembrano un po' staccate dall'ombra: questo ramo non tocca le ombre, da guardare. Una caduta della scheda grafica nel primo tentativo del giro Mac di prima (52774081683), non ripetuta nell'ultimo.
+
+## 30 dicembre, notte: l'auto sembrava per aria
+- **Non lo era.** `prove/spigolo-ruote-a-terra.mjs` prova una berlina su tutte le strade del paese, 17.448 ruote: metà a +6 mm dall'asfalto, 95% entro +15 mm; oltre 4 cm lo 0,4%, soprattutto ai capi delle strade. Su main è uguale. Anche l'ombra era al posto giusto: calcolata lungo il sole combacia con la foto.
+- Mancava lo scuro dove la gomma tocca. Ora sta nella macchia che già si disegnava sotto l'auto (`sotto` e `stendi` in `auto.js`), senza chiamate in più; la gomma si scurisce verso terra e si schiaccia di un centimetro (`ruote-vere.js`).
+- **Edifici che non arrivavano sul PC**: con l'unione di cellulare `m.ombra` voleva dire due cose. Corretto in 6bbe9734, prova `prove/edifici-arrivano.mjs`.
+- **Prove**: Mac 52852444125 e nuvola 52852531670 verdi (Windows compreso). Foglio: `prove/fogli/ruote-a-terra-3012.jpg`.
+- **Difetti**: da cinque metri, in piena ombra, un filo dell'effetto resta. Nelle due prime foto del giro la berlina manca ancora (carrozzeria in arrivo). Qualche ruota ai capi delle strade resta alzata, come su main. Da misurare sul PC: millisecondi delle ombre sotto le auto.

@@ -75,3 +75,25 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - **Rifugi spariti, trovato prima di pubblicare** (chat della gente): con l'unione di cellulare `m.ombra` voleva dire due cose e sul PC l'operaio non mandava gli edifici. Corretto con 6bbe9734, `prove/edifici-arrivano.mjs` 15 su 15 anche su Windows. La partita di controllo era verde lo stesso: ora è rossa se un edificio non arriva. Da provare sul telefono emulato (chiesto).
 - Dentro anche le 426 voci (ramo `claude/magical-lamport-swaibs`). Giro 52852583513 su 282a0a4a tutto verde; partita Mac 52852565377 da leggere.
 - La versione online 04b947946f4d ha perso la scheda una volta su un Mac, a «veloce» (giro 52848886103); in altri due giri no.
+
+## 31 dicembre, 00:15: pubblicato il secondo aggiornamento
+- **Online `spigolo-cc8dc7505369`, main ba955655.** Partita Mac 52852565377 verde, 14 edifici come prima. Sito vero aperto su un Mac: verde, 34 s, riaperto senza rete in 10; fotocamera non provata.
+- Rifugi sul telefono emulato: 14 su 14 (chat del telefono). I suoi numeri di apertura nel PRONTO b2a7c9ec NON valgono: li rimisura.
+- **Prossimo giro, già uniti:** conducenti-consegna af14e928 (scuro sotto le ruote, 7,5), chiome-donne a25cedd8 (trecce 8, coda 7,5, nonne 7,5), armi-partita bd847686 (foto non ancora viste dalla regia). Mancano sci-in-spalla e krampus: aspettare il PRONTO.
+
+## Mira e scontri (chiesti da Fabio: «mira dove vuole», «vedo oltrepassare persone»)
+- Cause della mira: l'aiuto trascinava la canna fino al 94% verso il bersaglio più vicino entro 10°; la curva degli sci e le gobbe la spostavano; la camera inseguiva in ritardo e
+  stava di lato rispetto alla linea del colpo. Ora `src/mira.js`: lo sguardo sta fermo nel mondo, lo muove solo chi gioca; il colpo parte dalla linea del mirino e la canna converge lì.
+  Il pendio si legge quando si comincia a mirare; sciando si segue piano, mai con qualcuno sotto il mirino. I gesti davanti alla webcam usano ancora la mira di prima.
+  Dito e mouse in mira vanno più fini (0,42 e 0,6); il bersaglio sotto il mirino rallenta solo dito e levetta. Un bambino fra la canna e il punto ferma il colpo.
+- Cause degli attraversamenti: sugli sci l'urto c'era solo in pista e sulle pedane; per qualche secondo dopo una caduta non c'era con nessuno; a piedi nessuna reazione.
+  Ora `src/contatti-sci.js`: tutti corpi solidi, chi è preso barcolla o cade; di corsa a piedi si dà la spallata. Bambini: ci si ferma prima.
+- Prove: `mira-libera`, `persone-solide` (Node), `mira-partita` (gioco vero). `raffica` ogni tanto è rossa per caso anche su main.
+- Nel gioco vero (Mac): `mira-partita` verde coi comandi veri, sugli sci e a piedi, scarto dal centro 0; `scontri-gioco` tutto verde (giro 52868540549). Quella prova pretendeva di investire i bambini: il gioco si ferma prima, ora controlla quello.
+- Se la prova attraversa l'arco di partenza la gara comincia e le armi si spengono: è voluto (`azione.puo`), non è la mira. Per le foto si aspetta `disegnabile` su fucile e mirino, se no mancano.
+- Unito cellulare 882768dc: via `COPIA.piano`, che nella versione online poteva fermare il gioco qualche secondo. I suoi vecchi numeri di apertura non valgono.
+
+## 31 dicembre, 02:20: pubblicato il terzo aggiornamento
+- **Online `spigolo-aa48d9472b62`, main 52087fb7.** Mira libera, persone solide, sci in spalla, trecce e code, scuro sotto le ruote, armi, cellulare 882768dc.
+- Verdi: nuvola 52875066930, partita Mac 52875053728, comandi 52872962661 (37 su 37, come prima), mira 52872956096, scontri 52868540549.
+- I tempi a fotogramma dei Mac virtuali ballano troppo (stesso main al bosco 87 e 132 ms): non dicono se si è perso qualcosa. Da misurare sul PC di Fabio.

@@ -195,6 +195,7 @@ export class Comandi {
     this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
     // ── la camera, o il mirino
     const g = this.sguardo, piena = Math.hypot(vx, vy) > 0.86; this.spinge = limita(this.spinge + (piena ? vero / 0.45 : -vero * 6), 0, 1); g[0] *= this.sensi; g[1] *= this.sensi * (this.inverti ? -1 : 1); const spinta = this.sensi * (1 + 0.55 * this.spinge), rallenta = this.mira ? 0.62 * (1 - 0.5 * (this.aggancio?.() ?? 0)) : 1 // tenuta in fondo accelera; in mira va più piano, e sul bersaglio ancora un po'
+    if (this.mira && this.armato?.() !== false) { const k = this.tipo === 'tocco' ? 0.42 * (1 - 0.4 * (this.aggancio?.() ?? 0)) : this.tipo === 'tasti' ? 0.6 : 1; g[0] *= k; g[1] *= k } // mirando mouse e dito vanno più fini: un punto di schermo valeva quasi un grado
     if (!destra) { g[0] += vx * vero * 3.2 * spinta * rallenta; g[1] += vy * vero * 2.1 * spinta * rallenta * (this.inverti ? -1 : 1) }
     if (A?.ottica && this.mira) { g[0] *= .15; g[1] *= .15 } { const f = !!A?.ottica && this.mira && ora.has('trick'); if (f !== !!this.fiatoTiene) { this.fiatoTiene = f; vivo.manda('comando', { che: 'fiato', giu: f, dx: 0, dy: 0 }) } } // dentro l'ottica la mano va piano, e il tasto dei trick trattiene il fiato: ottica.js
     if (ora.has('mira')) this.punta(g, vero); else { if (this.mira) this.mandaMira(false); this.mm = null; this.camera.muovi(g[0], g[1]); this.guardato = Math.abs(this.camera.giro) + Math.abs(this.camera.su) }
@@ -218,7 +219,7 @@ export class Comandi {
   punta(g, dt) {
     const C = this.camera, M = this.mm ??= this.piedi ? [0, limita((this.piedi.alza ?? 0) / 0.44, -1, 1)] : [limita(C.giro / 0.98, -1, 1), limita(C.su / 0.44, -1, 1)]
     M[1] = limita(M[1] + g[1] / 0.44, -1, 1); if (this.piedi || this.armato?.() === false) { C.muovi(g[0], g[1]); if (!this.piedi) M[0] = limita(M[0] + g[0] / 0.98, -1, 1) } else { M[0] = limita(M[0] + g[0] / 0.98, -1, 1); const k = Math.exp(-dt * 12); C.giro *= k; C.su *= k }
-    this.mandaMira(true, this.piedi ? 0 : M[0], M[1])
+    this.mandaMira(true, this.piedi ? 0 : M[0], M[1], g[0], g[1])
   }
   /** Mentre un trick chiede i tasti, i tasti sono suoi: né zaino né chiacchiere a mezz'aria. Chi è tenuto giù resta muto finché non lo lasci. */
   tasteggia(ora) {
@@ -231,7 +232,8 @@ export class Comandi {
     const d = this.d; if (this.piedi || !d || d.caduta || d.mezzo || d.scena || this.L.y < -0.2) { this.uovo = false; return }
     if (this.tipo === 'tocco') this.uovo = !!this.uovoDito; else if (this.tipo === 'tasti') this.uovo = !d.aria && ora.has('trick'); else if (this.premuti.has('corre')) { this.uovo = !this.uovo; this.tremito.colpo(this.uovo ? 0.3 : 0.12, 0.5, this.uovo ? 80 : 50) }
   }
-  mandaMira(giu, dx = 0, dy = 0) { if (giu && this.mira && dx === this.ux && dy === this.uy) return; this.mira = giu; this.ux = dx; this.uy = dy; vivo.manda('comando', { che: 'mira', giu, dx, dy, svelta: true }) }
+  mandaMira(giu, dx = 0, dy = 0, gx = 0, gy = 0) { if (giu && this.mira && !gx && !gy && dx === this.ux && dy === this.uy) return; // gx, gy: di quanto si è mosso lo sguardo, in radianti (src/mira.js)
+    this.mira = giu; this.ux = dx; this.uy = dy; vivo.manda('comando', { che: 'mira', giu, dx, dy, gx, gy, svelta: true }) }
 
   /** La misura di questo istante; intanto carica e fa partire il salto. */
   leggi(d, dt) {
