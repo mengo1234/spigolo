@@ -11,3 +11,5 @@ export function scosta(K, tu, libero = () => true) {
 export function congeda(D, d, metri = 9) { if (D.finito) return false; const L = Object.values(D.persone); if (!L.length || L.some((k) => Math.hypot(k.x - d.x, k.z - d.z) < metri)) return false; D.chiudi(); return true }
 /** Vero se fra l'occhio e chi sta in k c'è la montagna, tutta sopra la sua testa e le corna (e un metro in più, per chi salta e per l'ombra). alt(x, z): il terreno. */
 export function coperto(alt, p, k, testa = 3.6) { const y = alt(k.x, k.z) + testa; for (let i = 1; i < 16; i++) { const t = i / 16; if (alt(p.x + (k.x - p.x) * t, p.z + (k.z - p.z) * t) > p.y + (y - p.y) * t) return true } return false }
+/** Da dove si guarda davvero. In un dialogo la regia sposta la camera dopo questo conto: contava il posto di prima, e chi stava a un metro dall'obiettivo restava disegnato da lontano. Vale il posto del quadro prima. */
+export const occhioVero = (camera, D, regia) => D && !D.finito && regia?.fov && regia.vista ? regia.vista.position : camera.position

@@ -61,3 +61,23 @@ Giro 52796820986 su `209e053b`, tutto verde: costruzione, protetti-urti, bambini
 ## Da misurare sul PC (Radeon 890M)
 - Peso della scheda, con le leve che spengono: `MISURA=1 NUOVE=consegna45.js POSTI=festa,veloce GIRI=12 node prove/fluido45.mjs consegna-leve "leve=main,senza-magri,senza-gazebi" fette`
 - La sosta arrivando in paese sciando, e i fotogrammi al secondo a festa e veloce, contro `dcfd323de`: `node prove/spigolo-festa-lenta.mjs dopo` con `GIRI=tutto`, e lo stesso con `prima` nella cartella della mattina.
+
+# 31 dicembre: le fermate rimaste a terrazza, veloce e festa
+
+## I Mac di GitHub in quei momenti non misurano il gioco
+Giro 53025832664, `prove/spigolo-festa-lenta.mjs` (giro «posti», gli stessi passaggi della partita di controllo). Accanto a ogni posto la prova cronometra un conto sempre uguale, fuori dal gioco, e guarda la memoria:
+- meno di 220 MB liberi, da 0,4 a 2,3 GB su disco, carico fra 18 e 50;
+- quel conto rallenta di 1,5-4 volte in mezzo e **fino a 33 volte** al peggio, proprio ai primi arrivi.
+
+Così un lavoro piccolo sembra enorme: la prima persona di una festa costa 21 ms in Node e 5,7 s sul Mac (giro 53022728114); il passo più lungo del colbacco 8 ms, sul Mac oltre un secondo. **Le fermate di 2-4 s della partita di controllo non si possono leggere come fermate sul PC**, e anche i secondi della tabella qui sopra valgono solo come confronto grossolano. Da usare per i Mac: errori, schede perse, chi lavora. Per i secondi serve il PC.
+
+## Che cosa è cambiato
+- `sci-lasciati.js`: gli sci piantati vicino alle feste si costruiscono uno per volta, il più vicino per primo. Prima tutti insieme, e un modello nuovo costa fino a 49 ms in Node.
+- `guardia.js`: se la coda della scheda è ancora piena si aspetta fino a un secondo e mezzo prima di chiederle qualcosa (prima quattro quadri), e i lavori in attesa non partono più a coda piena dopo mezzo secondo mentre si disegna. Un programma nuovo può comparire un po' più tardi.
+
+Fotogramma più lungo nel giro 53025832664, main → ramo (due aperture): terrazza 10,1 → 2,9 e 5,4 s; veloce 2,5 → 2,1 e 2,4; paese 3,0 → 1,2 e 1,5; festa 5,4 → 2,4 e 4,4; terrazza la seconda volta 1,3 → 0,6 e 0,9. Main è stato provato per primo e una volta sola, con la macchina più in affanno: **non è una prova che il ramo sia più svelto**. Nessuna scheda persa, tre aperture su tre.
+
+Prove: giro 53025844547, verde: costruzione, protetti-urti, bambini-salvi, festa-passi, magri, guardia-chiave, guardia-stadio, guardia-tiene, foto-vetri, gente-compila su Windows. Gli sci piantati che compaiono uno per volta: non visti in foto.
+
+## Da misurare sul PC
+Le fermate vere, posto per posto, con chi le causa: `GIRI=posti node prove/spigolo-festa-lenta.mjs dopo` (serve il server del gioco su PORTA).
