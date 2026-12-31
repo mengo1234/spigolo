@@ -89,3 +89,6 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Cause degli attraversamenti: sugli sci l'urto c'era solo in pista e sulle pedane; per qualche secondo dopo una caduta non c'era con nessuno; a piedi nessuna reazione.
   Ora `src/contatti-sci.js`: tutti corpi solidi, chi è preso barcolla o cade; di corsa a piedi si dà la spallata. Bambini: ci si ferma prima.
 - Prove: `mira-libera`, `persone-solide` (Node), `mira-partita` (gioco vero). `raffica` ogni tanto è rossa per caso anche su main.
+- Nel gioco vero (Mac): `mira-partita` verde coi comandi veri, sugli sci e a piedi, scarto dal centro 0; `scontri-gioco` tutto verde (giro 52868540549). Quella prova pretendeva di investire i bambini: il gioco si ferma prima, ora controlla quello.
+- Se la prova attraversa l'arco di partenza la gara comincia e le armi si spengono: è voluto (`azione.puo`), non è la mira. Per le foto si aspetta `disegnabile` su fucile e mirino, se no mancano.
+- Unito cellulare 882768dc: via `COPIA.piano`, che nella versione online poteva fermare il gioco qualche secondo. I suoi vecchi numeri di apertura non valgono.
