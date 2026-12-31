@@ -195,7 +195,7 @@ export class Cronometro {
 /** Che macchina è: solo quello che il browser dice, e resta qui. */
 export function macchina(gl) {
   const e = gl.getExtension('WEBGL_debug_renderer_info'), gpu = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '')
-  return { gpu, nuclei: navigator.hardwareConcurrency ?? 4, memoria: navigator.deviceMemory ?? 8, telefono: navigator.userAgentData?.mobile || /android|iphone|ipad|mobile/i.test(navigator.userAgent), apple: /iphone|ipad/i.test(navigator.userAgent), trama: gl.getParameter(gl.MAX_TEXTURE_SIZE) }
+  return { gpu, nuclei: navigator.hardwareConcurrency ?? 4, memoria: navigator.deviceMemory ?? 8, telefono: navigator.userAgentData?.mobile || /android|iphone|ipad|mobile/i.test(navigator.userAgent), apple: /iphone|ipad/i.test(navigator.userAgent), mac: /macintosh/i.test(navigator.userAgent), trama: gl.getParameter(gl.MAX_TEXTURE_SIZE) }
 }
 
 /** Lavori lunghi a fette: `await calma()` fra un pezzo e l'altro ridà la mano alla pagina ogni pochi millesimi. */

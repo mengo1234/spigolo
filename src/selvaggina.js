@@ -87,9 +87,15 @@ export const inCucina = (v, rifugio) => v?.osti?.[rifugio]?.s ?? null
 export function sequestra(v) { const n = v.carne?.length ?? 0; v.carne = []; return n }
 
 const scegli = (L, k) => L[Math.floor(k * L.length) % L.length]
+/** Le frasi dell'oste: hanno una voce per ogni banco (strumenti/frasi-vicine.mjs), una frase nuova va incisa. */
+export const OSTE = {
+  andata: ['Questa è andata. Buttala, dai.', 'Senti che odore. No, grazie.'], pieno: ['Per oggi sono pieno. Torna domani.', 'Ho la cella piena, provaci in un altro rifugio.'], evita: ['Questa da noi non la mangia nessuno.'],
+  rovinata: ['Ma cosa le hai fatto? Ci esce giusto un ragù.', 'È tutta rovinata. Te la pago poco.'], vecchia: ['Ha già preso un po’ d’aria. La faccio in umido.', 'Un’ora fa valeva di più, lo sai?'], bella: ['Bella carne. La metto subito al fresco.', 'Va bene, la prendo. Da dove viene non te lo chiedo.'],
+  ama: Object.fromEntries(Object.entries(SELVAGGINA).map(([s, S], i) => [s, i % 2 ? `Bella. Con la carne ${S.di} stasera faccio festa.` : `Carne ${S.di}! È quella che mi chiedono tutti.`])),
+}
 /** Che cosa dice l'oste davanti ai pacchi. */
 export function commento(O, rifugio, v, k = Math.random()) {
-  if (!O.pacchi.length) { const c = v.carne ?? []; return c.every((p) => fresca(p) <= 0) ? scegli(['Questa è andata. Buttala, dai.', 'Senti che odore. No, grazie.'], k) : (v.osti?.[rifugio]?.n ?? 0) >= gusti(rifugio).prende ? scegli(['Per oggi sono pieno. Torna domani.', 'Ho la cella piena, provaci in un altro rifugio.'], k) : 'Questa da noi non la mangia nessuno.' }
-  const p = O.pacchi[0], S = SELVAGGINA[p.s], f = fresca(p); if (p.q < 0.5) return scegli(['Ma cosa le hai fatto? Ci esce giusto un ragù.', 'È tutta rovinata. Te la pago poco.'], k); if (f < 0.55) return scegli(['Ha già preso un po’ d’aria. La faccio in umido.', 'Un’ora fa valeva di più, lo sai?'], k)
-  return gusti(rifugio).ama.includes(p.s) ? scegli([`Carne ${S.di}! È quella che mi chiedono tutti.`, `Bella. Con la carne ${S.di} stasera faccio festa.`], k) : scegli(['Bella carne. La metto subito al fresco.', 'Va bene, la prendo. Da dove viene non te lo chiedo.'], k)
+  if (!O.pacchi.length) { const c = v.carne ?? []; return c.every((p) => fresca(p) <= 0) ? scegli(OSTE.andata, k) : (v.osti?.[rifugio]?.n ?? 0) >= gusti(rifugio).prende ? scegli(OSTE.pieno, k) : OSTE.evita[0] }
+  const p = O.pacchi[0], f = fresca(p); if (p.q < 0.5) return scegli(OSTE.rovinata, k); if (f < 0.55) return scegli(OSTE.vecchia, k)
+  return gusti(rifugio).ama.includes(p.s) ? OSTE.ama[p.s] : scegli(OSTE.bella, k)
 }

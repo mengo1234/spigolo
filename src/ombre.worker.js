@@ -1,6 +1,6 @@
 // Quanto cielo vede ogni punto di un edificio, calcolato fuori dal filo principale. Entrano i pezzi (vertici e posizione),
 // escono gli stessi pezzi con la maglia più fitta e un numero in più per vertice: `ao`.
-import { magrezza, pronta } from './magrezza.js'
+import { magrezza, perOmbra, pronta, TELEFONO } from './magrezza.js'
 const LATO = 0.7
 const DIREZIONI = Array.from({ length: 11 }, (_, i) => { const y = 0.18 + 0.82 * (i + 0.5) / 11, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r] })
 
@@ -86,6 +86,6 @@ function calcola(pezzi, suolo, V = 0.24) {
 /** Gli elenchi corti per quando si vede da lontano (src/magri.js). */
 function magra(q) {
   const di = (nome) => q.vertici.find((a) => a.nome === nome), tinta = (nome, peso) => { const a = di(nome); return a ? [[a.v, a.passo, Math.min(a.passo, 4), a.norma ? (a.v instanceof Int8Array ? 127 : 255) : 1, peso]] : [] }
-  q.magri = magrezza(di('position').v, [...tinta('normal', 0.2), ...tinta('color', 0.3), ...tinta('mat', 0.5)], q.indice); return q
+  q.magri = magrezza(di('position').v, [...tinta('normal', 0.2), ...tinta('color', 0.3), ...tinta('mat', 0.5)], q.indice); if (TELEFONO) q.ombra = perOmbra(di('position').v, q.indice); return q
 }
-onmessage = async ({ data }) => { const pezzi = calcola(data.pezzi, data.suolo, data.voxel); await pronta.catch(() => {}); try { pezzi.forEach(magra) } catch { /* senza elenchi corti si disegna sempre intero */ } postMessage({ id: data.id, pezzi }, pezzi.flatMap((q) => [...q.vertici.map((a) => a.v.buffer), q.indice.buffer, ...(q.magri ?? []).map((m) => m[1].buffer)])) }
+onmessage = async ({ data }) => { const pezzi = calcola(data.pezzi, data.suolo, data.voxel); await pronta.catch(() => {}); try { pezzi.forEach(magra) } catch { /* senza elenchi corti si disegna sempre intero */ } postMessage({ id: data.id, pezzi }, pezzi.flatMap((q) => [...q.vertici.map((a) => a.v.buffer), q.indice.buffer, ...(q.magri ?? []).map((m) => m[1].buffer), ...(q.ombra ? [q.ombra.buffer] : [])])) }

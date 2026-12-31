@@ -183,3 +183,59 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - **Sul PC:** `PC=1 SOLO='^(fronte|spalla|fermata|ms)$' … node prove/con-server.mjs prove/spigolo-strada.mjs dopo` misura anche i ms. Per la fermata, se in 30 s non arriva nessuno, è la prova a mandarcene sette.
 - Chi gioca fermo in mezzo alla strada ferma i mezzi, e quindi anche chi vuole attraversare: ingorgo visto alle strisce, da decidere se far suonare e passare di lato.
 - **Mezzo fermo sulle strisce** (regia, 30 dicembre): chi attraversa non lo aspetta più. Se è fermo da un secondo e mezzo conta solo se sta proprio sul passaggio, e allora gli si gira attorno, davanti o dietro (`attorno`, `sbarra`). In Node 5 casi su 5; in partita da vedere.
+- **Piste, più gente** (regia, 30 dicembre): piene al 94% alle 8:42 e al 100% dalle 9:06 alle 16:30, anche a pranzo; poi si scende, la sera resta vuota.
+- **Niente posa senza oggetto** (`siVede` in `persone-cose.js`, `maniVuote` in `persone.js`): finché la scheda grafica prepara sci, attrezzi, bicchieri o telefoni, chi li porta in piedi tiene le mani lungo i fianchi. Chi è seduto a tavola è escluso: con la mano giù entrerebbe nel tavolo. Prova `mani-vuote.mjs`.
+- **Ginocchia piegate:** in Node chi porta gli sci e chi no piegano uguale (mediana 44° e 43° sul marciapiede in pendenza, 33° e 36° in piano): non viene dalla posa degli sci ma dal passo di tutti. Non toccato, è misurato dalle prove `passi-*`.
+- **Chi ce l'ha con te ti fissa** anche se ti stava già guardando: notarti da più lontano gli toglieva lo sguardo lungo.
+
+## 30 dicembre — la folla fitta costa meno (456b9f97)
+- Causa: in prossimita-folla ci si muove di corsa in mezzo a 64 persone, e quasi tutte si tirano da parte (si-scansa.js). Ognuna rifaceva tutti i conti a ogni fotogramma.
+- Adesso chi non ha niente di urgente ragiona ogni 0,03 o 0,06 s; entro 1,1 m, o con un pericolo nuovo, sempre. Il corpo si muove a ogni fotogramma. A 30 fotogrammi al secondo il turno da 0,03 s non fa risparmiare: lì contano gli altri tagli e il turno da 0,06.
+- Il nome per la memoria si compone una volta sola; gli ostacoli guardano solo chi è entro mezzo metro; il moto di chi gioca si calcola una volta.
+- Linux: prima +1,37 ms su 2,58 (e +1,59 su 2,56), dopo +0,62 su 1,87. Erano macchine diverse e il confronto ingannava: sulla stessa macchina (giro 52652223941, tre volte ciascuno) si passa da +0,38 a +0,29 ms, circa un quarto in meno. Sul PC di Fabio occupato la prova resta rossa (+2,03 su 4,75). Limite 1 ms non toccato. Giro 52649798667: 17 verdi, 0 rosse.
+- Strumento nuovo: `strumenti/dove-va-il-tempo.mjs` (profilo di una prova Node; `SOTTO=regola` per il tempo compreso).
+- I 127 salti nel negozio: in Node, quattro volte 90 s in paese, se ne trovano solo 27, tutti di 0,6 m, nei primi quattro secondi: chi accompagna compare addosso all'altro e al fotogramma dopo va al suo fianco. Non spiega i 127: causa ancora ignota.
+- **Partita sul PC, 30 dicembre 04:52** (c1fcf208, Ultra, fermata a 6 minuti: il caricamento ne ha presi oltre quattro). Visto in partita: chi porta gli sci ti guarda, si sposta e passa a 0,85 e 0,87 m; sci in mano e mano piena; nessun salto, cambio di forma o comparsa. Difetto: fermo davanti a te aveva le code degli sci sul tuo petto. `dritti` guardava solo la gente, ora guarda anche chi gioca. Da rivedere in partita.
+- Piste in Ultra: chi scia per conto suo da 38 a 45, in tutto al massimo 100 (tetto riferito dal tema media distanza).
+- **Di taglio mentre ci si affianca:** la spalla tornava dritta proprio nel momento del passaggio (busto a 10-20°); ora resta di taglio finché non ti ha passato: a metà 45° in Node (`prove/spalla.mjs`, `spalla` in `strada-viva.js`).
+- **Se gli vai addosso la spalla cede** e torna come una molla, circa 16° in più (`cede` in `mostra`, `prossimita.js`), uguale a 30, 60 e 120 al secondo. In partita da vedere: scena `urta`.
+- La prova della strada scrive quanto dura ogni fase del caricamento.
+
+## Chi si accovacciava per strada
+- **Visto in partita sul Mac** (giro 52676540168): una ragazza si inginocchiava quando la si scostava vicino al bordo di neve.
+- Causa: un piede restava giù dal gradino e tratteneva il bacino. Ora, sul filo di un marciapiede, il piede si posa più in dentro, sullo stesso piano (`filo` in `movimenti.js`).
+- I bambini avevano la cadenza di un adulto e lasciavano il piede mezzo metro indietro: passi più svelti sotto 0,88 di statura. Gli adulti non cambiano cadenza.
+- `prove/in-piedi.mjs`: circa 1200 quadri bassi prima, 113 dopo su 56 mila; nessuno da fermo. **Ancora da vedere in partita.**
+- Resta: chi scende di colpo da un muretto di circa 60 cm (verso 209,-1350) si abbassa ancora per meno di un secondo.
+- Caricamento sul Mac: mondo fino a sciare 83 s, scendere a piedi in paese 50 s, gente del paese 39 s.
+- «Salti» alla fermata: la prova ha nominato 26 volte chi sta salendo o viaggiando sull'autobus; da confermare con la scena `salti`.
+- **PC, 30/12 (Ultra, misura sporca: processore al 100%)**: persone 12,7 ms con le reazioni e 13,1 senza, nella stessa partita; con 6 persone entro 5 m 15,2. Valori assoluti da non usare. Caricamento: mondo 86 s, gente del paese 35 s.
+- I tre «salti» da 13 a 19 m di quella partita erano un errore della prova: ripartiva da posizioni vecchie dopo i ms. Corretta.
+- `filo` costa 0,009 ms a quadro con 64 persone. `prossimita-folla` rossa su Linux: macchina lenta il doppio, rossa anche su main.
+
+## Consegna e berretti sospesi, 30/12
+- Consegna su 9fd5c85d4: ramo `claude/spigolo-prossimita` (lo stesso codice di gioco di `claude/spigolo-sci-in-spalla` 8256adbe7), 38 persone sole in Ultra. I 45 restano da rimettere quando la partita regge.
+- **Visti in partita sul Mac**: busto girato, sci dritti. Zero salti nel giro 52762769721: gli spostamenti di scatto erano solo di chi è in autobus. Spalla che cede: vista il pomeriggio, qui sotto.
+- Visti nello stesso giro quattro berretti sospesi senza la persona (base 947898f41). Correzione sul ramo `claude/spigolo-berretti-sospesi`, provata solo in Node.
+- `giro-mac.sh`: con lo stesso «prima» il giro non partiva, in silenzio. Corretto.
+- Restano: persone basse mentre camminano scendendo da un gradino (3 in quel giro), cambi di forma a 7-8 m, appoggiarsi, cerchi di 3-4, mani con telefono, borse, cane e passeggino, sera.
+
+## Berretti sospesi: chiuso, 30/12
+- Causa: `posaCose` accendeva cappello, zaino e cose in mano anche quando la scheda saltava il corpo (non ancora pronto, o persona uscita di scena). Ora `colCorpo` in `persone.js` chiede a ogni quadro `siDisegna` (`guardia.js`): senza corpo, niente cose.
+- Mac, giro 52766860565, stesso paese e stessa ora: cappelli disegnati senza corpo **7 persone in 332 quadri prima, 0 in 270 dopo**. Contato su quello che la scheda disegna davvero.
+- Nuvola, giro 52774046581: costruzione, protetti-urti, bambini-salvi, berretti-sospesi, prossimita verdi; gente-compila verde su Windows.
+- Restano, non toccati: chi scende da un gradino si abbassa per qualche quadro (3 persone, c'era già); cambi di forma a 4-9 m. I millisecondi del controllo in più sono **da misurare sul PC**.
+## La spalla che cede, vista (30/12, pomeriggio)
+- Nella partita la molla dava solo 6 gradi: vicino al contatto chi gioca rallenta, e la spinta seguiva la velocità nuda. Ora ha un minimo (`cede` in `prossimita.js`).
+- `prove/spigolo-sci-in-spalla.mjs`: una persona sola con gli sci in spalla, contatto vero a 0,53 m da destra e da sinistra, camera davanti, uno scatto ogni quindicesimo di secondo.
+- **Mac 52779161234**: su main il busto resta fermo (0,2-0,4 gradi); sul ramo la molla dà 18 gradi, il busto ne gira 9 in un decimo e mezzo di secondo e torna. Poi la persona fa il passo di lato. Foglio: `prove/fogli/spalla-che-cede-3012.jpg`.
+- **Nuvola 52779174748** verde: costruzione, protetti-urti, bambini-salvi, prossimita, spalla, in-piedi, gente-compila su Windows.
+- **Difetti**: le code davanti al petto quando arrivi dal lato degli sci: corretto la notte, vedi sotto. Il suo braccio libero sfiora il tuo. Chi scende da un gradino alto si abbassa ancora per meno di un secondo.
+- Da misurare sul PC: niente di nuovo da pesare, la molla è un conto per chi ti tocca.
+
+## Gli sci di lei, 30/12 notte
+- «Compaiono a metà incontro»: la prova arrivava di colpo, con le cose ancora in preparazione. Ora aspetta che ci sia tutto. Se nel gioco arrivano tardi, compaiono già dritti in mano (`sci` in `gente-paese.js`).
+- **Dal lato degli sci**: li alza prima che arrivi, guardando dove sarai fra 0,8 secondi. **Dall'altro lato** li alzava per niente, perché il conto ti faceva passare attraverso di lei: ora si ferma al contatto.
+- `prove/sci-in-spalla.mjs`: sedici arrivi, dai due lati, da 1 a 5 m/s. Col conto di prima gli otto da sinistra sono rossi. La prova delle foto ora aggiorna la tua velocità come fa il gioco.
+- **Mac 52860150467 e nuvola 52860120996** verdi (Windows compreso). La spalla cede 19 gradi dai due lati. Foglio: `prove/fogli/spalla-che-cede-3012.jpg`, prima (fab239f9) e dopo.
+- **Difetti**: al contatto, da destra, gli sci dritti stanno fra voi due e ti sfiorano la giacca; se qualcuno corre a più di 5 m/s fa in tempo ad arrivare mentre si alzano ancora. Giri fatti sulla consegna di fab239f9 più gli edifici, non su quella di adesso.

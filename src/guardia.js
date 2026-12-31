@@ -11,6 +11,12 @@ let una = null
 export function disegnabile(g) {
   if (g.userData.disegnabile || !una?.accesa || !una.camera) return true; let si = true; g.traverse((o) => { if (o.material && !Array.isArray(o.material) && !una.solito(o, o.material, una.dove) && !una.vede(o.material, o, una.camera, una.dove)) si = false }); return (g.userData.disegnabile = si)
 }
+/** Questa maglia si disegna adesso? disegnabile() si ricorda il primo sì; ma chi era pronto può cambiare programma o vestito, e per qualche quadro la guardia lo salta. Chi sta addosso a un corpo (cappello, zaino) lo chiede a ogni quadro. */
+export function siDisegna(o) {
+  if (!una?.accesa || !una.camera) return true; const u = o.userData ?? {}, m = o.material
+  if ((u.veste || u.corpi) && !una.insieme(u, o, una.camera, una.dove)) return false
+  return una.pronto(o, una.camera, una.dove) || !!una.mio && una.ultimo.get(o) === m && una.forma.get(o) === o.geometry && !!una.prima.get(m)?.una // l'ultimo caso: tiene() lo disegna ancora com'era
+}
 /** Un'immagine qualunque, non lo schermo né quella che fa da schermo (src/finitura.js): lì three.js vuole altri programmi. */
 const altrove = (dove) => !!dove && !dove.isXRRenderTarget
 // Che cosa di un materiale cambia il programma, secondo three.js (getParameters in WebGLPrograms.js). prove/guardia-chiave.mjs rilegge three.js e dice se qui manca qualcosa.

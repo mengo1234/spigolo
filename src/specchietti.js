@@ -50,7 +50,7 @@ export class Specchietti {
     if (!bersaglio) { bersaglio = new THREE.WebGLRenderTarget(RIPRESA.w, RIPRESA.h, { type: THREE.HalfFloatType, generateMipmaps: false }); bersaglio.texture.colorSpace = THREE.SRGBColorSpace; bersaglio.isXRRenderTarget = true /* gli stessi programmi dello schermo, come in fabbrica.js */; occhio = new THREE.PerspectiveCamera(RIPRESA.campo, RIPRESA.w / RIPRESA.h, 0.4, RIPRESA.lontano); occhio.userData.occhio = true }
     this.u = { tDietro: { value: bersaglio.texture }, uCasa: { value: new THREE.Matrix4() }, uPronto: { value: 0 }, uCampo: { value: new THREE.Vector4(t * RIPRESA.w / RIPRESA.h, t, 0.06, 0) }, uLunotto: { value: d && d.coda !== 'cabina' ? new THREE.Vector4(d.lunotto[0], d.lunotto[1], d.lunotto[2], d.lunotto[3]) : new THREE.Vector4(0, 0, 0, 0) /* di suo w vale 1, e lo specchio restava buio */ }, uFianco: { value: (d?.fianco ?? 1) * 0.86 } }
     this.o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide })); this.o.name = 'specchietti'; this.o.frustumCulled = false; this.o.userData.senzaPiede = true; casa.add(this.o); this.casa = casa
-    this.da = q.auto ? [0, d.tetto * 0.82, -q.m.lungo / 2 + 0.1] : q.T.di === 'gatto' ? [0, 2.3, -3.2] : [0, 1.15, -1.5]
+    this.da = q.auto ? [0, d.tetto * 0.82, 0.1] /* da dove stanno gli specchi, non dal baule: chi è in coda a un metro riempiva tutto */ : q.T.di === 'gatto' ? [0, 2.3, -3.2] : [0, 1.15, -1.5]
   }
   passo(sc, scena) {
     if (!this.o) return; this.casa.updateWorldMatrix(true, false); this.u.uCasa.value.copy(this.casa.matrixWorld).invert(); if (this.n++ % RIPRESA.ogni && this.u.uPronto.value) return // finché non è completa si va avanti a ogni fotogramma

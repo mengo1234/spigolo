@@ -237,7 +237,15 @@ function* uomo(p, st, Z) {
 export const GIUNTI = ['L_UpperArm', 'L_Forearm', 'L_Hand', 'R_UpperArm', 'R_Forearm', 'R_Hand']
 /** Il vestito intero, a passi. c: { donna, st, giunti: { nome: [x, y, z] }, pezzi: i capi del corpo già cuciti (busto, braccia, testa e poi gonna o calzoni) }. */
 export function* taglia(c) {
-  const Z = []; yield* (c.donna ? donna : uomo)(c, c.st, Z); const g = mergeGeometries(Z); if (!g) throw new Error('abito: pezzi diversi'); return g
+  const Z = []; yield* (c.donna ? donna : uomo)(c, c.st, Z); const g = mergeGeometries(Z); if (!g) throw new Error('abito: pezzi diversi'); g.setIndex(new THREE.BufferAttribute(senzaDoppi(g.index.array), 1)); return g
+}
+/** Toglie le facce ripetute (stessi tre vertici, stesso verso): erano fino a un terzo dell'abito, disegnate due volte nello stesso posto. L'immagine non cambia. */
+export function senzaDoppi(I) {
+  let n = 1; while (n < I.length) n *= 2; const T = new Int32Array(n).fill(-1), R = new Uint32Array(I.length); let r = 0
+  for (let k = 0; k < I.length; k += 3) { let a = I[k], b = I[k + 1], c = I[k + 2]; while (a > b || a > c) [a, b, c] = [b, c, a]; if (a === b || b === c || a === c) continue
+    let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) & (n - 1), q; while ((q = T[h]) >= 0 && !(R[q] === a && R[q + 1] === b && R[q + 2] === c)) h = (h + 1) & (n - 1)
+    if (q < 0) { T[h] = r; R[r] = a; R[r + 1] = b; R[r + 2] = c; r += 3 } }
+  return R.slice(0, r)
 }
 /** Una forma in soli numeri, e ritorno: è quello che passa fra il filo principale e l'operaio. */
 export const smonta = (g, quali = Object.keys(g.attributes)) => ({ idx: g.index?.array ?? null, a: quali.map((n) => { const q = g.attributes[n]; return [n, q.array, q.itemSize, q.normalized] }) })

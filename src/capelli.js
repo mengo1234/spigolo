@@ -24,7 +24,7 @@ export function normaleCranio(p, c) { const x = p[0] - CX, y = p[1] - CY, z = p[
 /** L'attaccatura dei capelli: altezza sotto cui, a quell'angolo (gradi dal naso), la pelle è nuda. La rasatura dipinta la legge da qui, punto per punto (persone-corpo.js, quarto numero della normale). */
 export function attaccatura(an, stempio = 0) {
   // più bassa di prima e mai diritta: rientra e sporge di uno o due millimetri
-  if (stempio < 0 && an < 83) { const y = 1.7340 + .0028 * Math.cos(an * .1) + .0016 * Math.sin(an * .37 + 1) + .0010 * Math.sin(an * .93) - .0195 * S(20, 58, an); return an < 58 ? y : mis(mis(y, 1.6830, S(56, 73, an)), 1.7005, S(74, 83, an)) } // BASSA: chi li ha tirati su ha la fronte un dito più bassa, le tempie tonde e una basetta corta
+  if (stempio < 0 && an < 83) { const y = 1.7372 + .0016 * Math.sin(an * .37 + 1) + .0010 * Math.sin(an * .93) - .0227 * S(2, 58, an) /* ad arco: diritta fino alla tempia sembrava una scodella */; return an < 58 ? y : mis(mis(y, 1.6830, S(56, 73, an)), 1.7005, S(74, 83, an)) } // BASSA: chi li ha tirati su ha la fronte un dito più bassa, le tempie tonde e una basetta corta
   if (an < 50) return 1.7462 + .003 * Math.cos(an * .1) + .0013 * Math.sin(an * .37 + 1) + .0008 * Math.sin(an * .93) + stempio * .030 * S(10, 34, an) - .024 * S(32, 50, an) * (1 - stempio * .5)
   if (an < 65) return mis(1.7245 + stempio * .042, 1.664, S(50, 65, an)); if (an < 98) return mis(1.664, 1.7005, S(73, 83, an))
   return mis(1.7005, 1.588, S(96, 122, an))
@@ -172,13 +172,13 @@ export const TAGLI = {
     else yield* semina(N, liv, c, visibile, regola, seme, false, 1)
     yield* orlo(N, liv, c, stem, (q, t, n, i) => q[2] > .05 && q[1] > 1.735 ? [s * .8 * (stile === 1 ? .1 : 1), .55 * (stile !== 1 ? 1 : -.2), stile === 2 ? -.8 : .25] : [0, -1, -.45], .016, seme, (p,an) => !coperti || Math.abs(an)>98); yield* nuca(N, liv, testa, false, seme)
   },
-  /** Ciuffo lungo pettinato all'indietro, lati rasati. */
+  /** Ciuffo lungo pettinato all'indietro, lati corti ma pieni. */
   *ciuffo(N, liv, c, seme, testa) {
-    const s = lato(seme), regola = (p, i, a, b) => { const su = S(1.748, 1.772, p[1]), av = S(-.03, .09, p[2]), on = onda(p[0], p[1], p[2] + seme); const h = mis(.0025, .010 + .020 * av, su) * (.6 + .6 * b); return { libera: 2, lungo: mis(.017, .055 + .030 * av, su) * (.8 + .4 * a), largo: mis(.0050, .0056, su), alza: (t) => h * Math.sin(Math.min(1, t * 1.5) * PI / 2) * (1 - .35 * S(.6, 1, t)), corrente: (q) => { const g = S(1.74, 1.77, q[1]); return [s * .30 * g + .3 * on * g, .9 * av * g - .25 - .9 * (1 - g), -1.1 * g - .3 * (1 - g)] }, molle: su > .5 ? 4 : 0 } }
+    const s = lato(seme), regola = (p, i, a, b) => { const su = S(1.748, 1.772, p[1]), av = S(-.03, .09, p[2]), on = onda(p[0], p[1], p[2] + seme); const h = mis(.0025, .010 + .020 * av, su) * (.6 + .6 * b); return { libera: 2, lungo: mis(.027, .062 + .030 * av, su) * (.8 + .4 * a), largo: mis(.0056, .0064, su), alza: (t) => h * Math.sin(Math.min(1, t * 1.5) * PI / 2) * (1 - .35 * S(.6, 1, t)), corrente: (q) => { const g = S(1.74, 1.77, q[1]); return [s * .30 * g + .3 * on * g, .9 * av * g - .25 - .9 * (1 - g), -1.1 * g - .3 * (1 - g)] }, molle: su > .5 ? 4 : 0 } }
     if (liv) return yield* corto(N, liv, c, seme, testa, 'ciuffo')
-    if (!liv) yield* daVicino(N, c, seme, sopraLinea(.15, .002), regola, { guide: 340, quante: 5600, passi: 5, largo: .00130, stretta: .38, alto: .0040, mosso: .0012, stempio: .15, molle: 3, libera: 2 }), teloCorto(N, 1, c, seme, .15, { alto: (u) => fondo(u, .019), orlo: (g) => attaccatura(Math.abs(g), .15) + .012 }, { raggio, attaccatura }, 2)
-    else yield* semina(N, liv, c, sopraLinea(.15, .003), regola, seme)
-    yield* orlo(N, liv, c, .15, (q) => q[2] > .05 && q[1] > 1.735 ? [s * .3, 1.2, -.5] : [0, -1, -.45], .018, seme); yield* nuca(N, liv, testa, false, seme)
+    if (!liv) yield* daVicino(N, c, seme, sopraLinea(.12, .002), regola, { guide: 340, quante: 7600, passi: 7, largo: .00150, stretta: .26 /* si stringevano in punte e fra una e l'altra si vedeva il cranio */, alto: .0040, mosso: .0012, stempio: .12, molle: 3, libera: 2 }), teloCorto(N, 1, c, seme, .12, { alto: (u) => fondo(u, .021), orlo: (g) => attaccatura(Math.abs(g), .12) + .012 }, { raggio, attaccatura }, 2)
+    else yield* semina(N, liv, c, sopraLinea(.12, .003), regola, seme)
+    yield* orlo(N, liv, c, .12, (q) => q[2] > .05 && q[1] > 1.735 ? [s * .3, 1.2, -.5] : [0, -1, -.45], .018, seme); yield* nuca(N, liv, testa, false, seme)
   },
   /** Chi ne ha persi: solo la corona, ai lati e dietro. */
   /** Pieno e a strati, pettinato in avanti e di lato. */
@@ -342,7 +342,7 @@ export { BARBE }
 /** Le chiome che scendono sotto l'orecchio o sporgono dietro: non stanno dentro un casco. */
 export const LUNGHI = ['lunghi', 'lisci', 'frangia', 'boccoli'], GRANDI = ['ricci', ...LUNGHI, 'coda', 'codabassa', 'raccolti', 'trecce', 'treccia', 'caschetto', 'mediolungo'], CHIOME = [...GRANDI, ...Object.keys(CORTI), 'corona']
 /** Quanto sono salite le tempie, da 0 a 1: la stessa misura per le ciocche e per la tinta sotto. */
-const STEMPIO = { corona: .4, stempiati: .5, ciuffo: .15, corti: .12, cortiCoperti: .12 }
+const STEMPIO = { corona: .4, stempiati: .5, ciuffo: .12, corti: .12, cortiCoperti: .12 }
 /** La linea dei capelli legati di donne e bambine, da dare al posto della stempiatura. */
 export const BASSA = -.5, lineaDi = (n) => ['coda', 'codabassa', 'raccolti', 'treccia', 'trecce'].includes(n) ? BASSA : stempioDi(n)
 export function stempioDi(n) { return STEMPIO[n] ?? .1 }

@@ -271,11 +271,7 @@ export class Festa {
       if (!d.aria) { d.scossa = Math.max(d.scossa ?? 0, 0.12 + gradino * 0.5); d.v *= 1 - limita01(gradino) * 0.3; U.suona('legno', Math.min(1, d.v / 12), d.x, d.z) } this.persone.spavento(d.x, d.z, 7, 'scontro'); break
     }
     if (!q || d.aria && (d.y ?? 0) > q.y + 1.5 || d.v < 1.2) return; if (!d.aria && sopra(q, d.x, d.z)[0]) d.v = Math.max(d.caduta ? 0 : 1.2, d.v - 2.4 * (this.dt || 0.016)) // sul legno gli sci grattano
-    for (const r of this.persone.vicine(d.x, d.z, 0.62)) {
-      if (r.stato === 'giu' || r.bambino || U.presoDaPoco(r, 1.5)) continue; const l = Math.hypot(r.x - d.x, r.z - d.z) || 0.1, nx = (r.x - d.x) / l, nz = (r.z - d.z) / l, vn = d.v * (ux * nx + uz * nz); if (vn < 0.5) continue
-      if (vn < 1.6) { d.v *= 0.6; this.persone.spavento(r.x, r.z, 1.5, 'scontro'); continue }
-      const J = vn * 1.05 * 85 * 74 / 159, w = J / 74; this.persone.butta(r, { vx: nx * w * 0.7 + ux * w * 0.4, vy: 0.5 + vn * 0.1, vz: nz * w * 0.7 + uz * w * 0.4, come: 'scontro' }); d.v = Math.max(0.5, d.v - J / 85); U.suona('corpo', Math.min(1, vn / 10), r.x, r.z); U.suChi(d, J / 85, -nx, -nz, 'scontro', true)
-    }
+    // la gente che si trova davanti: contatti-sci.js, uguale dentro e fuori dalle pedane
   }
 
   /** Zitta con l'interruttore della voce. */

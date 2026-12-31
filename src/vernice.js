@@ -123,7 +123,7 @@ export class Vernice {
     this.s = new THREE.Mesh(z, materiaNeve(this.U)); this.s.frustumCulled = false; this.s.receiveShadow = true; this.s.renderOrder = 3.4; this.s.visible = false; scena.add(this.s)
     this.muri = new SangueMuri(scena, this.U.uF, materiaMuri); this.muri.m.renderOrder = 5.1; this.muri.mondo = mondo; this.muri.tronco = tronco; this.fascia = new Fascia(this.muri, this.muri.U)
   }
-  scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.scia?.scalda?.(); this.prova = 8; this.m.visible = this.s.visible = true }
+  scalda() { this.U.uF.value ??= forme(); this.muri.scalda(); this.scia?.scalda?.(); this.mezzi?.scalda(); this.prova = 8; this.m.visible = this.s.visible = true }
   /** Un nome, un posto in NOMI, o un colore esadecimale (0xff3322): allora la tinta che gli somiglia di più. */
   colore(c) {
     if (typeof c !== 'number') return Math.max(0, NOMI.indexOf(c)); if (c < NOMI.length) return c; const q = new THREE.Color(c), m = Math.max(q.r, q.g, q.b, 1e-4); let k = 0, meno = 9
@@ -207,10 +207,11 @@ export class Vernice {
     for (let i = V.length - 1; i >= 0; i--) { const q = V[i]; if (q.px === undefined) continue; let via = q.t > 6; const y = this.quota(q.x, q.z)
       if (!via && this.vietato(q.x, q.y, q.z)) via = true // sparisce in aria, prima di arrivare
       if (!via && this.addosso?.(q, this)) { const v = Math.hypot(q.vx, q.vy, q.vz) || 1; this.schizza(q, q.px, q.py, q.pz, [-q.vx / v, -q.vy / v, -q.vz / v], v * 0.8); via = true }
+      if (!via && this.mezzi?.prova(q)) via = true // auto, vetri e reti: vernice-mezzi.js
       if (!via && this.zona(q)) { const C = this.muri.tocca(q.px, q.py, q.pz, q.x - q.px, q.y - q.py, q.z - q.pz); if (C) { const h = this.quota(C.p[0], C.p[2]); if (h > C.p[1] + 0.02) { q.x = C.p[0]; q.y = h; q.z = C.p[2]; this.terra(q, h) } /* la parete lì è sepolta: la vernice resta sulla neve che la copre */ else this.muro(q, C); via = true } }
       if (!via && q.y < y + q.r * 0.3) { this.terra(q, y); via = true }
       if (via) { q.via = true; V.splice(i, 1) } }
-    this.scrivi(dt); this.muri.passo(dt, this.t); this.s.visible = this.k > 0 || this.prova > 0; this.scia?.passo?.(dt, this.t)
+    this.scrivi(dt); this.muri.passo(dt, this.t); this.mezzi?.passo(dt); this.s.visible = this.k > 0 || this.prova > 0; this.scia?.passo?.(dt, this.t)
   }
   scrivi(dt) {
     const { A, B, C, D, E } = this, n = this.volo.length; this.m.visible = n > 0 || this.prova > 0; this.g.instanceCount = n; if (!n) return
@@ -224,5 +225,5 @@ export class Vernice {
       A.setXYZW(i, q.x, q.y, q.z, r * punta); C.setXYZW(i, t[0], t[1], t[2], q.t) })
     for (const q of [A, B, C, D, E]) { q.clearUpdateRanges(); q.addUpdateRange(0, n * 4); q.needsUpdate = true }
   }
-  via() { this.volo.length = 0; this.ultima = this.foce = null; this.k = this.kg = this.km = 0; this.grosse = []; this.N[2].array.fill(0); this.N[2].clearUpdateRanges(); this.N[2].needsUpdate = true; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
+  via() { this.mezzi?.via(); this.volo.length = 0; this.ultima = this.foce = null; this.k = this.kg = this.km = 0; this.grosse = []; this.N[2].array.fill(0); this.N[2].clearUpdateRanges(); this.N[2].needsUpdate = true; this.z.instanceCount = this.g.instanceCount = 0; this.m.visible = this.s.visible = false; this.muri.via(); this.fascia.via(); this.zone.length = 0; this.scia?.via?.() }
 }

@@ -9,6 +9,7 @@ import { Colpo, corpoSemplice, giudica, mira, nelMondo, posaTiro, sulCorpo, sulF
 import { NeveAttaccata, schizza } from './neve-attaccata.js'
 import { materiaNeve, pallaPigiata } from './palle-neve.js'
 import { dice } from './gente-pista.js'
+import { sue } from './voci-gente.js'
 import { parlata } from './parlata.js'
 import { traballa } from './scontro-festa.js'
 import { vivo } from './vivo.js'
@@ -17,7 +18,7 @@ PERCHE.palla ??= 'Palla in pieno!'
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b) => a + Math.random() * (b - a), verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), PI2 = Math.PI * 2
 const V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), AVANTI = new THREE.Vector3(0, 0, 1)
 /** Quello che dicono: mai la stessa due volte di fila (ci pensa parlata.js). */
-const VOCI = {
+export const VOCI = {
   ride: ['Bella mira!', 'Ah ah, presa in pieno!', 'Ok, questa era bella.', 'Va bene, uno a zero per te.', 'Mi hai fregato!'],
   bimbo: ['Ancora, ancora!', 'Adesso tocca a me!', 'Preso! Ne faccio una anch’io!', 'È fredda!'],
   protesta: ['Ehi. Ma sei serio?', 'Mi è finita nel collo.', 'Non fa ridere.', 'La smetti?', 'Ma quanti anni hai?', 'Ho la neve nel cappuccio.', 'Molto maturo.', 'E basta, dai.'],
@@ -134,7 +135,7 @@ export class PalleCorpo {
     if (!n.vivo || n.azione?.terra || n.giu > 0) return; const d = this.S.d, r = this.ricordo(n), dist = Math.hypot(d.x - n.x, d.z - n.z), ang = Math.abs(verso(n.yaw ?? 0, Math.atan2(d.x - n.x, d.z - n.z))), fermo = n.stato === 'fermo', seduto = n.fai === 'seduto', prot = protetto(n)
     const puoTirare = !seduto && !!ossa(n) && dist > 3 && dist < 26 && !d.caduta && !this.S.giro?.salita && (ang < 1.2 || (fermo && this.puoGirare(n))) && ![...this.attivi].some((q) => q !== n && q.addosso?.tiro)
     const che = scegliReazione(n, { volte: r.volte, fatte: r.fatte, ultima: this.ultima, puoTirare, scia: n.stato === 'scia', caduto }); r.fatte.push(che); if (r.fatte.length > 3) r.fatte.shift(); this.ultima = che
-    const parla = (k, s = 2.8) => { const L = VOCI[k].filter((t) => !parlata.detta(t, true)); return dice(n, L[Math.random() * L.length | 0], s, 2.35, 3, 'una palla di neve addosso') }, a = (n.addosso ??= new Addosso(n)); this.attivi.add(n)
+    const parla = (k, s = 2.8) => { const L = sue(n, VOCI[k]).filter((t) => !parlata.detta(t, true)); return dice(n, L[Math.random() * L.length | 0], s, 2.35, 3, 'una palla di neve addosso') }, a = (n.addosso ??= new Addosso(n)); this.attivi.add(n)
     if (che === 'ride') { a.C.ride = tra(1.3, 2.2); if (!n.bimbo || Math.random() < 0.7) parla(prot && n.bimbo ? 'bimbo' : 'ride') }
     else if (che === 'protesta') { parla(caduto ? 'caduta' : r.viso ? 'viso' : r.volte > 1 && Math.random() < 0.6 ? 'ancora' : 'protesta'); if (fermo && !prot && !seduto && this.puoGirare(n) && Math.random() < 0.6) this.gira(n, tra(2.2, 3.4)) }
     else if (che === 'vendetta') { if (Math.random() < 0.7) parla(prot && n.bimbo ? 'bimbo' : 'vendetta', 2.2); if (ang >= 1.2 && fermo) this.gira(n, TIRO.fine + 1.1); a.tiro = { t: fermo && ang >= 1.2 ? -0.7 : 0, ferma: fermo, dolce: prot } }
