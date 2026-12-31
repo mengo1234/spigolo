@@ -38,11 +38,11 @@ const DISEGNA = `void main(){ ivec2 b=ivec2(gl_FragCoord.xy)*4, dim=textureSize(
 const RILEGGE = '#version 300 es\nprecision highp float; precision highp sampler2DArray; uniform sampler2DArray src; uniform int da; out vec4 o; void main(){ ivec2 p=ivec2(gl_FragCoord.xy); o=vec4(texelFetch(src,ivec3(p,da),0).xy,texelFetch(src,ivec3(p,min(da+1,2)),0).xy); }'
 
 class Pressa {
-  constructor(r, p, lato, fogli, filo, F) {
+  constructor(r, p, lato, fogli, filo, F, gira = false) {
     const gl = this.gl = r.getContext(), livelli = this.livelli = Math.log2(lato) + 1; Object.assign(this, { r, F, lato, fogli, tutti: fogli + Math.ceil(fogli / 2) }); this.misure = []; 
     for (let l = 0; l < livelli; l++) { const w = Math.max(1, lato >> l), b = Math.ceil(w / 4); this.misure.push({ w, b, n: b * b * 16 }) }
     const T = gl.TEXTURE_2D_ARRAY, X = gl.getExtension('EXT_texture_filter_anisotropic'), A = this.esce = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, A); gl.texStorage3D(T, livelli, F, lato, lato, this.tutti)
-    gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (X && filo > 1) gl.texParameteri(T, X.TEXTURE_MAX_ANISOTROPY_EXT, filo)
+    gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(T, k, gira ? gl.REPEAT : gl.CLAMP_TO_EDGE); if (X && filo > 1) gl.texParameteri(T, X.TEXTURE_MAX_ANISOTROPY_EXT, filo)
     this.vere = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, livelli, gl.RGBA8, lato, lato); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); return t })
     this.tela = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tela); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32UI, lato / 4, lato / 4); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
     this.quadro = gl.createFramebuffer(); this.vao = gl.createVertexArray(); this.posti = []
@@ -96,10 +96,10 @@ async function capace(G, come) {
 
 /** La scheda ha perso tutto: il programma di prima non c'è più. */
 export const dimentica = (gl) => CAPACI.delete(gl)
-/** La pila stretta, o null se questa scheda non può. `come`: bc5 sui computer, eac sui telefoni. `leggi(k)` dà la stoffa k, punti o immagine già a misura; `G` è la guardia. */
-export async function stoffeStrette(quante, lato, filo, G, leggi, come = 'bc5') {
+/** La pila stretta, o null se questa scheda non può. `come`: bc5 sui computer, eac sui telefoni; `gira`: si ripete ai bordi. `leggi(k)` dà la stoffa k, punti o immagine già a misura; `G` è la guardia. */
+export async function stoffeStrette(quante, lato, filo, G, leggi, come = 'bc5', gira = false) {
   if (STOFFE.spente) return null; const gl = G.r.getContext(); if (!gl.getExtension(FORMATI[come][0])) return null
-  let prossima = leggi(0); prossima.catch(() => {}); if (!CAPACI.has(gl)) CAPACI.set(gl, capace(G, come)); const p = await CAPACI.get(gl); let P = null; if (p) await fa(G, 'posto', () => { P = new Pressa(G.r, p, lato, quante, filo, FORMATI[come][1]) }); if (!P) { (await prossima).close?.(); return null }
+  let prossima = leggi(0); prossima.catch(() => {}); if (!CAPACI.has(gl)) CAPACI.set(gl, capace(G, come)); const p = await CAPACI.get(gl); let P = null; if (p) await fa(G, 'posto', () => { P = new Pressa(G.r, p, lato, quante, filo, FORMATI[come][1], gira) }); if (!P) { (await prossima).close?.(); return null }
   await finita(gl); for (const l of P.misure.keys()) { await fa(G, 'posto', () => P.posto(l)); if (l < 2) await finita(gl) } // finché la scheda azzera, chi le manda altro resta fermo ad aspettarla
   let fine = Promise.resolve(); const fette = come === 'eac' ? 4 : 1, stringe = async (k, incavo) => { for (let i = 0; i < fette; i++) await fa(G, 'stringe', () => P.stringe(k, incavo, i, fette)) }
   for (let k = 0; k < quante; k++) { // mentre la scheda lavora si apre già la stoffa dopo
