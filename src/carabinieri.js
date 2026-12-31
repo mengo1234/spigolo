@@ -7,6 +7,7 @@ import { DIVISA, mosseServizio, P, preparaFigure, SERVIZIO } from './figure-azio
 import { alpino,allontana,impugna,uniforme,recupero,espressione } from './gesti-pattuglia.js'
 import { sgombero } from './rinforzi.js'
 import { Caccia } from './inseguimento.js'
+import { DIETRO, GUARDIA, PostoArresto, punto } from './arresto-posto.js'
 import { CACCE } from './favori.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
 import { orme } from './orme-mezzi.js'
@@ -28,13 +29,18 @@ export class Carabinieri {
   constructor({ azione, mondo, gente, suoni }) {
     Object.assign(this, { az: azione, M: mondo, gente, suoni, forme: new Map(), figure: [], moto: [], abbandonate: [], lista: [], stelle: 0, arresto: null, volumi: [0, 0, 0], buio: 0 })
     const q = {}; this.T = {
-      altezza: (x, z) => mondo.altezza(x, z), urto: (x, z) => mondo.urto(x, z),
+      altezza: (x, z) => mondo.altezza(x, z), urto: (x, z) => mondo.urto(x, z) ?? this.cubo(x, z, 1.15), // anche i cubi: prima ci passavano attraverso
       coperto: (x, z) => { const m = mondo.piste.vicina(x, z, q).margine; return m > -4 ? 0 : Math.max(0, mondo.coperto(x, z)) * limita((-4 - m) / 7, 0, 1) },
       nascita: (c, min, max) => { const L = gente?.campioni ?? []; for (let k = 0; k < 40 && L.length; k++) { const p = L[Math.random() * L.length | 0], l = Math.hypot(p[0] - c.x, p[1] - c.z); if (l > min && l < max) return [p[0] + caso(-4, 4), p[1] + caso(-4, 4)] } const a = caso(0, 6.28), l = caso(min, max); return [c.x + Math.sin(a) * l, c.z + Math.cos(a) * l] },
     }
+    this.sede = new PostoArresto({ altezza: this.T.altezza, corpi: () => this.attorno ?? [],
+      solido: (x, z) => { const y = (this.arresto?.y ?? this.T.altezza(x, z)), c = mondo.pedone?.calp; return !!((mondo.pedone?.muro ? mondo.pedone.muro(x, z) : mondo.urto(x, z)) || this.cubo(x, z, 1.05) || (c?.pronto && (c.tocca(x, y + 0.75, z, 0.2) || c.tocca(x, y + 1.45, z, 0.2))) || this.mobile(x, z)) },
+      tocca: (x, y, z) => { const c = mondo.pedone?.calp; return !!(c?.pronto && c.tocca(x, y, z, 0.18)) || mondo.paesaggio?.sagome?.cima?.(x, z) > y - 0.2 } })
     this.caccia = new Caccia(this.T); CACCE.add(this.caccia); this.veri = azione.veri; vivo.su('reato', (e) => this.reato(e))
   }
   get occupato() { return !!this.arresto }
+  cubo(x, z, r) { for (const c of this.az.giochi?.cubi?.lista ?? []) if (!c.rotto && Math.abs(c.x - x) < r && Math.abs(c.z - z) < r) return [c.x, c.z]; return null }
+  mobile(x, z) { for (const q of this.M.mobili?.vicini?.(x, z, 0.25) ?? []) if (Math.hypot(q.x - x, q.z - z) < q.raggio + 0.2) return true; return false }
   get lento() { return this.arresto && this.arresto.t < 1 ? 0.55 : 1 }
 
   /** Le forme si preparano una volta sola, quando prendi la prima arma: così al primo sparo sono già pronte. */
@@ -266,15 +272,17 @@ export class Carabinieri {
   comincia(S, A, { come, stelle }) {
     if (!vivo.occupa('arresto', 3)) vivo.azzera(), vivo.occupa('arresto', 3); const d = S.d, C = this.caccia, L = C.unita.filter((u) => !u.terra && u.tipo !== 'eli' && u.f).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z)); this.az.posaArmi()
     for (const u of L.slice(0, 2)) if (u.tipo === 'moto') { this.abbandonate.push({ m: u.mezzo, u: { x: u.x, z: u.z, yaw: u.yaw, v: u.v, curva: 0 } }); u.mezzo = null; u.tipo = 'sci'; this.M.scena.add(u.f.g); u.f.w.fill(0); u.f.w[P.fermo] = 1 }
-    this.arresto = { t: 0, come, stelle, agente: L[0], guardia: L[1], r: d.rotta, multa: 0, lato: Math.random() < 0.5 ? -1 : 1 }; for (const u of L) { u.arrivato = false; u.mira = 0; u.carica = 0 } this.parla(L[0], come === 'resa' ? 'Così va bene. Mani in alto.' : 'È finita. Mani in alto.', 2); this.suoni.fischietto()
+    this.arresto = { t: 0, come, stelle, agente: L[0], guardia: L[1], multa: 0, ritmo: caso(0.92, 1.1), lato: Math.random() < 0.5 ? -1 : 1 }; for (const u of L) { u.arrivato = false; u.tappe = u.giro = null; u.pensa = u.dev = u.guarda = 0; u.mira = 0; u.carica = 0 } this.parla(L[0], come === 'resa' ? 'Così va bene. Mani in alto.' : 'È finita. Mani in alto.', 2); this.suoni.fischietto()
   }
   scena(S, dt, A) {
-    const Q = this.arresto, d = S.d, prima = Q.t; if (d.caduta && Q.t < 0.4 && (Q.aspetta = (Q.aspetta ?? 0) + dt) < 3.6) { this.vesteTutti(dt, d); return } Q.t += dt; const t = Q.t
+    const Q = this.arresto, d = S.d, prima = Q.t; if (d.caduta && Q.t < 0.4 && (Q.aspetta = (Q.aspetta ?? 0) + dt) < 3.6) { this.vesteTutti(dt, d); return } Q.vero = (Q.vero ?? 0) + dt; Q.t += dt * Q.ritmo
+    // le manette scattano quando lui è arrivato davvero, non al secondo giusto; se proprio non arriva, si va al buio senza
+    if (!Q.fatto && !Q.salto && prima <= DURA.mani && Q.t > DURA.mani && !(Q.agente?.arrivato && Q.pronto)) { Q.t = DURA.mani; if (!Q.agente || Q.agente.terra || (Q.manca = (Q.manca ?? 0) + dt) > 5) { Q.salto = true; Q.t = DURA.manette } }
+    const t = Q.t
     d.v = Math.max(0, d.v - dt * 14); if (t > 0.6) d.v = 0; d.spigolo = (d.spigolo ?? 0) * (1 - Math.min(1, dt * 5)); d.immune = Math.max(d.immune ?? 0, 0.5)
-    const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), va = (u, x, z, yaw) => { if (!u) return; const dx = x - u.x, dz = z - u.z, l = Math.hypot(dx, dz), v = Math.min(Math.max(3.5, l * 1.8), 14); if (l > 0.12) { const k = Math.min(1, v * dt / l); u.x += dx * k; u.z += dz * k; u.yaw += verso(u.yaw, l > 1.2 ? Math.atan2(dx, dz) : yaw) * Math.min(1, dt * 8); u.v = l > 0.8 ? v : 0.6 } else { u.arrivato = true; u.v = 0; u.yaw += verso(u.yaw, yaw) * Math.min(1, dt * 8) } u.curva = 0 }
-    va(Q.agente, d.x - fx * 0.78, d.z - fz * 0.78, Math.atan2(fx, fz)); const gx = d.x + fx * 1.7 - fz * 1.9 * Q.lato, gz = d.z + fz * 1.7 + fx * 1.9 * Q.lato; va(Q.guardia, gx, gz, Math.atan2(d.x - gx, d.z - gz)); for (const u of this.caccia.unita) if (u !== Q.agente && u !== Q.guardia && !u.terra) { const l = Math.hypot(u.x - d.x, u.z - d.z); if (u.tipo === 'eli') this.caccia.muovi(u, dt, this.come(d), {}); else { u.v = l > 7 ? Math.min(8, l) : 0; const a = Math.atan2(d.x - u.x, d.z - u.z); u.yaw += verso(u.yaw, a) * Math.min(1, dt * 3); u.curva = 0; if (u.v) { u.x += Math.sin(a) * u.v * dt; u.z += Math.cos(a) * u.v * dt } } }
+    if (!Q.fatto) this.posti(Q, d, dt)
     this.vesteTutti(dt, d); this.suona(dt, d)
-    if (prima < DURA.mani + 0.5 && t >= DURA.mani + 0.5) { this.az.armi.via(); this.az.granate.via(); // il fucile lo prendono loro
+    if (!Q.salto && prima < DURA.mani + 0.5 && t >= DURA.mani + 0.5) { this.az.armi.via(); this.az.granate.via(); // il fucile lo prendono loro
       this.suoni.manette(); this.parla(Q.agente, 'Lei viene con noi', 2) }
     this.buio = t < DURA.via ? liscio(DURA.manette, DURA.buio, t) : 1 - liscio(DURA.via + 0.1, DURA.fine, t)
     if (!Q.fatto && t >= DURA.buio + 0.1) { // al buio: multa, armi via, e si è già alla stazione a valle
@@ -282,6 +290,21 @@ export class Carabinieri {
     }
     if (Q.fatto) d.v = Math.min(d.v, 0.5)
     if (t >= DURA.fine) { this.arresto = null; this.buio = 0; vivo.lascia('arresto'); A.avviso(Q.multa ? `Multa: ${Q.multa} monete` : 'Rilasciato', 'info', 2600) }
+  }
+  /** Dove si mettono tutti e tre, guardando che cosa c'è attorno, e come ci arrivano. */
+  posti(Q, d, dt) {
+    const H = this.sede; H.passo(dt); Q.y = d.y ?? this.T.altezza(d.x, d.z)
+    this.attorno = [...(this.gente?.lista ?? []).filter((c) => c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 9), ...(this.M.persone?.vicine?.(d.x, d.z, 9, []) ?? [])]
+    if (!Q.q && d.v < 0.3 && !d.caduta) { Q.q = H.scegli({ x: d.x, z: d.z, r: d.rotta }, Q.lato); Q.lato = Q.q.lato; Q.daQ = Q.vero; if (d.piedi && Math.hypot(Q.q.x - d.x, Q.q.z - d.z) + Math.abs(verso(d.rotta, Q.q.r)) > 0.08) d.piedi.porta = { x: Q.q.x, z: Q.q.z, rotta: Q.q.r, svelto: false, fine: () => {} } }
+    const q = Q.q ?? { x: d.x, z: d.z, r: d.rotta }
+    if (Q.q && !d.piedi) { // sugli sci: due passettini e ci si gira
+      const dx = q.x - d.x, dz = q.z - d.z, l = Math.hypot(dx, dz), g = verso(d.rotta, q.r); Q.va = Math.min((Q.va ?? 0) + dt * 2.5, 1.3, l * 3 + 0.05); if (l > 0.01) { const k = Math.min(1, Q.va * dt / l); d.x += dx * k; d.z += dz * k; d.s = -d.z } Q.gira = Math.min((Q.gira ?? 0) + dt * 5, 2.2, Math.abs(g) * 4 + 0.02); d.rotta += Math.sign(g) * Math.min(Math.abs(g), Q.gira * dt)
+    }
+    Q.pronto = !!Q.q && Math.hypot(q.x - d.x, q.z - d.z) < 0.15 && Math.abs(verso(d.rotta, q.r)) < 0.2
+    const io = { x: d.x, z: d.z, r: 0.6 }, va = (u, x, z, a, svelto) => H.cammina(u, x, z, a, dt, [io, ...[Q.agente, Q.guardia].filter((o) => o && o !== u).map((o) => ({ x: o.x, z: o.z, r: 0.6 }))], svelto), avanti = Math.atan2(Math.sin(q.r), -Math.cos(q.r))
+    if (Q.agente) va(Q.agente, ...punto(q, -DIETRO, 0), avanti, 9)
+    if (Q.guardia) { const [gx, gz] = punto(q, GUARDIA[0], GUARDIA[1] * Q.lato); va(Q.guardia, gx, gz, Math.atan2(q.x - gx, q.z - gz), 7) }
+    for (const u of this.caccia.unita) if (u !== Q.agente && u !== Q.guardia && !u.terra) { if (u.tipo === 'eli') { this.caccia.muovi(u, dt, this.come(d), {}); continue } const l = Math.hypot(u.x - d.x, u.z - d.z), a = Math.atan2(d.x - u.x, d.z - u.z); if (l > 7) va(u, d.x, d.z, a, 6); else { u.v = Math.max(0, u.v - dt * 9); u.curva = 0; u.yaw += verso(u.yaw, a) * Math.min(1, dt * 3) } }
   }
   /** Vicino alla stazione a valle più prossima, su neve libera, girato verso la pista e fuori dall'imbarco. */
   valle(d) {
@@ -291,21 +314,20 @@ export class Carabinieri {
   }
   /** Tu: prima le mani in alto, poi dietro la schiena. */
   vesti(p) {
-    const Q = this.arresto; if (!Q || Q.fatto) return; const t = Q.t, su = liscio(0.1, 0.7, t), giu = liscio(DURA.mani + 0.1, DURA.mani + 0.8, t), m = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k), B = p.braccia; p.tiene = this.az.armi.gruppo ? p.tiene : null; p.spinge = 0; p.uovo = 0; p.punta = null
+    const Q = this.arresto; if (!Q || Q.fatto) return; const t = Q.salto ? DURA.mani : Q.t, su = liscio(0.1, 0.7, t), giu = liscio(DURA.mani + 0.1, DURA.mani + 0.8, t), m = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k), B = p.braccia; p.tiene = this.az.armi.gruppo ? p.tiene : null; p.spinge = 0; p.uovo = 0; p.punta = null
     const alte = { sopraS: [-0.78, -0.4, 0.42], sopraD: [0.76, -0.46, 0.45], sottoS: [-0.24, 0.94, 0.2], sottoD: [0.2, 0.94, 0.26] }, dietro = { sopraS: [-0.26, -0.84, -0.48], sopraD: [0.26, -0.84, -0.48], sottoS: [0.74, -0.6, -0.31], sottoD: [-0.74, -0.6, -0.31] }
     // gomiti sotto le spalle e un po' avanti, come chi si arrende davvero; le mani si aprono, i bastoni cadono; dietro la schiena i polsi restano dritti, vicini, col pollice in su
     const molla = liscio(0.15, 0.5, t); p.mani = [0, 1].map(() => (molla > 0.2 ? 'tesa' : 'bastone')); if (giu > 0.6) p.mani = ['sciolta', 'sciolta']; p.pollice = [-1, 1].map((f) => ({ verso: [-f * (1 - giu), giu, 0.25 * giu], k: molla, cade: t - 0.22 })); p.manette = liscio(DURA.mani + 0.5, DURA.mani + 0.8, t)
     p.braccia = Object.fromEntries(Object.keys(alte).map((k) => [k, m(m(B?.[k] ?? alte[k], alte[k], su), dietro[k], giu)])); p.bustoAvanti = (p.bustoAvanti ?? 30) + (12 + 10 * giu - (p.bustoAvanti ?? 30)) * su; p.testaS = (p.testaS ?? 0) * (1 - su) - 14 * giu; p.piega = (p.piega ?? 40) + (22 - (p.piega ?? 40)) * su
   }
-  /** La camera gira piano davanti, bassa, e vi tiene tutti e tre. */
+  /** La camera: tre momenti (tutti e tre, i polsi, le facce), ognuno dal primo punto da cui si vede davvero. */
   regia(d, pos, mira) {
-    const Q = this.arresto; if (!Q || Q.fatto) return; const t = Q.t, y0 = d.y ?? this.T.altezza(d.x, d.z), fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta), l = Q.lato, n = t < DURA.mani + 0.1 ? 0 : t < DURA.mani + 1.35 ? 1 : 2
-    const m = this.az.scena?.verticale ? 1.16 : 1.04 /* col telefono in piedi un altro passo indietro */, metti = (v, av, di, h, k = 1, suolo = 0) => { if (suolo) { av *= m; di *= m } const x = d.x + fx * av - fz * di, z = d.z + fz * av + fx * di, y = suolo ? Math.max(y0 + h, this.T.altezza(x, z) + suolo) : y0 + h; v.x += (x - v.x) * k; v.y += (y - v.y) * k; v.z += (z - v.z) * k }
-    if (n !== (Q.taglio ?? 0)) { Q.taglio = n; if (this.az.scena) this.az.scena.salta = true }
-    if (!n) { const a = Math.PI - l * (0.5 + 0.13 * t), k = liscio(0, 1.1, t); metti(pos, -Math.cos(a) * 4.6, Math.sin(a) * -4.6, 1.5, k, 0.9); metti(mira, 0, 0, 1.05, k) } // tutti e tre, mani in alto
-    else if (n === 1) { metti(pos, -1.45 + 0.12 * (t - 1.6), -l * 3.2, 1.4, 1, 0.7); metti(mira, -0.34, 0, 1.08) } // i polsi, le manette
-    else { metti(pos, 3.7 - 0.16 * (t - 2.8), -l * 1.3, 1.54, 1, 0.8); metti(mira, 0, l * 0.12, 1.34) } // la tua faccia, e la sua dietro la spalla
-    if (n) for (const c of this.gente.lista) if (c.vivo && c.g.visible && Math.hypot(c.x - d.x, c.z - d.z) < 6) c.g.visible = false // chi passava di lì non si mette davanti alla camera (sparisce sullo stacco)
+    const Q = this.arresto; if (!Q || Q.fatto || !Q.q) return; const t = Q.salto ? 0 : Q.t, H = this.sede, q = Q.q, y0 = d.y ?? this.T.altezza(d.x, d.z), n = t < DURA.mani + 0.1 ? 0 : t < DURA.mani + 1.35 ? 1 : 2, m = this.az.scena?.verticale ? 1.16 : 1.04 /* col telefono in piedi un altro passo indietro */
+    if (n !== Q.taglio) { if (n && this.az.scena) this.az.scena.salta = true; Q.taglio = n; Q.vista = H.taglio(q, n, y0, Math.random, null, m); Q.stretta = Q.vista.k; Q.scorre = caso(0.05, 0.13) * (Math.random() < 0.5 ? -1 : 1); Q.daTaglio = Q.vero }
+    const s = Q.vista.s, da = Q.vero - Q.daTaglio, a = Q.scorre * (n ? 0.35 : 1) * Math.min(da, 4), c = Math.cos(a), e = Math.sin(a), [mx, mz] = punto(q, s[3], s[4]), [px, pz] = punto(q, (s[0] * c - s[1] * e) * m, (s[0] * e + s[1] * c) * m), A = [mx, y0 + s[5], mz], B = [px, Math.max(y0 + s[2], this.T.altezza(px, pz) + 0.8), pz]
+    const l = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), libera = Math.max(0.28, H.vista(A, B, true) / l); Q.stretta = libera < Q.stretta ? libera : Q.stretta + (libera - Q.stretta) * 0.04 // davanti a un muro ci si avvicina subito, poi si torna piano
+    const k = n ? 1 : liscio(0, 1.1, Q.vero - Q.daQ), g = Q.stretta, C = [0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * g); pos.x += (C[0] - pos.x) * k; pos.y += (C[1] - pos.y) * k; pos.z += (C[2] - pos.z) * k; mira.x += (A[0] - mira.x) * k; mira.y += (A[1] - mira.y) * k; mira.z += (A[2] - mira.z) * k
+    if (n) for (const c of this.gente.lista) if (c.vivo && c.g.visible) { const w = limita(((c.x - A[0]) * (C[0] - A[0]) + (c.z - A[2]) * (C[2] - A[2])) / ((C[0] - A[0]) ** 2 + (C[2] - A[2]) ** 2 || 1), 0.12, 1.15); if (Math.hypot(A[0] + (C[0] - A[0]) * w - c.x, A[2] + (C[2] - A[2]) * w - c.z) < 0.7) c.g.visible = false } // solo chi copre davvero, e solo sullo stacco
   }
 
   // ───────── Seggiovia, gare, chiusura, cartina
