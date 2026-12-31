@@ -7,7 +7,7 @@ import { INVENTARIO } from './inventario-scheda.js'
 import { spiaScheda } from './scheda-spia.mjs'
 import { LIBRO } from './libro-memoria.js'
 import { spawnSync } from 'node:child_process'
-const CHE = process.env.CHE ?? 'partita' // 'apertura': il giro Mac misura l'apertura sul computer invece del telefono (i giri non prendono opzioni)
+const CHE = process.env.CHE ?? 'telefono' // 'apertura': il giro Mac misura l'apertura sul computer invece del telefono (i giri non prendono opzioni)
 if (CHE === 'partita') { for (const [t, ...q] of [['comandi', 'tasti'], ['fiato'], ['comandi', 'tasti'], ['fiato'], ['comandi', 'tasti']]) console.log(`===== ${t} ${q} esce con`, spawnSync(process.execPath, [`prove/${t}.mjs`, ...q], { stdio: 'inherit', timeout: 420000 }).status); process.exit(0) } // le prove che a volte sono rosse, più volte, su main e sul ramo
 if (CHE === 'profilo') process.exit(spawnSync(process.execPath, ['prove/spigolo-cellulare-apertura.mjs', process.argv[2] ?? 'dopo'], { stdio: 'inherit', env: { ...process.env, VOLTE: '3', PROFILO: '1' } }).status ?? 1) // tre aperture, e chi lavora nelle fermate più lunghe
 if (CHE === 'apertura') process.exit(spawnSync(process.execPath, ['prove/spigolo-cellulare-apertura.mjs', process.argv[2] ?? 'dopo'], { stdio: 'inherit' }).status ?? 1)
