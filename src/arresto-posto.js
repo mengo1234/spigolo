@@ -16,9 +16,9 @@ export class PostoArresto {
   sta(x, z, r = 0.3) { return !this.pieno(x, z) && !this.pieno(x + r, z) && !this.pieno(x - r, z) && !this.pieno(x, z + r) && !this.pieno(x, z - r) }
   libera(ax, az, bx, bz, r = 0.25) { const l = hyp(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 0.3)); for (let i = 1; i <= n; i++) if (!this.sta(ax + (bx - ax) * i / n, az + (bz - az) * i / n, r)) return false; return true }
 
-  /** Quanto si vede da mira a pos, in metri (salta = true: la gente non conta): ci si ferma al primo muro, alla neve, a una persona che copre. */
+  /** Quanto si vede da mira a pos, in metri (salta: true, la gente non conta; una lista, contano anche questi): ci si ferma al primo muro, alla neve, a una persona che copre. */
   vista(mira, pos, salta = null) {
-    const dx = pos[0] - mira[0], dy = pos[1] - mira[1], dz = pos[2] - mira[2], l = hyp(dx, dy, dz), n = Math.ceil(l / 0.2), G = salta === true ? [] : this.I.corpi?.() ?? []
+    const dx = pos[0] - mira[0], dy = pos[1] - mira[1], dz = pos[2] - mira[2], l = hyp(dx, dy, dz), n = Math.ceil(l / 0.2), G = salta === true ? [] : [...(this.I.corpi?.() ?? []), ...(salta ?? [])]
     for (let i = 1; i <= n; i++) {
       const k = i / n, x = mira[0] + dx * k, y = mira[1] + dy * k, z = mira[2] + dz * k, h = this.I.altezza(x, z)
       if (y < h + 0.22 || (l * k > 0.45 && y < h + 2.7 && this.pieno(x, z)) || this.I.tocca?.(x, y, z)) return Math.max(0, l * k - 0.3)

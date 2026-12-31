@@ -182,7 +182,8 @@ export class Fermo {
     if (u.arrivato) { const av = dx * hx + dz * hz; if (Math.abs(av) < 0.004) { u.v = 0; return } u.v = Math.abs(av) / Math.max(dt, 1e-4); u.x += hx * av; u.z += hz * av; if (Math.abs(u.v) > 1.6) u.v = 1.6; return } // solo lungo i propri sci
     const H = this.C.sede; if (H && l > 0.5) { if ((u.occhio = (u.occhio ?? 0) - dt) <= 0) { u.occhio = 0.15; u.gira = !H.libera(u.x, u.z, x, z, 0.2) } if (u.gira) { const Q = this.q, o = u === Q.a ? Q.b : Q.a; H.cammina(u, x, z, yaw, dt, [{ x: d.x, z: d.z, r: 0.72 }, ...(o ? [{ x: o.x, z: o.z, r: 0.6 }] : [])], 9); u.arrivato = false; return } } // qualcosa in mezzo: ci gira attorno, poi l'ultimo pezzo lo scivola
     let k = l > 0.9 ? limita(l * 0.5, 0, 3.2) : 0; if (k && H && !H.libera(u.x, u.z, x - hx * k, z - hz * k, 0.2)) k = 0; const ax = x - hx * k - u.x, az = z - hz * k - u.z, al = Math.hypot(ax, az) || 1, v = Math.min(Math.max(1.1, l * 1.5), 12), passo = Math.min(l, v * dt); let mx = ax / al, mz = az / al
-    const px = u.x + mx * passo - d.x, pz = u.z + mz * passo - d.z, r = Math.hypot(px, pz); u.x += mx * passo; u.z += mz * passo; if (r < 0.72 && r > 0.01) { u.x += px / r * (0.72 - r); u.z += pz / r * (0.72 - r) } // non ti passa addosso
+    const px = u.x + mx * passo - d.x, pz = u.z + mz * passo - d.z, r = Math.hypot(px, pz), x0 = u.x, z0 = u.z; u.x += mx * passo; u.z += mz * passo; if (r < 0.72 && r > 0.01) { u.x += px / r * (0.72 - r); u.z += pz / r * (0.72 - r) } // non ti passa addosso
+    if (H?.I.solido(u.x, u.z) && !H.I.solido(x0, z0)) { u.x = x0; u.z = z0; u.occhio = 0 } // né dentro un muro
     u.v = v; const punta = l > 1.1 ? Math.atan2(mx, mz) : yaw, g = verso(u.yaw, punta); u.yaw += g * Math.min(1, dt * (l > 1.1 ? 7 : 6)); u.curva = limita(g, -1, 1) * (l > 3 ? 0.6 : 0); if (l < 0.05 && Math.abs(verso(u.yaw, yaw)) < 0.03) { u.arrivato = true; u.yaw = yaw; u.v = 0 } else if (l < 0.05) u.v = 0
   }
 

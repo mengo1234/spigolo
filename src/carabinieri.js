@@ -307,7 +307,7 @@ export class Carabinieri {
     Q.pronto = !!Q.q && Math.hypot(q.x - d.x, q.z - d.z) < 0.15 && Math.abs(verso(d.rotta, q.r)) < 0.2
     const io = { x: d.x, z: d.z, r: 0.6 }, va = (u, x, z, a, svelto) => H.cammina(u, x, z, a, dt, [io, ...[Q.agente, Q.guardia].filter((o) => o && o !== u).map((o) => ({ x: o.x, z: o.z, r: 0.6 }))], svelto), avanti = Math.atan2(Math.sin(q.r), -Math.cos(q.r))
     if (Q.agente) va(Q.agente, ...punto(q, -DIETRO, 0), avanti, 9)
-    if (Q.guardia) { const [gx, gz] = punto(q, GUARDIA[0], GUARDIA[1] * Q.lato); va(Q.guardia, gx, gz, Math.atan2(q.x - gx, q.z - gz), 7) }
+    if (Q.guardia) { let [gx, gz] = punto(q, GUARDIA[0], GUARDIA[1] * Q.lato); if (!Q.salto && Q.t > DURA.mani + 0.5) { const [a, b] = punto(q, 0.3, 1.95 * Q.lato); if (H.sta(a, b)) { gx = a; gz = b } } /* ammanettato: viene al tuo fianco, invece di restare a metà fuori dal quadro */ va(Q.guardia, gx, gz, Math.atan2(q.x - gx, q.z - gz), 7) }
     for (const u of this.caccia.unita) if (u !== Q.agente && u !== Q.guardia && !u.terra) { if (u.tipo === 'eli') { this.caccia.muovi(u, dt, this.come(d), {}); continue } const l = Math.hypot(u.x - d.x, u.z - d.z), a = Math.atan2(d.x - u.x, d.z - u.z); if (l > 7) va(u, d.x, d.z, a, 6); else { u.v = Math.max(0, u.v - dt * 9); u.curva = 0; u.yaw += verso(u.yaw, a) * Math.min(1, dt * 3) } }
   }
   /** Vicino alla stazione a valle più prossima, su neve libera, girato verso la pista e fuori dall'imbarco. */
@@ -327,7 +327,7 @@ export class Carabinieri {
   /** La camera: tre momenti (tutti e tre, i polsi, le facce), ognuno dal primo punto da cui si vede davvero. */
   regia(d, pos, mira) {
     const Q = this.arresto; if (!Q || Q.fatto || !Q.q) return; const t = Q.salto ? 0 : Q.t, H = this.sede, q = Q.q, y0 = d.y ?? this.T.altezza(d.x, d.z), n = t < DURA.mani + 0.1 ? 0 : t < DURA.mani + 1.35 ? 1 : 2, m = this.az.scena?.verticale ? 1.16 : 1.04 /* col telefono in piedi un altro passo indietro */
-    if (n !== Q.taglio) { if (n && this.az.scena) this.az.scena.salta = true; Q.taglio = n; Q.vista = H.taglio(q, n, y0, Math.random, null, m); Q.stretta = Q.vista.k; Q.scorre = caso(0.05, 0.13) * (Math.random() < 0.5 ? -1 : 1); Q.daTaglio = Q.vero }
+    if (n !== Q.taglio) { if (n && this.az.scena) this.az.scena.salta = true; Q.taglio = n; Q.vista = H.taglio(q, n, y0, Math.random, n ? null : [Q.agente, Q.guardia].filter(Boolean).flatMap((u, i) => [{ x: u.x, z: u.z }, ...(i ? [punto(q, GUARDIA[0], GUARDIA[1] * Q.lato)].map(([x, z]) => ({ x, z })) : [])]) /* nemmeno loro due davanti a te */, m); Q.stretta = Q.vista.k; Q.scorre = caso(0.05, 0.13) * (Math.random() < 0.5 ? -1 : 1); Q.daTaglio = Q.vero }
     const s = Q.vista.s, da = Q.vero - Q.daTaglio, a = Q.scorre * (n ? 0.35 : 1) * Math.min(da, 4), c = Math.cos(a), e = Math.sin(a), [mx, mz] = punto(q, s[3], s[4]), [px, pz] = punto(q, (s[0] * c - s[1] * e) * m, (s[0] * e + s[1] * c) * m), A = [mx, y0 + s[5], mz], B = [px, Math.max(y0 + s[2], this.T.altezza(px, pz) + 0.8), pz]
     const l = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]), libera = Math.max(0.28, H.vista(A, B, true) / l); Q.stretta = libera < Q.stretta ? libera : Q.stretta + (libera - Q.stretta) * 0.04 // davanti a un muro ci si avvicina subito, poi si torna piano
     const k = n ? 1 : liscio(0, 1.1, Q.vero - Q.daQ), g = Q.stretta, C = [0, 1, 2].map((i) => A[i] + (B[i] - A[i]) * g); pos.x += (C[0] - pos.x) * k; pos.y += (C[1] - pos.y) * k; pos.z += (C[2] - pos.z) * k; mira.x += (A[0] - mira.x) * k; mira.y += (A[1] - mira.y) * k; mira.z += (A[2] - mira.z) * k
