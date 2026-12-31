@@ -14,10 +14,10 @@ const r = await p.evaluate(async (FOTO) => {
   const S = __s.S, sc = __s.scena, M = sc.ap, d = S.giro.d, X = S.R.extra, A = X.azione.armi, C = __s.comandi ?? null, { posaIdeale } = await import('/src/sciatore.js'), { incontri } = await import('/src/avventura.js'), { vivo } = await import('/src/vivo.js')
   S.fase = 'foto'; S.demo = false; S.passi = null; const passo = sc.passo.bind(sc); sc.passo = () => {}; S.fluida = posaIdeale(0); const zitto = new Proxy({}, { get: (_, k) => (k === 'c' ? null : () => null) }), muto = new Proxy(function () {}, { get: (_, k) => (k === 'suono' ? zitto : muto), apply: () => null }), dt = 1 / 60, out = [], foto = []
   const giro = (n, L) => { for (let i = 0; i < n; i++) { d.eventi.length = 0; const P = M.pedone; if (P?.attivo) P.passo({ passo: L ?? { x: 0, y: 0 } }, dt); else d.passo(null, dt); incontri(S, dt, muto); if (!X.azione.vale) X.azione.passo(S, dt, muto); passo(dt, posaIdeale(0)) } }
-  const mira = (gx, gy) => vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: 0, gx, gy, svelta: true }), scatta = (nome) => { if (!FOTO) return; A.scena && sc.ritrae(); sc.ritrae(); foto.push([nome, sc.r.domElement.toDataURL('image/jpeg', .9)]) }
+  const mira = (gx, gy) => vivo.manda('comando', { che: 'mira', giu: true, dx: 0, dy: 0, gx, gy, svelta: true }), scatta = (nome) => { if (!FOTO) return; sc.ritrae(); foto.push([nome, sc.r.domElement.toDataURL('image/jpeg', .9)]) }
   const centro = () => { sc.c.updateMatrixWorld(); const v = A.mirino.position.clone().project(sc.c); return [+v.x.toFixed(3), +v.y.toFixed(3)] }
-  giro(30); A.dai('caccia'); const t0 = performance.now(); while (performance.now() - t0 < 20000 && !(A.gruppo?.userData.pezzi)) { giro(1); await new Promise((r) => setTimeout(r, 50)) } giro(90)
-  for (const [nome, prima] of [['sci', () => {}], ['piedi', () => { d.v = 0; M.pedone.scendi() }]]) {
+  giro(30); X.azione.raccogli('caccia', S, muto); const t0 = performance.now(); while (performance.now() - t0 < 20000 && !(A.gruppo?.userData.pezzi)) { giro(1); await new Promise((r) => setTimeout(r, 50)) } giro(90)
+  for (const [nome, prima] of [['sci', () => {}], ['piedi', () => { d.v = 0; if (!M.pedone) throw Error('nessun pedone'); M.pedone.scendi() }]]) {
     prima(); giro(30); mira(0, 0); giro(60); out.push([nome + ' avanti', centro(), +A.k.toFixed(2), d.v]); scatta(nome + '-avanti')
     for (const [gx, gy] of [[.35, .1], [-.7, -.2]]) { if (M.pedone?.attivo) M.pedone.yaw += gx; mira(gx, gy); giro(30); out.push([`${nome} ${gx} ${gy}`, centro(), +(A.mirato?.t ?? 0).toFixed(1), A.mirato?.tipo]) } scatta(nome + '-girato'); vivo.manda('comando', { che: 'mira', giu: false, dx: 0, dy: 0 }); giro(90)
   }
