@@ -8,7 +8,8 @@ import { RuoteVere } from './ruote-vere.js'
 import { conGomme } from './guarnizioni.js'
 import { modellata, officina as O } from './folla.js'
 import { DINTORNI } from './disegni.js'
-import { forme, materiaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
+import { forme, materiaDentro, preparaDentro, cose, finestre, FINESTRE } from './abitacolo.js'
+import { tutto, aPassi } from './a-passi.js'
 import { serieNelCampo } from './fuori-dal-campo.js'
 
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -32,12 +33,12 @@ function spiana(P, porte) {
   for (const q of Object.values(porte ?? {})) { if (!q.vasca) continue; const [my, mz, hy, hz, a, b, c, d] = q.vasca
     for (let k = 0; k < P.length; k += 3) { const y = (P[k + 1] - my) / hy, z = (P[k + 2] - mz) / hz; if (y * y > 1.15 || z * z > 1.15) continue; const u = z / 2 + 0.5, v = y / 2 + 0.5, x = (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v, h = Math.abs(P[k]) - x; if (h > -0.07 && h < 0.05) P[k] = Math.sign(P[k]) * (y ** 4 + z ** 4 < 0.75 ? x - 0.012 : Math.min(x, Math.abs(P[k]))) } }
 }
-const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'abitacoli.json', 'abitacoli.bin'].map((e) => fetch(radice() + e).then((r) => { if (!r.ok) throw new Error(`${e}: ${r.status}`); return e.endsWith('json') ? r.json() : r.arrayBuffer() }))).then(async ([d, b, dd, db]) => {
-  const dentro = forme(dd, db)
-  let o = 0; const M = d.map((m) => ({ ...m, livelli: m.livelli.map(({ v, i, vetri }) => {
+/** Le maglie delle macchine dal binario, un livello per volta. */
+export function* leggi(d, b, dentro) {
+  let o = 0; const M = []; for (const m of d) { const livelli = []; M.push({ ...m, livelli }); for (const { v, i, vetri } of m.livelli) {
     const p = new Int16Array(b, o, v * 4); o += v * 8; const n = new Int16Array(b, o, v * 4); o += v * 8; const t = new Uint16Array(b, o, v * 2); o += v * 4; const I = new Uint16Array(b, o, i); o += i * 2 + (i % 2) * 2
     const P = new Float32Array(v * 3), c = new Float32Array(v * 4) // c: di che è fatto, spessore della neve, e per le ruote il centro (y, z)
-    for (let k = 0; k < v; k++) {
+    for (let k = 0; k < v; k++) { if (k % 2048 === 2047) yield
       let q = n[k * 4 + 3]; const z = p[k * 4 + 2] / 10000
       n[k * 4 + 3] = 0
       for (let j = 0; j < 3; j++) P[k * 3 + j] = p[k * 4 + j] / 10000
@@ -49,11 +50,15 @@ const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'ab
       const gira = q === RUOTA && Math.hypot(P[k * 3 + 1] - y0, z - z0) < (centro?.[3] ?? a[2]) * 1.05
       c.set([q, p[k * 4 + 3] / 10000, gira ? y0 : 0, z0], k * 4)
     }
-    spiana(P, dentro.find((a) => a.nome === m.nome).porte)
-    const G = (vetri && conGomme({ P, n, t, c, I }, vetri, dentro.find((a) => a.nome === m.nome).cintura - 0.06)) || { P, n, t, c, I }, pieni = G.I.length - vetri
+    yield; spiana(P, dentro.find((a) => a.nome === m.nome).porte)
+    yield; const G = (vetri && conGomme({ P, n, t, c, I }, vetri, dentro.find((a) => a.nome === m.nome).cintura - 0.06)) || { P, n, t, c, I }, pieni = G.I.length - vetri
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(G.P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(G.n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(G.t, 2, true)); g.setAttribute('fatto', new THREE.BufferAttribute(G.c, 4)); g.setIndex(new THREE.BufferAttribute(G.I, 1))
-    g.addGroup(0, pieni, 0); if (vetri) g.addGroup(pieni, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); return g
-  }) }))
+    g.addGroup(0, pieni, 0); if (vetri) g.addGroup(pieni, vetri, 1); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, m.alto / 2, 0), Math.hypot(m.lungo, m.largo, m.alto) / 2 + 0.1); livelli.push(g); yield
+  } } return M
+}
+const carica = () => (file ??= Promise.all(['macchine.json', 'macchine.bin', 'abitacoli.json', 'abitacoli.bin'].map((e) => fetch(radice() + e).then((r) => { if (!r.ok) throw new Error(`${e}: ${r.status}`); return e.endsWith('json') ? r.json() : r.arrayBuffer() }))).then(async ([d, b, dd, db]) => {
+  const dentro = forme(dd, db)
+  const M = await aPassi(leggi(d, b, dentro)); await preparaDentro(); await preparaTarghe()
   await Promise.all(M.map(async (m) => { const [t, q] = await Promise.all([foglio(m.nome, true), foglio(m.nome + '-dati')]); m.dentro = dentro.find((a) => a.nome === m.nome); m.materiali = materiali(t, q, m.assi, m.ruote, tergi(m), m.dentro, m.nome === 'pickup' ? 2 : /^(berlina|familiare)$/.test(m.nome) ? 1 : 0, LENTI[m.nome]); m.dentro.materiale = materiaDentro(m.dentro, m.alto, SPECCHIATA, RIFLESSI) })); return M
 }))
 /** Lettere e cifre a tratto, su una casella di 40 × 80: così la targa è uguale su ogni telefono, qualunque carattere abbia. */
@@ -66,10 +71,10 @@ const O_ = 'M20 2Q34 2 34 20V60Q34 78 20 78Q6 78 6 60V20Q6 2 20 2', SEI = 'M28 2
 /** Targhe italiane com'è fatta quella vera (due lettere, tre cifre, due lettere, bande blu, bugnatura), ma inventate: una delle quattro lettere è
  *  sempre I, O, Q o U, che sulle targhe vere non ci sono mai, quindi nessuna può essere di qualcuno. Lo
  *  shader unisce la metà sinistra di una con la destra di un'altra (324 targhe da 18): perciò la lettera che non esiste sta sempre a destra. */
-function targhe() {
+function* disegnaTarghe() {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), VERE = 'ABCDEFGHJKLMNPRSTVWXYZ', MAI = 'IOQU', da = (l, a, b) => l[Math.floor(caso(a, b) * l.length)]
   const segno = (q, x, y, k, w, colore) => { g.save(); if (q === 9 || q === '9') { g.translate(x + 40 * k, y + 80 * k); g.scale(-k, -k); q = 6 } else { g.translate(x, y); g.scale(k, k) } g.strokeStyle = colore; g.lineWidth = w; g.lineJoin = 'round'; g.lineCap = 'butt'; g.stroke(new Path2D(TRATTI[q])); g.restore() }
-  for (let k = 0; k < TARGHE; k++) {
+  for (let k = 0; k < TARGHE; k++) { yield
     const x = (k % 2) * 512, y = Math.floor(k / 2) * 112, finta = 2 + Math.floor(caso(k, 4) * 2), L = [0, 1, 2, 3].map((i) => (i === finta ? da(MAI, k, 21) : da(VERE, k * 7 + i, 23))), N = [0, 1, 2].map((i) => Math.floor(caso(k * 3 + i, 5) * 10)), t = [L[0], L[1], null, ...N, null, L[2], L[3]]
     g.fillStyle = '#111214'; g.fillRect(x, y, 512, 112); g.save(); g.beginPath(); g.roundRect(x + 4, y + 4, 504, 104, 9); g.clip()
     const f = g.createLinearGradient(0, y, 0, y + 112); f.addColorStop(0, '#f1f3f0'); f.addColorStop(1, '#dfe2df'); g.fillStyle = f; g.fillRect(x, y, 512, 112); g.fillStyle = '#17408f'; g.fillRect(x, y, 46, 112); g.fillRect(x + 466, y, 46, 112)
@@ -81,6 +86,7 @@ function targhe() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t
 }
 let TARGHE_
+const preparaTarghe = async () => { TARGHE_ ??= { value: await aPassi(disegnaTarghe()) } }
 /** Il piede del parabrezza (y, z) e quanto è largo: da lì girano i tergicristalli, che lasciano pulito solo il loro arco. */
 function tergi({ livelli: [g], dentro }) { // più in basso del parabrezza ci sono i vetri dei fanali
   const { position: P, normal: N, fatto: F } = g.attributes, v = new THREE.Vector3(9, 0, 0); for (let k = 0; k < P.count; k++) if (F.getX(k) === 1 && N.getZ(k) > 0.25 && Math.abs(N.getX(k)) < 0.6 && P.getZ(k) > 0 && P.getY(k) > dentro.parabrezza[1] - 0.07) { if (P.getY(k) < v.x) { v.x = P.getY(k); v.y = P.getZ(k) } v.z = Math.max(v.z, Math.abs(P.getX(k))) }
@@ -102,7 +108,7 @@ function materiali(tinte, dati, assi, ruote, perni, stanza, fascia, lenti) { // 
   // I centri sono già misurati dal generatore. Le vecchie tabelle in cache
   // hanno solo gli assi, con il perno trasversale originale a 68 cm.
   const avantreno = new THREE.Vector3(ruote?.[0][0] ?? -.68, ruote?.[1][0] ?? .68, 1 / (assi[0][1] - assi[1][1]))
-  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: targhe() }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno }, tergi: { value: perni }, fascia: { value: fascia }, lenti: { value: lenti.map((l) => new THREE.Vector3(...l)) }, ...RIFLESSI, ...finestre(stanza) }
+  const u = { tinte: { value: tinte }, dati: { value: dati }, targhe: (TARGHE_ ??= { value: tutto(disegnaTarghe()) }), assi: { value: new THREE.Vector4(assi[0][1], assi[1][1], assi[0][0], assi[0][2]) }, avantreno: { value: avantreno }, tergi: { value: perni }, fascia: { value: fascia }, lenti: { value: lenti.map((l) => new THREE.Vector3(...l)) }, ...RIFLESSI, ...finestre(stanza) }
   return [false, true].map((vetri) => {
     const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: 0.035, side: vetri ? THREE.FrontSide : THREE.DoubleSide, transparent: vetri, depthWrite: !vetri })
     m.onBeforeCompile = (s) => {
@@ -262,30 +268,39 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   /** L'abitacolo della i-esima: la posa, che cosa c'è dentro, il seme dei colori, gli strumenti accesi. */
   arreda(o, i, p) { p.cose ??= cose(p.s * 977 + p.k, this.modelli[p.k].dentro, { ferma: !p.chi, accanto: p.chi?.[1] > 0 }); o.setMatrixAt(i, p.m); o.abita.setXYZW(i, p.cose, p.s, p.chi ? 1 : 0, 0) }
   /** La carrozzeria di questo abitacolo si può già disegnare? La guardia prepara un programma per volta: arrivando di colpo si vedeva prima l'interno da solo, un guscio nero senza macchina. */
-  pronta(o) { return disegnabile({ userData: {}, traverse: (f) => { for (const m of o.corpo.material) f(Object.create(o.corpo, { material: { value: m } })) } }) }
+  pronta(o) { return this.carrozza(o.corpo) }
+  /** Questa carrozzeria si può già disegnare, con tutti i suoi materiali? */
+  carrozza(q) { return disegnabile({ userData: {}, traverse: (f) => { for (const m of q.material) f(Object.create(q, { material: { value: m } })) } }) }
+  /** A questa distanza, quale dei tre modelli si usa per chi è in marcia. */
+  livello(d) { const [pieno, , medio] = QUANTO[ADESSO.nome] ?? QUANTO.media; return d < pieno ? 0 : d < medio * 1.3 ? 1 : 2 }
   mostra(o, n) { o.count = n; o.visible = n > 0 && this.pronta(o); o.instanceMatrix.needsUpdate = o.abita.needsUpdate = true }
   scrivi(o, i, p) { o.setMatrixAt(i, p.m); o.setColorAt(i, p.c); o.neve.setXY(i, p.neve, p.banda ? -p.s : p.s); o.moto.setXYZW(i, p.moto[0], p.moto[1], p.moto[2], p.moto[3] + (p.vere ? 2 : 0)) }
   riempi(o, lista) {
     o.ferme = Math.min(lista.length, o.posti); for (let i = 0; i < o.ferme; i++) this.scrivi(o, i, lista[i]); o.count = o.ferme; if (o.ferme) o.computeBoundingSphere(); else o.boundingSphere = new THREE.Sphere(new THREE.Vector3(), -1); o.base = o.boundingSphere.clone(); this.chiudi(o, o.ferme)
   }
   chiudi(o, n) { o.visible = !!n; for (const a of [o.instanceMatrix, o.instanceColor, o.neve, o.moto]) a.needsUpdate = true; if (o.ombra) { o.quante = n; o.count = 0 } else o.count = n }
+  /** Lamiera e vetri hanno due programmi: se quello dei vetri era pronto prima, per strada restava un parabrezza per aria. I vetri aspettano la lamiera; un gruppo vuoto passa lo stesso dalla guardia, che intanto lo prepara. */
+  aspettano(o, si) { const G = o.geometry.groups; if (G.length < 2) return; o.vetri ??= G[1].count; G[1].count = si ? o.vetri : 0 }
   /** A ogni fotogramma: le macchine in marcia si accodano alle ferme nelle stesse maglie, con chi guida dentro quelle vicine. */
   muovi(lista, x, z) {
+    // finché la scheda prepara la carrozzeria l'auto non c'è: se no restavano per strada ruote, vetri e i pupazzi seduti per aria. La carrozzeria si mette sempre: è mettendola che la scheda la prepara
+    const viste = new Map(), intera = (p, d) => { const o = this.maglie[p.k][this.livello(d)]; if (!viste.has(o)) viste.set(o, this.carrozza(o)); return viste.get(o) }
+    if (this.maglie) for (const q of this.maglie) for (const o of q) if (o.visible && o.geometry.groups.length > 1) { if (!viste.has(o)) viste.set(o, this.carrozza(o)); this.aspettano(o, viste.get(o)) }
     if (this.maglie) { // le ruote vere: prima chi si muove, poi le ferme più vicine
       this.ruote ??= new RuoteVere(this.gruppo); const quante = RUOTATE[ADESSO.nome] ?? 1, erano = this.ruote.pronte, si = this.ruote.prepara() && quante > 0; if (si && !erano) this.da = [1e9, 1e9]
-      const L = []; for (const p of lista) p.d_ = Math.hypot(p.x - x, p.z - z); for (const p of [...lista].sort((a, b) => a.d_ - b.d_)) { p.vere = si && p.d_ < VERE && L.length < quante; if (p.vere) L.push(p) }
+      const L = []; for (const p of lista) p.d_ = Math.hypot(p.x - x, p.z - z); for (const p of [...lista].sort((a, b) => a.d_ - b.d_)) { p.vere = si && p.d_ < VERE && L.length < quante && intera(p, p.d_); if (p.vere) L.push(p) }
       // una ferma già scelta ha il guscio senza ruote: non si può lasciarla senza, quindi le ferme non si contano sul limite di chi passa
       if (L.length || this.ferme4 !== this.messe || this.mosseV) { this.ruote.passo([...(this.ferme4 ?? []), ...L].map((p) => ({ m: p.m, modello: this.modelli[p.k], moto: p.moto, s: p.s }))); this.messe = this.ferme4; this.mosseV = L.length }
     }
     if (!this.maglie || (!lista.length && !this.mosse)) return
-    this.mosse = lista.length; const [pieno, , medio] = QUANTO[ADESSO.nome] ?? QUANTO.media, dentro = GUIDA.map(() => []), uso = new Map()
+    this.mosse = lista.length; const [pieno] = QUANTO[ADESSO.nome] ?? QUANTO.media, dentro = GUIDA.map(() => []), uso = new Map()
     const metti = (o, p) => { const i = o.ferme + (uso.get(o) ?? 0); if (i >= o.posti + IN_MOTO) return; uso.set(o, i - o.ferme + 1); this.scrivi(o, i, p); (o.boundingSphere ??= new THREE.Sphere()).copy(uso.get(o) > 1 ? o.boundingSphere : o.base).union(SFERA.set(PUNTO.set(p.x, p.m.elements[13] + 0.7, p.z), 3.2)) }
     let ombre = this.sotto.ferme ?? 0
     for (const p of lista) {
-      const d = Math.hypot(p.x - x, p.z - z), l = d < pieno ? 0 : d < medio * 1.3 ? 1 : 2; metti(this.maglie[p.k][l], p); if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
-      if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0) dentro[p.chi[1]].push([p, -1]) }
+      const d = Math.hypot(p.x - x, p.z - z), l = this.livello(d); metti(this.maglie[p.k][l], p); if (!intera(p, d)) continue; if (!l) { const o = this.dentro[p.k], i = o.ferme + (uso.get(o) ?? 0); if (i < o.posti + IN_MOTO) { uso.set(o, i - o.ferme + 1); this.arreda(o, i, p) } } if (l < 2) metti(this.maglie[p.k][3], p)
+      if (d < 120) this.sotto.setMatrixAt(ombre++, this.pianta(p)); if (d < Math.max(pieno, 22) && this.modelli[p.k].volante) { if (!p.chiVero?.s) dentro[p.chi[0]].push([p, 1]); if (p.chi[1] > 0 && !p.chiVero?.d) dentro[p.chi[1]].push([p, -1]) } // chiVero: la persona vera di gente-ferma.js
     }
-    const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else this.chiudi(o, o.ferme + (uso.get(o) ?? 0))
+    const prima = this.usate ?? new Set(); this.usate = new Set(uso.keys()); for (const o of new Set([...prima, ...this.usate])) if (o.abita) this.mostra(o, o.ferme + (uso.get(o) ?? 0)); else { this.chiudi(o, o.ferme + (uso.get(o) ?? 0)); if (o.visible && viste.has(o)) this.aspettano(o, viste.get(o)) }
     if (this.sotto.visible = ombre > 0) { this.sotto.count = ombre; this.sotto.instanceMatrix.needsUpdate = true }
     dentro.forEach((q, i) => { if (q.length) this.persona(i); const o = this.gente[i]; if (!o?.isMesh) return; o.visible = q.length > 0; o.count = Math.min(q.length, 6); q.slice(0, 6).forEach(([p, lato], j) => { const [a, b, c] = this.modelli[p.k].volante; o.setMatrixAt(j, POSA.copy(p.m).multiply(SEDUTO.makeScale(0.93, 0.93, 0.93).setPosition(a * lato, b - 1.09, c - 0.37))) }); if (q.length) o.instanceMatrix.needsUpdate = true })
   }
@@ -299,7 +314,8 @@ aggiungi(posti) { for (const { m, seme } of posti) { const e = m.elements, p = {
   monta(M) {
     this.modelli = M; this.gente = []; const n = M.map((_, k) => this.posti.filter((p) => p.k === k).length)
     this.maglie = M.map(({ livelli, materiali }, k) => [...livelli, livelli[1].clone()].map((g, l) => { // la quarta fa solo ombra: il modello di mezzo, contato zero quando si disegna
-      const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(g, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
+      const t = l ? n[k] : Math.min(n[k], 12), N = t + IN_MOTO, suo = Object.assign(new THREE.BufferGeometry(), { boundingSphere: g.boundingSphere }), o = new THREE.InstancedMesh(suo, materiali, N); o.posti = t; o.ferme = 0; o.base = new THREE.Sphere(new THREE.Vector3(), -1); o.setColorAt(0, new THREE.Color()); o.neve = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); o.moto = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); g.setAttribute('neve', o.neve); g.setAttribute('moto', o.moto)
+      for (const [n, a] of Object.entries(g.attributes)) suo.setAttribute(n, a); suo.setIndex(g.index); for (const r of g.groups) suo.addGroup(r.start, r.count, r.materialIndex) // gli stessi dati, ma i gruppi sono suoi: aspettano() ci spegne i vetri, e chi misura il parabrezza dal modello (vetro-vivo.js) non se ne accorge
       o.castShadow = o.ombra = l === 3; o.receiveShadow = true; if (l === 3) { o.onBeforeShadow = () => { o.count = o.quante }; o.onAfterShadow = () => { o.count = 0 } } o.count = 0; o.visible = false; this.gruppo.add(o); return o
     }))
     this.dentro = M.map(({ dentro: d }, k) => { const t = Math.min(n[k], 12), N = t + IN_MOTO, o = new THREE.InstancedMesh(d.g, d.materiale, N); o.posti = t; o.ferme = 0; o.corpo = this.maglie[k][0]; o.abita = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); d.g.setAttribute('abita', o.abita); if (d.base) d.g.setDrawRange(0, d.base); /* le cuciture solo sull'auto che si guida */ serieNelCampo([o]); o.receiveShadow = true; o.userData.vetro = true; this.mostra(o, 0); this.gruppo.add(o); return o })

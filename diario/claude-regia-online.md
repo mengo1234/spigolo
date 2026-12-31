@@ -1,0 +1,77 @@
+# Regia online: da dove si riparte (30 dicembre 2026, ore 15:15)
+
+Online: `spigolo-13ea33fbf33d`, main `9fd5c85d4`. Il prossimo aggiornamento si prepara su `claude/spigolo-consegna-3012-sera`.
+Dentro finora: chiome-donne 17a751e96, fasce-poche 97f45c4fe, gazebi-accesi b4589af91, auto-passi 30f4d3017. Prove online: giro 52766402980.
+
+## Come si lavora
+- Niente prove sul PC di casa: solo `strumenti/giro-nuvola.sh` (Linux e Windows) e `strumenti/giro-mac.sh`, mai due giri sullo stesso ramo (il secondo annulla il primo).
+- Chi consegna spinge `claude/spigolo-<tema>` con ultimo commit «PRONTO: …», prove e difetti nel testo. Su main e gh-pages solo la regia.
+- Dopo ogni cambio al programma della gente: `windows:compila='node prove/gente-compila.mjs'` (al massimo 16 immagini).
+- Obbligatorie sempre: costruzione, protetti-urti, bambini-salvi. Bambini, scuola sci e maestri mai bersagli.
+- Il sito si pubblica con `strumenti/pubblica.sh` da main pulito, dopo il sì di chi gioca.
+- Vota chi non ha fatto il pezzo. Sotto 9 resta lavoro aperto.
+
+Capelli: ricci, trecce e lunghi sono tornati al taglio di prima (`TAGLIO_DI_PRIMA` in `src/persone-corpo.js`), i nuovi erano peggio. Da rifare meglio. Finché restano lì la chioma da vicino (`PROVA_C.spente`) per quei tre tagli non va accesa: la sagoma coincide solo al 46-72% e si vedrebbe lo scatto.
+
+## In arrivo
+- Berretti sospesi senza corpo: `claude/spigolo-berretti-sospesi`. È la prima cosa da portare.
+- Prossimità 8256adbe7 (`claude/spigolo-sci-in-spalla`): mancano le foto della spalla che cede.
+- Coda a quattro d5878c976: giro Mac 52766037647. Si porta se i tempi scendono e nessuno è calvo o senza corpo.
+- Conducenti 82353bb85: foto dal giro Mac 52763025864, millisecondi da misurare sul PC (tetto 1 ms).
+- Krampus: `claude/spigolo-krampus-camera`, poi `claude/spigolo-krampus-neve`. Mancano le foto.
+- Tunnel: `claude/spigolo-ghiaccio-duro` 6658035b3. Mancano le foto.
+- Armi: `claude/spigolo-armi-partita`, giro Mac 52764534541. Mollica: `claude/spigolo-mollica`. Negozio a passi 59125b4a4: da unire e riprovare.
+- 426 letture per le frasi mute (neve, vernice, carne), tetto 83 MB.
+- Fuori: bosco-fluido, sipario-corpi, giacca simulata, edifici magri (spenti in `src/magri.js`).
+
+## Difetti più importanti
+1. Ultra: festa circa 9 fps, discesa veloce circa 11, paese 17 (PC non del tutto libero).
+2. Arrivando in paese il gioco non risponde per almeno 8 secondi; sul Mac 12-36 s arrivando in terrazza.
+3. Nel dialogo coi Krampus uno copre la camera.
+4. Vernice assente su auto, reti e vetri; specchi arancioni della compatta sotto la neve.
+5. Caschi: 7 incastri della testa (1,7-9 mm). Toni mostra troppi denti; macchia verde-azzurra nei capelli di Volpe.
+
+## Da misurare sul PC quando è libero
+Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e discesa contro la versione della mattina (dcfd323de).
+
+## Aggiunte delle 15:15
+- Dentro anche abito-leggero caec28d6b (visto nello studio, uguale a occhio; non visto in partita).
+- Stoffe: `claude/spigolo-cellulare` 709bca01e NON è pronto. La modifica all'apertura 8c1c55d49 non toglie il blocco sul Mac. Leggere il giro 52766534996.
+- Strade: `claude/spigolo-paese-capi` 11bcf156d, foto nel giro Mac 52766022873; passaggio in fondo a `diario/mondo-case-paese.md`.
+- Mollica: `claude/spigolo-mollica` 080e3085a, giro Mac 52766202770. Abito di un uomo: `OSTI=1 ABITO=1 node prove/gazebi-studio.mjs 5`.
+- Interni: `claude/spigolo-stubn-viva` e1b330ad1: mancano costruzione, protetti, negozio su Windows e foto sui Mac.
+- Da misurare sul PC: `stoffe`, paese a voci separate, krampus-camera e krampus-difesa, conducenti.
+- Dentro anche berretti-sospesi 0d17562ad e prossimita a57dc93e6. Da leggere: giri Mac 52766860565 (cappelli) e 52765889253 (spalla). `sci-in-spalla` ha lo stesso codice, non serve portarlo.
+
+### Voci mute, passi
+1. Letture nel giro 52765191994 (lite-0…19): scaricarle in una cartella D, `strumenti/controlla-suono.py D --scrivi suono.json`, poi `strumenti/scegli-letture.py D suono.json dubbie.json` (mai provato).
+2. Le dubbie si rifanno dal ramo `claude/spigolo-audio`: `strumenti/battute-gente-quattro.json` e `battute-gente-quattro-rifai.json`, in voci.yml «quattro» al posto di «lite», cambiare la nota in `strumenti/voci-online.txt` e spingere.
+3. Montare con `strumenti/pacchi-aggiungi.py CARTELLA=strumenti/battute-dispetti.json` per ogni parte, poi `node strumenti/allinea-parlato.mjs --nuove`.
+4. voci-tutte deve diventare verde; palle-corpo è rossa già su main.
+5. Partita sul Mac: `prove/spigolo-dispetti.mjs` (mai lanciata), tema dispetti. Tetto 83 MB.
+
+## Passaggio della regia online, 15:25
+- La regia continua online su questo ramo. Partita di controllo: `strumenti/regia/caduta.mjs` e `partita.mjs`, erano file di lavoro della copia sul PC (`prove/uscite`). Le importazioni partono da due cartelle più in alto.
+- Giro 52767927701 su 7803ac872: tutte le prove Linux e la costruzione verdi, Windows compila ancora in corso quando la regia è passata online. Se è verde: partita di controllo sui Mac, poi main e sito.
+- Chat online aperte: fluidità, telefono e stoffe, voci mute, Krampus, tunnel e armi, paese mezzi e interni, gente capelli e cappelli. Consegnano coi commit «PRONTO: …», anche su un ramo col nome dato dall'ambiente online: guardare i rami recenti.
+- `claude/spigolo-festa-lenta` riaccende gli edifici magri: prima di portarlo guardare le foto di Rinner e della terrazza, e tenere un modo per spegnerli.
+- Da togliere sul PC quando si può: copie di lavoro pv-gente, pv-senza-gente, pv-tre; tag `consegna-senza-gente`; `.git/pv-*`, `.git/da-provare*`; ramo online `claude/spigolo-bagno-win`.
+
+## 30 dicembre, 22:40: pubblicato e prossimo aggiornamento
+- **Online `spigolo-04b947946f4d`, main 99139967.** Partita di controllo Mac 52773256923 verde, giro 52767927701 verde. Cappelli senza corpo 7 prima, 0 dopo. Controllo del sito vero: `spigolo-sito-online.mjs` sui Mac (dal contenitore online il gioco non si apre in 3 minuti: niente scheda).
+- Da online si pubblica con `CHROME=<chromium> ANGOLO=swiftshader bash strumenti/pubblica.sh`; l'ultima riga (online.mjs) lì fallisce, si rifà sui Mac.
+- Le note `::notice::` di un giro si leggono con `gh api repos/mengo1234/spigolo/check-runs/<lavoro>/annotations`, anche dove l'archivio delle foto è bloccato.
+- **Prossimo aggiornamento, uniti:** berretti-sospesi, chiome-donne, sci-in-spalla, conducenti-consegna, festa-lenta, cellulare. Partita Mac 52840544658 verde. Giro 52840512259: costruzione, protetti-urti, bambini-salvi e Windows verdi; i rossi vengono da prove che vogliono il gioco aperto o la scheda del PC (sci-in-spalla, stoffe-ms), chieste per sbaglio; una-copia e festa-passi rifatte a mano, verdi.
+- **Prima di pubblicarlo:** capire se la berlina con le ruote staccate dalla strada (foto dei conducenti) c'è già su main. Chiesto alla chat della gente.
+- Voti: conducenti 5 (auto per aria), spalla 7,5, trecce e coda 7,5, nonne 6,5.
+- Liberi: coda-quattro (giro 52766037647 rosso, da leggere), mollica, specchi-vernice, stubn-viva, paese-capi, krampus, ghiaccio-duro, armi-partita: mancano i PRONTO.
+
+## 30 dicembre, 23:15: secondo aggiornamento, tutto unito
+- In più: stubn-viva, paese-capi, ghiaccio-duro, mollica, specchi-vernice (gioco a dddb834a). Voti: mollica 9, negozio e strade 8,5, vernice 7 (getto a quadretti, da rifare). Tunnel: foto viste solo dalla sua chat.
+- Giro 52848856037 verde, tranne negozio-riflessi: confrontava con la stanza di prima dei gradini. Contro stubn-viva è identica punto per punto; confronto di partenza corretto.
+- Unione a mano in `negozio-stanza.js`: stanza a gradini e foto dei riflessi una faccia per volta.
+- Berlina «per aria»: secondo la chat della gente le ruote toccano (metà a +6 mm, uguale su main); manca lo scuro sotto le gomme, in correzione in conducenti-consegna.
+- Sito 04b947946f4d aperto su un Mac: verde, 29,5 s; fotocamera non provata lì (manca attore.y4m).
+- **Rifugi spariti, trovato prima di pubblicare** (chat della gente): con l'unione di cellulare `m.ombra` voleva dire due cose e sul PC l'operaio non mandava gli edifici. Corretto con 6bbe9734, `prove/edifici-arrivano.mjs` 15 su 15 anche su Windows. La partita di controllo era verde lo stesso: ora è rossa se un edificio non arriva. Da provare sul telefono emulato (chiesto).
+- Dentro anche le 426 voci (ramo `claude/magical-lamport-swaibs`). Giro 52852583513 su 282a0a4a tutto verde; partita Mac 52852565377 da leggere.
+- La versione online 04b947946f4d ha perso la scheda una volta su un Mac, a «veloce» (giro 52848886103); in altri due giri no.

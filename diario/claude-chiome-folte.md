@@ -45,3 +45,21 @@ Fabio ha dato 5 alle donne cucite: parrucche. Rifatte da vicino con la tecnica d
 - **Donne da vicino** (`chioma-donna.js`, non ancora nel gioco): tolte le due gobbe ai lati della riga; bordo di capelli fini uno per uno.
 - **Foglio**: `prove/fogli/chiome-donne-sei-tagli.jpg`, sei tagli da vicino e tre cuciti, sul PC. La pagina di prova ha bisogno della nebbia (densità zero): senza, lo shader del viso non compila e le teste spariscono.
 - **Ancora da sistemare**: solco sulla riga di caschetto e ricci; coda delle bambine a denti sulla fronte; buchi sopra l'orecchio e trecce troppo aperte nelle bambine.
+
+## 30 dicembre: capelli cuciti nuovi e chioma da vicino collegata (spenta)
+- **Capelli cuciti delle donne grandi a testa scoperta** (`chioma-cucita.js`): nascono dalle stesse ciocche della chioma da vicino (`chioma-donna.js`, `T.fili`). Fondo di tre teli sfalsati: con uno solo la pelle passava fra le fibre e sulla fronte faceva i denti. In cima fondo e ciocche salgono con la cute dei visi nuovi; vicino alla riga le ciocche salgono di più, se no il fondo la copre. Fra i due c'è mezzo millimetro: dopo ogni ritocco `cute-coperta` e `chioma-sagome` insieme (le trecce a 45° stanno al 75%, la soglia).
+- **Colori**: `naturale()` in `scelta-chioma.js`; il tetto del verde sale coi biondi, se no diventano rosa. Il grigio (tinte 2 e 3) va solo nelle ciocche sottili.
+- **Ciocca libera alla tempia** (`tempie`): tolta, restava staccata e nera.
+- **Chioma da vicino** (`chiome-vicine.js`): spenta con `PROVA_C.spente = true`; spenta non carica niente. Per accenderla mancano i passaggi e il vento visti in partita e i ms. Prova: `prove/spigolo-chiome-partita.mjs` (`PARTI=foglio,passaggi,vento`; `PARTI=costo` da solo, col PC fermo e `MISURA=1`). L'unica corsa fatta si è fermata perché le persone nascono con la festa: ora le aspetta, ma non è ancora stata riprovata.
+- **Foto di studio sulla nuvola**: `linux:foto='ANGOLO=swiftshader USCITE=prove/uscite/nuvola ALTO=.32 node prove/chioma-donna.mjs chi:dirndl:131'` con `giro-nuvola.sh chiome-donne`. Il «prima» è il ramo `claude/spigolo-chiome-prima`.
+
+## 30 dicembre, pomeriggio: riga delle trecce, nonne, tirati
+- **Riga delle trecce** (`raccolta`, `dallaRiga`): le ciocche della riga nascono in fila dalla fronte alla nuca. Prese a caso lasciavano sulla fronte un triangolo di pelle a denti: ora resta una riga stretta.
+- **Nonne** (`chioma-cucita.js`): grigi e mèches si scelgono ciocca per ciocca e solo nelle sottili; i capelli fini del bordo hanno sempre la tinta di base, se no su una nonna castana la fronte sembrava rada. Le ciocche nascono sfumate e poco più alte del fondo: basse, sparivano e rispuntavano a bastoncini.
+- **Neri tirati**: la coda resta al taglio di prima (`TAGLIO_DI_PRIMA` in `persone-corpo.js`, con ricci, trecce e lunghi decisi dalla regia): rifatta copriva l'orecchio e faceva una frangetta. Nel taglio di prima il fondo sta più dietro e le ciocche larghe non nascono più in fila sul bordo.
+- **Scartato**: caschetto di prima sulle nonne (con la frangia si vedeva la pelle).
+- **Foglio**: `prove/fogli/chiome-donne-3012.jpg`.
+- **Difetti rimasti**: caschetto delle nonne con qualche ciocca staccata in cima, di profilo; bordo dei tirati neri ancora un po' a punte da vicinissimo; un filo di pelle nel primo tratto della riga delle trecce.
+- **Prove**: giro nuvola 52779160428 tutto verde (costruzione, protetti-urti, bambini-salvi, cute-coperta, chioma-sagome, caduta-chioma; su Windows gente-compila e chioma-programma). `chioma-programma` va lanciata su Windows: su Linux senza scheda è rossa per forza.
+- **Per la regia**: `TAGLIO_DI_PRIMA` qui ha in più `coda` rispetto alla consegna della sera; se l'unione segna un conflitto, tenere questa riga. Finché ci sono tagli di prima la chioma da vicino resta spenta (`PROVA_C.spente`).
+- **Da misurare sul PC**: millisecondi della folla con i capelli nuovi. In partita non ancora visti: solo foto di studio.

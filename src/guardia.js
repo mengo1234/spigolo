@@ -11,6 +11,12 @@ let una = null
 export function disegnabile(g) {
   if (g.userData.disegnabile || !una?.accesa || !una.camera) return true; let si = true; g.traverse((o) => { if (o.material && !Array.isArray(o.material) && !una.solito(o, o.material, una.dove) && !una.vede(o.material, o, una.camera, una.dove)) si = false }); return (g.userData.disegnabile = si)
 }
+/** Questa maglia si disegna adesso? disegnabile() si ricorda il primo sì; ma chi era pronto può cambiare programma o vestito, e per qualche quadro la guardia lo salta. Chi sta addosso a un corpo (cappello, zaino) lo chiede a ogni quadro. */
+export function siDisegna(o) {
+  if (!una?.accesa || !una.camera) return true; const u = o.userData ?? {}, m = o.material
+  if ((u.veste || u.corpi) && !una.insieme(u, o, una.camera, una.dove)) return false
+  return una.pronto(o, una.camera, una.dove) || !!una.mio && una.ultimo.get(o) === m && una.forma.get(o) === o.geometry && !!una.prima.get(m)?.una // l'ultimo caso: tiene() lo disegna ancora com'era
+}
 /** Un'immagine qualunque, non lo schermo né quella che fa da schermo (src/finitura.js): lì three.js vuole altri programmi. */
 const altrove = (dove) => !!dove && !dove.isXRRenderTarget
 // Che cosa di un materiale cambia il programma, secondo three.js (getParameters in WebGLPrograms.js). prove/guardia-chiave.mjs rilegge three.js e dice se qui manca qualcosa.
@@ -55,7 +61,9 @@ export class Guardia {
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
-      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return }
+      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return
+        const f = camera.userData.foto; if (f?.prova) { // le prove in piccolo prima della fotografia: solo chi non ci è mai entrato, pochi per volta. Il primo disegno di un programma su un'immagine nuova la scheda lo prepara lì per lì
+          const k = specie(oggetto); let v = f.visti.get(materiale); if (!v) f.visti.set(materiale, (v = new Set())); if (v.has(k) || f.nuovi >= f.tetto) return; f.nuovi++; v.add(k) } }
       if (this.viva) {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove) && !(this.ultimo.has(oggetto) && this.miei(oggetto))) return
