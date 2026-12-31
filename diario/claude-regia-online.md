@@ -97,3 +97,11 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - **Online `spigolo-aa48d9472b62`, main 52087fb7.** Mira libera, persone solide, sci in spalla, trecce e code, scuro sotto le ruote, armi, cellulare 882768dc.
 - Verdi: nuvola 52875066930, partita Mac 52875053728, comandi 52872962661 (37 su 37, come prima), mira 52872956096, scontri 52868540549.
 - I tempi a fotogramma dei Mac virtuali ballano troppo (stesso main al bosco 87 e 132 ms): non dicono se si è perso qualcosa. Da misurare sul PC di Fabio.
+
+## 31 dicembre, sera: arresto, sci di corsa, Krampus (quarto aggiornamento)
+- **Arresto e fermo** (`src/arresto-posto.js`, usato da `carabinieri.js` e `fermo-scena.js`): il posto si sceglie guardando muri, cubi, mobili e gente; i carabinieri girano attorno alle cose; le manette solo quando lui è arrivato (dopo 5 s che non arriva si va al buio senza); camera dal primo punto che vede.
+  Quasi sempre prima delle manette passa `fermo-scena.js`: va provato quello, non solo `comincia`.
+- **Sci tolti e rimessi** (`src/fretta.js`): di corsa se ricercati, inseguiti o con gente entro 28 m (1,35 s), con calma da soli (2,9 s). Vale anche per chinarsi, raccogliere e tornare agli sci.
+- Unito il villaggio dei Krampus 2d334370.
+- Verdi: nuvola 53025675032, partita Mac 53025647086, `arresto-gioco` sul Mac (cubo, casa, casa a piedi, al largo). Un giro di `arresto-gioco` su tre si è fermato perché la pagina si è ricaricata: non si è ripetuto e la causa non è accertata; adesso la prova la scrive.
+- Difetti visti: nella fresca chi è fermato affonda fino a mezza gamba e i carabinieri no; accanto ai muri il secondo carabiniere resta a volte sul bordo del quadro; una frase sola per momento (voci in arrivo).

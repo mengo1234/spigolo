@@ -163,7 +163,7 @@ export class Krampus {
   }
   /** Chi è troppo vicino a due che si parlano o si menano si alza e fa posto; quando è finita torna dov'era. Resta chi parla con lui (l'interprete, il gemello). */
   largo(dt) {
-    const k = this.con, vivo_ = k && (k.fase === 'faccia' || k.fase === 'rissa'), tu = this.tu, B = this.banda
+    const k = this.con, vivo_ = k && (k.fase === 'faccia' || k.fase === 'rissa'), tu = this.tu, B = this.banda; this.resta(k?.fase === 'faccia' ? this.accanto : null)
     for (const q of this.L) {
       if (q === k) continue
       if (!vivo_) { if (q.largo) { q.largo = null; if (q.fermo === 'largo') { q.fermo = null; q.meta ??= this.posto(q) } } continue }
@@ -171,15 +171,23 @@ export class Krampus {
         const X = (k.x + tu.x) / 2, Z = (k.z + tu.z) / 2; if (Math.hypot(q.x - X, q.z - Z) > SPAZIO - 0.5) continue
         const a0 = Math.atan2(q.x - X, q.z - Z); let p = null; for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { const x = X + SPAZIO * Math.sin(a0 + a), z = Z + SPAZIO * Math.cos(a0 + a); if (B.libero(x, z) && !this.L.some((o) => o !== q && Math.hypot((o.largo ?? o).x - x, (o.largo ?? o).z - z) < 0.9)) { p = { x, z }; break } } if (!p) continue
         q.largo = p; q.fermo = 'largo' }
-      if (q.fermo === 'largo' && B.va(q, q.largo, dt)) { B.frena(q, dt); B.volta(q, Math.atan2(k.x - q.x, -(k.z - q.z)), dt, 1.4) }
+      const da = q === this.accanto ? tu : k; if (q.fermo === 'accanto') B.frena(q, dt); else if (q.fermo === 'largo' && B.va(q, q.largo, dt)) { B.frena(q, dt); B.volta(q, Math.atan2(da.x - q.x, -(da.z - q.z)), dt, 1.4) }
     }
+  }
+  /** Chi parla insieme a lui non se ne va a mangiare a metà discorso: se è già al suo posto ci resta, se è in cammino o addosso a chi gioca si mette lì di fianco, dalla parte dove si trova già. */
+  resta(q) {
+    if (this.resta_ && this.resta_ !== q) { if (this.resta_.fermo === 'accanto') this.resta_.fermo = null; this.resta_ = null } if (!q || q === this.resta_ || q.fermo || q.fase || q.nascosto || q.capanna || q.salta_ || q.stato === 'scia') return
+    const k = this.con, tu = this.tu, d = (a, x, z) => Math.hypot(a.x - x, a.z - z); this.resta_ = q; if (!q.meta && d(tu, q.x, q.z) > 1 && d(k, q.x, q.z) > 0.8) { q.fermo = 'accanto'; return }
+    const X = (k.x + tu.x) / 2, Z = (k.z + tu.z) / 2; let p = null, w = 1e9; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, x = X + 1.8 * Math.sin(a), z = Z + 1.8 * Math.cos(a); if (d(tu, x, z) < 1.15 || d(k, x, z) < 1.15 || !this.banda.libero(x, z) || this.L.some((o) => o !== q && d(o.largo ?? o, x, z) < 0.9)) continue
+      const l = d(q, x, z), passa = [tu, k].some((o) => { const t = lim(((o.x - q.x) * (x - q.x) + (o.z - q.z) * (z - q.z)) / (l * l || 1), 0, 1); return t > 0 && d(o, q.x + (x - q.x) * t, q.z + (z - q.z) * t) < 0.85 }), c = l + (passa ? 20 : 0); if (c < w) { w = c; p = { x, z } } }
+    if (p) { q.largo = p; q.fermo = 'largo' } else q.fermo = 'accanto'
   }
   /** Quello che un dialogo può far succedere. Le mosse le fa krampus-mosse.js, ascoltando gli eventi. */
   fa(k, che, d = {}) {
     if (che === 'dono') { this.lite.dono(); d = { n: 1 }; che = 'pace' } else if (che === 'scusato') { this.lite.freddo *= 0.35; che = 'pace'; d = { n: 0 } } else if (che === 'freddi') { che = 'pace'; d = { n: 0 } }
     if (che === 'spinge') this.lite.offende(k, 0, 3)
     if (che === 'pace') { this.lite.calma(k); const n = d.n ?? 1; if (n) this.G.ricorda(k.id, n, 'krampus'); k.pausa = SGUARDO.pausa; this.ridai(k); this.manda('pace', k); this.lascia(k, 'pace') }
-    else if (che === 'mena') { k.fase = 'rissa'; k.stato = 'rissa'; this.manda('rissa', k, { da: k.id }); this.lite.apre(k); this.tifo(k) }
+    else if (che === 'mena') { this.resta(null); k.fase = 'rissa'; k.stato = 'rissa'; this.manda('rissa', k, { da: k.id }); this.lite.apre(k); this.tifo(k) }
     else if (che === 'park') { k.pausa = SGUARDO.pausa; this.manda('sfidaPark', k); this.lascia(k, 'park'); this.banda.comincia(k, 'park') }
     else if (che === 'ruba') { k.berretto = true; this.manda('ruba', k) } else if (che === 'rende') { k.berretto = false; this.manda('rende', k) } else if (che === 'svita') { k.viti = true; this.manda('svita', k) }
     else this.manda(che, k, d)
