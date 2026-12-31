@@ -11,7 +11,7 @@ await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5473}/`); await p.waitForF
 await p.evaluate(() => { const s = __s.scena; s.scegli('media'); s.bloccaQualita = true; s.disegna = () => {}; document.getElementById('giretto').click() })
 await p.waitForFunction("document.body.dataset.schermo === 'sci' && window.__s.S?.R?.extra?.azione && window.__s.S.fase === 'scia'", { timeout: 300000 }); console.log('in pista dopo', ((Date.now() - T0) / 1000).toFixed(0), 's')
 const r = await p.evaluate(async () => {
-  const S = __s.S, sc = __s.scena, M = sc.ap, d = S.giro.d, X = S.R.extra, AZ = X.azione, K = AZ.carabinieri, I = X.inGiro, { posaIdeale } = await import('/src/sciatore.js'), { incontri } = await import('/src/avventura.js')
+  const S = __s.S, sc = __s.scena, M = sc.ap, d = S.giro.d, X = S.R.extra, AZ = X.azione, K = AZ.carabinieri, I = X.inGiro, F = K.fermo, { posaIdeale } = await import('/src/sciatore.js'), { incontri } = await import('/src/avventura.js')
   S.fase = 'foto'; S.demo = false; S.passi = null; const passo = sc.passo.bind(sc); sc.passo = () => {}; S.fluida = posaIdeale(0); const zitto = new Proxy({}, { get: (_, k) => (k === 'c' ? null : () => null) }), muto = new Proxy(function () {}, { get: (_, k) => (k === 'suono' ? zitto : muto), apply: () => null }), dt = 1 / 60, foto = [], esiti = [], attese = []
   AZ.gare.passo = () => []; const giro = (n) => { for (let i = 0; i < n; i++) { d.eventi.length = 0; if (S.giro.stacco) { const G = S.giro.stacco; if (G.passo(dt, d)) { S.giro.stacco = null; G.fine?.() } } else if (M.pedone?.attivo) M.pedone.passo({ passo: { x: 0, y: 0 } }, dt); else d.passo(null, dt); incontri(S, dt, muto); if (!AZ.vale) AZ.passo(S, dt, muto); passo(dt, posaIdeale(0)) } }
   const D = Object.getPrototypeOf(sc).disegna, scatta = async (nome) => { let u = ''; for (let k = 0; k < 150; k++) { D.call(sc, 1e-4); u = sc.r.domElement.toDataURL('image/jpeg', .85); if (k > 14 && u.length > 40000 && !sc.guardia.mancano) break; await new Promise((r) => setTimeout(r, 90)) } foto.push([nome, u]) }
@@ -23,9 +23,15 @@ const r = await p.evaluate(async () => {
     if (nome.endsWith('piedi')) { M.pedone.scendi(rr); giro(20) }
     const C = K.caccia; K.azzera(); K.prepara(); C.reato({ x: d.x, z: d.z, gravita: 3, testimoni: 5 }); C.stelle = 2; C.unita.length = 0; let n = 0
     for (let k = 0; k < 24 && n < 2; k++) { const a = k * 2.4, l = 7 + (k % 3), ux = d.x + Math.sin(a) * l, uz = d.z + Math.cos(a) * l; if (M.urto(ux, uz)) continue; C.unita.push({ tipo: 'sci', x: ux, z: uz, v: 1, yaw: a + Math.PI, t: 1, fase: k, indole: 1, fiato: 60, attesa: 9, n: ++n, vede: true, curva: 0 }) }
-    for (let k = 0; k < 40 && !(C.unita.length > 1 && C.unita.every((u) => u.f)); k++) giro(1); d.caduta = null; C.stato = 'insegue'; C.stelle ||= 2; C.arresta('preso'); for (let k = 0; k < 5 && !K.arresto; k++) giro(1); const Q = K.arresto; if (!Q) { esiti.push([nome, { partito: false, stelle: C.stelle, stato: C.stato, unita: C.unita.length, vesti: C.unita.map((u) => !!u.f), vale: AZ.vale }]); continue }
-    const e = { partito: true, dentro: 0, foto: 0, manette: null, distanza: null, vista: [], spostato: 0 }, segni = [[1.0, 'a'], [2.4, 'b'], [3.3, 'c']]; let i = 0
-    for (; i < 900 && K.arresto === Q && !Q.fatto; i++) { const prima = Q.t; giro(1); for (const u of [Q.agente, Q.guardia]) if (u && K.sede.I.solido(u.x, u.z)) e.dentro++; if (prima < 2 && Q.t >= 2 && !Q.salto) { e.manette = +(i / 60).toFixed(1); e.distanza = +Math.hypot(Q.agente.x - d.x, Q.agente.z - d.z).toFixed(2) } if (segni.length && Q.t >= segni[0][0]) { const [, l] = segni.shift(); e.vista.push(+(Q.stretta ?? 0).toFixed(2)); await scatta(`${nome}-${l}`) } }
+    for (let k = 0; k < 40 && !(C.unita.length > 1 && C.unita.every((u) => u.f)); k++) giro(1); d.caduta = null; C.stato = 'insegue'; C.stelle ||= 2; F.nota('sparo', 2); C.arresta('preso'); for (let k = 0; k < 5 && !K.arresto; k++) giro(1)
+    const e = { partito: true, dentro: 0, manette: null, distanza: null, vista: [] }, conta = (L) => { for (const u of L) if (u && K.sede.I.solido(u.x, u.z)) e.dentro++ }
+    if (F.q) { // prima ti fermano e ti parlano
+      const Z = F.q; e.fermo = true; let k = 0; for (; k < 540 && F.q === Z && Z.fase === 'arriva'; k++) { giro(1); conta([Z.a, Z.b]); if (k === 75) await scatta(nome + '-1arriva'); if (k % 60 === 59) await new Promise((r) => setTimeout(r, 250)) } e.arrivano = +(k / 60).toFixed(1); e.arrivato = !!Z.a.arrivato
+      for (k = 0; k < 90 && F.q === Z; k++) { giro(1); conta([Z.a, Z.b]) } await scatta(nome + '-2parla'); if (F.q === Z) { F.chiude('esito'); giro(1) } e.dopo = Z.E?.tipo
+    }
+    const Q = K.arresto; if (!Q) { esiti.push([nome, { partito: false, e, stelle: C.stelle, stato: C.stato, unita: C.unita.length, vesti: C.unita.map((u) => !!u.f), vale: AZ.vale }]); continue }
+    const segni = [[1.0, '3mani'], [2.4, '4manette'], [3.3, '5facce']]; let i = 0
+    for (; i < 900 && K.arresto === Q && !Q.fatto; i++) { const prima = Q.t; giro(1); conta([Q.agente, Q.guardia]); if (prima < 2 && Q.t >= 2 && !Q.salto) { e.manette = +(i / 60).toFixed(1); e.distanza = +Math.hypot(Q.agente.x - d.x, Q.agente.z - d.z).toFixed(2) } if (segni.length && Q.t >= segni[0][0]) { const [, l] = segni.shift(); e.vista.push(+(Q.stretta ?? 0).toFixed(2)); await scatta(`${nome}-${l}`) } }
     e.salto = !!Q.salto; e.spostato = Q.q ? +Math.hypot(Q.q.x - x, Q.q.z - z).toFixed(2) : null; e.secondi = +(i / 60).toFixed(1); esiti.push([nome, e]); K.azzera(); giro(5)
   }
   // togliersi gli sci: con calma da soli, di corsa ricercati
