@@ -8,7 +8,7 @@ import { costruisci, foglio, rinominaLavagna, vetroTinto, vapore, leva, chiarori
 import { arredoDi } from './gazebi.js'
 import { qualita, calma } from './qualita.js'
 import { Oste, CHI } from './oste.js'
-import { neveVista } from './festa.js'
+import { neveVistaAPassi } from './festa.js'
 import { dalMuro } from './appoggio.js'
 import { Rovina } from './chiosco-rotto.js'
 
@@ -96,14 +96,20 @@ export class Bancone {
 
   /** A rifugio costruito si guarda se il posto scelto da lontano va bene davvero; se no il banco si sposta. Torna vero se si è mosso. */
   verifica(p) {
-    if (p.sodo || !p.c.terra || !p.c.neve) return false; p.sodo = true; delete p.visto; const bene = ciSta(this.mondo, p), q = bene ? null : cercaPosto(this.mondo, p.c, this.regole); if (q) Object.assign(p, q)
-    if (this.qui === p) { this.qui = null; this.sposta(p) } return !!q
+    if (p.sodo || !p.c.terra || !p.c.neve) return false; p.sodo = p.rimisura = true; const bene = ciSta(this.mondo, p), q = bene ? null : cercaPosto(this.mondo, p.c, this.regole); if (q) Object.assign(p, q)
+    return !!q // se è quello montato, passo() lo rimette a posto appena ha rimisurato la neve
   }
 
+  /** A che altezza sta la neve calpestata sotto il banco e davanti: si proiettano le maglie lì attorno, mezzo secondo in un colpo solo. Qui per `ms` alla volta; vero quando si sa. */
+  misura(p, ms = Infinity) {
+    if (p.visto !== undefined && !p.rimisura) return true; const M = this.mondo; let k = this.conto
+    if (k?.p !== p || k.x !== p.x || k.z !== p.z || k.sodo !== p.sodo) { const y = M.altezza(p.x, p.z); k = this.conto = { p, x: p.x, z: p.z, sodo: p.sodo, y, passi: neveVistaAPassi(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2) } }
+    const stop = performance.now() + ms; let r = k.passi.next(); while (!r.done && performance.now() < stop) r = k.passi.next(); if (!r.done) return false
+    const h = r.value, y = k.y; this.conto = null; p.rimisura = false; p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12); return true
+  }
   /** Porta il banco a un altro rifugio (da lontano, che non si veda). */
   sposta(p) {
-    if (this.qui === p) return; this.rovina.rimetti(); this.qui = p; const M = this.mondo, G = this.G
-    if (p.visto === undefined) { const y = M.altezza(p.x, p.z), h = neveVista(M, { x: p.x, y, z: p.z, rot: p.rot, w: 2, d: 2 }, 2); p.visto = y + h(0, TU); p.casa = Math.max(y + h(0, 0), y + h(-1, 0), y + h(1, 0), p.visto - 0.12) }
+    if (this.qui === p && !p.rimisura) return; this.misura(p); this.rovina.rimetti(); this.qui = p; const G = this.G
     G.position.set(p.x, Math.min(p.casa, p.visto + 0.18), p.z); G.rotation.y = p.rot; const n = arredoDi(p.nome, this.posti.indexOf(p)), nome = nomeRifugio(p.nome); this.insegna.userData.scrivi(nome, STILI[n]); this.arreda(n, nome).catch((e) => console.warn('[chiosco]', e)); this.segno.position.set(p.tu[0], p.visto + 0.05, p.tu[1])
   }
 
@@ -136,7 +142,8 @@ export class Bancone {
 
   passo(dt, x, z, { segno = true, stanco = 0 } = {}) {
     this.t += dt; this.quadro = (this.quadro ?? dt) + (dt - (this.quadro ?? dt)) * 0.1; const [p, D] = this.vicino(x, z); if (!p && !this.qui) return [null, 1e9]
-    if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) this.sposta(p)
+    if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) { if (this.misura(p, D < 45 ? 25 : 5)) this.sposta(p) } else if (this.qui?.rimisura && this.misura(this.qui, 5)) { const q = this.qui; this.qui = null; this.sposta(q) }
+    if (!this.qui) return [null, 1e9] // la neve sotto il primo banco si sta ancora misurando
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
     if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26 && STILI[this.pronta].paiolo !== false; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5

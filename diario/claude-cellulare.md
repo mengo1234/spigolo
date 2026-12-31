@@ -91,3 +91,54 @@ Tempi di apertura delle trame a 2048, prima e dopo: Radeon 890M 1519 e 1562 ms, 
 Da `6a6120a42` (tinozza, pelle e costume bagnati) il programma completo della gente non nasce più in Chrome su Windows e la scheda si perde; svelto e ombra nascono. Non è delle stoffe: cade anche main da solo. Si vede con `prove/programmi-nascono.mjs` su una macchina Windows di `giro-nuvola.sh`. `programmi-windows.mjs` non bastava: cronometra fuori da Chrome e lì cadeva solo quello con le ferite. La prova delle stoffe con le foto tutte vuote diceva «differenza 0»: ora le foto devono essere diverse fra loro.
 
 Corretto nel ramo della consegna (`50f260e83`, `67c52bf54`): il 30 dicembre i sette programmi nascono tutti su Windows online, e le stoffe strette sono verdi col programma completo (2048 e 1024).
+
+### Costo per quadro delle stoffe strette e blocco sui Mac (30 dicembre, sera)
+**Da misurare sul PC**, quando Fabio lo dice: `MISURA=1920x1080 node strumenti/turno-pc.mjs stoffe --minuti 14 -- node prove/stoffe-ms.mjs`. Festa e paese a gioco fermo, strette e intere a fotogrammi alternati, con il controllo «niente cambia» e il peso di tutta la gente.
+Il blocco di 200-280 ms all'apertura sui Mac è la prima scrittura in una pila grande: la scheda azzera tutta la memoria. Succede anche con la pila intera di prima (173-275, una volta 967): `prove/prima-posa.mjs`. Ora i fogli si scrivono insieme, un livello per volta.
+
+### Consegna del 31 dicembre (sostituisce quella del 30, i cui numeri di apertura e telefono erano sbagliati)
+**L'errore.** Nel primo «PRONTO» (b2a7c9ec) `m.ombra` in `src/fabbrica.worker.js` voleva dire due cose, e l'operaio degli edifici andava in errore: i rifugi li montava la pagina, più piano e con maglie più pesanti, sul PC e col nome del telefono. Le misure fatte così non valgono. Corretto dalla regia (7daff3a5, `elencoOmbra`). Ora c'è `prove/edifici-telefono.mjs`: 15 modelli su 15 dall'operaio, stessi pezzi e stesse ombre del computer, ombra corta contro piena 0,01-0,19% di punti diversi; sul codice sbagliato è rossa. Nel gioco intero sul telefono emulato 14 rifugi su 14.
+
+«Mac» è sempre il Mac virtuale di GitHub: dice chi pesa, non quanto va un computer o un telefono vero.
+
+**Stoffe strette** (giro 52766534996, prima dell'errore): memoria 256 → 96 MB a 2048, 64 → 24 a 1024; foto uguali; festa -0,3 ms, paese +0,7, dentro il rumore. `src/stoffe-strette.js` usa un posto per livello. Aprendo il gioco intero il passo `sale` più lungo è 89-671 ms su main 9fd5c85d e 52-248 nel ramo (sei aperture per parte, giri 52854800123 e 52869304720).
+
+**Apertura sul computer** (`prove/spigolo-cellulare-apertura.mjs`, 1920×1080, Ultra). Dietro al sipario la scheda riceveva tutto insieme. Ora sui Mac, come sull'iPhone, cinque programmi mai visti per fotogramma (`G.piano` in `src/scena.js`).
+
+| Fermate più lunghe, tre aperture a giro | sipario | primi secondi di gioco | dal pulsante alla pista |
+|---|---|---|---|
+| main 9fd5c85d (52869304720) | 9,5-11,1 s | 1,5-2,1 s | 77-113 s |
+| ramo, prima di unire main | 3,0-4,2 s | 1,9 · 2,1 · 4,8 s | 69-95 s |
+| main ba955655, che ha già il sipario a pezzi (52872411352, col profilo acceso) | 3,8-8,1 s | 1,4 · 4,4 · 4,2 s | 59-126 s |
+| ramo unito, stesso giro | 3,0-3,4 s | 2,2 · 1,8 · 1,6 s | 58-73 s |
+
+- `COPIA.piano` (rileggere i vertici aspettando un segno) NON funziona: sul Mac la lettura aspetta lo stesso tutta la scheda, 3,2 s in gioco. Tolto. Ora la copia dei pezzi di chi scia resta nella pagina finché l'operaio non l'ha usata (`COPIA.serve` in `src/una-copia.js`, `daTenere` in `src/tu-elenchi-dati.js`).
+- Le fermate lunghe viste ancora in gioco sono `getProgramInfoLog`: si aspetta che un programma sia nato. Succede anche su main. Non toccato.
+
+**Telefono** emulato, Media, 851 × 1710 su 1344 × 2700, 1,9 punti per punto della pagina: uguale a prima. main 9fd5c85d → ramo, due giri coi rifugi a posto (52857849117 · 52865389482), prima di unire main:
+
+| | Pista | Paese | Festa | Bosco |
+|---|---|---|---|---|
+| Scheda, ms | 26,6 → 22,2 · 28,2 → 22,0 | 56,0 → 51,8 · 45,3 → 40,0 | 72,2 → 68,2 · 90,3 → 72,5 | 45,7 → **46,9** · 48,1 → 43,7 |
+| Triangoli, milioni | 1,32 → 1,13 · 1,23 → 1,08 | 4,00 → 3,94 · 4,13 → 3,40 | 4,98 → 3,80 · 5,13 → 4,40 | 3,10 → 2,31 · 2,50 → 2,36 |
+| Memoria scheda, MB | 746 → 663 · 699 → 639 | 833 → 815 · 781 → 754 | 1023 → 1012 · 1010 → 984 | 845 → 693 · 720 → **851** |
+| Fotogrammi in 6 s | 61 → 57 · 22 → 22 | 57 → **49** · 96 → 164 | 45 → **28** · 48 → **38** | 110 → **74** · 96 → **85** |
+| `?provatelefono`, fps, secondo giro | 4,3 → 6,3 | 0,6 → 0,4 | 4,0 → 4,1 | 6,7 → **5,8** |
+
+Entrata pari: 59 → 58 s e 41 → 41 s. Nel primo giro `?provatelefono` non si confronta: il ramo era sceso a Leggera, main no.
+Le domande alla scheda (`getParameter`) costavano 21-151 ms a fotogramma in Pista e 22-59 in Paese: sparite.
+
+**Prove** sul codice unito: costruzione e 13 prove verdi in nuvola (52872458923), fra cui protetti-urti e bambini-salvi. Prima di unire main, sul Mac: comandi e salite verdi.
+
+**Difetti rimasti**
+- «Fluido sul telefono» NON è dimostrato: la scheda lavora meno, ma `?provatelefono` è quasi pari. Manca un telefono vero: aprire il gioco con `?provatelefono`, un minuto, e fotografare la tabella.
+- Festa e Bosco fanno meno fotogrammi in tutti e due i giri. Lì vanno più piano anche funzioni mai toccate (1,2-2,4 volte), quindi può essere il Mac virtuale: non accertato.
+- Festa sul telefono circa 1 GB di scheda, l'obiettivo era 900 MB.
+- In copertina restano fermate di 4-6 s mentre nasce il mondo, come su main.
+- `prove/fiato.mjs` rossa sul Mac per «i piatti con la levetta», anche su main. `prove/avventura.mjs`: a volte scadono i 90 s dell'ingresso (visto anche su un altro ramo); quando passa scrive un errore di `src/tunnel-ghiaccio.js:34` chiamato da `src/sci-in-caduta.js`, anche su main. Non toccati.
+- Foto del Mac non guardate a occhio: da qui gli archivi non si scaricano.
+
+**Da misurare sul PC** (Radeon), quando Fabio lo dice: `MISURA=1920x1080 node strumenti/turno-pc.mjs stoffe --minuti 14 -- node prove/stoffe-ms.mjs`.
+Pronti e non applicati: carta del rilievo vicina a 2048 -64 MB (servono le foto dei versanti), percorsi segreti -93, pinze doppie -16, numeri a 16 bit circa -90.
+
+Per chi lancia i giri: `giro-mac.sh` parte solo se cambia `prove/spigolo-mac.txt`. Due giri di fila con lo stesso modo e lo stesso main non fanno partire niente, senza dirlo.

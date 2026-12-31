@@ -7,10 +7,12 @@
 // Due forme possono dividersi gli stessi vertici: buttata una, three.js li cancella dalla scheda e al fotogramma dopo li rimanda su per l'altra. Se la copia non c'è più si passano da scheda a scheda:
 // rileggerli aspettava tutto quello che la scheda aveva in coda, fino a qualche secondo.
 // Si lasciano normali, colori, trame, pesi delle ossa. Le forme mobili, le serie e quelle piccole non si toccano. Sul telefono non si usa: lì la scheda può perdere tutto quando si cambia app, e la copia serve a riprendersi.
+// `resta = true` su un attributo: la sua copia non si lascia andare (i modelli tenuti da parte per rifarne altri, src/copricapi.js).
+// Rileggere aspetta tutto quello che la scheda ha in coda, anche con un segno messo prima (provato: 3 secondi in gioco sul Mac virtuale). Chi sa che gli serviranno li fa restare: COPIA.serve dà gli attributi da non togliere ancora.
 //   unaCopia(r) appena fatto il disegnatore, prima che salga qualcosa · COPIA dice quanto si è liberato e chi ha chiesto indietro
 import { BufferAttribute, BufferGeometry, InterleavedBuffer, StaticDrawUsage } from 'three'
 
-export const COPIA = { spento: false, aspetta: 15000, minimo: 16384, tolte: 0, mb: 0, tornate: 0, lette: 0, mbLette: 0, risalite: 0, ms: 0, chi: null }
+export const COPIA = { spento: false, aspetta: 15000, minimo: 16384, tolte: 0, mb: 0, tornate: 0, lette: 0, mbLette: 0, risalite: 0, ms: 0, chi: null, serve: null }
 const SALITA = {}
 const metti = (a, value) => Object.defineProperty(a, 'array', { value, writable: true, enumerable: true, configurable: true })
 
@@ -44,12 +46,12 @@ export function unaCopia(r, ogni = 1000) {
   }
   const da = BufferGeometry.prototype.setAttribute; BufferGeometry.prototype.setAttribute = function (nome, a) { if (a && (nome === 'position' || nome === 'strato' || nome === 'gobba')) posizioni.add(a.data ?? a); return da.call(this, nome, a) }
   const salita = function () { // la chiama three.js appena mandati i vertici; se non sono passati di qui è un altro disegnatore
-    const u = ultima; ultima = null; if (u === SALITA || u && !u.buffer) return; /* a scheda persa three.js crede di mandare i vertici, ma il posto non c'è */ const v = this.array; if (COPIA.spento || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
+    const u = ultima; ultima = null; if (u === SALITA || u && !u.buffer) return; /* a scheda persa three.js crede di mandare i vertici, ma il posto non c'è */ const v = this.array; if (COPIA.spento || this.resta || u?.dati !== v || posizioni.has(this) || this.usage !== StaticDrawUsage || this.isInstancedBufferAttribute || v.byteLength < COPIA.minimo || v.byteLength !== v.buffer.byteLength) return
     fila.push({ a: new WeakRef(this), buffer: u.buffer, versione: this.version, t: performance.now() })
   }
   BufferAttribute.prototype.onUploadCallback = InterleavedBuffer.prototype.onUploadCallback = salita
   // chi è stato buttato lo si segna da soli: chiederlo alla scheda (isBuffer) ferma il gioco finché lei non risponde, e alla festa costava 6 ms per fotogramma
-  const passo = () => { if (gl.isContextLost()) { fila.length = 0; return } /* quello che c'era sulla scheda non c'è più: le copie rimaste si tengono */ const ora = performance.now(); for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
+  const passo = () => { if (gl.isContextLost()) { fila.length = 0; return } /* quello che c'era sulla scheda non c'è più: le copie rimaste si tengono */ const ora = performance.now(); let servono = null; for (let n = 0; n < 200 && fila.length && ora - fila[0].t >= COPIA.aspetta; n++) { const f = fila.shift(), a = f.a.deref(); if (a && COPIA.serve && (servono ??= COPIA.serve()).has(a)) { f.t = ora + 1; fila.push(f); continue } /* se ne riparla fra un po' */ if (a && !COPIA.spento && a.version === f.versione && !morti.has(f.buffer) && !tolte.has(f.buffer) && !posizioni.has(a)) togli(a, f.buffer) } }
   // persa la scheda, i vertici tolti non ci sono più: si riapre il gioco (src/scheda-persa.js)
   if (r.render) { const vero = r.render; r.render = function (...q) { disegna++; try { return vero.apply(this, q) } finally { disegna-- } } }
   const giro = setInterval(passo, ogni); return { passo, ferma: () => clearInterval(giro) }

@@ -22,6 +22,7 @@ import { materiaGente } from './attrezzi-gente.js'
 import { lanciaSci, sciDi } from './sci-sganciati.js'
 import { geometriaBastone } from './attacchi.js'
 import { laccioSteso } from './laccio-gente.js'
+import { contattiSci } from './contatti-sci.js'
 import { unite } from './attrezzi-forme.js'
 import { misura } from './sfuse.js'
 import { Scontri } from './scontro.js'
@@ -145,6 +146,7 @@ export class Urti {
     this.vx = ux * d.v; this.vz = uz * d.v
     if (this.giu.size) this.detriti(d, ux, uz, su)
     M.festa?.sale(this, d, x0, z0, ux, uz)
+    if (contattiSci(this, d, x0, z0, ux, uz, su)) return null // le persone sono corpi solidi, dappertutto
     this.rami.passa(d, x0, z0, ux, uz, su); if (this.sassi.passa(d, x0, z0, ux, uz, su)) return null
     if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || M.mobili?.sciatore(this, d, x0, z0, ux, uz, su) || d.aria) return null
     this.M.persone?.sfuse?.calcia(d); if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
@@ -534,7 +536,7 @@ export class Urti {
 
   // ───────── A ogni fotogramma
   passo(dt, d, suono, gente = null, S = null) {
-    this.t += dt; this.d = d; this.suono = suono; this.cede(dt, d, gente, S); dt = Math.min(0.05, dt)
+    this.t += dt; this.d = d; this.suono = suono; this.gente = gente; this.partita = S; this.comparse = S?.R?.extra?.vivi?.H?.comparse ?? null; this.cede(dt, d, gente, S); dt = Math.min(0.05, dt)
     if (this.mosse.size) this.muoviMosse(dt)
     if (this.ammaccati.size) this.rigonfia(dt)
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }

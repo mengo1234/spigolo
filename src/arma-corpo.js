@@ -21,25 +21,25 @@ function dentro(C, x, y, z, piu = 0) {
 const CO = Array.from({ length: 16 }, (_, j) => Math.cos(j * Math.PI / 8)), SI = Array.from({ length: 16 }, (_, j) => Math.sin(j * Math.PI / 8))
 export function punti(g) {
   const passo = .035, H = new Map(), p = V(), dove = (o, M) => { if (o.isMesh && !/cinghia|tessuto|corda|cuoio/.test(o.name)) { const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { p.fromBufferAttribute(P, i).applyMatrix4(M); const k = Math.round(p.z / passo); let q = H.get(k); if (!q) H.set(k, (q = new Float64Array(64).fill(-9))); for (let j = 0; j < 16; j++) { const d = p.x * CO[j] + p.y * SI[j], n = j * 4; if (d > q[n] + 1e-5) { q[n] = d; q[n + 1] = p.x; q[n + 2] = p.y; q[n + 3] = p.z } } } } for (const c of o.children) if (c.visible) { c.updateMatrix(); dove(c, new THREE.Matrix4().multiplyMatrices(M, c.matrix)) } }
-  for (const c of g.children) if (c.name !== 'munizione' && !c.isLight) { c.updateMatrix(); dove(c, c.matrix.clone()) }
+  for (const c of g.children) if (c.name !== 'munizione' && !c.isLight && c.visible) { c.updateMatrix(); dove(c, c.matrix.clone()) }
   const L = []; for (const q of H.values()) { const visti = new Set(); for (let n = 0; n < 64; n += 4) if (q[n] > -9) { const k = Math.round(q[n + 1] * 1e3) + ',' + Math.round(q[n + 2] * 1e3) + ',' + Math.round(q[n + 3] * 1e3); if (!visti.has(k)) { visti.add(k); L.push(V(q[n + 1], q[n + 2], q[n + 3])) } } } return L
 }
 /** Gli stessi punti, più quelli del pezzo che si muove (un otturatore aperto finisce dove prima non c'era niente). */
 export function puntiOra(U, g, mobile) {
-  const o = U.pezzi[mobile]; U.punti ??= punti(g); if (!o) return U.punti
+  const o = U.pezzi[mobile]; if (!U.punti) { const b = U.pezzi.bipiede, vede = b?.visible; if (b) b.visible = false /* si apre e si chiude: contato aperto teneva il fucile staccato dallo zaino */; U.punti = punti(g); if (b) b.visible = vede } if (!o) return U.punti
   if (U.mobile !== mobile) { U.mobile = mobile; const f = new THREE.Group(); f.children = [Object.assign(o.clone(true), { visible: true })]; f.children[0].position.set(0, 0, 0); f.children[0].quaternion.identity(); U.suoi = punti(f); U.tutti = [...U.punti, ...U.suoi.map((p) => p.clone())] }
   const n = U.punti.length; U.suoi.forEach((p, i) => U.tutti[n + i].copy(p).applyQuaternion(o.quaternion).add(o.position)); return U.tutti
 }
 const X = V(), T = V(), D = V(), W = V(), K = V(), AB = V()
 /** Sposta l'arma quanto basta perché nessun punto stia nel busto, nello zaino o nel casco. morbido: quanto può affondare nella stoffa. Torna di quanto l'ha mossa. */
-export function respingi(g, P, { petto, assS, su, fronte, zaino, testa, onda, ossa }, morbido = .008) {
+export function respingi(g, P, { petto, assS, su, fronte, zaino, testa, onda, ossa, cede = 0 }, morbido = .008) {
   if (!P?.length) return 0; const Q = (respingi.Q ??= []); while (Q.length < P.length) Q.push(V()); let mossa = 0
   for (let i = 0; i < P.length; i++) { T.copy(P[i]).applyQuaternion(g.quaternion).add(g.position).sub(petto); Q[i].set(T.dot(assS), T.dot(su), T.dot(fronte)) }
   D.set(0, 0, 0)
   for (let giro = 0; giro < 16; giro++) {
     let m = 0; for (let i = 0; i < P.length; i++) { const q = Q[i], x = q.x + D.x, y = q.y + D.y, z = q.z + D.z, o = onda ? limita(y / .45 + 1, 0, 1) : 0, xb = o ? x - onda.x * o : x, zb = o ? z - onda.z * o : z // il petto vero va avanti e di lato con la schiena, il bacino no
       let d = dentro(FETTE.busto, xb, y, zb, zaino ? .008 : 0) /* gli spallacci */ - morbido; if (d > m) { m = d; X.copy(N) }
-      if (zaino && (d = dentro(FETTE.zaino, xb, y, zb) - morbido) > m) { m = d; X.copy(N) }
+      if (zaino && (d = dentro(FETTE.zaino, xb, y, zb) - morbido - cede) > m) { m = d; X.copy(N) }
       if (testa) { W.set(x - testa.x, y - testa.y, z - testa.z); const l = W.length(), giu = testa.su && testa.fianco ? W.dot(testa.su) : 0, r = .142 - .053 * Math.min(1, Math.max(0, -giu / .055)); /* il casco finisce all'orecchio: sotto c'è la guancia, e lì il calcio si appoggia */ if (testa.fianco) { if (r > l) { d = Math.sqrt(Math.max(0, r * r - W.y * W.y - W.z * W.z)) - W.x + .004; if (d > .004 && d > m) { m = d; X.set(1, 0, 0) } } } /* alla spalla scivola di fianco al viso, mai su sopra la testa: quanto basta, in un passo solo */ else if ((d = r - l) > m && l > .01) { m = d; X.copy(W).divideScalar(l) } }
       if (ossa) for (const o of ossa) if (o.r > 0) { W.set(x, y, z); K.subVectors(W, o.a); AB.subVectors(o.b, o.a); const t = limita(K.dot(AB) / (AB.lengthSq() || 1), 0, 1); K.addScaledVector(AB, -t); const l = K.length(); if ((d = o.r - l) > m && l > .004) { m = d; X.copy(K).divideScalar(l) } } }
     if (m < .0015) break; D.addScaledVector(X, m); mossa += m
@@ -60,7 +60,7 @@ export function gomito(spalla, polso, vuole, g, P, B, memo, dt, mano = null, [om
   let meglio = 1e9, th = 0; const prima = memo.th ?? 0
   for (let k = memo.th === undefined ? -8 : -9; k < 8; k++) { const t = k < -8 ? prima : k * Math.PI / 8; /* prima dov'era: se va ancora bene ci resta, e non trema */ E.copy(spalla).addScaledVector(A1, a).addScaledVector(U1, Math.cos(t) * h).addScaledVector(U2, Math.sin(t) * h)
     const b = braccioNelBusto(spalla, E, polso, B); T.copy(E).sub(B.petto); const dietro = T.dot(B.fronte) < -.32 ? .03 : 0
-    const resta = Math.max(0, b - .004) * 8 + dietro + .035 * (1 - Math.cos(t)) + .02 * (1 - Math.cos(t - prima)) + (mano && !memo.libera ? .07 * (1 - T.copy(E).sub(polso).normalize().dot(mano)) : 0) + (memo.giu ? Math.max(0, T.copy(E).sub(spalla).dot(B.su) - .06) * 1.4 : 0); // l'avambraccio segue la mano: il polso non si spezza
+    const resta = Math.max(0, b - .004) * 8 + dietro + .035 * (1 - Math.cos(t)) + .02 * (1 - Math.cos(t - prima)) + (mano && !memo.libera ? .07 * (1 - T.copy(E).sub(polso).normalize().dot(mano)) : 0) + (memo.giu ? Math.max(0, T.copy(E).sub(spalla).dot(B.su) - .06) * 1.4 : 0) + (memo.terra ? memo.terra * Math.max(0, E.y - .13) * 1.5 : 0) /* sdraiati: il gomito sta sulla neve, non per aria */; // l'avambraccio segue la mano: il polso non si spezza
     const tetto = Math.min(meglio, memo.tetto ?? 1e9) - (k > -8 && th === prima ? .012 : 0); if (resta >= tetto) continue; const basta = (tetto - resta) / 6 + .006; let m = 0 // appena un angolo perde, si smette di contarlo: i punti sono tanti
     for (let i = 0; i < n && m < basta; i++) m = Math.max(m, .06 - lontano(Q[i], spalla, E), .06 - lontano(Q[i], E, polso))
     const v = Math.max(0, m - .006) * 6 + resta

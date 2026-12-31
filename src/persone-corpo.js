@@ -34,6 +34,7 @@ import { RUMORE_PIANO, RUMORE_VOLUME, foglio, scrivi } from './tabelle-rumore.js
 import { VERTICE as COPRE, NASCOSTO, FRAMMENTO, CASELLA, righeAlzate } from './cappuccio-su.js'
 import { gonfia, allunga, taglio, taglioPiano, TAGLI, BARBE, LUNGHI } from './capelli.js'
 import { taglioDonna, taglioDonnaSubito } from './capelli-donne.js'
+import { cucitaPiano, sullaDonna } from './chioma-cucita.js'
 import { ritocca } from './teste.js'
 import { CAPI, cuciCapo } from './sartoria.js'
 import { caricaPezze, caricaRifiniture, foderaGente } from './tute-dettagli.js'
@@ -241,10 +242,17 @@ function lucePari({ i16, i, v0, n, i0, m }, pari, pos, nor, v) {
 }
 /** Cuce una persona: capi = [{ n: pezzo, posto: POSTO.x, disegno: DISEGNO.y, senza: (x,y,z) => bool }]. Restituisce una BufferGeometry. */
 export function cuci(persone, livello) { const g = cuciPiano(persone, livello); let r; do r = g.next(); while (!r.done); return r.value }
+/** Che cosa ha addosso fra petto e collo, forma di base: lì si posano i capelli lunghi. */
+const PETTO = new Map(), petto = (c) => { const k = c.n + '|' + (c.disegno === DISEGNO.trapunta); let o = PETTO.get(k); if (!o) { const B = prendi1(c, 0), sc = D.scala / 32767, L = []; for (let i = 0; i < B.n; i++) { const h = (B.v0 + i) * 11, y = B.i16[h + 1] * sc; if (y > 1.05 && y < 1.62 && Math.abs(B.i16[h] * sc) < .3) L.push(B.i16[h] * sc, y, B.i16[h + 2] * sc) } PETTO.set(k, o = L) } return o }
+const SENZA_PETTO = new Set([DISEGNO.testa, DISEGNO.ciocche, DISEGNO.capelli, DISEGNO.mani])
+/** I capelli di una donna grande a testa scoperta nascono dalle stesse ciocche della chioma da vicino. */
+// Ricci, trecce e lunghi restano al taglio di prima: rifatti così venivano sgranati in punta e piatti davanti. Anche la coda: rifatta copriva l'orecchio e sulla fronte sembrava una frangetta.
+export const TAGLIO_DI_PRIMA = new Set(['ricci', 'trecce', 'lunghi', 'coda'])
+const daVicina = (c, liv, sua) => !liv && !TAGLIO_DI_PRIMA.has(c.n) && c.prima === 1 && !c.lana && c.testa && c.disegno === DISEGNO.ciocche && sua && !sua.bambino
 /** Come cuci, ma si ferma dopo ogni pezzo: chi la chiama decide quando andare avanti (niente scatti mentre si gioca). */
 export function* cuciPiano(persone, livello) {
   const JS = SPALLE.map((n) => INDICE[n])
-  let nv = 0, ni = 0; const presi = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi } of persone) for (const c of capi) if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme, c.prima > 1) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const l = SARTO ? inOrdine(prendi1(c, livello)) : prendi1(c, livello); presi.set(c, l); nv += l.n; ni += l.m }
+  let nv = 0, ni = 0; const presi = new Map(), vicine = new Map(), serve = (c) => (c.da ?? 0) <= livello; for (const { capi, forma: sua } of persone) for (const c of capi) if (serve(c) && daVicina(c, livello, sua)) { const L = capi.filter((x) => serve(x) && !SENZA_PETTO.has(x.disegno) && petto(x).length); vicine.set(c, yield* cucitaPiano(c.n, c.testa, c.seme ?? 0, L.map((x) => x.n).join(), () => Float32Array.from(L.flatMap(petto)), Math.max(0, ...capi.map((x) => CADE[x.n] ?? 0)))) } else if (serve(c) && TAGLI[c.n] && !(livello > 1 && BARBE.includes(c.n))) { if (!c.prima) yield* taglioPiano(c.n, livello, c.testa, c.seme); else if (livello < 2 || c.n !== 'ricci') yield* taglioDonna(c.n, livello, c.testa, c.seme, c.prima > 1) } for (const { capi } of persone) for (const c of capi) if (serve(c)) { const z = vicine.get(c) ?? prendi1(c, livello), l = SARTO ? inOrdine(z) : z; presi.set(c, l); nv += l.n; ni += l.m }
   const corti = SARTO && !livello && persone.length === 1 && raffinato() ? [...FASCE_MM, Infinity].map(() => []) : null // l'ultimo è per l'ombra
   const pos = new Float32Array(nv * 3), nor = new Int8Array(nv * 4), chi = new Uint8Array(nv * 4), uv = new Uint16Array(nv * 2), oss = new Uint8Array(nv * 4), pes = new Uint8Array(nv * 4), idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), p = [0, 0, 0], sc = D.scala / 32767; let v = 0, i = 0
   for (const { capi, forma: sua, riga } of persone) { let crani; const sopra = Math.max(0, ...capi.map(c => CADE[c.n] ?? 0)); const entra = colloEntra(sua, capi); for (const c of capi) {
@@ -283,7 +291,7 @@ export function* cuciPiano(persone, livello) {
       const visoVicino = livello < 2 && forma?.tratti && !forma.tratti.comePrima && c.disegno === DISEGNO.testa && p[1] > 1.50 // la luce segue i tratti scolpiti in visi.js
       if (visoVicino) rigira(p, nor, q * 4, forma)
       if (!visoVicino && !c.foggia && forma.donna > .5 && !forma.bambino && livello < 3 && p[1] > .76 && p[1] < 1.42 && Math.abs(p[0]) < .26) rigira(p, nor, q * 4, forma)
-      if (c.foggia) c.foggia(p); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima && !c.bagnati) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma); if (forma?.bambino && COLLETTI.has(c.posto)) stringiColletto(p, forma.bambino) } if (pari) { const i = pari.punto(B.i16[h], B.i16[h + 1], B.i16[h + 2]); if (i !== undefined) { const w = pari.w[i] / 255; for (let a = 0; a < 3; a++) PV[a] = pari.P[i * 3 + a]; sulCorpo(PV, c.taglia || nome); if (c.lana) orecchieSotto(PV, c.lana, pressioneLana); deforma(PV, fatta); for (let a = 0; a < 3; a++) p[a] += (PV[a] - p[a]) * w } } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
+      if (c.foggia) c.foggia(p); else if (vicine.has(c)) sullaDonna(p, vicine.get(c).F, forma); else { sulCorpo(p, c.taglia || nome); if (c.lana) { if (c.posto === POSTO.pelle) orecchieSotto(p, c.lana, pressioneLana) } else if (c.prima && !c.bagnati) chiomaPiena(p, forma); /* il volume a testa scoperta, per gli altri, lo dà gonfia() */ deforma(p, forma); if (forma?.bambino && COLLETTI.has(c.posto)) stringiColletto(p, forma.bambino) } if (pari) { const i = pari.punto(B.i16[h], B.i16[h + 1], B.i16[h + 2]); if (i !== undefined) { const w = pari.w[i] / 255; for (let a = 0; a < 3; a++) PV[a] = pari.P[i * 3 + a]; sulCorpo(PV, c.taglia || nome); if (c.lana) orecchieSotto(PV, c.lana, pressioneLana); deforma(PV, fatta); for (let a = 0; a < 3; a++) p[a] += (PV[a] - p[a]) * w } } pos[q * 3] = p[0]; pos[q * 3 + 1] = p[1]; pos[q * 3 + 2] = p[2]
       chi[q * 4] = c.posto + B.u8[o + 9]; chi[q * 4 + 1] = riga; chi[q * 4 + 2] = z.str ? z.str[k] : pari && !(forma.vecchio || forma.tratti.ricetta.anni > 52) ? 9 : pari ? 8 /* agli anziani restano le pieghe di prima: le ha anche la loro testa da vicino (pari-vecchi.py) */ : z.strato + freno; chi[q * 4 + 3] = (z.disegno ?? c.disegno | 0) + 32 * livello
       uv[q * 2] = B.i16[h + 5] & 65535; uv[q * 2 + 1] = B.i16[h + 6] & 65535; for (let a = 0; a < 4; a++) { oss[q * 4 + a] = sp ? sp.o[k * 4 + a] : B.u8[o + 14 + a]; pes[q * 4 + a] = sp ? sp.w[k * 4 + a] : B.u8[o + 18 + a] }
       if (c.manicaFesta) pesaManica(latoCalzone, quotaCalzone, zManica, oss, pes, q * 4)
@@ -300,8 +308,8 @@ export function* cuciPiano(persone, livello) {
     }
     v += n; i += m; yield
   } }
-  const solo = livello < 2 && persone.length === 1; if (!SARTO) { primoDavanti(idx, chi); return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: solo && [[0, idx.length, 0, testaInFondo(idx, 0, idx.length, pos, chi, persone[0])]] }) } const pieno = senzaNiente(idx); primoDavanti(pieno, chi); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0])]] })
-  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); primoDavanti(tutti.subarray(pieno.length), chi); for (const f of fasce) f[3] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0])
+  const solo = livello < 2 && persone.length === 1; if (!SARTO) { primoDavanti(idx, chi); return maglia({ pos, nor, chi, uv, oss, pes, idx, fasce: solo && [[0, idx.length, 0, ...testaInFondo(idx, 0, idx.length, pos, chi, persone[0])]] }) } const pieno = senzaNiente(idx); primoDavanti(pieno, chi); if (!corti) return maglia({ pos, nor, chi, uv, oss, pes, idx: pieno, fasce: solo && [[0, pieno.length, 0, ...testaInFondo(pieno, 0, pieno.length, pos, chi, persone[0])]] })
+  const tutti = new idx.constructor(corti.reduce((s, l) => s + l.length, pieno.length)), fasce = [[0, pieno.length, 0]]; tutti.set(pieno); let da = pieno.length; corti.forEach((l, q) => { tutti.set(l, da); fasce.push([da, l.length, FASCE_MM[q] ?? Infinity]); da += l.length }); primoDavanti(tutti.subarray(pieno.length), chi); for (const f of fasce) [f[3], f[4]] = testaInFondo(tutti, f[0], f[1], pos, chi, persone[0])
   return maglia({ pos, nor, chi, uv, oss, pes, idx: tutti, fasce })
 }
 /** I triangoli del viso vanno in fondo al loro elenco: quando arriva la testa da vicino (visi-vicini.js) basta disegnarne meno. Il collo resta. Torna quanti indici restano senza il viso. */
@@ -314,7 +322,13 @@ export const colloGiu = (f) => { const p = [0, 1.522, 0]; deforma(p, f); return 
 export const colloVero = ({ forma, capi }) => colloGiu(forma) - (colloEntra(forma, capi) ? .030 : 0)
 function testaInFondo(I, da, n, pos, chi, spec) { // sulla nuca la testa nuova comincia più in alto, e il collo la segue
   const giu = colloVero(spec), entra = giu < colloGiu(spec.forma), T = [], su = (v) => pos[v * 3 + 1] > 1.522 + giu + .040 * S(.0, -.045, pos[v * 3 + 2]) && chi[v * 4 + 3] % 32 === DISEGNO.testa; const via = entra && new Uint8Array(chi.length / 4); /* nella maglia vanno via anche i triangoli a cavallo; per punti, come fa fasce-lontane.js coi suoi elenchi */ if (via) for (let i = da; i < da + n; i += 3) if (su(I[i]) || su(I[i + 1]) || su(I[i + 2])) via[I[i]] = via[I[i + 1]] = via[I[i + 2]] = 1; let q = da; for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (via ? via[a] && via[b] && via[c] : su(a) && su(b) && su(c)) T.push(a, b, c); else { I[q++] = a; I[q++] = b; I[q++] = c } }
-  for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return q - da
+  for (let i = 0; i < T.length; i++) I[q + i] = T[i]; return [q - da, chiomaInTesta(I, da, q - da, chi)]
+}
+/** I triangoli dei capelli cuciti vanno in testa all'elenco: con la chioma da vicino (chiome-vicine.js) si comincia a disegnare dopo di loro. Torna quanti indici sono. */
+const chiomaInTesta = (I, da, n, chi) => {
+  const sua = (v) => { const p = chi[v * 4] - POSTO.capelli, d = chi[v * 4 + 3] % 32; return p >= 0 && p < 4 /* la tinta 4 sono le sopracciglia: restano */ && (d === DISEGNO.ciocche || d === DISEGNO.capelli) }, resto = []; let q = da
+  for (let i = da; i < da + n; i += 3) { const a = I[i], b = I[i + 1], c = I[i + 2]; if (sua(a)) { I[q++] = a; I[q++] = b; I[q++] = c } else resto.push(a, b, c) }
+  for (let i = 0; i < resto.length; i++) I[q + i] = resto[i]; return q - da
 }
 /** Quanti punti ha un capo a un livello. */
 export const quanti = (c, l) => ((c.da ?? 0) > l ? 0 : prendi1(c, l).n)

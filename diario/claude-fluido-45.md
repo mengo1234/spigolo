@@ -298,3 +298,12 @@ Fondere rilievo, maschere e pelli (misure e colori diversi); saltare l'ombra vic
   - `programmi-attesi` (giro 52731769913, main contro ramo): Media 34 e 34, Ultra 35 e 34; sono gli stessi, tre soltanto spostati dall'apertura al clic. La correzione non li riduce: sono piccoli programmi disegnati appena nati, la maggior parte ombre d'apertura.
   - Gioco intero online in Media (giro 52735400936): parte, il programma intero arriva, scheda non persa. Lì è arrivato prima che si vedesse qualcuno: il passaggio con la gente già in vista è provato solo in Node. Sul PC tre tentativi senza esito (tempo scaduto, pagina non aperta per memoria scarsa, fila).
   - Resta fuori: il numero delle luci. All'inizio di una missione di notte `src/notturna.js` aggiunge la lampada alla scena, e ogni materiale illuminato chiede un programma nuovo.
+
+## 30 dicembre, 15:17: passaggio alla chat online (festa e discesa lente)
+- Misura sul PC «festa-lenta» (leve stamattina, magri, gazebi; posti festa e veloce): NESSUN numero. Si è fermata in attesa, prima di aprire il gioco: prima una prova di un'altra chat, poi processore al 28-41%. Da misurare sul PC: `MISURA=1 NUOVE=consegna45.js POSTI=festa,veloce GIRI=12 node prove/fluido45.mjs consegna-leve "leve=stamattina,magri,gazebi" fette`, col turno. Le leve sono state scritte con magri e gazebi spenti: adesso sul ramo sono accesi, quindi prima va riguardato `prove/consegna45.js`.
+- 114 e 93 ms della partita di controllo erano a PC non libero: possono essere gonfiati.
+- Giro online in corso su GitHub: 52766451788 (partito da 3cecf5f40, magri e gazebi ancora spenti), lavori `pesi`, `pesi-stamattina` (src di dcfd323de), `arrivo`, `arrivo-passi` (src di a7567e12d). `prove/festa-pesi.mjs` non era mai stata provata prima: se è rossa può essere la prova. Conta triangoli e disegni, non i ms.
+- NON partito: costruzione, protetti-urti, festa-passi, pedana-festa e consolle-festa per claude/spigolo-festa-passi. Fermato mentre aspettava posto: vanno rilanciati.
+- Festa a passi: in Node uguale a prima (forme, gente e cose sulle tre terrazze; neve attorno su Saxner e Kalcheralm). Mai vista in partita. Passi ancora lunghi la prima volta: 106 ms a Ratschingser, 192 a Saxner, 65 a Kalcheralm, 123 la neve (Node, PC occupato).
+- La pausa di 8 s arrivando in paese non è spiegata: il montaggio in un colpo ne valeva 2,7.
+- `prove/pieghevoli.mjs` è rossa anche senza la festa a passi (`createElementNS` manca nel DOM finto).

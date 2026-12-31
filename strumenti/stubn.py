@@ -1,7 +1,7 @@
 """La Stubn da dentro, in 3D: le stesse due stanze che stanze.py dipinge per i vetri lontani (tipo 1: con la stufa, col bancone), costruite con le
 stesse funzioni e gli stessi numeri, perché da vicino il vetro passi dall'immagine alla stanza vera senza che niente si sposti. Tutto è fatto qui.
 
-  blender -b --python-exit-code 1 -P strumenti/stubn.py -- <0|1> [campioni 512] [vista.png]      public/interni/stubn-<0|1>.bin
+  blender -b --python-exit-code 1 -P strumenti/stubn.py -- <0|1> [campioni 512] [vista.png]      public/interni/stubn-<0|1>.bin, poi node strumenti/interni-gradini.mjs stubn-<0|1>
 
 La luce la calcola Cycles, punto per punto della maglia (niente immagini): lampade, finestre, rimbalzi e ombre morbide, anche quelle di chi è seduto.
 Le persone non sono nel file: ci sono i loro posti, e le mette il gioco (src/stubn-viva.js) coi suoi corpi.
