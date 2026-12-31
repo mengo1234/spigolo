@@ -6,6 +6,8 @@ const FOTO = process.argv[2], T0 = Date.now(); if (FOTO) mkdirSync(FOTO, { recur
 const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 400000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
 let male = 0; const ok = (si, che, dati = '') => { if (!si) male++; console.log(si ? 'ok ' : 'NO ', che, typeof dati === 'string' ? dati : JSON.stringify(dati)) }
 const p = await b.newPage(); await p.setViewport({ width: 960, height: 540 }); p.on('pageerror', (e) => { male++; console.log('ERR', e.message, e.stack?.split('\n')[1] ?? '') })
+p.on('console', (m) => { if (/persa|perso|lost|reload|STORIA/i.test(m.text())) console.log('pagina:', m.text().slice(0, 200)) }); p.on('framenavigated', (f) => { if (f === p.mainFrame()) console.log('pagina aperta', ((Date.now() - T0) / 1000).toFixed(0), 's') })
+await p.evaluateOnNewDocument(() => { addEventListener('webglcontextlost', () => console.log('STORIA scheda grafica persa'), true); addEventListener('beforeunload', () => console.log('STORIA la pagina si ricarica', new Error().stack)) })
 await p.evaluateOnNewDocument(() => { window.WebSocket = class { constructor() { this.readyState = 0 } addEventListener() {} send() {} close() {} } })
 await p.goto(`http://127.0.0.1:${process.env.PORTA ?? 5473}/`); await p.waitForFunction("window.__s?.scena && document.body.dataset.schermo === 'casa'", { timeout: 300000 })
 await p.evaluate(() => { const s = __s.scena; s.scegli('media'); s.bloccaQualita = true; s.disegna = () => {}; document.getElementById('giretto').click() })
