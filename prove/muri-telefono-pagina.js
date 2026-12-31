@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { FOGLI } from '../src/disegni-misure.js'
 import { foglioArrivato, muratura, rilievoMuri, risaliMuri } from '../src/disegni.js'
 import { fissa } from '../src/edifici-livelli.js'
+import { peso as peso_, rifacibile } from '../src/magazzino.js'
 import { inverno } from '../src/ombre.js'
 import { Guardia } from '../src/guardia.js'
 import { StoffeTelefono } from '../src/stoffe-telefono.js'
@@ -18,7 +19,7 @@ export async function gira(dove) {
   const foto = () => cam.map((c) => { r.render(S, c); const D = new Uint8Array(LATO * LATO * 4); gl.readPixels(0, 0, LATO, LATO, gl.RGBA, gl.UNSIGNED_BYTE, D); return D }), diverso = (A, B) => A.map((a, i) => { let e = 0, x = 0; for (let k = 0; k < a.length; k += 4) { const d = Math.max(Math.abs(a[k] - B[i][k]), Math.abs(a[k + 1] - B[i][k + 1]), Math.abs(a[k + 2] - B[i][k + 2])); e += d; x = Math.max(x, d) } return [+(e / (a.length / 4)).toFixed(3), x] })
   const peso = () => __libro.conto().generi.immagine, piatta = rilievoMuri().value, intere = foto(), scatto = r.domElement.toDataURL('image/png'), mb = [peso()]
   { const d = piatta.userData.strati, vere = d.slice(); d.forEach((q, k) => { d[k] = new Uint8Array(q.length).fill(128); piatta.addLayerUpdate(k) }); piatta.needsUpdate = true; var senza = diverso(intere, foto()); vere.forEach((q, k) => { d[k] = q; piatta.addLayerUpdate(k) }); piatta.needsUpdate = true; foto() } // se togliendo il rilievo non cambia niente, la prova non guarda niente
-  tele.passo(); await tele.lavoro; const stretta = !!rilievoMuri().value.isExternalTexture, strette = foto(); mb.push(peso()); const guai = gl.getError()
+  tele.passo(); await tele.lavoro; const stretta = !!rilievoMuri().value.isExternalTexture, conta = Math.round(peso_(rilievoMuri().value) / 1048576), strette = foto(); mb.push(peso()); const guai = gl.getError() || rifacibile(rilievoMuri().value)
   const X = gl.getExtension('WEBGL_lose_context'); X.loseContext(); for (let i = 0; i < 50 && !gl.isContextLost(); i++) await giro(); await giro(); const torna = rilievoMuri().value === piatta; X.restoreContext(); for (let i = 0; i < 50 && gl.isContextLost(); i++) await giro(); await giro(); G.ripristina(); const subito = diverso(intere, foto()); tele.passo(); await tele.lavoro; const dopo = diverso(strette, foto())
-  return { presto: presto === null, senza, stretta, mb, guai, confronto: diverso(intere, strette), torna, subito, dopo, fatte: tele.fatte, foto: scatto }
+  return { conta, presto: presto === null, senza, stretta, mb, guai, confronto: diverso(intere, strette), torna, subito, dopo, fatte: tele.fatte, foto: scatto }
 }

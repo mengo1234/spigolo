@@ -42,14 +42,14 @@ export class Sgancio extends Stacco {
   constructor(verso, d, fine, { mezzo, aste } = {}) { super(verso, fine); this.tipo = d.attrezzo === 'tavola' ? 'tavola' : 'sci'; this.dura = (verso > 0 ? LASCIA : RIMETTI)[this.tipo]; this.mezzo = mezzo; this.aste = aste; this.passi = this.tipo === 'tavola' ? SCATTI : verso > 0 ? CLIC.lascia.map((s) => [s - 0.02, 1]) : CLIC.rimette.map((s) => [0.95 - s, 1]); if (verso < 0 && this.tipo === 'sci') this.soste = SOSTE; this.F = fotogramma(); this.lato = d.guardia === 'goofy' ? -1 : 1; this.fakie = d.fakie; this.cam = 0 }
   /** Sulla tavola ci si ferma a pulire: torna true finché dura. sporca: { mani, davanti, dietro } 0..1, lo dice la neve vera. */
   sosta(dt) {
-    if (this.tipo !== 'tavola') return false; const F = this.ferme ??= { mani: 0, davanti: 0, dietro: 0 }
+    if (this.tipo !== 'tavola' || (this.fretta?.() && !Object.values(this.ferme ?? {}).some((v) => v > 0 && v < 0.6))) return false /* di corsa non ci si ferma a pulire */; const F = this.ferme ??= { mani: 0, davanti: 0, dietro: 0 }
     for (const n of ['mani', 'davanti', 'dietro']) { const P = PULIZIA[n]; if (this.u <= P.u && this.u > P.u - 0.06 && F[n] < P.dura && (F[n] > 0 || (this.sporca?.[n] ?? 0) > PULIZIA.da)) { F[n] = Math.min(P.dura, F[n] + dt); this.corre = 0; return true } }
     return false
   }
   /** Il gesto frena prima di una sosta e riparte piano: fermarlo di colpo strappava braccia e busto. Torna quanto corre, 0..1; da pulita sempre 1. */
   ritmo(dt) {
     if (this.tipo !== 'tavola' || this.verso > 0) return 1; let r = Math.min(1, (this.corre ?? 1) + dt / FRENA)
-    for (const n of ['mani', 'davanti', 'dietro']) { const P = PULIZIA[n], s = (this.u - P.u) * this.dura; if (s > 0 && s < FRENA && !(this.ferme?.[n] > 0) && (this.sporca?.[n] ?? 0) > PULIZIA.da) r = Math.min(r, Math.max(0.12, Math.sqrt(2 * s / FRENA))) }
+    for (const n of ['mani', 'davanti', 'dietro']) { const P = PULIZIA[n], s = (this.u - P.u) * this.dura; if (s > 0 && s < FRENA && !(this.ferme?.[n] > 0) && (this.sporca?.[n] ?? 0) > PULIZIA.da && !this.fretta?.()) r = Math.min(r, Math.max(0.12, Math.sqrt(2 * s / FRENA))) }
     return this.corre = r
   }
   /** A che punto è ognuna, 0..1; 0 quando non si fa. */
@@ -114,7 +114,7 @@ export class Sgancio extends Stacco {
   /** Bassa, dietro e di fianco: si vedono i talloni. Scesi, da lì la camera di chi cammina arriva piano (a-piedi.js). */
   inquadra(scena, pos, mira) {
     const d = scena.d, M = scena.ap, T = this.tipo === 'tavola', l = T ? this.lato : 1, v = scena.verticale ? 1.3 : 1, r = d.rotta, q = (dx, dy, dz) => { const x = d.x + Math.cos(r) * dx - Math.sin(r) * dz, z = d.z + Math.sin(r) * dx + Math.cos(r) * dz; return V(x, Math.max((d.y ?? M.altezza(d.x, d.z)) + dy, M.altezza(x, z) + 0.3), z) }
-    const k = sf(0, 0.6, this.t) * (this.verso > 0 ? 1 : sf(0, 0.14, this.u)), gira = 0.12 * this.t
+    const k = sf(0, 0.6, this.t) * (this.verso > 0 ? 1 : sf(0, 0.14, this.u)) * (1 - 0.55 * limita(((this.svelto ?? 1) - 1) / 1.15, 0, 1)) /* di corsa la camera non fa il giro: resta quasi alle spalle, pronta a partire */, gira = 0.12 * this.t
     pos.lerp(T ? q(l * (3 * v - gira), 1.12, 2 * v) : q(1.5 * v + gira * 0.6, 0.98, 3.1 * v - gira), k); mira.lerp(T ? q(l * 0.18, 0.74, 0) : q(0.16, 0.82, -0.1), k)
   }
   /** Gli attrezzi come sono adesso, da lasciare nel mondo: gli stessi pezzi, con le stesse geometrie. */
