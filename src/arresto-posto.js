@@ -2,6 +2,7 @@
 // Qui si guarda che cosa c'è attorno: il posto dove c'è spazio per tutti, la strada che ci gira attorno, le inquadrature da cui si vede. Solo numeri: prove/arresto-posto.mjs.
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), hyp = Math.hypot
 export const DIETRO = 0.78, GUARDIA = [1.7, 1.9] // chi ammanetta sta alle spalle; l'altro davanti, di lato
+export const FORMA = [[0, 0, 9], [-DIETRO, 0, 9], [GUARDIA[0], GUARDIA[1], 4], [1.2, 0, 1]] // chi sta dove: avanti, di lato, quanto conta che lì ci sia posto
 /** Un punto nel verso di chi è arrestato: av avanti, di di lato. */
 export const punto = (c, av, di) => { const fx = Math.sin(c.r), fz = -Math.cos(c.r); return [c.x + fx * av - fz * di, c.z + fz * av + fx * di] }
 
@@ -27,22 +28,22 @@ export class PostoArresto {
   }
 
   /** Il posto migliore vicino a c = {x, z, r}. Se dove sei va bene resti lì. Torna { x, z, r, lato, voto } */
-  scegli(c, lato = 1) {
+  scegli(c, lato = 1, { forma = FORMA, scatti = null } = {}) {
     const G = this.I.corpi?.() ?? [], pende = (q) => { const [a, b] = punto(q, 1, 0), [e, f] = punto(q, -1, 0); return Math.abs(this.I.altezza(a, b) - this.I.altezza(e, f)) / 2 }
-    const corpi = (q) => { let v = 0; for (const [p, peso] of [[punto(q, 0, 0), 9], [punto(q, -DIETRO, 0), 9], [punto(q, GUARDIA[0], GUARDIA[1] * q.lato), 4], [punto(q, 1.2, 0), 1]]) { if (!this.sta(...p)) v += peso; for (const g of G) if (hyp(g.x - p[0], g.z - p[1]) < 0.6) v += peso * 0.35 } return v }
-    const camere = (q) => { let v = 0; for (const n of [0, 1, 2]) { const L = this.inquadrature(q, n); let m = 0; for (const s of L) { const [px, pz] = punto(q, s[0], s[1]), [mx, mz] = punto(q, s[3], s[4]), y = this.I.altezza(q.x, q.z), a = [mx, y + s[5], mz], b = [px, Math.max(y + s[2], this.I.altezza(px, pz) + 0.7), pz], w = this.vista(a, b), t = hyp(b[0] - a[0], b[1] - a[1], b[2] - a[2]); m = Math.max(m, w / t); if (m > 0.99) break } v += (1 - m) * 2.5 } return v }
-    let primo = null; for (const l of [lato, -lato]) { const q = { x: c.x, z: c.z, r: c.r, lato: l }; q.voto = corpi(q) + camere(q); if (!primo || q.voto < primo.voto) primo = q } if (primo.voto < 0.6) return primo
+    const corpi = (q) => { let v = 0; for (const [av, di, peso] of forma) { const p = punto(q, av, di * q.lato); if (!this.sta(...p)) v += peso; for (const g of G) if (hyp(g.x - p[0], g.z - p[1]) < 0.6) v += peso * 0.35 } return v }
+    const camere = (q) => { let v = 0; for (const n of scatti ? [0] : [0, 1, 2]) { const L = scatti ? scatti(q.lato) : this.inquadrature(q, n); let m = 0; for (const s of L) { const [px, pz] = punto(q, s[0], s[1]), [mx, mz] = punto(q, s[3], s[4]), y = this.I.altezza(q.x, q.z), a = [mx, y + s[5], mz], b = [px, Math.max(y + s[2], this.I.altezza(px, pz) + 0.7), pz], w = this.vista(a, b), t = hyp(b[0] - a[0], b[1] - a[1], b[2] - a[2]); m = Math.max(m, w / t); if (m > 0.99) break } v += (1 - m) * 2.5 } return v }
+    let primo = null; for (const l of [lato, -lato]) { const q = { x: c.x, z: c.z, r: c.r, lato: l }; q.voto = corpi(q) + camere(q); if (!primo || q.voto < primo.voto) primo = q } primo.scatti = scatti; if (primo.voto < 0.6) return primo
     const L = []
     for (const r of [0, 0.7, 1.4, 2.2, 3]) for (let i = 0; i < (r ? 8 : 1); i++) {
       const a = i * Math.PI / 4, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (r && !this.libera(c.x, c.z, x, z)) continue
       for (let j = 0; j < 12; j++) for (const l of [lato, -lato]) { const g = j * Math.PI / 6, q = { x, z, r: c.r + g, lato: l }; q.costo = r * 0.7 + Math.abs(verso(0, g)) * 0.35 + (l === lato ? 0 : 0.1); q.voto = corpi(q) + q.costo + 3 * Math.max(0, pende(q) - 0.25); L.push(q) }
     }
-    L.sort((a, b) => a.voto - b.voto); let meglio = primo; for (const q of L.slice(0, 14)) { q.voto += camere(q); if (q.voto < meglio.voto) meglio = q } return meglio
+    L.sort((a, b) => a.voto - b.voto); let meglio = primo; for (const q of L.slice(0, 14)) { q.voto += camere(q); if (q.voto < meglio.voto) meglio = q } meglio.scatti = scatti; return meglio
   }
 
   /** Le inquadrature possibili, la preferita per prima: [avanti, lato, altezza, mira avanti, mira lato, mira altezza]. n: 0 tutti e tre, 1 i polsi, 2 le facce. */
   inquadrature(q, n) {
-    const l = q.lato
+    const l = q.lato; if (q.scatti) return q.scatti(l)
     if (!n) return [0.5, 0.85, 1.25, -0.45, -0.9, 1.7, 2.2, 2.7].map((a) => [Math.cos(a) * 4.6, -l * Math.sin(a) * 4.6, 1.5, 0, 0, 1.05])
     if (n === 1) return [[-1.45, -l * 3.2], [-1.45, l * 3.2], [-2.6, -l * 2.3], [-2.6, l * 2.3], [-0.6, -l * 2.6], [-0.6, l * 2.6], [-2, -l * 1.7], [-2, l * 1.7]].map(([a, b]) => [a, b, 1.4, -0.34, 0, 1.08])
     return [[3.7, -l * 1.3], [2.9, -l * 2.1], [3.3, -l * 0.3], [2.4, -l * 1.1], [2.1, -l * 1.8], [2.3, l * 0.5]].map(([a, b]) => [a, b, 1.54, 0, l * 0.12, 1.34])
