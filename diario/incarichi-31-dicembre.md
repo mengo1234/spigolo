@@ -37,3 +37,6 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 ## Richieste da un padrone all'altro
 (una riga: chi, a chi, file, che cosa)
+
+- Telefono → Tunnel e armi: `src/tunnel-ghiaccio.js:35`, `posto` dà «undefined is not iterable» quando lo chiama `src/sci-in-caduta.js:49` (`quota` → `altezza` → `dove`). Esce in `prove/avventura.mjs`, anche su main: forse un punto non numerico, da verificare.
+- Telefono → Gente (`finale.js`, `bancone.js`): `prove/fiato.mjs` rossa sul Mac anche su main. «I lupi arrivano prima del titolo» vuole 9-13 s e ne escono 13,0-14,6; «i piatti con la levetta» resta a +0.
