@@ -230,5 +230,12 @@ Panca, bastoncini, posto negato, sorso e allegria: **visti nello studio** (giri 
 - `prove/spigolo-sci-in-spalla.mjs`: una persona sola con gli sci in spalla, contatto vero a 0,53 m da destra e da sinistra, camera davanti, uno scatto ogni quindicesimo di secondo.
 - **Mac 52779161234**: su main il busto resta fermo (0,2-0,4 gradi); sul ramo la molla dà 18 gradi, il busto ne gira 9 in un decimo e mezzo di secondo e torna. Poi la persona fa il passo di lato. Foglio: `prove/fogli/spalla-che-cede-3012.jpg`.
 - **Nuvola 52779174748** verde: costruzione, protetti-urti, bambini-salvi, prossimita, spalla, in-piedi, gente-compila su Windows.
-- **Difetti**: se le vai addosso dal lato degli sci, per qualche decimo le code ti passano davanti al petto o dentro la giacca, finché non le alza. Il suo braccio libero sfiora il tuo. Chi scende da un gradino alto si abbassa ancora per meno di un secondo.
+- **Difetti**: le code davanti al petto quando arrivi dal lato degli sci: corretto la notte, vedi sotto. Il suo braccio libero sfiora il tuo. Chi scende da un gradino alto si abbassa ancora per meno di un secondo.
 - Da misurare sul PC: niente di nuovo da pesare, la molla è un conto per chi ti tocca.
+
+## Gli sci di lei, 30/12 notte
+- «Compaiono a metà incontro»: la prova arrivava di colpo, con le cose ancora in preparazione. Ora aspetta che ci sia tutto. Se nel gioco arrivano tardi, compaiono già dritti in mano (`sci` in `gente-paese.js`).
+- **Dal lato degli sci**: li alza prima che arrivi, guardando dove sarai fra 0,8 secondi. **Dall'altro lato** li alzava per niente, perché il conto ti faceva passare attraverso di lei: ora si ferma al contatto.
+- `prove/sci-in-spalla.mjs`: sedici arrivi, dai due lati, da 1 a 5 m/s. Col conto di prima gli otto da sinistra sono rossi. La prova delle foto ora aggiorna la tua velocità come fa il gioco.
+- **Mac 52860150467 e nuvola 52860120996** verdi (Windows compreso). La spalla cede 19 gradi dai due lati. Foglio: `prove/fogli/spalla-che-cede-3012.jpg`, prima (fab239f9) e dopo.
+- **Difetti**: al contatto, da destra, gli sci dritti stanno fra voi due e ti sfiorano la giacca; se qualcuno corre a più di 5 m/s fa in tempo ad arrivare mentre si alzano ancora. Giri fatti sulla consegna di fab239f9 più gli edifici, non su quella di adesso.
