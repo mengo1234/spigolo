@@ -132,7 +132,7 @@ Le domande alla scheda (`getParameter`) costavano 21-151 ms a fotogramma in Pist
 
 **Difetti rimasti**
 - «Fluido sul telefono» NON è dimostrato: la scheda lavora meno, ma `?provatelefono` è quasi pari. Manca un telefono vero: aprire il gioco con `?provatelefono`, un minuto, e fotografare la tabella.
-- Festa e Bosco fanno meno fotogrammi in tutti e due i giri. Lì vanno più piano anche funzioni mai toccate (1,2-2,4 volte), quindi può essere il Mac virtuale: non accertato.
+- Festa e Bosco fanno meno fotogrammi in tutti e due i giri. Accertato dopo: è la misura, succede anche con lo stesso codice due volte (vedi la seconda consegna).
 - Festa sul telefono circa 1 GB di scheda, l'obiettivo era 900 MB.
 - In copertina restano fermate di 4-6 s mentre nasce il mondo, come su main.
 - `prove/fiato.mjs` rossa sul Mac per «i piatti con la levetta», anche su main. `prove/avventura.mjs`: a volte scadono i 90 s dell'ingresso (visto anche su un altro ramo); quando passa scrive un errore di `src/tunnel-ghiaccio.js:34` chiamato da `src/sci-in-caduta.js`, anche su main. Non toccati.
@@ -142,3 +142,41 @@ Le domande alla scheda (`getParameter`) costavano 21-151 ms a fotogramma in Pist
 Pronti e non applicati: carta del rilievo vicina a 2048 -64 MB (servono le foto dei versanti), percorsi segreti -93, pinze doppie -16, numeri a 16 bit circa -90.
 
 Per chi lancia i giri: `giro-mac.sh` parte solo se cambia `prove/spigolo-mac.txt`. Due giri di fila con lo stesso modo e lo stesso main non fanno partire niente, senza dirlo.
+
+### Seconda consegna del 31 dicembre: memoria e misure
+**Stoffe e muri stretti sul telefono** (`src/stoffe-telefono.js`). La pila stretta dei computer, nel formato dei telefoni (EAC, due canali da otto gradini per riquadro). Un pezzetto per fotogramma, senza immagini in più per i programmi.
+
+| | Prima | Ora | Differenza in foto, media su 255 |
+|---|---|---|---|
+| Stoffe della gente, 1024 | 64 MB | 24 MB | 0,05-0,17 sulle persone (`TELEFONO=1 prove/stoffe-strette.mjs`) |
+| Rilievo dei muri, 1024 | 43 MB | 16 MB | 0,16-0,37 (`prove/muri-telefono.mjs`, nuova) |
+
+I fogli interi restano nella memoria del gioco: se cambiando app la scheda perde tutto si torna a quelli, poi si stringono di nuovo. Nelle due prove le foto dopo sono identiche.
+
+**Difetto vecchio corretto.** Dopo aver perso la scheda i muri tornavano coi colori sbagliati: i loro fogli si richiedevano tutti insieme e three.js non li sa mandare. Ora uno per uno (`risaliMuri` in `src/disegni.js`). Visto nella prova, non in partita.
+
+**Il magazzino conta anche le pile strette** (`userData.pesa`): prima valevano zero e credeva di avere più posto.
+
+Mac di GitHub, telefono emulato, main 44eafb7c → ramo (giro 53038305831), memoria della scheda in MB:
+
+| | Pista | Paese | Festa | Bosco |
+|---|---|---|---|---|
+| Appena arrivati | 670 → 614 | 808 → 727 | 803 → 800 | 761 → 809 |
+| All'inizio della sosta | 623 → 575 | 789 → 724 | 897 → **965** | 653 → 711 |
+| Dopo mezzo minuto | 518 → 583 | 767 → 708 | 890 → 865 | 639 → 600 |
+
+Alla Festa le immagini scendono da 663 a 595 MB (653 → 599 nel giro 53026326996). Il totale scende meno, perché le forme sulla scheda cambiano da un giro all'altro: 37 MB in più nel ramo, e per un momento si passa ancora il traguardo dei 900. Le stoffe pesano sempre 68 MB in meno insieme ai muri; il resto è rumore del giro.
+
+**I fotogrammi sui Mac virtuali non si confrontano.** Lo stesso codice due volte (giro 53022677619): Festa 53 e 38 fotogrammi in 6 s, Bosco 2,0 e 8,4 fps in `?provatelefono`. Il calo di Festa e Bosco scritto nella consegna di prima esce anche senza cambiare niente: non prova un difetto. Reggono meglio il lavoro della scheda (entro il 10% circa) e il peso delle singole immagini.
+
+**Primi secondi di gioco.** Le fermate di circa 4 s su `getProgramInfoLog` c'erano solo nella prova: la versione di sviluppo legge gli errori di ogni programma, quella pubblicata no. Sonda corretta. Tre aperture per parte (giro 53029938485), fermata più lunga: gioco 1,3 · 1,4 · 1,3 s su main e 1,4 · 1,7 · 0,75 nel ramo; sipario 2,3 · 5,6 · 2,1 e 3,4 · 3,7 · 3,1; copertina 6,0 · 5,8 · 3,9 e 3,6 · 3,6 · 4,1. Pari. Le pause rimaste sono divise fra tanti lavori.
+Per lo stesso motivo le fermate in gioco delle tabelle più sopra sono più lunghe del vero, da tutte e due le parti.
+
+**Prove.** Nuvola 53029994659 su cc99871e (main compreso): costruzione e 14 verdi su 14, fra cui protetti-urti e bambini-salvi; dopo sono cambiati solo la sonda e i diari. `edifici-arrivano` in nuvola è rossa perché vuole un server già acceso: col server 15 su 15. Mac: salite verdi; `comandi` è caduta una volta nella parte della tastiera («Waiting failed», causa non trovata), poi verde 3 su 3 su main e 3 su 3 nel ramo.
+
+**Difetti rimasti**
+- «Fluido sul telefono» non è dimostrato: serve un telefono vero con `?provatelefono`.
+- Alla Festa per qualche secondo si passano ancora i 900 MB.
+- Le due prove di come si torna dopo aver perso la scheda sono in studio, non in partita né su un telefono.
+- `prove/fiato.mjs` rossa sul Mac, anche su main, per «i lupi» e «i piatti con la levetta».
+- Foto del gioco sui Mac non guardate: da qui non si scaricano. Vista solo quella dei muri in studio.

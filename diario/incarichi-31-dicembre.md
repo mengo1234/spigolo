@@ -39,3 +39,6 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 (una riga: chi, a chi, file, che cosa)
 - Fluidità → Gente, capelli e cappelli: `persone-cose.js` (`vascaPiano`) con `berretti.js`: arrivando a una festa i berretti si fanno ancora in un colpo solo (in Node pompon 58 ms, norvegese 38, marinaio 28); colbacco e corna sono già a passi. Lo stesso gli occhiali di `sole3`. Basta un `piano` come `cappelloPiano`, forma identica.
 - Fluidità → tutti: i secondi delle fermate sui Mac di GitHub non valgono come quelli del PC, la macchina finisce la memoria e rallenta fino a 33 volte (`diario/claude-festa-lenta.md`).
+
+- Telefono → Tunnel e armi: `src/tunnel-ghiaccio.js:35`, `posto` dà «undefined is not iterable» quando lo chiama `src/sci-in-caduta.js:49` (`quota` → `altezza` → `dove`). Esce in `prove/avventura.mjs`, anche su main: forse un punto non numerico, da verificare.
+- Telefono → Gente (`finale.js`, `bancone.js`): `prove/fiato.mjs` rossa sul Mac anche su main. «I lupi arrivano prima del titolo» vuole 9-13 s e ne escono 13,0-14,6; «i piatti con la levetta» resta a +0.
