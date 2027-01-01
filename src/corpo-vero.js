@@ -20,7 +20,7 @@ import { tinteggia, vesti } from './persone-guardaroba.js'
 import { officina as O } from './folla.js'
 import { geometriaGente, materiaGente, pianoSuola, sceltaGente } from './attrezzi-gente.js'
 import { geometriaBastone } from './attacchi.js'
-import { casco, occhiali } from './caschi.js'
+import { ARANCIO, casco, occhiali } from './caschi.js'
 import { misuraCapo } from './persone.js'
 import { calzaGente } from './mascherine.js'
 import { smorfia, vivacizza } from './scontro-conti.js'
@@ -45,8 +45,8 @@ const ASTE = new Map(), attrezzi = (id, tinte) => { if (!ASTE.has(id)) ASTE.set(
 
 /** Casco e mascherina di src/caschi.js in una finezza: le maglie sono in comune, la vernice è tinta su chi la vuole sua. */
 const CAPI = new Map()
-function capo(colori, fine, spec, misura) {
-  const k = JSON.stringify([colori.casco, colori.occhi, fine]); let q = CAPI.get(k); if (!q) { const { tipo, ...C } = colori.casco, a = casco(tipo, C, fine), b = occhiali('cilindro', colori.occhi, fine, { casco: tipo }); q = [...a.children, ...b.children]; q[0].userData.vernice = true; q.impronta = b.userData.impronta; CAPI.set(k, q) }
+export function capo(colori, fine, spec, misura) {
+  const { dove = 'occhi', ...O } = { ...colori.occhi, ...spec.maschera }, k = JSON.stringify([colori.casco, O, dove, fine]); let q = CAPI.get(k); if (!q) { const { tipo, ...C } = colori.casco, a = casco(tipo, C, fine), b = occhiali('cilindro', O, fine, { casco: tipo, dove }); q = [...a.children, ...b.children]; q[0].userData.vernice = true; q.impronta = b.userData.impronta; CAPI.set(k, q) }
   const G = new THREE.Group(); for (const m of q) { const c = m.clone(); c.userData = { ...m.userData, condivisa: true }; if (m.userData.vernice && colori.proprio) { c.material = m.material.clone(); c.material.onBeforeCompile = m.material.onBeforeCompile; c.material.customProgramCacheKey = m.material.customProgramCacheKey; G.userData.vernice = c.material } if (c.geometry.attributes.spugna) { c.geometry = c.geometry.clone(); const O = { children: [c], userData: { impronta: q.impronta } }; calzaGente({ children: [O] }, spec, misura) } G.add(c) } return G
 }
 
@@ -128,7 +128,7 @@ export class CorpiVeri {
       const f = c.copy(m).sub(g).normalize(), tiene = X[74 + i], v = f.dot(su), z = Math.abs(v); t.copy(su).multiplyScalar(1 - z).addScaledVector(v > 0 ? sx : fr, z * (v > 0 ? -S : 1)); if (tiene > 0.02) t.lerp(b.set(-X[65 + i * 3], -X[66 + i * 3], -X[67 + i * 3]), tiene)
       t.addScaledVector(f, -t.dot(f)).normalize(); b.crossVectors(f, t).multiplyScalar(S); P.palmo(l, f.x, f.y, f.z, b.x, b.y, b.z); const pugno = Math.max(tiene, chi.pugno ?? 0); P.dita(l, 0.22 + 0.66 * pugno, 0.2 + 0.4 * pugno)
     }
-    { const F = o.az?.semi ? smorfia(o.az) : chi.viso ?? {}; o.n?.addosso?.viso(F); P.viso(F) } P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
+    { const F = o.az?.semi ? smorfia(o.az) : chi.viso ?? o.spec.viso ?? {}; o.n?.addosso?.viso(F); P.viso(F) } P.avanti(); P.marcia(o.g); P.scrivi(o.riga)
     for (let i = 0; i < 2; i++) { const e = o.sci[i]; e.quaternion.fromArray(X, 51 + i * 4).normalize(); e.position.set(0, 0, AVANTI).applyQuaternion(e.quaternion); e.position.x += X[45 + i * 3]; e.position.y += X[46 + i * 3]; e.position.z += X[47 + i * 3]; const d = o.aste[i]; P.punto(a, I[(i ? 'R' : 'L') + '_Hand'], 0, 0, 0); b.fromArray(X, 65 + i * 3).normalize(); d.quaternion.setFromUnitVectors(c.set(0, -1, 0), b); d.position.fromArray(X, 59 + i * 3); if (X[74 + i] > 0.5) { P.punto(t, I[(i ? 'R' : 'L') + '_Finger2'], 0, 0, 0); d.position.set(a.x, a.y, a.z).lerp(t, 0.9); c.fromArray(X, 59 + i * 3); d.position.lerp(c, 1 - X[74 + i]) } }
     if (o.caschi) { const h2 = I.Head, [alto, largo] = o.misura, c = o.caschi[o.L]; P.punto(a, h2, 0, alto + 0.004, 0.01 * largo - 0.004); c.position.copy(a); c.quaternion.fromArray(P.R, h2 * 4).multiply(MEZZO); c.scale.setScalar(largo * k) }
   }
@@ -136,9 +136,11 @@ export class CorpiVeri {
 }
 
 /** Il carabiniere: blu notte, banda rossa e filetti, grado semplice sul petto, cinturone e radio (divisa.js); la scritta e la fiamma sono disegnate da noi. */
+/** Ognuno ha la sua faccia: barba, maschera (alzata sul casco si vedono gli occhi) e quanto è accigliato. Prima erano tre uguali dietro la stessa lente a specchio. */
+const AGENTI = { 5: { barba: 'barbapiena', pelo: [0x3b2417, 0x6a4527], maschera: { dove: 'casco' }, viso: { broncio: .55, occhi: .18 } }, 12: { barba: 'barbalunga', maschera: { lente: { colori: ['#22272e', '#3b444e', '#66717c'], velo: .86, specchio: .55, fondo: '#101317' } }, viso: { broncio: .35 } }, 23: { barba: 'montanara', maschera: { lente: ARANCIO }, viso: { broncio: .7 } } }
 export const divisa = (seme) => () => {
-  const s = vesti('sciatore', seme, { cappello: true, casco: true }), P = K.POSTO, D = K.DISEGNO, BLU = 0x121d40, SCURO = 0x0a1024, ROSSO = 0xb8121c; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || c.n === 'sottoCasco' || BARBE.includes(c.n)), { n: 'giacca', posto: P.sopra, disegno: D.banda }, { n: 'calzoni', posto: P.gambe, disegno: D.banda, taglia: 0.89, cavallo: 0.17, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }, { n: 'dotazione', posto: P.costume, disegno: D.cuoio }]
-  const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, 0x0e1733, SCURO, ROSSO, SCURO, 0.66); [[0x15171b, 0.55], [0xb9bec4, 0.32], [0x23262c, 0.6], [ROSSO, 0.5]].forEach(([h, r], i) => s.tinte.push([P.costume + i, h, r])); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 4, (POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, (1 + seme % 3) / 255]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); return calzaDivisa(s)
+  const IO = AGENTI[seme] ?? {}, s = vesti('sciatore', seme, { cappello: true, casco: true, ...(IO.barba && { barba: IO.barba }) }), P = K.POSTO, D = K.DISEGNO, BLU = 0x121d40, SCURO = 0x0a1024, ROSSO = 0xb8121c; s.capi = [...s.capi.filter((c) => c.n.startsWith('testa') || c.n === 'sopracciglia' || c.n === 'sottoCasco' || BARBE.includes(c.n)), { n: 'giacca', posto: P.sopra, disegno: D.banda }, { n: 'calzoni', posto: P.gambe, disegno: D.banda, taglia: 0.89, cavallo: 0.17, stringi: [0.8, 0.87, -0.024] }, { n: 'guanti', posto: P.guanti, disegno: D.liscio }, { n: 'scarponi', posto: P.scarponi, disegno: D.scarpone }, { n: 'dotazione', posto: P.costume, disegno: D.cuoio }]
+  const cinque = (p, a, b, c, d, r) => [a, b, c, d].forEach((h, i) => s.tinte.push([p + i, h, r])); cinque(P.sopra, BLU, SCURO, ROSSO, ROSSO, 0.6); cinque(P.gambe, 0x0e1733, SCURO, ROSSO, SCURO, 0.66); [[0x15171b, 0.55], [0xb9bec4, 0.32], [0x23262c, 0.6], [ROSSO, 0.5]].forEach(([h, r], i) => s.tinte.push([P.costume + i, h, r])); cinque(P.guanti, 0x15181e, 0x15181e, 0x15181e, 0x15181e, 0.7); cinque(P.scarponi, 0x1a1d22, 0x2a2f38, ROSSO, 0x121315, 0.36); s.num.push([P.viso + 4, (POSTI_ATLANTE.indexOf('carabinieri') + 1) / 255, 0, 0, (1 + seme % 3) / 255]); s.scala = Math.min(1.04, Math.max(0.98, s.scala)); if (IO.pelo) for (let k = 0; k < 5; k++) s.tinte.push([P.capelli + k, IO.pelo[k === 1 ? 1 : 0], 0.5], [P.barba + k, IO.pelo[k === 1 ? 1 : 0], 0.7]); if (IO.barba) { s.maschera = IO.maschera; s.viso = IO.viso } return calzaDivisa(s)
 }
 export const COLORI_DIVISA = { casco: { tipo: 'monte', base: '#f1f3f6', riga: '#c4141f', terzo: '#f1f3f6', finitura: 'lucida', grafica: 'fascia', seme: 3, sigla: 'CARABINIERI', siglaAlta: 0.021, fiamma: true }, occhi: { telaio: '#14181f', fascia: '#121d40', filo: '#c4141f' }, sci: 'nerofumo', tinte: { fianco: 0xc4141f, c1: 0x121d40, c2: 0xb8121c } }
 

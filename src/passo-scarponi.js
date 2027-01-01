@@ -12,7 +12,7 @@ const caviglia = .13, tallone = .055 // stessi riferimenti di Sciatore.applica
 
 // Inviluppo del battistrada in scarponi.js, dal tacco alla punta.
 // (z, y), rispetto al piano di appoggio. Sul morbido contano anche i tacchetti.
-const SCI = [[.169, .004], [.166, .0016], [.158, .0004], [.14, 0], [-.145, .0008], [-.172, .0022], [-.183, .0042], [-.186, .0052]]
+const SCI = [[.169, .004], [.166, .0016], [.1633, .00098], [.1607, .00059], [.158, .0004], [.14, 0], [-.1317, 0], [-.145, .0008], [-.1595, .00132], [-.172, .0022], [-.1775, .00296], [-.183, .0042], [-.186, .0052]]
 const TAVOLA = [[.135, .01], [.132, .0065], [.122, .004], [.116, -.00035], [-.145, -.00035], [-.15, .0045], [-.17, .0095], [-.176, .0145]]
 
 function appoggia(F, i, o, pedone, duro, angolo, alza) {
@@ -55,7 +55,11 @@ function appoggia(F, i, o, pedone, duro, angolo, alza) {
 export function avanzaScarponi(pedone, dt, o, tocca, cadenza, aTerraPer, legno = !!(pedone.dentro || pedone.sulLegno)) {
   const d = pedone.d, v = o.v, corsa = S(2.4, 3.8, v)
   const gelo = legno ? 0 : d.gelo ?? 0, fresca = legno ? 0 : d.fresca ?? 0
-  const passo = (d.attrezzo === 'tavola' ? .419 : .401)-.062*gelo-.046*fresca+.041*corsa
+  const duro = d.attrezzo !== 'tavola'
+  o.rigido = duro
+  // Lo scarpone da sci non piega la caviglia: il passo è corto. Di corsa si
+  // allunga solo quanto basta per non frullare i piedi.
+  const passo = (duro ? .36 : .419)-.062*gelo-(duro ? .02 : .046)*fresca+(duro ? .038 : .041)*corsa
   const ritmo = Math.max(1, v*cadenza(v)*aTerraPer(v)/(2*passo))
   if (ritmo === 1) return pedone.passi.passo(dt, o, tocca)
   const previsione = pedone.previsionePasso ??= {}
@@ -87,6 +91,21 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
   F.a[0] -= trasporto*(Math.cos(o.rotta)*o.vx+Math.sin(o.rotta)*o.vz)/Math.max(.14, o.v)
   F.a[2] += passo*(.019*gelo-.014*fresca)+trasporto*(Math.sin(o.rotta)*o.vx-Math.cos(o.rotta)*o.vz)/Math.max(.14, o.v)
   F.su[2] -= passo*(.065*fresca+.03*gelo)
+  if (duro) {
+    // Il peso va tutto sopra lo scarpone che regge: bacino di lato, busto che
+    // lo segue, spalle che restano indietro. Si sale sulla gamba quasi dritta
+    // e si ricade pesanti sull'altra.
+    const piano = passo*(1-.55*corre)*(1-.5*gelo), botta = passi.p.reduce((k, f, i) => {
+      const u = (passi.fase+.5*i)%1/appoggio
+      return u < 1 ? Math.max(k, S(0, .09, u)*(1-S(.09, .42, u))) : k
+    }, 0)
+    F.a[0] += piano*lato*.021
+    F.a[1] += piano*(.016+.014*(1-fresca)*Math.cos(4*Math.PI*(passi.fase-appoggio*.5)))+.03*passo*corre-passo*(1-.7*fresca)*botta*(.007+.006*corre)
+    F.su[0] += piano*lato*.062
+    F.su[2] -= passo*(.022+.016*botta+.03*corre)
+    F.fr[0] += piano*Math.sin(2*Math.PI*passi.fase)*.05
+    F.te[0] += passo*botta*2.2
+  }
   const ritorno = pedone.rilascioPasso ??= { t : o.t, peso : 0, piedi : [{}, {}] }
   const dt = o.t-ritorno.t
   let tetto = Infinity
@@ -95,16 +114,16 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
     const t = limita((u-appoggio)/(1-appoggio), 0, 1), carico = limita(u/appoggio, 0, 1)
     // Nell'ultimo terzo del passo la spinta fa perno sulla punta. Nel
     // rientro la punta torna alta prima del contatto del tallone.
-    const uscita = (duro ? .235 : .37)+.15*corre, arrivo = (duro ? .115 : .18)*(1-.84*corre)
-    const solleva = uscita+(.18+.21*corre)*(duro ? 1 : .86)
-    const sostegno = arrivo*(1-S(0, .204, carico))-uscita*S(.59, 1, carico)
+    const uscita = duro ? .27+.05*corre : .37+.15*corre, arrivo = (duro ? .2-.07*fresca : .18)*(1-(duro ? .45 : .84)*corre)
+    const solleva = uscita+(duro ? .1+.15*corre : (.18+.21*corre)*.86)
+    const sostegno = arrivo*(1-S(0, duro ? .3 : .204, carico))-uscita*S(.59, 1, carico)
     const volo = -uscita-(solleva-uscita)*S(0, .27, t)+(solleva+arrivo)*S(.27, .91, t)
     let angolo = (f.giu ? sostegno : volo)*(1-.62*gelo-.38*fresca)*(legno ? .85 : 1)
     angolo = w*angolo+(1-w)*f.becco*(duro ? .58 : .93)
     const rientro = Math.sin(Math.PI*t)
     // L'origine del personaggio è già abbassata di fondo. Recupera la
     // profondità una sola volta e scarica il peso nella nuova impronta.
-    const passoAlto = (.072+.151*corre+(duro ? .008 : 0))*(1-.46*gelo)*(legno ? .81 : 1)
+    const passoAlto = (duro ? .074+.1*corre : .072+.151*corre)*(1-.46*gelo)*(legno ? .81 : 1)
     const luce = (passoAlto+fondo+.024*fresca)*rientro**1.36
     const impronta = fondo*(.29*(1-S(0, .23, carico))+.11*S(.79, 1, carico))
     // Sopra il ginocchio si trascina la punta nella neve, senza
@@ -113,7 +132,7 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
     // Nel recupero lo scarpone esce prima di tacco. Se girasse sempre
     // sul puntale salirebbe anche la caviglia, chiudendo troppo il ginocchio.
     const estrai = f.giu ? 0 : w*(1-.5*gelo)*(duro ? 1 : .86)*S(0, .365, t)*(1-S(.375, .815, t))
-    const afferra = estrai*(.035+.56*S(.01, .29, fondo)+.19*S(.25, .43, fondo)+.23*corre)
+    const afferra = estrai*(.035+.56*S(.01, .29, fondo)+.19*S(.25, .43, fondo)+(duro ? .19 : .23)*corre)
     angolo = Math.max(-1.09, angolo-afferra)
     let alza = Math.max(0, w*(f.giu ? impronta : recupero)+(1-w)*f.su-.201*afferra)
     // Se ci si ferma proprio a metà passo Passi avvia un piccolo passo
@@ -127,6 +146,8 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
     }
     prec.angolo = angolo
     prec.alza = alza
+    // La gamba rigida non passa sotto il bacino: gira un po' larga.
+    if (duro && !f.giu) F.p[i][0] += (i ? 1 : -1)*w*(.03+.03*fresca)*rientro
     appoggia(F, i, o, pedone, duro, angolo, alza)
     const p = F.p[i], x = p[0]-F.a[0]-(i ? .095 : -.095), z = p[2]-F.a[2]
     tetto = Math.min(tetto, p[1]+Math.sqrt(Math.max(.18, .855**2-x*x-z*z)))
@@ -137,11 +158,18 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
   // Il bacino scende in qualche centesimo, non di colpo quando il tallone
   // tocca. Le ginocchia restano quel tanto piegate che copre il ritardo.
   const cede = ritorno.peso, segue = carico+.005*passo
-  ritorno.peso = dt < 0 || dt > .12 || !w ? segue : segue > cede ? Math.max(cede+(segue-cede)*(1-Math.exp(-dt*24)), diff) : Math.max(segue, cede*Math.exp(-dt*11))
+  ritorno.peso = dt < 0 || dt > .12 || !w ? segue : segue > cede ? Math.max(cede+(segue-cede)*(1-Math.exp(-dt*24)), diff) : Math.max(segue, cede*Math.exp(-dt*(duro ? 8 : 11)))
   ritorno.t = o.t
   F.a[1] -= w*ritorno.peso
   for (let i = 0; i < 2; i++) {
     F.m[i][1] += F.a[1]-prima
-    F.m[i][0] += (i ? 1 : -1)*(.042*gelo*passo+.075*slitta)*(1-(o.guardia ?? 0))
+    const l = i ? 1 : -1, libera = 1-(o.guardia ?? 0)
+    F.m[i][0] += l*(.042*gelo*passo+.075*slitta)*libera
+    if (duro) { // braccia un po' aperte: quella dalla parte che si alleggerisce fa da contrappeso
+      const apre = passo*libera*(.034+.03*Math.max(0, -lato*l)+.02*corre)
+      F.m[i][0] += l*apre
+      F.m[i][1] += .35*apre
+      F.g[i][0] += l*apre*3
+    }
   }
 }
