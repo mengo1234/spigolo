@@ -110,3 +110,13 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Uniti `claude/spigolo-festa-lenta` 060aadff (sci piantati uno per volta, la guardia non aspetta la scheda piena) e `claude/spigolo-cellulare` e2943ac0 (stoffe e rilievi dei muri 67 MB più leggeri sulla scheda, muri giusti dopo aver cambiato app).
 - Verdi: nuvola 53041614879, partita Mac 53041613046. Fluidità su telefono e PC veri: non misurata.
 - Ferme in attesa di Fabio: gente, paese, tunnel e armi, Krampus, voci. Codex non ha ancora spinto niente.
+
+## 1° gennaio: camminata con gli scarponi, scivolata, tuffo
+- `passo-scarponi.js`, `posa-piedi.js`: con gli scarponi da sci gambe larghe, peso che passa da un lato all'altro, tacco che picchia, passi corti, braccia aperte; corsa pesante e non da velocista. Al passo 1,4 m/s (era 1,55), di corsa 4,7 (era 5). Profilo della suola completato coi punti d'appoggio veri.
+- `scivolata.js` (nuovo): di corsa il comando che abbassa fa scivolare (tenuto: si finisce sdraiati), in aria ci si butta a pancia in giù. Frena secondo neve, ghiaccio e pendio, si ferma contro i muri, lascia il solco. Prova: `prove/scivolata.mjs`.
+- Viste in studio (strisce di fotogrammi), non ancora nel gioco vero. Resta da fare: scavalcare.
+- Verdi: nuvola 53139488740. Partita Mac 53139479282: verde la versione nuova; rossa quella di prima (scheda del Mac virtuale persa a 217 s, causa non accertata).
+- Scavalcare nel gioco vero: cinque ostacoli veri su cinque attorno a tre case (Linux, senza foto). Le foto le fa il Mac. Dopo la scivolata chi corre ancora si rialza da solo.
+- Il gioco vero gira anche su Linux qui: `--enable-unsafe-swiftshader`, `s.disegna` spento. Vale per i movimenti, non per le foto né per la fluidità.
+- iPhone simulato sulla versione del 6°: entra in pista e scia, nessun ricaricamento (53141794503). Android simulato: la pagina si apre senza errori, ma con la grafica via programma non arriva in pista (53143764387).
+- Settimo aggiornamento: scavalcare, animali e discesa di Codex, tasti, mira che salta i protetti, riparo nel tunnel di ghiaccio. Verdi: nuvola 53146186680, partita Mac 53143194994 (fatta prima degli ultimi ritocchi a scavalca.js, provati qui nel gioco vero).
