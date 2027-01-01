@@ -276,7 +276,7 @@ export class Comandi {
   /** Le braccia sono sue, o le sta già usando qualcosa di vero? */
   libero(d) {
     const P = this.piedi; if (d.caduta || (d.aria || 0) > 0.3 /* i saltelli sulle gobbe non contano */ || d.mezzo || d.scena || d.trick || d.tuffo || this.mira || this.uovoK > 0.3 || document.body.classList.contains('dialogo')) return false
-    return d.piedi ? !!P && !P.volo && !P.porta && !P.modo && !P.nuoto && !P.semplice?.() && !((P.postura?.q ?? 0) > 1.05) && !!P.pugni?.puo && !P.pugni.occupate && !P.pugni.ho && !P.pugni.difesa?.su : true
+    return d.piedi ? !!P && !P.volo && !P.porta && !P.modo && !P.nuoto && !P.semplice?.() && !((P.postura?.q ?? 0) > 1.05) && !P.postura?.slancio?.via && !!P.pugni?.puo && !P.pugni.occupate && !P.pugni.ho && !P.pugni.difesa?.su : true
   }
   /** Ogni quadro: i cenni vanno avanti, e si attaccano alla posa del gioco (d.vesti la chiama scena.js, e a-piedi.js). */
   corpo(d, dt) {

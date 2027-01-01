@@ -36,3 +36,13 @@
 ## Prove
 - `node prove/risposte-corpo.mjs` (pochi secondi): strappi, raffiche di tasti, mai due uguali, tasti incastrati.
 - `prove/spigolo-tasti.mjs prima|dopo`: 14 situazioni per 5 formati, con le misure. Pulsanti che si coprono o finiscono sulle altre cose: **21 prima, 0 dopo**. Poi `spigolo-tasti-partita.mjs`, dentro il gioco.
+
+## Visto nel gioco (telefono in piedi e di traverso, PC; grafica leggera)
+Sugli sci: chiama, cerca lo zaino, pianta il bastone, guarda gli attacchi. In tavola: chiama, molleggia. A piedi: chiama. Pulsanti: salto che si riempie, tutto spento in volo tranne la presa, neve che ricarica, pugno che diventa «tira la palla», arma.
+Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, menu, gare). `avventura`/`fiato` rossa per le due cose già rosse su main: l'errore di `tunnel-ghiaccio.js` e «i piatti con la levetta».
+
+## Non visto, e difetti rimasti
+- Non visto: un telefono vero (la vibrazione) e un pad vero; il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
+- A piedi il gesto dello zaino è misurato ma nelle foto lo copre una scritta.
+- Bastone e sguardo agli attacchi, da dietro e a tutta velocità, restano piccoli: sono cenni.
+- Chi sale su un mezzo usa ancora i pulsanti come prima: non li ho fotografati alla guida.
