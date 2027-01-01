@@ -127,6 +127,13 @@ export function sulFotogramma(F, C) {
   return F
 }
 
+/** Si ripara: si rannicchia, gira la spalla verso la palla e incrocia le braccia davanti al viso. k 0..1, lato ±1. */
+export function posaRiparo(X, q, lato = 1, k = 1) {
+  if (q < 0.002) return X; X[1] -= 0.17 * q * k; assi(X); for (let j = 0; j < 3; j++) X[3 + j] += F[j] * 0.3 * q
+  { const a = 0.45 * lato * q, c = Math.cos(a), s = Math.sin(a), x = X[6], z = X[8]; X[6] = x * c + z * s; X[8] = z * c - x * s } assi(X); giraQ(X, 41, X_, 0.45 * q); giraQ(X, 41, S, -0.3 * lato * q)
+  for (const i of [0, 1]) { const l = i ? -1 : 1; porta(X, i, (0.6 + 0.05 * l * lato) * k, -0.05 * l * k, (0.3 + 0.03 * l * lato) * k, q) } return X
+}
+
 // ───────── La gente che ne tira una: la raccoglie da terra (se è ferma), la pigia con due mani e la lancia. I bastoni passano nella sinistra mentre le mani sono vicine.
 export const TIRO = { presa: 1, pigia: 2, parte: 2.48, fine: 3.5 }
 const SCRITTI = { presa: 0.62, pigia: 1.3, parte: 1.56, fine: 2.25 }, TEMPO = [[0, 0], [TIRO.presa, 0.62], [TIRO.pigia, 1.3], [2.33, 1.43], [TIRO.parte, 1.56], [TIRO.fine, 2.25]] // secondi veri contro quelli delle strade: ci si carica con calma, la frustata resta svelta
