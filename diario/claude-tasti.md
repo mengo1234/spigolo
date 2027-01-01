@@ -42,7 +42,7 @@ Sugli sci: chiama, cerca lo zaino, pianta il bastone, guarda gli attacchi. In ta
 Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, menu, gare). `avventura`/`fiato` rossa per le due cose già rosse su main: l'errore di `tunnel-ghiaccio.js` e «i piatti con la levetta».
 
 ## Non visto, e difetti rimasti
-- Non visto: un telefono vero (la vibrazione) e un pad vero; «Lascia» e «Spara neve» al cannone sparaneve (solo nella pagina di prova); il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
+- Non visto: un telefono vero (la vibrazione) e un pad vero; il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
 - Lo sguardo agli attacchi, da dietro, resta un cenno piccolo.
 
 ## Il secondo pezzo: scavalcare e guidare
@@ -51,3 +51,11 @@ Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, m
 - **Difetto trovato e tolto, c'era anche online:** `body.guida` prendeva lo stile del riquadro `.guida` della scuola sci (bordo, maschera ondulata in cima, margini).
 - Visto dal vivo: motoslitta e gatto (salire, guidare, scendere), staccionata scavalcata, terrazza salita, zaino a piedi.
 - Cenni a raffica: la mano arriva al massimo a 5,8 m/s su 1500 copioni; la prova usa copioni numerati (`SEME=`).
+
+## Il terzo pezzo: il motivo, i carabinieri, le cose viste solo nello studio
+- **Non si può, e perché:** ogni pulsante spento tiene il suo motivo (`stati`), e se lo tocchi scuote la testa e lo scrive per 1,3 secondi (`perche`).
+- **Braccato** (`braccato`): a piedi, ricercato, con una pattuglia entro 45 metri. Corri, Giù (di corsa o in volo «Buttati», soglia `CORRE` di scivolata.js), Scavalca, Arrenditi. Si fanno da parte zaino, parla e, senz'arma, la neve. «Arrenditi» è un pulsante nuovo solo sullo schermo: manda `resa` come E tenuto; il bordo si riempie in 0,85 s, le mani salgono anche in ginocchio. Su PC e pad gli stessi nomi su una lastra, i tasti sono quelli di sempre.
+- Su PC l'avviso «Scavalca» finiva sotto il cartellino del mezzo: ora stanno uno sopra l'altro.
+- **Visto dal vivo:** pattuglia vera, corsa, buttarsi, resa fino all'arresto; cannone preso, neve sparata, lasciato; avviso su PC con «Scavalca» e «Sali».
+- Prove in partita: `CASI=cannone,braccato,pc,guida,muro node prove/spigolo-tasti-partita.mjs`.
+- Non visto dal vivo: le scritte dei motivi (solo nello studio) e la lastra dei carabinieri su PC e pad (solo nello studio).
