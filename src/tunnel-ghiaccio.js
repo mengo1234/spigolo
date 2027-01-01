@@ -37,7 +37,7 @@ export class Galleria {
   }
   /** Dov'è (x, z) lungo la via: { s, l } nell'oggetto dato, o null se è lontano. */
   dove(x, z, o = {}) {
-    if (abs(x - this.centro[0]) > this.raggio || abs(z - this.centro[1]) > this.raggio) return null
+    if (!(abs(x - this.centro[0]) <= this.raggio && abs(z - this.centro[1]) <= this.raggio)) return null // anche per un punto che non è un numero
     let D = 1e9, s = 0; for (let i = 0; i <= this.n; i += 3) { const a = x - this.X[i], b = z - this.Z[i], d = a * a + b * b; if (d < D) { D = d; s = i } }
     for (let k = 0; k < 4; k++) { const p = this.posto(s), a = x - p.x, b = z - p.z; s += a * p.tx + b * p.tz; o.l = a * p.tz - b * p.tx } if (abs(o.l) > 26) return null; o.s = s; return o
   }

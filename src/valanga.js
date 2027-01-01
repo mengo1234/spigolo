@@ -79,13 +79,22 @@ export class Valanga {
     const L = this.V.lunga; if (this.f > L - 72) this.resta ??= L - 14 // in fondo il pendio si apre e la neve si siede
     if (this.fase === 'corsa' && !this.esito) {
       this.gap = this.s - this.f - ala(this.l)
-      if (!this.fuori() && this.gap < NEVE.prende) { d.immune = 0; d.aria = 0; if (cadi(d, 'valanga') || d.caduta) { this.fase = 'preso'; this.t = 0; this.u = Math.max(d.v, this.v * 0.7); this.verso = d.rotta; E.push({ tipo: 'preso', airbag: this.airbag > 0 }) } }
+      if (!this.fuori() && this.gap < NEVE.prende) { d.immune = 0; d.aria = 0; if (cadi(d, 'valanga', this.latoPresa(d)) || d.caduta) { this.fase = 'preso'; this.t = 0; this.u = Math.max(d.v, this.v * 0.7); this.verso = d.rotta; E.push({ tipo: 'preso', airbag: this.airbag > 0 }) } }
       else if ((this.largo = this.fuori(this.s, this.l, 5) || this.fuori(this.s, this.l, 0.2) && this.gap < -3 ? (this.largo ?? 0) + dt : 0) > 0.7) { this.esito = 'schivata'; E.push({ tipo: 'schivata' }) }
       else if (this.s > L - 30 || this.f > L - 52) { this.esito = 'seminata'; this.resta ??= Math.min(L - 14, this.f + 40); E.push({ tipo: 'seminata' }) }
     }
     if (this.resta === null && this.lei?.stato === 'sotto' && this.f > Math.max(this.lei.s, this.s) + 12) this.resta = Math.min(L - 14, this.f + 30)
     if (this.resta === null && this.fase !== 'corsa' && this.fase !== 'preso' && this.f > this.s + 16) this.resta = Math.min(L - 14, this.f + 30)
     if (this.resta !== null && (this.f >= this.resta - 0.6 || this.v < 0.5)) { this.fermo = true; this.v = 0; E.push({ tipo: 'ferma' }) }
+  }
+  // La corrente agisce trasversalmente a chi sta tagliando il pendio.
+  // Se lo raggiunge da dietro, cede il fianco a valle.
+  latoPresa(d) {
+    const p = this.V.posto(this.s), c = Math.cos(d.rotta), s = Math.sin(d.rotta)
+    const spinta = p.tx * c + p.tz * s
+    if (Math.abs(spinta) > .12) return Math.sign(spinta)
+    const dislivello = this.altezza(d.x - c, d.z - s) - this.altezza(d.x + c, d.z + s)
+    return Math.abs(dislivello) > .06 ? Math.sign(dislivello) : undefined
   }
   /** La neve ti porta: prima ti accelera, poi impasta e si ferma. Il ruzzolone è quello di caduta.js. */
   trascina(dt, d, E) {
