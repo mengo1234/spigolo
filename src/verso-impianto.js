@@ -1,0 +1,96 @@
+// Dalla pista al sedile, senza stacchi: si entra nella corsia libera, si passa il varco, si va sul tappeto e si aspetta la propria seggiola.
+// La seggiola è una di quelle vere del convoglio: si sceglie la prima vuota che passa quando ci sei, e ci si siede quando ti tocca le gambe.
+// Chi ci arriva tardi prende quella dopo; se ti volti o freni prima del varco, lasci la fila e torni a sciare.
+import { equipaggio } from './chi-sale.js'
+import { imbarco } from './imbarco-npc.js'
+import { interasse } from './varchi-skipass.js'
+
+const limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+const VARCO = { 'Malga Calice': 7.4, Blosegg: 0 } // dov'è il varco, in metri prima del capolinea (stazioni.js, imbarco); Blosegg non ne ha
+const LATO = 2.77, TOCCA = 0.3 // il tuo posto, e quanto la seggiola è dietro di te quando il sedile arriva alle gambe
+const PASSO = 0.6, GIRO = 24 // la griglia su cui si cerca la strada, e quanto lontano si cerca
+
+/** La strada da dove sei al punto `a`, girando attorno a steccati, reti, muri e tronchi. Tutto in coordinate di stazione [lato, avanti]. Null se non c'è. */
+export function strada(M, W, da, a, dentro) {
+  const B = M.barriere, tocca = (p, q) => !!B?.tocca(...W(p), ...W(q)), N = new Map(), cella = (i, j) => (i + 200) * 400 + j + 200, P = (i, j) => [a[0] + i * PASSO, a[1] + j * PASSO]
+  const libero = (i, j) => { const k = cella(i, j); let v = N.get(k); if (v === undefined) { const [l, s] = P(i, j); v = !tocca([l - 0.45, s], [l + 0.45, s]) && !tocca([l, s - 0.45], [l, s + 0.45]) && !M.urto?.(...W([l, s])); N.set(k, v) } return v }
+  const i0 = Math.round((da[0] - a[0]) / PASSO), j0 = Math.round((da[1] - a[1]) / PASSO), via = new Map([[cella(i0, j0), { g: 0, i: i0, j: j0, su: null }]]), chiusi = new Set(), aperti = [via.get(cella(i0, j0))]
+  const manca = (n) => Math.hypot(n.i, n.j); aperti[0].f = manca(aperti[0]); let fine = null
+  for (let giri = 0; aperti.length && giri < 4000; giri++) {
+    let m = 0; for (let k = 1; k < aperti.length; k++) if (aperti[k].f < aperti[m].f) m = k
+    const n = aperti[m]; aperti[m] = aperti[aperti.length - 1]; aperti.pop(); const kn = cella(n.i, n.j); if (chiusi.has(kn)) continue; chiusi.add(kn)
+    if (!n.i && !n.j) { fine = n; break }
+    for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) {
+      if (!u && !v) continue; const i = n.i + u, j = n.j + v, k = cella(i, j); if (chiusi.has(k) || Math.hypot(i, j) * PASSO > GIRO || ((i || j) && !libero(i, j)) || tocca(P(n.i, n.j), P(i, j))) continue
+      const g = n.g + Math.hypot(u, v) * (dentro(P(i, j)) ? 5 : 1), p = via.get(k); if (p && p.g <= g) continue; const q = { g, i, j, su: n }; q.f = g + manca(q); via.set(k, q); aperti.push(q)
+    }
+  }
+  if (!fine) return null
+  const punti = []; for (let n = fine; n; n = n.su) punti.unshift(P(n.i, n.j)); punti[0] = da
+  // si tira il filo: restano solo i punti dove bisogna davvero girare, con mezzo metro per parte
+  const dritto = (p, q) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = (q[1] - p[1]) / L * 0.5, y = -(q[0] - p[0]) / L * 0.5; for (const k of [-1, 0, 1]) if (tocca([p[0] + x * k, p[1] + y * k], [q[0] + x * k, q[1] + y * k])) return false; for (let d = 0.6; d < L; d += 0.6) if (dentro([p[0] + (q[0] - p[0]) * d / L, p[1] + (q[1] - p[1]) * d / L]) || M.urto?.(...W([p[0] + (q[0] - p[0]) * d / L, p[1] + (q[1] - p[1]) * d / L]))) return false; return true }
+  const out = [punti[0]]; for (let i = 0; i < punti.length - 1;) { let j = punti.length - 1; while (j > i + 1 && !dritto(punti[i], punti[j])) j--; out.push(punti[j]); i = j } return out
+}
+
+/** Il numero della prima seggiola vuota che arriva all'imbarco fra `fra` secondi del convoglio o più, e quando ci arriva. */
+export function prossima(imp, s, fra) {
+  const K = imp.corsa, t0 = K.quando(Math.max(0, s - K.da)); let n = Math.ceil((imp.tempo + fra - t0) / K.ogni)
+  for (let k = 0; k < 6 && equipaggio(imp, n); k++) n++
+  return { n, quando: t0 + n * K.ogni }
+}
+
+export class VersoImpianto {
+  /** Via: la classe di salita.js. `ok` è falso se da qui non c'è una strada: allora si sale con la dissolvenza di sempre. */
+  constructor(imp, M, d, Via) {
+    const K = imp.corsa; if (!K?.dove || imp.tempo === undefined || !imp.nastro && imp.nome !== 'Blosegg' || imp.tipo === 'cabinovia' || !M?.altezza) return
+    const { ux, uz } = imp, [vx, vz] = imp.valle, W = ([l, s]) => [vx + ux * s + uz * l, vz + uz * s - ux * l], dx = d.x - vx, dz = d.z - vz, qui = [dx * uz - dz * ux, dx * ux + dz * uz]
+    this.imp = imp; this.M = M; this.W = W; this.fermo = Math.max(0.5, K.da + 0.35); this.sedile = this.fermo - TOCCA
+    const zV = VARCO[imp.nome] ?? 9.4, n = Math.max(3, Math.min(8, imp.posti)), p = interasse(n); let c = (Math.floor(n / 2) + 0.5 - n / 2) * p; if (c < 0.5) c += p
+    const lV = 2.5 - c, prima = zV ? [lV, -zV - 1.8] : [LATO, this.fermo - 3.4], resto = zV ? [[lV, -zV - 0.6], [lV, -zV + 0.7], [LATO - 0.12, this.fermo - 3], [LATO, this.fermo - 1.2], [LATO, this.fermo]] : [[LATO, this.fermo - 1.2], [LATO, this.fermo]]
+    const dentro = ([l, s]) => Math.abs(l) < 5.4 && s > prima[1] + 0.5 && s < 14
+    const S = qui[1] > prima[1] && Math.abs(qui[0] - prima[0]) < 0.8 && qui[1] < prima[1] + 1 ? [qui] : strada(M, W, qui, prima, dentro); if (!S) return
+    // chi arriva lanciato non gira sul posto: il primo metro e mezzo è ancora dalla sua parte
+    const avanti = [S[0][0] + 1.4 * (Math.sin(d.rotta) * uz + Math.cos(d.rotta) * ux), S[0][1] + 1.4 * (Math.sin(d.rotta) * ux - Math.cos(d.rotta) * uz)]
+    const avvio = d.v > 1.5 && S.length > 1 && Math.hypot(S[1][0] - S[0][0], S[1][1] - S[0][1]) > 4 && !M.barriere?.tocca(...W(S[0]), ...W(avanti)) ? [avanti] : []
+    this.via = new Via([S[0], ...avvio, ...S.slice(1), ...resto].map(W)); if (this.via.L > 46) return
+    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); this.t = 0; this.attesa = 0
+    this.lato = Math.random() < 0.5 ? 1 : -1; this.svelto = 0.9 + 0.2 * Math.random(); this.ok = true; this.scegli()
+  }
+  metri([x, z]) { let m = 1e9, k = 0; this.via.p.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - z); if (d < m) { m = d; k = i } }); return k * 0.25 }
+  /** Il passo che si tiene lì: svelti in piazzale, al passo nel varco, piano sul tappeto, fermi alla riga. */
+  passoA(q) { const L = this.via.L, curva = Math.abs(this.via.a(Math.min(q, L - 0.1)).curva), v = q < this.qV ? Math.min(6, Math.sqrt(3.2 + 3.4 * (this.qV - q))) : 1.75; return Math.min(v, 2.2 / (curva + 0.12), Math.sqrt(0.05 + 2.1 * Math.max(0, L - q))) * this.svelto }
+  quanto() { let t = 0; for (let q = this.q; q < this.via.L - 0.15; q += 0.3) t += 0.3 / this.passoA(q); return t }
+  scegli(fra = this.quanto() * 0.92) { Object.assign(this, prossima(this.imp, this.sedile, fra)) }
+  /** Un passo. 'sali' quando il sedile ti tocca le gambe, 'via' se hai cambiato idea, se no null. `m` sono i tuoi comandi. */
+  passo(dt, d, m) {
+    const { imp, M, via } = this, L = via.L; this.t += dt; if (dt <= 0) return null
+    // ci ripensi: freni a fondo o ti giri, prima del varco
+    this.no = this.q < this.qV - 0.4 && m && (Math.abs(m.sterzo ?? 0) > 0.75 || (m.largo ?? 1) > 1.5 && m.leva) ? (this.no ?? 0) + dt : 0; if (this.no > 0.55) return 'via'
+    const eta = this.quanto(), va = Math.max(0.2, imp.va ?? 1), manca = (this.quando - imp.tempo) / va
+    if (manca < 0 || manca < eta * 0.66 - 0.4) this.scegli(eta * 0.9 * va) // non ci arrivi più: la prossima
+    const f = manca > 0.1 ? limita(eta / Math.max(0.4, manca - 0.8), 0.72, 1.22) : 1, chiusa = imp.vento && imp.vento.stato !== 'aperto'
+    if (!chiusa && dt < 0.2 && manca > eta + 1.2) imp.va = Math.min(1.45, (imp.va ?? 1) + 0.5 * dt) // la stazione vede che arrivi e dà un po' di passo alla fune
+    this.v += limita(this.passoA(this.q) * f - this.v, -5.5 * dt, 2.4 * dt); this.q = Math.min(L, this.q + Math.max(0, this.v) * dt); const fermo = L - this.q < 0.06; if (fermo) { this.v = 0; this.attesa += dt }
+    const P = via.a(this.q), k = liscio(0, 1.6, this.q), rot = this.rot0 + gira(P.rot - this.rot0) * k, fine = liscio(L - 1.2, L, this.q), verso = rot + gira(this.linea - rot) * fine, g = this.v * P.curva * k * (1 - fine)
+    d.metti(P.x, P.z, verso); d.v = this.v; d.giro = g; d.spigolo = d.piega = limita(Math.atan(this.v * g / 9.81) * 57.3 * 1.5, -22, 22); d.y = M.altezza(P.x, P.z) + this.gomma(P.x, P.z)
+    this.vicina = Math.max(0, manca); return fermo && imp.tempo >= this.quando ? 'sali' : null
+  }
+  /** Il tappeto alza gli sci (figuranti.js, pavimento). */
+  gomma(x, z) {
+    const N = this.imp.nastro; if (!N) return 0; const s = -((x - this.imp.valle[0]) * this.imp.ux + (z - this.imp.valle[1]) * this.imp.uz), su = Math.max(0.133 * liscio(N.zN + 0.95, N.zN + 0.25, s), 0.064 * liscio(N.zN + 2.6, N.zN + 1.9, s)) * liscio(-0.5, 0.1, s)
+    return su ? Math.max(0, N.y + su - this.M.altezza(x, z)) : 0
+  }
+  /** Alla riga: ci si gira a guardare chi arriva, le ginocchia pronte, e all'ultimo ci si siede incontro al sedile. */
+  posa(p) {
+    const k = liscio(this.via.L - 2.4, this.via.L - 0.3, this.q), a = k * liscio(6.5, 4, this.vicina) * (1 - liscio(0.55, 0.15, this.vicina)), pronto = k * liscio(1.3, 0.1, this.vicina); if (k <= 0) return p
+    p.testaG = (p.testaG ?? 0) * (1 - a) + 66 * this.lato * a; p.giroSpalle = (p.giroSpalle ?? 0) * (1 - a) + 30 * this.lato * a; p.piega += (38 - p.piega) * k * 0.7 + 22 * pronto; p.bustoAvanti += (16 - p.bustoAvanti) * k + 12 * pronto; return p
+  }
+  /** La camera passa di lato e davanti, dalla parte aperta: la seggiola che arriva da dietro non la attraversa. Cambia posto ogni volta. */
+  camera(scena, pos, mira) {
+    const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
+    if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [2.5 + largo + l - 0.9, this.fermo + s]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
+    const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
+    pos.x += (x - pos.x) * k; pos.y += (y - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (a - mira.x) * k; mira.z += (b - mira.z) * k; mira.y += (M.altezza(a, b) + 1.1 - mira.y) * k
+  }
+}
