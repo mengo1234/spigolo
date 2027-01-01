@@ -22,7 +22,7 @@ export class Palle {
   tra(a, b) { return a + (b - a) * this.caso() }
   /** Chi può starci: sveglio, fuori di casa, non sugli sci e non già in un'altra faccenda. */
   puo(k) { return !k.fase && !k.lite && (!k.fermo || k.fermo === 'passa' || k.fermo === 'palle') && !k.nascosto && !k.capanna && !k.salta_ && !k.volo && k.stato !== 'dorme' && k.stato !== 'scia' && k.stato !== 'stordito' && !(k.sci && k.v > 1.9) }
-  seduto(k) { return (k.stato === 'siede' || k.stato === 'mangia') && !k.meta && !!k.sta && !k.sta.piedi && !(k.palle?.su && k.palle.inPiedi) }
+  seduto(k) { return (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !!k.sta && !k.sta.piedi && !(k.palle?.su && k.palle.inPiedi) }
 
   /** Una palla l'ha preso. Torna true se resta un gioco, null se è di troppo e da qui in poi è una lite (krampus-lite.js). botta: { dove, x, z, da, a }. */
   presa(k, botta = {}) {
@@ -89,7 +89,7 @@ export class Palle {
   finita(k, saluta = false) { const N = k.palle; if (saluta && !this.seduto(k)) this.K.manda('reazione', k, { che: N.colpi || this.caso() < .4 ? 'ride' : this.caso() < .5 ? 'spolvera' : 'mento' }); this.basta(k) }
   basta(k) {
     const N = k.palle, K = this.K; if (!N?.su) return; N.su = false; N.fine = this.t; if (k.fermo !== 'palle') return; k.fermo = null; k.v = 0; if (k.nota) { k.nota.uso = .7; k.nota.poi = 6 }
-    if (N.sedia && N.inPiedi || k.sta && hypot(k.sta.x - k.x, k.sta.z - k.z) > .5) { const s = N.sedia ?? k.sta; N.sedia = null; k.sta = null; if (k.stato === 'siede' || k.stato === 'mangia') return void K.banda.manda(k, [s]) } N.sedia = null
+    if (N.sedia && N.inPiedi || k.sta && hypot(k.sta.x - k.x, k.sta.z - k.z) > .5) { const s = N.sedia ?? k.sta; N.sedia = null; k.sta = null; if (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') return void K.banda.manda(k, [s]) } N.sedia = null
     if (!k.meta && !k.sta && k.stato !== 'lavora') k.meta = K.posto(k); k.dopo ??= null; k.via_ = null
   }
 }

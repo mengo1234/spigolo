@@ -25,8 +25,8 @@ export class Guida {
   }
   /** Il posto giusto per quello che sta facendo, o null se deve stare in piedi. Ci si siede da soli già dagli ultimi passi. */
   sede() {
-    const { k, banda: B, o } = this; if (k.fase || k.fermo || k.cerca || k.perso || k.strada?.length) return null
-    const p = k.stato === 'dorme' ? B.P.letti[k.i] : k.stato === 'mangia' ? B.sedia(k) : k.stato === 'siede' ? B.P.fuoco[k.i] : null; if (!p || p.piedi || k.meta && k.meta !== p || hypot(p.x - k.x, p.z - k.z) > 1.5) return null
+    const { k, banda: B, o } = this; if (k.fase || k.fermo && !(k.fermo === 'palle' && k.palle?.su && !k.palle.inPiedi) /* una palla di neve la prende da seduto, poi si alza dove c'è posto */ || k.cerca || k.perso || k.strada?.length) return null
+    const p = k.stato === 'dorme' ? B.P.letti[k.i] : k.stato === 'mangia' ? B.sedia(k) : k.stato === 'siede' || k.stato === 'parla' || k.stato === 'giro' && k.sta === B.P.fuoco[k.i] /* chi chiacchiera resta seduto: in piedi finiva sopra il ceppo o la balla */ ? B.P.fuoco[k.i] : null; if (!p || p.piedi || k.meta && k.meta !== p || hypot(p.x - k.x, p.z - k.z) > 1.5) return null
     const g = giroDa(p.giro), q = { x: p.x - o.x, z: p.z - o.z, giro: g, quota: p.alto ?? .46 }; if (p.y != null) q.y = p.y; if (k.stato === 'mangia') q.tavolo = .78
     if (k.stato === 'dorme' && p.sponda) q.lato = (p.sponda.x - p.x) * cos(g) - (p.sponda.z - p.z) * sin(g) >= 0 ? 1 : -1; return q
   }
@@ -38,7 +38,7 @@ export class Guida {
     if (scontro || K.fa && k.fase !== 'viene' && K.fa !== 'vanto') this.dove = null // un gesto è in corso: lo finisce lui
     else if (l > PERSO && !this.vede(c.x + o.x, c.z + o.z) && !this.vede(k.x, k.z)) this.torna()
     else if (k.fase !== 'fissa') {
-      const s = this.sede(); if (s) { if (this.dove !== k.stato) { this.dove = k.stato; k.stato === 'dorme' ? K.sdraia(s) : K.siedi(s, k.stato === 'mangia' ? 'mangia' : 'stravacca') } } else {
+      const s = this.sede(); if (s) { const n = k.stato === 'dorme' || k.stato === 'mangia' ? k.stato : 'siede'; if (this.dove !== n) { this.dove = n; k.stato === 'dorme' ? K.sdraia(s) : K.siedi(s, k.stato === 'mangia' ? 'mangia' : 'stravacca') } } else {
         if (this.dove) { this.dove = null; K.alza() } if (K.stare === 'piedi') { const g = giroDa(k.rotta), v = max(0, k.v), a = v > .05 ? .25 + .55 * v : 0; if (l > .35 || v > .15) K.vai(x + sin(g) * a, z + cos(g) * a, { v: min(segue ? 3.4 : 2.1, max(.55, v + .5 * max(0, l - .5))), giro: v > .15 ? null : g }); else if (!K.meta && abs(gira(g - c.giro)) > .35) K.vai(c.x, c.z, { giro: g }) } }
     }
     K.passo(dt, mondo)
