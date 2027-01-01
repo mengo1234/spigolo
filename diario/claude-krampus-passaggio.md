@@ -96,4 +96,6 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Da seduto: gomiti sulle ginocchia, ogni tanto le mani verso le fiamme, la testa segue la camera. Chi siede accanto fa un cenno.
 - Ogni seduta ha un padrone. Se torna si ferma a due metri e la rivuole; dopo due volte ci resta male e va a mangiare, senza rissa. Con bambini vicini, o da amico, la lascia.
 - Chi ti invita (`posto`) sceglie prima chi ha davvero una seduta libera accanto, e la batte da quella parte.
-- Nei conti `prove/krampus-siediti.mjs` (16 prove, camminata vera); in partita `prove/krampus-siediti-partita.mjs`. In partita ancora da vedere.
+- Nei conti `prove/krampus-siediti.mjs` (16 prove, camminata vera); in partita `prove/krampus-siediti-partita.mjs`.
+- Visto in partita (Mac 53214035943, codice 16f0f8cae, tutto verde; nuvola 53214305213 verde): ci arriva, si siede sul ceppo senza entrarci, si scalda, Murl torna e rivuole il posto due volte, a 1,8 m. Le foto «dalla camera del gioco» da seduto di quel giro erano sbagliate (era la camera della prova): da rivedere.
+- Dopo quel giro: i polsi pendevano, ora i palmi guardano le fiamme (`palmi`). Da vedere in partita.
