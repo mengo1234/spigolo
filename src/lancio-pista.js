@@ -13,11 +13,11 @@ const SOPRA = [[0, 0.5, -0.6, 0.35], [0.09, 0.78, -0.2, -0.2], [0.17, 0.8, 0.14,
 const SOTTO = [[0, -0.1, 0.5, 0.8], [0.09, 0.2, 0.88, 0.25], [0.17, 0.2, 0.95, -0.24], [0.25, 0.16, 0.82, -0.5], [0.32, 0.02, 0.8, 0.55], [0.41, -0.26, -0.2, 0.93], [0.56, -0.62, -0.5, 0.56], [0.8, -0.4, -0.2, 0.85], [1.1, 0, -0.2, 0.97]]
 const MIRA = [[-0.34, 0.12, 0.93], [0.08, 0.16, 0.98]], TIRA = [[-0.72, -0.64, -0.2], [0.2, 0.1, 0.97]]
 
-/** I pezzi del gesto all'istante u (null: nessun lancio). Chi tiene il braccio carico resta fermo a u <= carico. */
-export function tempi(u) {
+/** I pezzi del gesto all'istante u (null: nessun lancio). Chi tiene il braccio carico resta fermo a u <= carico. largo: quanto è ampio; stretto: 1 con un muro dietro la spalla. */
+export function tempi(u, { largo = 1, stretto = 0 } = {}) {
   if (!(u > 0) || u >= TIRO.fine) return null
-  const dopo = 1 - dolce(0.54, TIRO.fine, u), c = dolce(0, TIRO.carico, u) * (1 - dolce(TIRO.carico, 0.28, u))
-  return { u, c, anca: dolce(0.14, 0.26, u) * dopo, spalla: dolce(0.17, 0.33, u) * dopo, via: dolce(0.2, 0.33, u) * dopo, giu: dolce(0.3, 0.52, u) * dopo, k: dolce(0, 0.165, u) * (1 - dolce(0.58, TIRO.fine, u)), mira: dolce(0, 0.15, u) * (1 - dolce(0.16, 0.32, u)), tira: dolce(0.16, 0.34, u) * (1 - dolce(0.45, 0.95, u)) }
+  const dopo = 1 - dolce(0.54, TIRO.fine, u), c = dolce(0, TIRO.carico, u) * (1 - dolce(TIRO.carico, 0.28, u)) * largo * (1 - 0.6 * stretto)
+  return { u, c, stretto, anca: dolce(0.14, 0.26, u) * dopo, spalla: dolce(0.17, 0.33, u) * dopo, via: dolce(0.2, 0.33, u) * dopo, giu: dolce(0.3, 0.52, u) * dopo, k: dolce(0, 0.165, u) * (1 - dolce(0.58, TIRO.fine, u)), mira: dolce(0, 0.15, u) * (1 - dolce(0.16, 0.32, u)), tira: dolce(0.16, 0.34, u) * (1 - dolce(0.45, 0.95, u)) }
 }
 /** Quello che il gioco chiama: sci o tavola, la stessa persona. */
 export function lanciaInPista(p, d, T) { if (!T) return; if (d.attrezzo === 'tavola') { braccia(p, T, true, d.guardia === 'goofy' !== !!d.fakie ? 0.08 : 0.8); p.lancio = T } else lanciaSci(p, T) }
@@ -35,6 +35,7 @@ export function lanciaSci(p, T) {
 /** Le braccia. tavola: quelle di partenza le mette tavola-posa.js, qui va la meta intera; altra: quanto lavora la sinistra (col destro davanti sta dietro, e fa meno strada). */
 function braccia(p, T, tavola = false, altra = 0.9) {
   const B = { ...(p.braccia ?? {}) }, a = strada(SOPRA, T.u, []), b = strada(SOTTO, T.u, [])
+  if (T.stretto) { const q = T.stretto; for (const V of [a, b]) { V[0] *= 1 - 0.45 * q * (V[0] > 0); if (V[2] < 0) V[2] *= 1 - 0.9 * q } } // un muro dietro: il gomito resta davanti, si tira di polso
   if (tavola && altra > 0.5) b[0] += 0.5 * dolce(0, 0.25, T.u) * (1 - dolce(0.26, 0.38, T.u)) // col petto già girato la mano passerebbe addosso al casco: l'avambraccio sta più largo
   const k = tavola ? 1 : T.k, s = altra * Math.max(T.mira, T.tira); B.sopraD = mischia(B.sopraD ?? a, a, k); B.sottoD = mischia(B.sottoD ?? b, b, k)
   if (tavola) { const q = T.tira / (T.mira + T.tira || 1); B.sopraS = mischia(MIRA[0], TIRA[0], q); B.sottoS = mischia(MIRA[1], TIRA[1], q) }
