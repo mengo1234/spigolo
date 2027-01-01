@@ -8,7 +8,7 @@ const limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b, k) => a + 
 /** Le quote di slitte.js e macchine.js: pedana, sella, manopole. `siede` è il bacino di chi guida (POSTI in guida-posa.js). */
 export const DOVE = { terra: [0.98, -0.52], pedana: 0.34, piede: [0.31, 0.02], sella: [0.12, 0.84, -0.86], siede: [0, 0.90, -0.72], manopola: [0.35, 1.105, -0.08], largo: 1.45, stretto: 0.95, zona: 1.7, giro: [-2.3, 2.2] }
 export const viaggio = (da, terra, caso) => strada(da, terra, caso, DOVE)
-export function tempi(V) { const T = { cammina: V.dura }; let t = V.dura; const f = (n, d) => { T[n] = t += d }; f('posa', V.sci ? 0.85 : 0); f('appoggia', 0.40); f('ruota', 0.46); f('pedana', 0.38); f('scavalca', 0.94); f('siede', 0.50); f('mani', 0.34); T.tutto = t; T.ritto = T.pedana; T.maniglia = T.appoggia - 0.3; T.apre = T.ruota - 0.05; T.chiude = T.siede; return T }
+export function tempi(V) { const T = { cammina: V.dura }; let t = V.dura; const f = (n, d) => { T[n] = t += d }; f('posa', V.sci ? 0.85 : 0); f('appoggia', 0.40); f('ruota', 0.46); f('pedana', 0.38); f('scavalca', 1.0); f('siede', 0.50); f('mani', 0.34); T.tutto = t; T.ritto = T.pedana; T.maniglia = T.appoggia - 0.3; T.apre = T.ruota - 0.05; T.chiude = T.siede; return T }
 
 export function scena(t, V, off = null, T = V.T ??= tempi(V)) {
   const g = V.giri, [fo, fz] = V.fine, s0 = V.suolo, ped = DOVE.pedana, S = DOVE.siede, A = [V.passi[0].slice(), V.passi[1].slice()].map(appoggi), via = (i, da, arriva, o, y, z, psi, alto) => { const L = A[i], u = L.at(-1); u[1] = Math.min(u[1], da); L.push([arriva, 1e9, o, y, z, psi + g, alto]) }
