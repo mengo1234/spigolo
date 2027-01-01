@@ -23,7 +23,6 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - **Da misurare sul PC (Radeon):** il dialogo coi corpi vicini, il re a ciocche fino a 45 metri con la criniera più fine, il fuoco (15,5 ms contro 13, misura vecchia e sporca).
 - Chi cammina dentro il quadro dopo il taglio non fa cambiare la camera: il posto si sceglie una volta sola.
 - Sui Mac la scheda ogni tanto si perde e il gioco si riapre da solo: due volte in nove giri, sempre nella prova `zero`.
-- Il momento del colpo: controllare che mano e arma tocchino il corpo.
 - Guardie: ramo `claude/spigolo-krampus-guardie` 7e9849e3 da unire e agganciare a `krampus:tenda`. Per ora non si entra nel villone. Cabina, trono e tappeto della scala sono approvati: non toccarli.
 
 ## Regole che contano
@@ -31,3 +30,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Mai contro bambini, scuola sci e maestri: vale `protetto()`. Maschere e nomi inventati, niente immagini o modelli scaricati.
 - Nelle prove mai `giro.passo(…, 0)`.
 - Dire sempre se una cosa è vista in partita, vista nello studio o solo provata coi conti. Foto a Fabio, parole semplici.
+
+## Il momento del colpo (1 gennaio 2027)
+- Prova nuova `prove/krampus-contatto.mjs`: quando la lite dice «preso», mano o arma stanno davvero addosso? Prima, con chi cammina, 0 pugni su 6 toccavano (35-45 cm d'aria). Ora 394 colpi su 395, da fermi e a passeggio, con mani e cinque armi.
+- Cause: lo spintone aspettava di arrivare a 88 cm prima di muoversi, e intanto il colpo contava; si caricava col corpo ancora seduto o girato di fianco; l'affondo era uguale a ogni distanza; con chi cammina si fermava 40 cm prima.
+- Ora: `affonda()` in `krampus-mosse.js` regola il passo su dove sei e su quanto corri; `k.lite.corpo` (krampus-guida.js) dice alle regole dove sta il corpo vero; `tocca` in `krampus-lite.js` è la portata vera di ogni arma. Chi si scosta in tempo non viene preso. A passeggio i Krampus sono più pericolosi di prima.
+- Non misurati: catena, fionda e fucile. Da vedere in partita.

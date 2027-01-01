@@ -33,7 +33,7 @@ const PRONTI = new Set(['murl', 'vroni', 'zottel', 'zack', 'perchta', 'ploff', '
 const luceDi = (h) => { const q = (a, b) => { const t = lim((h - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }; return q(6.6, 8.2) * (1 - q(16.4, 17.9)) }
 /** I colpi con le armi li farà krampus-mosse.js: finché non ci sono si vede lo spintone, chi va giù si siede e chi si arrende alza le mani. */
 const LITE_GESTI = {
-  arma: (d) => (d.arma === 'mani' ? null : ['impugna', { arma: d.arma }]), carica: (d) => (d.arma === 'mani' ? ['spintone'] : ['colpo', { arma: d.arma, tempo: d.tempo }]), para: () => ['para'], posa: () => ['ripone'],
+  arma: (d) => (d.arma === 'mani' ? null : ['impugna', { arma: d.arma }]), carica: (d) => (d.arma === 'mani' ? ['spintone', { tempo: d.tempo }] : ['colpo', { arma: d.arma, tempo: d.tempo }]), para: () => ['para'], posa: () => ['ripone'],
   chiama: (d) => (d.con === 'corno' ? ['suonaCorno', { tempo: d.tempo }] : ['vanto']), aTerra: () => ['resa'], stordito: () => ['resa'], colpo: () => null, rabbia: () => null, finita: () => null,
 }
 const GESTO = { ride: 'ride', petto: 'vanto', accusa: 'fissa', saluta: 'rispetto', applaude: 'ride' }
