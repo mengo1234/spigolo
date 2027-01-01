@@ -22,13 +22,16 @@ export class Barriere {
           for (let k = 0; k < pezzi; k++) {
             const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = q(k / pezzi), B = q((k + 1) / pezzi)
             if (libero(...A) || libero(...B) || libero((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue
-            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, giro: m.chiuso && n === 4 ? { x: P.reduce((a, q) => a + q[0], 0) / 4, z: P.reduce((a, q) => a + q[1], 0) / 4, w: Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) / 2, d: Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]) / 2 } : null, dentro: o, casa: !!o.userData.stazione }; this.lista.push(s)
-            for (let I = Math.floor((Math.min(A[0], B[0]) - 1) / CASELLA); I <= Math.floor((Math.max(A[0], B[0]) + 1) / CASELLA); I++) for (let J = Math.floor((Math.min(A[1], B[1]) - 1) / CASELLA); J <= Math.floor((Math.max(A[1], B[1]) + 1) / CASELLA); J++) { const c = chiave(I, J); (this.celle.get(c) ?? this.celle.set(c, []).get(c)).push(s) }
+            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, giro: m.chiuso && n === 4 ? { x: P.reduce((a, q) => a + q[0], 0) / 4, z: P.reduce((a, q) => a + q[1], 0) / 4, w: Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) / 2, d: Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]) / 2 } : null, dentro: o, casa: !!o.userData.stazione }; this.aggiungi(s)
           }
         }
       }
     })
   }
+  /** Un tratto che ferma: { ax, az, bx, bz, tipo, alto, … }. */
+  aggiungi(s) { this.lista.push(s); for (let I = Math.floor((Math.min(s.ax, s.bx) - 1) / CASELLA); I <= Math.floor((Math.max(s.ax, s.bx) + 1) / CASELLA); I++) for (let J = Math.floor((Math.min(s.az, s.bz) - 1) / CASELLA); J <= Math.floor((Math.max(s.az, s.bz) + 1) / CASELLA); J++) { const c = chiave(I, J); (this.celle.get(c) ?? this.celle.set(c, []).get(c)).push(s) } }
+  /** C'è già una barriera a meno di r da lì? */
+  vicine(x, z, r) { for (const s of this.celle.get(chiave(Math.floor(x / CASELLA), Math.floor(z / CASELLA))) ?? []) { const dx = s.bx - s.ax, dz = s.bz - s.az, k = limita(((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - s.ax - dx * k, z - s.az - dz * k) < r) return true } return false }
   /** Andando da (x0, z0) a (x, z) si tocca qualcosa? `y` è la quota degli sci: saltando si passa sopra. */
   tocca(x0, z0, x, z, y = -1e9) {
     // Passi più corti del margine delle celle. Vale il primo contatto

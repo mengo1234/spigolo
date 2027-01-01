@@ -11,13 +11,13 @@ import { perLivello } from './qualita.js'
 
 export const PEZZI = { fibra: 0.011, minuto: 16, prepara: 1.2, insieme: 12 } // quanto sono fitte le fibre (m), schegge per colpo, millisecondi al quadro, pezzi grossi per colpo
 perLivello(PEZZI, { leggera: { fibra: 0.03, minuto: 5, prepara: 0.5, insieme: 6 }, media: { fibra: 0.018, minuto: 10, prepara: 0.8, insieme: 9 }, ultra: { fibra: 0.008, minuto: 26, prepara: 1.6, insieme: 16 } })
-const CASELLA = 1, GRANDE = 3.3, VICINO = 45, LARICE = [0.62, 0.40, 0.20], GENERI = ['lamiera', 'ferro', 'cemento', 'legno', 'sasso', 'luce', 'lamiera', 'stoffa', 'intonaco']
+const CASELLA = 1, GRANDE = 4.8, VICINO = 45, LARICE = [0.62, 0.40, 0.20], GENERI = ['lamiera', 'ferro', 'cemento', 'legno', 'sasso', 'luce', 'lamiera', 'stoffa', 'intonaco']
 const tra = (a, b) => a + (b - a) * Math.random(), limita = (v, a, b) => Math.min(b, Math.max(a, v)), casa = (x, z) => (Math.floor(x / CASELLA) + 9000) * 20000 + Math.floor(z / CASELLA) + 9000
 const V = new THREE.Vector3(), Q = new THREE.Quaternion(), SU = new THREE.Vector3(0, 1, 0)
 
 /** Che cosa si può rompere di una barriera: il legno, le transenne sottili, gli arredi piccoli. Plinti, basamenti, guardrail e paravalanghe no. */
-export const cede = (s) => s.tipo === 'legno' || (s.tipo === 'ferro' && s.alto > 0.9 && s.alto < 1.2) || arredo(s)
-const arredo = (s) => !!s.casa && !!s.giro && s.giro.w < 0.65 && s.giro.d < 0.65 && Math.abs(s.alto - 2.4) > 0.05
+export const cede = (s) => s.scoperto || s.tipo === 'legno' || (s.tipo === 'ferro' && s.alto > 0.9 && s.alto < 1.2) || arredo(s)
+const arredo = (s) => !s.scoperto && !!s.casa && !!s.giro && s.giro.w < 0.65 && s.giro.d < 0.65 && Math.abs(s.alto - 2.4) > 0.05
 /** I joule che spezzano un'asta: crescono con la sezione e con lo spessore. Una mezza stanga circa ottocento, un'asse la metà, un palo tremila. */
 export const tiene = (area, spesso, di = 'legno') => 1.9e6 * area * spesso * (di === 'legno' ? 1 : 2.2)
 
@@ -30,24 +30,21 @@ export function taglia(P, t) {
 }
 
 export class PezziVeri {
-  constructor(U) { Object.assign(this, { U, mappe: new Map(), gruppi: null, studio: null, tremano: new Set(), appesi: new Set(), nostri: new Set(), conti: { storti: 0, spezzati: 0, staccati: 0, ms: 0 } }) }
+  constructor(U) { Object.assign(this, { U, mappe: new Map(), gruppi: null, studio: null, tremano: new Set(), appesi: new Set(), nostri: new Set(), coda: [], botti: [], conti: { storti: 0, spezzati: 0, staccati: 0, ms: 0 } }) }
   get M() { return this.U.M }
 
   // ───────── Trovare i pezzi
   /** Le caselle attorno alle cose che cedono, e quali triangoli ci stanno: una volta sola per costruzione, a fette mentre ci si avvicina. */
   *leggi(o) {
-    const segna = new Set(), T = { o, celle: new Map() }; for (const s of this.M.barriere.lista) if (s.dentro === o && cede(s)) { const n = Math.ceil(Math.hypot(s.bx - s.ax, s.bz - s.az) / 0.8) || 1; for (let i = 0; i <= n; i++) { const x = s.ax + (s.bx - s.ax) * i / n, z = s.az + (s.bz - s.az) * i / n; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) segna.add(casa(x + a, z + b)) } }
+    const T = { o, celle: new Map() }
     o.updateWorldMatrix(true, true); const M = []; o.traverse((m) => { if (m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !Array.isArray(m.material) && !m.userData.breccia && !m.material.transparent && m.geometry.attributes.position && !m.geometry.attributes.position.isInterleavedBufferAttribute) M.push(m) })
     for (const m of M) {
-      const g = m.geometry, P = g.attributes.position, A = P.array, e = m.matrixWorld.elements; if (Math.abs(m.matrixWorld.determinant() - 1) > 0.01 || P.itemSize !== 3) continue
+      const g = m.geometry, P = g.attributes.position; if (Math.abs(m.matrixWorld.determinant() - 1) > 0.01 || P.itemSize !== 3) continue
       if (!g.index) { g.setIndex(new THREE.BufferAttribute(Uint32Array.from({ length: P.count }, (_, i) => i), 1)); yield }
-      const I = g.index.array, celle = []; for (let i = 0; i + 2 < I.length; i += 3) { // basta la media dei tre punti
-        if (i % 12000 === 0) yield; if (I[i] === I[i + 1]) continue; const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, x = (A[a] + A[b] + A[c]) / 3, y = (A[a + 1] + A[b + 1] + A[c + 1]) / 3, z = (A[a + 2] + A[b + 2] + A[c + 2]) / 3, k = casa(e[0] * x + e[4] * y + e[8] * z + e[12], e[2] * x + e[6] * y + e[10] * z + e[14]); if (!segna.has(k)) continue
-        celle.push(i)
-      }
-      if (celle.length) { const G = { m, g, I: g.index, ombra: m.material.colorWrite === false }; yield* this.unisci(T, G, celle) }
+      const I = g.index.array, n = Math.floor(I.length / 3), celle = new Int32Array(n); let q = 0; for (let i = 0; i < n * 3; i += 3) { if (i % 30000 === 0) yield; if (I[i] !== I[i + 1]) celle[q++] = i }
+      if (q) { const G = { m, g, I: g.index, ombra: m.material.colorWrite === false, targa: !!m.material.map }; yield* this.unisci(T, G, celle.subarray(0, q)) }
     }
-    this.mappe.set(o, T); return T
+    yield; yield* this.scopre(T); yield; this.mappe.set(o, T); const K = [...T.celle.values()].find((L) => L.some((k) => this.materia(k) === 'legno'))?.find((k) => this.materia(k) === 'legno'); if (K) { const c = this.trova(o, K.x0, K.z0, K.y0, 0.3).find((q) => q.K === K), P = c && this.pezzo(c, -1e9, 1e9); P?.o.traverse((q) => q.geometry?.dispose()) } return T // una prova a vuoto: il primo colpo vero trova la strada già fatta
   }
   /** I triangoli che hanno un punto in comune sono lo stesso pezzo: una stanga, un chiodo, una sbarra. Anche questo prima, così al colpo i pezzi sono già contati. */
   *unisci(T, G, tri) {
@@ -55,16 +52,34 @@ export class PezziVeri {
     const punto = (i) => { const p = i * 3, h = ((Math.round(A[p] * 700) + 131072) * 16384 + ((Math.round(A[p + 1] * 700) + 8192) & 16383)) * 262144 + Math.round(A[p + 2] * 700) + 131072; let n = noti.get(h); if (n === undefined) { n = capo.length; capo.push(n); noti.set(h, n) } return n }
     for (let n = 0; n < tri.length; n++) { if (n % 2500 === 2499) yield; const i = tri[n], a = punto(I[i]), b = punto(I[i + 1]), c = punto(I[i + 2]), r = radice(a); capo[radice(b)] = r; capo[radice(c)] = r; di[n] = a }
     const C = new Map(); for (let n = 0; n < tri.length; n++) { if (n % 5000 === 4999) yield; const r = radice(di[n]), i = tri[n]; let k = C.get(r); if (!k) C.set(r, (k = { G, tri: [], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, z0: 1e9, z1: -1e9, via: false })); k.tri.push(i); for (let j = 0; j < 3; j++) { const p = I[i + j] * 3, X = A[p], Y = A[p + 1], Z = A[p + 2], x = e[0] * X + e[4] * Y + e[8] * Z + e[12], y = e[1] * X + e[5] * Y + e[9] * Z + e[13], z = e[2] * X + e[6] * Y + e[10] * Z + e[14]; if (x < k.x0) k.x0 = x; if (x > k.x1) k.x1 = x; if (y < k.y0) k.y0 = y; if (y > k.y1) k.y1 = y; if (z < k.z0) k.z0 = z; if (z > k.z1) k.z1 = z } }
-    for (const k of C.values()) if (Math.hypot(k.x1 - k.x0, k.z1 - k.z0) < GRANDE) { k.indici = k.tri.map((i) => [I[i], I[i + 1], I[i + 2]]); const c = casa((k.x0 + k.x1) / 2, (k.z0 + k.z1) / 2); (T.celle.get(c) ?? T.celle.set(c, []).get(c)).push(k) } // pavimenti, tetti e scafi restano fuori
+    for (const k of C.values()) if (Math.hypot(k.x1 - k.x0, k.z1 - k.z0) < GRANDE && Math.min(k.x1 - k.x0, k.z1 - k.z0) < 2.4) { const c = casa((k.x0 + k.x1) / 2, (k.z0 + k.z1) / 2); (T.celle.get(c) ?? T.celle.set(c, []).get(c)).push(k) } // pavimenti, tetti e scafi restano fuori
   }
   mappa(o) { const T = this.mappe.get(o); if (T) return T; const g = this.studio?.o === o ? this.studio.g : this.leggi(o); this.studio = this.studio?.o === o ? null : this.studio; let q = g.next(); while (!q.done) q = g.next(); return q.value }
+  materia(K) { const { G } = K, mat = G.g.attributes.mat; return (K.di ??= G.ombra ? 'ombra' : G.targa ? 'targa' : mat ? GENERI[Math.round(mat.getZ(G.I.array[K.tri[0]]) * 255 / 16)] ?? 'ferro' : 'neve') }
+  /** Pali dei cartelli, ringhiere delle corsie, panche: si vedevano ma ci si passava attraverso. Qui diventano ostacoli, e come ostacoli si piegano e si rompono.
+   *  Restano liberi i varchi (due cose alte uguali a meno di un metro e trenta, come i tornelli) e le strade per uscire dagli impianti. */
+  *scopre(T) {
+    const B = this.M.barriere, h = this.U.h, C = [], tutti = []; if (!B.aggiungi) return; let n = 0
+    for (const L of T.celle.values()) for (const K of L) { if (++n % 400 === 0) yield; const di = this.materia(K); if (di !== 'legno' && di !== 'ferro' && di !== 'lamiera') continue; const y = h((K.x0 + K.x1) / 2, (K.z0 + K.z1) / 2), q = { K, di, y, x0: K.x0, x1: K.x1, z0: K.z0, z1: K.z1, giu: K.y0 - y, su: K.y1 - y }; if (q.su > 0.3 && q.giu < 1.6) tutti.push(q) }
+    const lungo = (q) => Math.hypot(q.x1 - q.x0, q.z1 - q.z0), fuori = (x, z) => { return !B.vicine(x, z, 0.5) }
+    for (const q of tutti) { if (++n % 60 === 0) yield; if (q.giu > 0.12 || q.su < 0.7) continue // parte dai piedi: pali e gambe
+      const palo = lungo(q) < 0.45; if (palo ? q.su > 3.4 : q.su > 1.35 || Math.min(q.x1 - q.x0, q.z1 - q.z0) > 0.5) continue; const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2; if (fuori(x, z)) C.push({ ...q, palo, x, z }) }
+    const via = this.vie(T), lib = (x, z) => via.every(([a, b]) => Math.hypot(a - x, b - z) > 1.5), posti = []
+    for (const q of C) { if (!lib(q.x, q.z)) continue; const varco = C.some((k) => { const l = Math.hypot(k.x - q.x, k.z - q.z); return k !== q && l > 0.42 && l < 1.3 && Math.abs(k.su - q.su) < 0.25 && !this.legati(tutti, q, k) }); if (varco || posti.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < 0.3)) continue; posti.push(q); const s = { ax: q.x - 0.02, az: q.z, bx: q.x + 0.02, bz: q.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'palo' }; B.aggiungi(s) }
+    for (const q of tutti) { if (++n % 60 === 0) yield; if (q.giu < 0.35 || q.giu > 1.1 || q.su > 1.25 || q.su < 0.75 || lungo(q) < 1 || Math.min(q.x1 - q.x0, q.z1 - q.z0) > 0.45 * lungo(q)) continue // un corrente teso fra due di quei pali
+      const suoi = posti.filter((p) => p.x > q.x0 - 0.15 && p.x < q.x1 + 0.15 && p.z > q.z0 - 0.15 && p.z < q.z1 + 0.15); if (suoi.length < 2) continue; suoi.sort((a, b) => a.x + a.z - b.x - b.z); const [a, b] = [suoi[0], suoi.at(-1)]; if (!B.lista.some((s) => s.scoperto === 'corrente' && Math.hypot(s.ax - a.x, s.az - a.z) + Math.hypot(s.bx - b.x, s.bz - b.z) < 0.4)) B.aggiungi({ ax: a.x, az: a.z, bx: b.x, bz: b.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'corrente' }) }
+  }
+  /** Due pali uniti da un corrente sono una ringhiera, non un varco. */
+  legati(tutti, a, b) { return tutti.some((q) => q.giu > 0.2 && q.giu < 1.1 && [a, b].every((p) => p.x > q.x0 - 0.12 && p.x < q.x1 + 0.12 && p.z > q.z0 - 0.12 && p.z < q.z1 + 0.12)) }
+  /** I punti da cui si esce dagli impianti e si arriva alle sedie, uno ogni metro. */
+  vie() { if (this.strade) return this.strade; const L = []; for (const imp of this.M.impianti ?? []) { const v = imp.monte && this.uscita?.(imp); if (v) for (let q = 0; q < v.L; q += 1) { const a = v.a(q); L.push([a.x, a.z]) } } return (this.strade = L) }
   /** I pezzi attorno a (x, z), coi punti di adesso (possono essere già storti). Si guardano da vicino solo quelli che servono. */
   trova(o, x, z, y0, r = 1.4) {
     const T = this.mappa(o), L = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) for (const K of T.celle.get(casa(x + a, z + b)) ?? []) {
       if (K.via || K.x0 > x + r || K.x1 < x - r || K.z0 > z + r || K.z1 < z - r || K.y1 < y0 - 0.3 || K.y0 > y0 + 6) continue
-      const { G } = K, A = G.g.attributes.position.array, W = G.m.matrixWorld, c = { K, G, indici: K.indici, p: [], min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }
-      for (const t of K.indici) for (const i of t) { V.set(A[i * 3], A[i * 3 + 1], A[i * 3 + 2]).applyMatrix4(W); c.p.push(V.x, V.y, V.z); for (let q = 0; q < 3; q++) { const v = V.getComponent(q); if (v < c.min[q]) c.min[q] = v; if (v > c.max[q]) c.max[q] = v } }
-      const mat = G.g.attributes.mat; c.di = G.ombra ? 'ombra' : mat ? GENERI[Math.round(mat.getZ(K.indici[0][0]) * 255 / 16)] ?? 'ferro' : 'neve'; this.asse(c); L.push(c)
+      const { G } = K, A = G.g.attributes.position.array, I = G.I.array, W = G.m.matrixWorld, c = { K, G, indici: K.tri.map((i) => [I[i], I[i + 1], I[i + 2]]), p: [], min: [1e9, 1e9, 1e9], max: [-1e9, -1e9, -1e9] }
+      for (const t of c.indici) for (const i of t) { V.set(A[i * 3], A[i * 3 + 1], A[i * 3 + 2]).applyMatrix4(W); c.p.push(V.x, V.y, V.z); for (let q = 0; q < 3; q++) { const v = V.getComponent(q); if (v < c.min[q]) c.min[q] = v; if (v > c.max[q]) c.max[q] = v } }
+      c.di = this.materia(K); this.asse(c); L.push(c)
     } return L
   }
   /** L'asse lungo del pezzo, i suoi capi e quanto è grosso. */
@@ -87,6 +102,11 @@ export class PezziVeri {
     for (const G of new Set(X.tolti.map((q) => q[0]))) { let a = 1e9, z = -1; for (const [g, i] of X.tolti) if (g === G) { a = Math.min(a, i); z = Math.max(z, i) } G.I.addUpdateRange(a, z - a + 3); G.I.needsUpdate = true }
     if (X.passa) { R.passa = true; const tx = -b.nz, tz = b.nx, L = 0.55 + largo, P = []; for (let l = -L; l <= L + 0.01; l += 0.55) P.push([px + tx * l, pz + tz * l]); const S = this.M.barriere.lista.filter((q) => q.dentro === s.dentro && Math.min(Math.hypot(q.ax - px, q.az - pz), Math.hypot(q.bx - px, q.bz - pz), Math.hypot((q.ax + q.bx) / 2 - px, (q.az + q.bz) / 2 - pz)) < 8); if (!S.includes(s)) S.push(s); for (const q of S) (q.varchi ??= []).push(...P); X.ripristina.push(() => { for (const q of S) { q.varchi = q.varchi?.filter((v) => !P.includes(v)); if (!q.varchi?.length) q.varchi = null } }) }
     this.U.storia.push({ x: px, z: pz, t: this.U.t, spenti: [], copie: [], ost: [], torna: () => this.rimetti(X) }); return R
+  }
+  /** Uno scoppio: i tratti attorno prendono l'onda nel punto più vicino, i più vicini più forte. Uno per fotogramma, dal prossimo. */
+  scoppio(x, z, raggio, forza) {
+    const L = []; for (const s of this.M.barriere?.lista ?? []) { if (!s.dentro || !cede(s)) continue; const dx = s.bx - s.ax, dz = s.bz - s.az, l = Math.hypot(dx, dz); if (!l || Math.hypot((s.ax + s.bx) / 2 - x, (s.az + s.bz) / 2 - z) > raggio + l / 2) continue; const q = ((x - s.ax) * dx + (z - s.az) * dz) / (l * l); for (const o of l > 2.5 ? [0, -1.9 / l, 1.9 / l] : [0]) { const k = limita(q + o, 0, 1), px = s.ax + dx * k, pz = s.az + dz * k, d = Math.hypot(px - x, pz - z); if (d < raggio * 0.75 && !L.some((b) => Math.hypot(b.b.px - px, b.b.pz - pz) < 1.2)) { const lato = Math.sign((px - x) * dz - (pz - z) * dx) || 1, nx = -dz / l * lato, nz = dx / l * lato; L.push({ d, v: forza * 1.5 * (1 - d / raggio), ux: d > 0.1 ? (px - x) / d : -nx, uz: d > 0.1 ? (pz - z) / d : -nz, b: { s, px, pz, nx, nz } }) } } }
+    L.sort((a, b) => a.d - b.d); this.botti.push(...L.slice(0, 5))
   }
   spende(X, j) { X.resta -= j; X.R.spesa += j }
   /** La velocità che resta a chi è passato: con quella partono i pezzi. */
@@ -117,7 +137,11 @@ export class PezziVeri {
   /** Un palo piantato si tronca poco sopra la neve: il moncone resta, il resto cade con quello che gli era inchiodato. */
   palo(X, c, tutti) {
     const su = c.b[1] > c.a[1], piede = su ? c.a : c.b, h = limita(X.y0 + tra(0.1, 0.34) - piede[1], 0.15, c.lungo * 0.7), t = su ? h : c.lungo - h, v = this.corsa(X); this.togli(X, c); for (const q of this.addosso(c, tutti)) if (q.di === 'neve') { this.togli(X, q); this.sfarina(q) }
-    const giu = this.pezzo(c, su ? -1e9 : t, su ? t : 1e9, t), alto = this.pezzo(c, su ? t : -1e9, su ? 1e9 : t, t); if (giu) this.resta(X, c, giu); if (alto) this.vola(X, c, alto, t, v); this.conti.spezzati++
+    const giu = this.pezzo(c, su ? -1e9 : t, su ? t : 1e9, t), alto = this.pezzo(c, su ? t : -1e9, su ? 1e9 : t, t); if (giu) this.resta(X, c, giu); this.targhe(X, c, tutti, v); if (alto) this.vola(X, c, alto, t, v); this.conti.spezzati++
+  }
+  /** I cartelli avvitati a un palo che si rompe si staccano e cadono per conto loro. */
+  targhe(X, c, tutti, v) {
+    const L = tutti.filter((q) => q !== c && !q.K.via && q.di !== 'neve' && q.di !== 'ombra' && q.di !== 'cemento' && q.lungo < 1.3 && q.max[1] > X.y0 + 0.7 && this.distanza(c, q.m) < 0.34); while (L.length) { const G = [L.pop()]; for (let n = 0; n < 4; n++) for (let i = L.length - 1; i >= 0; i--) if (G.some((q) => [0, 1, 2].every((j) => L[i].min[j] < q.max[j] + 0.03 && L[i].max[j] > q.min[j] - 0.03))) G.push(...L.splice(i, 1)); for (const q of G) this.togli(X, q); if (Math.max(...G.map((q) => q.lungo)) > 0.12) this.insieme(X, G, v * tra(0.3, 0.7), null, 2.2) }
   }
   /** Chiodi, staffe e neve posata su un pezzo se ne vanno con lui. */
   addosso(c, tutti) { return tutti.filter((q) => q !== c && !q.K.via && (q.di === 'neve' ? q.lungo < c.lungo + 0.2 : q.lungo < 0.14) && this.distanza(c, q.m) < c.spesso * 0.5 + 0.075) }
@@ -127,7 +151,8 @@ export class PezziVeri {
   pannello(X, vicini, tutti) {
     const semi = vicini.filter((c) => c.di !== 'neve' && c.di !== 'cemento' && c.di !== 'sasso' && c.di !== 'ombra'); let L = semi.filter((c) => this.tocca(c, X.px, X.pz, 0.25 + X.largo)); if (!L.length) return X.s.varchi ? (X.passa = true) : false
     for (let n = 0; n < 5; n++) { const piu = semi.filter((c) => !L.includes(c) && L.some((q) => [0, 1, 2].every((i) => c.min[i] < q.max[i] + 0.015 && c.max[i] > q.min[i] - 0.015))); if (!piu.length) break; L = [...L, ...piu] }
-    if (L.some((c) => c.lungo > 3.1)) return false; const neve = tutti.filter((q) => q.di === 'neve' && L.some((c) => this.distanza(c, q.m) < 0.06)); const J = 2400 * tra(0.85, 1.15), dx = X.ux, dz = X.uz, fondo = (e) => limita(0.05 + 0.2 * Math.sqrt(e / J), 0, 0.42), gobba = (x, y, z, f) => { const s = -(x - X.px) * dz + (z - X.pz) * dx, h = y - X.y0; return f * Math.exp(-s * s * 3.2 - (h - 0.8) ** 2 * 1.6) }
+    if (L.some((c) => c.lungo > GRANDE)) return false; { const alti = L.filter((c) => c.dritto && c.lungo > 1.6); for (const c of alti) L = [...L, ...tutti.filter((q) => !L.includes(q) && q.di !== 'neve' && q.di !== 'ombra' && q.di !== 'cemento' && q.lungo < 1.3 && this.distanza(c, q.m) < 0.34)] } // col tubo va via anche il suo cartello
+    const neve = tutti.filter((q) => q.di === 'neve' && L.some((c) => this.distanza(c, q.m) < 0.06)); const J = (X.s.scoperto === 'palo' ? 5200 : 2400) * tra(0.85, 1.15), dx = X.ux, dz = X.uz, fondo = (e) => limita(0.05 + 0.2 * Math.sqrt(e / J), 0, 0.42), gobba = (x, y, z, f) => { const s = -(x - X.px) * dz + (z - X.pz) * dx, h = y - X.y0; return f * Math.exp(-s * s * 3.2 - (h - 0.8) ** 2 * 1.6) }
     for (const q of neve) { this.togli(X, q); this.sfarina(q) }
     if (X.E < J) { const f = fondo(X.E), pende = 0.5 * X.E / J; this.deforma(X, L, (x, y, z) => gobba(x, y, z, f) + pende * Math.max(0, y - X.y0), X.E > 250 ? 0.8 : 0, dx, dz); this.spende(X, X.E * 0.5); this.conti.storti++; return true }
     this.spende(X, J); const v = this.corsa(X), f = fondo(X.E); for (const c of L) this.togli(X, c); this.insieme(X, L, v, (x, y, z) => gobba(x, y, z, f), 19); X.passa = true; this.minuto(X, 'ferro'); this.U.suona('metallo', limita(0.5 + X.vn / 22, 0, 1), X.px, X.pz, true); this.U.conti.staccati++; return true
@@ -157,9 +182,9 @@ export class PezziVeri {
   pezzo(c, u0, u1, t = null) {
     const T = c.fette ??= this.facce(c), F = [], orlo = []; for (const f of T.F) { let P = f; if (t !== null) { const [giu, su] = taglia(P, t); P = u0 < -1e8 ? giu : su; if (!P) continue; for (const v of P) if (Math.abs(v.q[0] - t) < 1e-5) orlo.push(v.q) } F.push(P) } if (!F.length) return null
     const o = new THREE.Group(); o.add(this.maglia(F, T.K, c)); const B = new THREE.Box3(); for (const P of F) for (const v of P) B.expandByPoint(V.fromArray(v.q))
-    if (orlo.length > 2) { const verso = u0 < -1e8 ? 1 : -1, v0 = Math.min(...orlo.map((q) => q[1])), v1 = Math.max(...orlo.map((q) => q[1])), w0 = Math.min(...orlo.map((q) => q[2])), w1 = Math.max(...orlo.map((q) => q[2])), D = new Rotto(), m = [(v0 + v1) / 2, (w0 + w1) / 2], G = orlo.map((q) => [Math.atan2(q[2] - m[1], q[1] - m[0]), q]).sort((a, b) => a[0] - b[0]), centro = D.v(t + verso * 0.012, m[0], m[1], LARICE, 0.7, 0, [1, 0, 0]), giro = G.map(([, q]) => D.v(t, q[1], q[2], LARICE, 0.85, 0, [1, 0, 0]))
-      giro.forEach((a, i) => { const b = giro[(i + 1) % giro.length]; if (verso > 0) D.i.push(centro, a, b); else D.i.push(centro, b, a) }); const e = 0.12 * (v1 - v0); D.fibre([t, v0 + e], [t, v1 - e], w1 - 0.1 * (w1 - w0), 0.8 * (w1 - w0), verso, 0, [0, 0, 0], LARICE, 1, 0.13, PEZZI.fibra); D.fibre([t, v0 + 2 * e], [t, v1 - 2 * e], w1 - 0.3 * (w1 - w0), 0.4 * (w1 - w0), verso, 0, [0, 0, 0], LARICE, 0.9, 0.2, PEZZI.fibra * 1.6); const x = D.chiudi(); x.castShadow = true; o.add(x) }
-    const cen = B.getCenter(new THREE.Vector3()), mm = B.getSize(new THREE.Vector3()).multiplyScalar(0.5); return { o, c: cen, m: mm.toArray().map((q) => Math.max(0.006, q)) }
+    if (orlo.length > 2) this.coda.push(() => { const verso = u0 < -1e8 ? 1 : -1, v0 = Math.min(...orlo.map((q) => q[1])), v1 = Math.max(...orlo.map((q) => q[1])), w0 = Math.min(...orlo.map((q) => q[2])), w1 = Math.max(...orlo.map((q) => q[2])), D = new Rotto(), m = [(v0 + v1) / 2, (w0 + w1) / 2], G = orlo.map((q) => [Math.atan2(q[2] - m[1], q[1] - m[0]), q]).sort((a, b) => a[0] - b[0]), centro = D.v(t + verso * 0.012, m[0], m[1], LARICE, 0.7, 0, [1, 0, 0]), giro = G.map(([, q]) => D.v(t, q[1], q[2], LARICE, 0.85, 0, [1, 0, 0]))
+      giro.forEach((a, i) => { const b = giro[(i + 1) % giro.length]; if (verso > 0) D.i.push(centro, a, b); else D.i.push(centro, b, a) }); const e = 0.12 * (v1 - v0); D.fibre([t, v0 + e], [t, v1 - e], w1 - 0.1 * (w1 - w0), 0.8 * (w1 - w0), verso, 0, [0, 0, 0], LARICE, 1, 0.13, PEZZI.fibra); D.fibre([t, v0 + 2 * e], [t, v1 - 2 * e], w1 - 0.3 * (w1 - w0), 0.4 * (w1 - w0), verso, 0, [0, 0, 0], LARICE, 0.9, 0.2, PEZZI.fibra * 1.6); const x = D.chiudi(); x.castShadow = true; if (o.parent) { o.add(x); x.updateMatrixWorld(true) } else x.geometry.dispose() }) // le fibre nei fotogrammi dopo, un capo per volta: mentre vola non si vede la differenza
+    const cen = B.getCenter(new THREE.Vector3()), mm = B.getSize(new THREE.Vector3()).multiplyScalar(0.5); return { o, sagoma: [B], c: cen, m: mm.toArray().map((q) => Math.max(0.006, q)) }
   }
   telaio(c) { return new THREE.Matrix4().makeBasis(c.t, c.B, c.N).setPosition(...c.a) }
   /** Resta lì, fermo, attaccato alla costruzione. */
@@ -169,16 +194,17 @@ export class PezziVeri {
     const dove = P.c.clone().applyMatrix4(this.telaio(c)), capo = new THREE.Vector3(...c.a).addScaledVector(c.t, t), r = capo.sub(dove), l2 = Math.max(0.04, r.lengthSq()), k = tra(0.4, 0.62), u = [X.ux * v * k + tra(-0.5, 0.5), tra(0.3, 1.1) + v * tra(0.03, 0.12), X.uz * v * k + tra(-0.5, 0.5)], D = new THREE.Vector3(X.ux * v * 0.45, v * tra(-0.05, 0.1), X.uz * v * 0.45), w = r.cross(D).divideScalar(l2), W = limita(9 / (w.length() || 1), 0, 1); return this.lancia(X, P, this.telaio(c), u, w.multiplyScalar(W).toArray().map((q) => q + tra(-0.8, 0.8)), kg ?? limita(c.area * P.m[0] * 2 * 560, 0.3, 40), c.di === 'legno' ? 'legno' : 'metallo')
   }
   lancia(X, P, base, u, w, kg, di) {
-    if (X.corpi.length >= PEZZI.insieme) { P.o.traverse((q) => q.geometry?.dispose()); return null } this.salva(X, u); this.M.scena.add(P.o); const q = this.M.persone.sfuse.lancia('maceria', base, u, w, { o: P.o, R: { massa: kg, di, aria: 0.06, resto: true }, scatola: { c: P.c, m: P.m } }); if (!q) { this.M.scena.remove(P.o); return null }
+    if (X.corpi.length >= PEZZI.insieme) { P.o.traverse((q) => q.geometry?.dispose()); return null } this.salva(X, u); this.M.scena.add(P.o); const vere = P.sagoma && [...P.o.children]; if (vere) { P.o.clear(); for (const b of P.sagoma) { const s = b.getSize(new THREE.Vector3()).max(V.setScalar(0.02)), m = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z)); b.getCenter(m.position); P.o.add(m) } } // per toccare le altre cose bastano le sue scatole: le sbarre una per una costano troppo
+    const q = this.M.persone.sfuse.lancia('maceria', base, u, w, { o: P.o, R: { massa: kg, di, aria: 0.06, resto: true }, scatola: { c: P.c, m: P.m } }); if (vere) { P.o.traverse((x) => x.geometry?.dispose()); P.o.clear(); P.o.add(...vere); P.o.updateMatrixWorld(true) } if (!q) { this.M.scena.remove(P.o); return null }
     q.fine = () => { P.o.traverse((x) => x.geometry?.dispose()); this.nostri.delete(q) }; X.corpi.push(q); this.nostri.add(q); return q
   }
   /** Un piccolo, un allievo o un maestro da quella parte: il pezzo cade lì dov'è, non gli va incontro. */
   salva(X, u) { for (const k of protetti(this.M, this.U.gente?.lista, X.px, X.pz, 14)) { const dx = k.x - X.px, dz = k.z - X.pz, l = Math.hypot(dx, dz) || 1, a = (u[0] * dx + u[2] * dz) / l; if (a > 0) { u[0] -= dx / l * a; u[2] -= dz / l * a; if (l < 4) { u[0] *= 0.3; u[2] *= 0.3 } } } }
   /** Più pezzi che partono insieme, come un corpo solo. */
   insieme(X, L, v, gobba, kg) {
-    const min = [0, 1, 2].map((i) => Math.min(...L.map((c) => c.min[i]))), max = [0, 1, 2].map((i) => Math.max(...L.map((c) => c.max[i]))), capo = L.reduce((a, b) => (b.lungo > a.lungo ? b : a)), t = new THREE.Vector3(capo.t.x, 0, capo.t.z); if (t.length() < 0.5) t.set(-X.uz, 0, X.ux); t.normalize(); const T = { t, B: SU.clone(), N: new THREE.Vector3().crossVectors(t, SU), a: [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2] }, o = new THREE.Group(), B = new THREE.Box3()
-    for (const c of L) { Object.assign(c, { t: T.t, B: T.B, N: T.N, a: T.a }); const S = this.facce(c, gobba && ((q) => { const f = gobba(q.x, q.y, q.z); q.x += X.ux * f; q.z += X.uz * f })); for (const f of S.F) for (const q of f) B.expandByPoint(V.fromArray(q.q)); o.add(this.maglia(S.F, S.K, c)) }
-    const P = { o, c: B.getCenter(new THREE.Vector3()), m: B.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray().map((q) => Math.max(0.01, q)) }, s = -(X.px - T.a[0]) * X.uz + (X.pz - T.a[2]) * X.ux, k = Math.min(0.8, X.massa / (X.massa + kg)), w = v * k / Math.max(0.6, P.m[1] * 2); return this.lancia(X, P, this.telaio(T), [X.ux * v * k * 0.75, 0.5 + v * 0.06, X.uz * v * k * 0.75], [X.uz * w + tra(-0.5, 0.5), limita(s, -1, 1) * v * 0.5 + tra(-0.5, 0.5), -X.ux * w + tra(-0.5, 0.5)], kg, L[0].di === 'legno' ? 'legno' : 'metallo')
+    const min = [0, 1, 2].map((i) => Math.min(...L.map((c) => c.min[i]))), max = [0, 1, 2].map((i) => Math.max(...L.map((c) => c.max[i]))), capo = L.reduce((a, b) => (b.lungo > a.lungo ? b : a)), t = new THREE.Vector3(capo.t.x, 0, capo.t.z); if (t.length() < 0.5) t.set(-X.uz, 0, X.ux); t.normalize(); const T = { t, B: SU.clone(), N: new THREE.Vector3().crossVectors(t, SU), a: [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2] }, o = new THREE.Group(), B = new THREE.Box3(), scatole = []
+    for (const c of L) { Object.assign(c, { t: T.t, B: T.B, N: T.N, a: T.a }); const S = this.facce(c, gobba && ((q) => { const f = gobba(q.x, q.y, q.z); q.x += X.ux * f; q.z += X.uz * f })); for (const f of S.F) for (const q of f) B.expandByPoint(V.fromArray(q.q)); o.add(this.maglia(S.F, S.K, c)); const b = new THREE.Box3(); for (const f of S.F) for (const q of f) b.expandByPoint(V.fromArray(q.q)); scatole.push(b) }
+    const grosse = scatole.sort((a, b) => b.getSize(V).length() - a.getSize(V).length()).slice(0, 6), P = { o, sagoma: grosse, c: B.getCenter(new THREE.Vector3()), m: B.getSize(new THREE.Vector3()).multiplyScalar(0.5).toArray().map((q) => Math.max(0.01, q)) }, s = -(X.px - T.a[0]) * X.uz + (X.pz - T.a[2]) * X.ux, k = Math.min(0.8, X.massa / (X.massa + kg)), w = v * k / Math.max(0.6, P.m[1] * 2); return this.lancia(X, P, this.telaio(T), [X.ux * v * k * 0.75, 0.5 + v * 0.06, X.uz * v * k * 0.75], [X.uz * w + tra(-0.5, 0.5), limita(s, -1, 1) * v * 0.5 + tra(-0.5, 0.5), -X.ux * w + tra(-0.5, 0.5)], kg, L[0].di === 'legno' ? 'legno' : 'metallo')
   }
 
   // ───────── Quello che resta attaccato: si piega, trema, pende dal chiodo
@@ -211,6 +237,7 @@ export class PezziVeri {
   // ───────── A ogni fotogramma
   passo(dt, d) {
     for (const T of this.tremano) { const o = { a: T.a, w: T.w, resta: T.resta }, fermo = molla(o, dt, 260, 7); T.a = o.a; T.w = o.w; if (fermo) { T.a = T.resta; this.tremano.delete(T) } this.posa(T) }
+    if (this.botti.length) { const q = this.botti.shift(); this.colpo(q.b, q.ux, q.uz, q.v, 85, 0.25) } else if (this.coda.length) this.coda.shift()()
     for (const A of this.appesi) if (this.dondola(A, dt)) this.appesi.delete(A)
     this.guarda(d)
   }
@@ -221,6 +248,7 @@ export class PezziVeri {
     const t = performance.now(); do if (this.studio.g.next().done) { this.studio = null; return } while (performance.now() - t < PEZZI.prepara)
   }
   rimetti(X) {
+    this.coda.length = this.botti.length = 0
     for (const f of X.ripristina.reverse()) f(); for (const [G, i, a, b, c] of X.tolti.reverse()) { const I = G.I.array; I[i] = a; I[i + 1] = b; I[i + 2] = c; G.I.needsUpdate = true } for (const o of X.extra) { o.parent?.remove(o); o.traverse((q) => q.geometry?.dispose()) } const F = this.M.persone?.sfuse; for (const q of X.corpi) if (!q.via) F?.togli(q)
   }
 }
