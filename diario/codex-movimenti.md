@@ -1,5 +1,15 @@
 # Movimenti degli animali
 
+## Ottavo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare in pubblico/ |
+|---|---|---|
+| [Murl, mano tesa](https://github.com/mengo1234/spigolo/actions/runs/53190856520) | 7/10 | In botta-tutti-24 il giocatore è ancora seduto. In botta-porge-murl-33 si rialza con le gambe piegate e Murl tende la mano verso il guanto sinistro. Il bastoncino e il pelo nero coprono le dita. Presa effettiva non vista. |
+| [Perchta, soccorso](https://github.com/mengo1234/spigolo/actions/runs/53193399887) | 4/10 | In botta-soccorre-perchta-8 è a 7 m. In botta-porge-perchta-48 è a 80 cm ma il giocatore è già in piedi. Anche nel [giro successivo](https://github.com/mengo1234/spigolo/actions/runs/53195031298) in botta-porge-perchta-45 la prova registra il gesto «mento». Contatto non visto. |
+| [Ploff, saluto](https://github.com/mengo1234/spigolo/actions/runs/53193399887) | 7/10 | In congedo-saluta-ploff-27 e -57 il braccio cambia inclinazione mentre lo sciatore si allontana. Il busto resta dritto e la mano si confonde con il pelo del polso. |
+
+Il giro di Murl fallisce al controllo iniziale del villaggio. Quello di Perchta e Ploff passa. Nel giro successivo fallisce la prova notturna. In notte-tutti-20 i Krampus restano lontani, gesto di scrutare non visto.
+
 ## Settimo controllo delle foto del 1° gennaio
 
 [Pubblico dei Krampus in partita](https://github.com/mengo1234/spigolo/actions/runs/53188199706). Il giro fallisce al controllo iniziale del villaggio, con 4 Krampus attivi sui 6 richiesti. Le foto successive sono nella cartella `pubblico`.
