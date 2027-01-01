@@ -16,7 +16,7 @@ export class Risposte {
   constructor() { this.azzera() }
   azzera() { this.K = new Canali(N); this.che = null; this.t = 0; this.tiene = false; this.mano = 1; this.L = [0, 1].map(() => ({ sopra: [0, 0, 0], sotto: [0, 0, 0] })) }
   /** Quanto comandano i cenni in questo istante, 0..1. */
-  get vivo() { let m = 0; for (const i of [PESO, B + PESO]) m = Math.max(m, this.K.p[i]); return m }
+  get vivo() { let m = 0; for (const i of [PESO, B + PESO]) m = Math.max(m, peso(this.K.p[i])); return m }
   va(i, x, T, fra = 0) { this.K.sgombra(i); this.K.dopo(i, x, T, fra) }
   braccio(l, nome, T, quanto = 1) {
     const q = BRACCIO[nome], k = l * B, fermo = this.K.p[k + PESO] < 0.002 && Math.abs(this.K.v[k + PESO]) < 0.05
