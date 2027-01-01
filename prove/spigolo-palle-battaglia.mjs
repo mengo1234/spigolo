@@ -22,7 +22,7 @@ try {
   const r = await p.evaluate(async (caso) => {
     const sc = __s.scena, d = S.d, B = C.corpo, V = sc.c.position.constructor, F = [], fx = Math.sin(a0), fz = -Math.cos(a0), q = (x, z, su) => new V(x, M.altezza(x, z) + su, z); sc.scala = 1; sc.dimensiona()
     const scatta = (nome, n) => { if (F.length >= 15) return; const l = [L[0], L[1], L[2]], cx = n ? n.x : d.x + fx * 7, cz = n ? n.z : d.z + fz * 7, k = n ? 3.4 : 7; F.push([nome, foto(q(cx - fx * k * 0.75 - fz * k * 0.7, cz - fz * k * 0.75 + fx * k * 0.7, n ? 1.5 : 2.6), q(cx, cz, 0.9))]) }
-    const tiro = (n, su = 1.15) => { const o = [d.x + fx * 0.5, (d.y ?? M.altezza(d.x, d.z)) + 1.7, d.z + fz * 0.5], t = Math.hypot(n.x - o[0], n.z - o[2]) / 17; C.palle.push({ x: o[0], y: o[1], z: o[2], vx: (n.x - o[0]) / t, vy: (n.y + su - o[1]) / t + 3.6 * t, vz: (n.z - o[2]) / t, r: 0.1, t: 0, a: 0, b: { o: n } }); conti.mie++ }
+    const tiro = (n, su = 1.15) => { const o = [d.x + fx * 0.5, (d.y ?? M.altezza(d.x, d.z)) + 1.7, d.z + fz * 0.5], t = Math.hypot(n.x - o[0], n.z - o[2]) / 17; C.palle.push({ x: o[0], y: o[1], z: o[2], vx: (n.x - o[0]) / t, vy: (n.y + su - o[1]) / t + 3.6 * t, vz: (n.z - o[2]) / t, r: 0.1, t: 0, a: 0, b: { o: n } }); conti.mie++ }; conti.persi = 0
     if (caso === 'albero') {
       const armi = S.R.extra.azione.armi; let T = null; for (let k = 0; k < 360 && !T; k += 3) { const v = { x: Math.sin(k / 57.3), y: 0, z: -Math.cos(k / 57.3) }, h = armi.tronco({ x: d.x, y: M.altezza(d.x, d.z) + 1.5, z: d.z }, v, 40); if (h) T = { ...h, v } } if (!T) throw Error('nessun albero vicino')
       let x = T.x - T.v.x * 6, z = T.z - T.v.z * 6; const y = M.altezza(T.x, T.z) + 1.3, y0 = M.altezza(x, z) + 1.7, t = 6 / 17;  let passata = false, i = 0, rotta = null
@@ -30,7 +30,7 @@ try {
     } else {
       const via0 = performance.now.vero(), visti = new Set(), mie = new Set(); let prossima = 20, ult = -99, da = new Map(), prende = B.ricevi.bind(B); B.ricevi = (...a) => { conti.prese++; return prende(...a) }
       for (let i = 0; i < 1500 && F.length < 15 && performance.now.vero() - via0 < 150e3; i++) {
-        if (i >= prossima && !d.caduta) { tiro(L[conti.mie % 3]); prossima = i + 100 } muovi(); const caricano = L.filter((n) => n.addosso?.tiro && n.addosso.tiro.t < 2.48).length; conti.insieme = Math.max(conti.insieme, caricano)
+        if (i >= prossima && !d.caduta) { tiro(L[conti.mie % 3]); prossima = i + 100 } muovi(); const caricano = L.filter((n) => n.addosso?.tiro && n.addosso.tiro.t < 2.48).length; conti.insieme = Math.max(conti.insieme, caricano); if (L.some((n) => !Number.isFinite(n.x + n.y + n.z))) conti.persi++
         for (const b of C.palle) if (b.da && !visti.has(b)) { visti.add(b); conti.tirate++ }
         for (const n of L) { const s = n.azione?.fa === 'schiva' ? 'schiva' : n.addosso?.fino > 0 ? 'ripara' : n.addosso?.tiro ? 'tira' : null, e = da.get(n); if (s !== e?.s) { da.set(n, { s, i }); if (s === 'schiva') conti.schiva++; if (s === 'ripara') conti.ripara++ } const q = da.get(n); if (s === 'schiva' && i - q.i === 14 && conti.schiva <= 2) scatta('si scansa', n); if (s === 'ripara' && i - q.i === 9 && conti.ripara <= 3) scatta('si ripara', n); if (s === 'tira' && conti.tirate < 2 && [70, 110, 140, 148, 156].includes(i - q.i)) scatta('tira ' + ((i - q.i) / 60).toFixed(1) + ' s', n) }
         if (i % 260 === 200) scatta('tutti')
@@ -38,5 +38,5 @@ try {
     }
     const w = 400, h = 300, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w * 5; c.height = h * Math.ceil(F.length / 5); for (let k = 0; k < F.length; k++) { const m = new Image(); m.src = F[k][1]; await m.decode(); x.drawImage(m, k % 5 * w, (k / 5 | 0) * h, w, h); x.fillStyle = '#000b'; x.fillRect(k % 5 * w, (k / 5 | 0) * h, 92, 22); x.fillStyle = '#fff'; x.font = '600 15px sans-serif'; x.fillText(F[k][0], k % 5 * w + 6, (k / 5 | 0) * h + 16) }
     return { jpg: c.toDataURL('image/jpeg', 0.9).split(',')[1], ...conti }
-  }, caso); writeFileSync(`${DOVE}/${caso}.jpg`, Buffer.from(r.jpg, 'base64')); delete r.jpg; const ok = caso === 'albero' ? !r.passata && r.rotta !== null && r.neve > 0 : r.tirate > 0 && r.insieme < 2 && r.schiva + r.ripara > 0; if (!ok) male++; console.log(ok ? 'ok ' : 'NO ', caso, JSON.stringify(r))
+  }, caso); writeFileSync(`${DOVE}/${caso}.jpg`, Buffer.from(r.jpg, 'base64')); delete r.jpg; const ok = caso === 'albero' ? !r.passata && r.rotta !== null && r.neve > 0 : r.tirate > 0 && r.insieme < 2 && !r.persi && r.schiva + r.ripara > 0; if (!ok) male++; console.log(ok ? 'ok ' : 'NO ', caso, JSON.stringify(r))
 } catch (e) { male++; console.log('NO ', caso, e.message.slice(0, 700)) } finally { await b.close() } if (errori.length) { male++; console.log('ERRORI', [...new Set(errori)].slice(0, 4).join('\n')) } process.exit(male ? 1 : 0)
