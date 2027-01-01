@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"partita","fai":"node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5410 >/tmp/vite.log 2>&1 & pid=$!; trap \"kill $pid\" EXIT; sleep 4; export ANGOLO=swiftshader; L=440 A=320 timeout 360 node prove/animali-mondo.mjs prove/uscite/nuvola/fuga.jpg cervo,capriolo,volpe vicino,fuga"}]
