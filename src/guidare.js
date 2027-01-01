@@ -68,9 +68,11 @@ export class Mezzi {
   sveglia(q) {
     if (q.f) return q; q.f = new (q.T.di === 'gatto' ? Gatto : Slitta)(this.T).metti(q.x, q.z, Math.PI - q.giro, 0); q.visto = new MezzoVisto(this.M.scena, prepara(q.nome, q.numero, REGOLE_GUIDA.grado)); q.spegni?.(); q.visto.segui(q.f); if (q.T.di === 'gatto') q.visto.alza(q.lama ?? 0.15); return q
   }
+  /** Mezzi su cui si sale e si scende coi movimenti veri (salita-viva.js). Le auto hanno i loro. */
+  davvero(q) { return !q.auto && (q.T.di === 'slitta' || (q.T.di === 'gatto' && !!q.visto.portiere)) }
   sali(q) {
     const G = this.giro, d = this.d; if (!d || G.salita || G.stacco || d.caduta || d.aria || q.perso) return false
-    this.sveglia(q); const gatto = q.T.di === 'gatto' && !!q.visto.portiere; let l = 0; if (gatto && !q.f.giu && !(l = this.salita.lato(q, d.x, d.z))) { this.A?.avviso?.('Qui la portiera non si apre: non c’è posto', 'occhio', 1900); return false } if (q.corpo) this.lama.slitte.posa(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
+    this.sveglia(q); const gatto = this.davvero(q); let l = 0; if (gatto && !q.f.giu && !(l = this.salita.lato(q, d.x, d.z))) { this.A?.avviso?.(q.T.di === 'gatto' ? 'Qui la portiera non si apre: non c’è posto' : 'Qui non c’è posto per salire', 'occhio', 1900); return false } if (q.corpo) this.lama.slitte.posa(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
     const furto = !!q.chi, aPiedi = !!d.piedi; if (q.chi && !gatto) this.autisti.scaccia(q, this.lato)
     const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'; this.chiSale = gatto ? { x: d.x, z: d.z, rotta: d.rotta, aPiedi, sci: !this.M.pedone?.dentro && d.attrezzo !== 'tavola' } : null; if (gatto && !f.giu) this.monta(l)
       if (!q.mio) { q.mio = true; vivo.manda('reato', { tipo: 'furto', x: f.x, z: f.z, gravita: furto ? 1.5 : 0.7 }) } return null }
@@ -79,7 +81,7 @@ export class Mezzi {
   /** Sul gatto si sale davvero: salita-viva.js. */
   monta(l) { const c = this.chiSale; this.lato = -l; this.salita.comincia(this.q, c.x, c.z, c.rotta, { ...c, l }) }
   scendi(sbalzato = null) {
-    const q = this.q; if (!q) return; this.tacca?.classList.remove('su'); this.pesato = NaN; this.motore?.spegni(); this.motore = null; q.motore = false; if (sbalzato) return this.fuori(sbalzato); this.fase = 'scende'; this.t = 0; if (q.T.di === 'gatto' && q.visto.portiere && !q.rotto && !q.auto && Math.abs(q.f.v) < 7) this.scendeVero = true
+    const q = this.q; if (!q) return; this.tacca?.classList.remove('su'); this.pesato = NaN; this.motore?.spegni(); this.motore = null; q.motore = false; if (sbalzato) return this.fuori(sbalzato); this.fase = 'scende'; this.t = 0; if (this.davvero(q) && !q.rotto && Math.abs(q.f.v) < 7) this.scendeVero = true
   }
   /** Il posto libero accanto al mezzo dove mettere i piedi. */
   accanto() {
@@ -120,7 +122,7 @@ export class Mezzi {
     const x0 = f.x, z0 = f.z; let gas = 0, sterzo = 0, freno = true
     if (this.fase === 'raddrizza') { f.rollio *= Math.exp(-dt * 4.2); if (Math.abs(f.rollio) < 0.04) { f.giu = false; f.metti(f.x, f.z, f.rotta, 0); this.fase = 'sale'; this.t = 0; this.urti.tonfo(q, 0.5); if (this.chiSale) this.monta(this.salita.lato(q, this.chiSale.x, this.chiSale.z) || 1) } }
     else if (this.salita.attiva) { const e = this.salita.passo(dt, c); if (e === 'fuori') return this.fuori(); if (e === 'dentro') { this.salita.finisci(); this.fase = 'sale'; this.t = 1e3 } }
-    else if (this.scendeVero) { if (Math.hypot(f.vx, f.vz) < 0.08) { this.scendeVero = false; if (!this.salita.scendi(q, true)) { this.fase = 'guida'; this.t = 1; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; this.A?.avviso?.('Qui la portiera non si apre: sposta il gatto', 'occhio', 2200) } } }
+    else if (this.scendeVero) { if (Math.hypot(f.vx, f.vz) < 0.08) { this.scendeVero = false; if (!this.salita.scendi(q, true)) { this.fase = 'guida'; this.t = 1; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; this.A?.avviso?.(G ? 'Qui la portiera non si apre: sposta il gatto' : 'Qui non c’è posto per scendere', 'occhio', 2200) } } }
     if (this.salita.attiva || this.scendeVero || this.fase === 'raddrizza') void 0
     else if (this.fase === 'sale') { if (this.t > REGOLE_GUIDA.sale) { this.fase = 'guida'; this.t = 0; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; if (!q.motore) this.A?.avviso?.('Non parte più: è distrutto', 'occhio', 2200) } }
     else if (this.fase === 'scende') { if (this.t > REGOLE_GUIDA.scende) return this.fuori() }

@@ -7,12 +7,12 @@ import { addosso, ammorbidisci, busto, corona, liscio, piede, pista, risolvi } f
 const R = Math.PI / 180, limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b, k) => a + (b - a) * k
 /** La portiera: cerniera davanti, soglia, bordi; `maniglia` è il tubo verticale in fondo. Le stesse misure servono al taglio della lamiera (portiere-gatto.js). */
 export const PORTA = { o: 1.02, h: 0.68, soglia: 1.40, cima: 2.66, lunga: 0.75, aperta: 84 * R, maniglia: { r: 0.67, y: 1.90, fuori: 0.035 }, traversa: { r: 0.28, y: 1.93, fuori: -0.06 } }
-export const DOVE = { terra: [2.50, -0.42], pedana: 1.135, ruota: [2.13, 0.63, -0.5], bordo: [1.93, 1.19], piano: 1.215, siede: [0, 1.625, 0.62], volante: { o: 0.10, y: 1.90, z: 1.10, r: 0.155, pende: 1.0 }, leva: [-0.385, 1.885, 0.96] }
+export const DOVE = { terra: [2.50, -0.42], pedana: 1.135, ruota: [2.13, 0.63, -0.5], bordo: [1.93, 1.19], piano: 1.215, siede: [0, 1.625, 0.62], volante: { o: 0.10, y: 1.90, z: 1.10, r: 0.155, pende: 1.0 }, leva: [-0.385, 1.885, 0.96], largo: 2.9, stretto: 1.9, zona: 3.9, giro: [-4.9, 5.2] /* per girargli attorno */ }
 export const suPorta = (a, r, y, fuori = 0) => [PORTA.o + r * Math.sin(a) + fuori * Math.cos(a) - (y - 1.5) * 0.11 * Math.cos(a), y, PORTA.h - r * Math.cos(a) + fuori * Math.sin(a)]
 
 /** Un viaggio: da dove si è [o, z, ψ] fino alla portiera, con passi lunghi quanto serve. `terra(o, z)`: la neve, vista dal gatto. Se si è dall'altra parte (o < 0) si gira attorno. */
-export function viaggio([o, z, psi], terra = () => 0, caso = 0.5) {
-  const fine = [DOVE.terra[0], DOVE.terra[1] + (caso - 0.5) * 0.08], P = [[o, z]]; if (o < 1.9) { if (o < 0 && Math.abs(z) < 3.9) { const zz = z < 0.4 ? -4.9 : 5.2; P.push([-2.9, zz], [2.9, zz]) } else P.push([2.9, z]) } P.push(fine)
+export function viaggio([o, z, psi], terra = () => 0, caso = 0.5, D = DOVE) {
+  const fine = [D.terra[0], D.terra[1] + (caso - 0.5) * 0.08], P = [[o, z]]; if (o < D.stretto) { if (o < 0 && Math.abs(z) < D.zona) { const zz = z < 0.4 ? D.giro[0] : D.giro[1]; P.push([-D.largo, zz], [D.largo, zz]) } else P.push([D.largo, z]) } P.push(fine)
   const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const lunga = L.at(-1), n = lunga < 0.12 ? 0 : Math.max(1, Math.round(lunga / 0.66)), punto = (s) => { let i = 1; while (i < P.length - 1 && s > L[i]) i++; const k = limita((s - L[i - 1]) / (L[i] - L[i - 1] || 1), 0, 1); return [tra(P[i - 1][0], P[i][0], k), tra(P[i - 1][1], P[i][1], k), Math.atan2(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]) / R] }
   // i piedi: [istante in cui arriva, posto, verso]; il sinistro è 0
   const dritto = (a, v) => { while (a - v > 180) a -= 360; while (a - v < -180) a += 360; return a }, metti = (x, q, a, i) => { const l = i ? -0.11 : 0.11, c = Math.cos(a * R), s = Math.sin(a * R), X = x + l * c, Z = q - l * s; return [X, terra(X, Z), Z, a] }
@@ -30,7 +30,7 @@ export const porta = (t, T) => pista([[0, 0], [T.maniglia, 0], [T.maniglia + 0.4
 
 const lungo = (P) => [[0, P[0].t, ...P[0].a], ...P.slice(1).map((q) => [q.da, q.t, ...q.a])]
 /** Il piede di `piede()` ha gli appoggi come [da, a, …]: qui ogni appoggio comincia quando il piede è arrivato e finisce quando riparte. */
-function appoggi(P) { const L = lungo(P); return L.map((q, i) => [i ? q[1] : 0, L[i + 1]?.[0] ?? 1e9, ...q.slice(2)]) }
+export function appoggi(P) { const L = lungo(P); return L.map((q, i) => [i ? q[1] : 0, L[i + 1]?.[0] ?? 1e9, ...q.slice(2)]) }
 
 /** Tutto al tempo t: { porta, p, psi, lean, fianco, B, piedi, mani, guarda }. */
 export function scena(t, V, off = null, T = V.T ??= tempi(V)) {

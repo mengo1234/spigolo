@@ -29,6 +29,8 @@ export function posaMezzo(G, sc, dt, posaIdeale) {
   q.visto.segui(f, dt); if (gatto) G.lama.mostra(q, dt)
   if (gatto && G.salita.attiva) { const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: 0, bustoAvanti: P.busto, giroSpalle: 0, base: P.base, larghi: [0, 0], scalzo: 1, passi: [0, 0], piega: 98, sede: { w: 1, y: P.sede.y, z: P.sede.z, appesi: false }, sparisce: [1, 1], tempo: sc.t, vento: 0 }
     return G.salita.posa(sc, dt, p, P.y, P.z, (p, k) => { if (!tu.dita?.pronte) return; const g = q.guida ??= new Guida({ ...VOLANTE }, { leva: { ...LEVA, a: 0, b: 0 }, posto: 94 }); muoviLeva(q, g.leva, dt, sc.t); g.passo(dt, 0); p.tiene = (t, petto, assS, su) => g.posa(t, petto, assS, su, k, (v) => { v.y -= P.y; v.z += P.z }) }) }
+  if (!gatto && G.salita.attiva) { const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: 0, bustoAvanti: P.busto, giroSpalle: 0, base: P.base, larghi: [P.larghi, P.larghi], scalzo: 1, passi: [0, 0], piega: 98, sede: { w: 1, y: P.sede.y, z: P.sede.z, appesi: false }, sparisce: [1, 1], tempo: sc.t, vento: 0 }
+    return G.salita.posa(sc, dt, p, P.y, P.z, (p, k) => { if (tu.dita?.pronte) p.tiene = (t, petto, assS, su) => sulManubrio(t, P, 0, petto, assS, su, k, (v) => { v.y -= P.y; v.z += P.z }) }) }
   const w = G.fase === 'raddrizza' ? 0 : G.fase === 'sale' ? sfuma(0, 1, G.t / R.sale) : G.fase === 'scende' ? 1 - sfuma(0, 1, G.t / R.scende) : 1, siede = sfuma(0.45, 1, w), lato = -G.lato // il lato della rotta: + a destra; nel modello x va a sinistra
   const corpo = q.visto.telaio; corpo.updateWorldMatrix(true, false)
   // la strada: da terra alla pedana (sul gatto prima si monta sul cingolo), poi in sella
