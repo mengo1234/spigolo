@@ -55,7 +55,7 @@ export class VersoImpianto {
     const avanti = [S[0][0] + 1.4 * (Math.sin(d.rotta) * uz + Math.cos(d.rotta) * ux), S[0][1] + 1.4 * (Math.sin(d.rotta) * ux - Math.cos(d.rotta) * uz)]
     const avvio = !cab && d.v > 1.5 && S.length > 1 && Math.hypot(S[1][0] - S[0][0], S[1][1] - S[0][1]) > 4 && !M.barriere?.tocca(...W(S[0]), ...W(avanti)) ? [avanti] : []
     this.via = new Via([S[0], ...avvio, ...S.slice(1), ...resto].map(W)); if (this.via.L > 46) return
-    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); if (cab) this.linea = Math.atan2(-uz + 0.3 * ux, -ux - 0.3 * uz); // in cabina ci si volta verso la porta this.t = 0; this.attesa = 0; this.vicina = 99
+    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); if (cab) this.linea = Math.atan2(-uz + 0.3 * ux, -ux - 0.3 * uz); /* in cabina ci si volta verso la porta */ this.t = 0; this.attesa = 0; this.vicina = 99
     this.lato = Math.random() < 0.5 ? 1 : -1; this.svelto = 0.9 + 0.2 * Math.random(); this.ok = true; this.scegli()
   }
   metri([x, z]) { let m = 1e9, k = 0; this.via.p.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - z); if (d < m) { m = d; k = i } }); return k * 0.25 }
