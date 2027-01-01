@@ -47,5 +47,7 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Giro 53170219692: l'inseguimento visto in partita. Bomba cammina a 1,1 m/s nella neve, Vroni gli sta dietro e lo prende 6 volte su 6. Resta qualche vuoto di dieci secondi in cui lo perde e lo ritrova. Rossa solo perché i Krampus caricati erano 7 e non 8.
 - «In fila» misurato su 160 liti: 10% del tempo dove c'è un gruppo, quasi tutto in chi scappa all'indietro sparando. Provato a dare a chi aspetta il varco più libero: non migliorava, buttato. Uno addosso all'altro: 0,1%.
 - Muri, zero passaggi in 480 liti con dadi diversi: chi si ferma mezzo dentro la tavola ne esce anche mentre uno ti parla; davanti a un palo gli girano attorno invece di corrergli contro; i compagni non ti spingono più dentro un muro (`solido`, `esci`, `fondo`, `larghi`). Solo nei conti.
-- Da fare: che cosa fanno se durante la lite entri nel villone. Nei conti si ammassano fuori contro il muro.
+- Nel villone non si entra (tende chiuse), quindi lì la lite non può finire.
+- Giro 53174527061: passa, 8 colpi su 8, 6 su 6 con Bomba che cammina. Nuvola 53174658287 verde.
+- Chi insegue ti perdeva per qualche secondo quando aveva attorno cinque o sei curiosi fermi: per scansarli deviava di 40-50 gradi (giro 53176141690). Ora in una lite si fa largo (`foga` in `scansa`, krampus-giornata.js): nei conti, con la folla sulla strada, i secondi persi scendono da 73 a 47. Provato e buttato: far andare i curiosi dietro alla lite, finivano fra i piedi.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
