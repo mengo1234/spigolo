@@ -12,6 +12,7 @@ import * as K from './persone-corpo.js'
 import { Dialogo } from './dialogo.js'
 import { durata } from './comparse.js'
 import { vivo } from './vivo.js'
+import { rientra } from './agenti-piede.js'
 import { Caso, coppia, daFatto, ESITI, memoriaNuova, passaTempo, REATI } from './fermo.js'
 import { Colloquio } from './fermo-dialoghi.js'
 
@@ -226,7 +227,7 @@ export class Fermo {
     ;[Q.a, Q.b].forEach((u, i) => { if (u) { u.congedo = 3.4 + i; u.aspetta = 0.5 + 0.7 * i + caso(0, 0.4); u.arrivato = false; u.via = true; u.v = 0 } }); C.arresto = null; C.buio = 0; this.filo.lascia('arresto'); this.filo.manda('ricercato', { stelle: 0 }); C.az.riquadro?.stelle?.(0)
   }
   /** Il congedo: una spinta coi bastoni, dritto davanti; poi li riprende caccia.vaVia. */
-  saluta(u, dt, d) { if (u.terra) { u.congedo = 0; return } u.t += dt; if ((u.aspetta -= dt) > 0) { u.v = 0; return } u.congedo -= dt; u.v += (3.6 - u.v) * Math.min(1, dt * 0.9); const fuori = Math.sign((u.x - d.x) * Math.cos(u.yaw) - (u.z - d.z) * Math.sin(u.yaw)) || 1; if (Math.hypot(u.x - d.x, u.z - d.z) < 4) u.yaw += fuori * 0.16 * dt; const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (this.C.T.urto(x, z)) u.congedo = 0; else { u.x = x; u.z = z } u.curva = 0; u.vede = false }
+  saluta(u, dt, d) { if (u.terra) { u.congedo = 0; return } u.t += dt; if ((u.aspetta -= dt) > 0) { u.v = 0; return } if (u.piede) { rientra(this.C.caccia, u, dt, d); return } u.congedo -= dt; u.v += (3.6 - u.v) * Math.min(1, dt * 0.9); const fuori = Math.sign((u.x - d.x) * Math.cos(u.yaw) - (u.z - d.z) * Math.sin(u.yaw)) || 1; if (Math.hypot(u.x - d.x, u.z - d.z) < 4) u.yaw += fuori * 0.16 * dt; const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (this.C.T.urto(x, z)) u.congedo = 0; else { u.x = x; u.z = z } u.curva = 0; u.vede = false }
   /** Via a metà discorso: un passo di vantaggio, e ricomincia l'inseguimento da dove siete. */
   fugge() {
     const Q = this.q, C = this.C, X = C.caccia, d = this.S.d; Q.caso.ricorda(); this.salva(); const era = Q.caso.reati.filter((r) => r.tipo !== 'sospetto'); this.lascia(true); C.arresto = null; this.filo.lascia('arresto'); this.reati = era.map((r) => ({ tipo: r.tipo, visto: Math.max(1, r.visto), t: this.t })); this.nota('fuga', 2); this.corsa = 0

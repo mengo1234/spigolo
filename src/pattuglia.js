@@ -2,6 +2,8 @@
 // e danno una mano a chi è caduto. Non cercano chi gioca. Se vedono un reato sono loro i primi a partire: diventano le prime due unità di inseguimento.js.
 import { Compagnia } from './gruppi-pista.js'
 import { perLivello } from './qualita.js'
+import { VISTA } from './vista-fumo.js'
+import { protetto } from './armi.js'
 import { vivo } from './vivo.js'
 
 /** pausa: secondi fra una pattuglia e l'altra · dopo: dopo un inseguimento · forte: m/s oltre i quali ti dicono qualcosa */
@@ -28,20 +30,121 @@ export class Pattuglia {
     if ((this.occhio = (this.occhio ?? 0) - dt) > 0) return; this.occhio = 0.25
     if (vivi.every((n) => !n.recita && !n.azione && (Math.hypot(n.x - d.x, n.z - d.z) > G.quanta.raggio + 45 || (Math.hypot(n.x - d.x, n.z - d.z) > 110 && (n.x - d.x) * Math.sin(d.rotta) - (n.z - d.z) * Math.cos(d.rotta) < 0 && !G.quanta.vede(d, n.x, n.z))))) { for (const n of vivi) G.spegni(n); this.attesa = fra(...RONDA.pausa); return }
     this.soccorre(vivi, G); if (this.aiuta) return
-    // chi va troppo forte: tu, o qualcun altro
-    for (const n of vivi) {
-      if (n.giu || n.azione) continue; const l = Math.hypot(n.x - d.x, n.z - d.z); if (!d.a && !d.caduta && l < 15 && (d.v ?? 0) > RONDA.forte && this.t - this.detto > 45) { this.detto = this.t; const di = b.vivo && Math.hypot(b.x - d.x, b.z - d.z) < l ? b : n; if (G.mente.dice(di, 'pattugliaPiano', 3, 2.2)) { G.mente.fa(di, 'alt', 1.8); di.guardaTe = 3; di.voltato = 2 } return }
-      if (l < 30 && this.t - this.detto > 30) for (const o of G.lista) if (o.vivo && o.stato === 'scia' && !o.giu && !o.serve && !o.bimbo && o.vc > 10.5 && Math.hypot(o.x - n.x, o.z - n.z) < 9) { this.detto = this.t; if (G.mente.dice(n, 'pattugliaPiano', 2, 2)) G.mente.fa(n, 'alt', 1.6); o.v = o.di = o.v * 0.72; o.occhiata = { n, t: 1.2 }; return }
+    this.avvisa(vivi, d)
+  }
+
+  // Per la ronda contano anche le gobbe della pista, il fumo e gli
+  // ostacoli del mondo (compresi i cubi ancora interi).
+  inVista(n, o, alto = 1.25) {
+    const T = this.forza?.T, h = this.G.altezza
+    const dx = o.x - n.x, dz = o.z - n.z, passi = Math.ceil(Math.hypot(dx, dz) / 1.2)
+    const da = h(n.x, n.z) + 1.65, a = h(o.x, o.z) + alto
+    if (VISTA.copre?.(n.x, da, n.z, o.x, a, o.z)) return false
+    for (let i = 1; i < passi; i++) {
+      const t = i / passi, x = n.x + dx*t, z = n.z + dz*t
+      if (h(x, z) > da + (a - da)*t || T?.urto(x, z)) return false
+    }
+    return true
+  }
+
+  avvisa(vivi, d) {
+    const G = this.G, pausa = this.t - this.detto
+    if (pausa <= 30) return
+    const pronti = vivi.filter(n => !n.giu && !n.azione && !n.recita && Math.hypot(n.x-d.x, n.z-d.z) < 30)
+    if (!pronti.length) return
+    // Se il collega più vicino non può parlare, ci prova l'altro.
+    if (!d.a && !d.caduta && d.v > RONDA.forte && pausa > 45) {
+      pronti.sort((a, b) => Math.hypot(a.x-d.x, a.z-d.z) - Math.hypot(b.x-d.x, b.z-d.z))
+      for (const n of pronti) {
+        if (Math.hypot(n.x-d.x, n.z-d.z) >= 15 || !this.inVista(n, d)) continue
+        if (!G.mente.dice(n, 'pattugliaPiano', 3, 2.2)) continue
+        this.detto = this.t
+        G.mente.fa(n, 'alt', 1.8); n.guardaTe = 3; n.voltato = 2
+        return
+      }
+    }
+    for (const n of pronti) for (const o of G.lista) {
+      if (!o.vivo || o.stato !== 'scia' || o.giu || o.serve || protetto(o) || !(o.vc > 10.5)) continue
+      if (Math.hypot(o.x-n.x, o.z-n.z) >= 9 || !this.inVista(n, o)) continue
+      if (!G.mente.dice(n, 'pattugliaPiano', 2, 2)) break
+      this.detto = this.t
+      G.mente.fa(n, 'alt', 1.6)
+      o.v = o.di = o.v * .72; o.occhiata = { n, t: 1.2 }
+      return
     }
   }
+
   /** C'è uno a terra più giù: ci si ferma, uno scende da lui e l'altro resta sopra a far segno. */
   soccorre(vivi, G) {
     const g = this.gruppo, S = this.aiuta
     if (S) { if (S.finita || S.stato !== 'attesa' || !vivi.every((n) => !n.azione)) { if (vivi.some((n) => n.recita)) return; this.aiuta = null; for (const n of vivi) if (n.stato === 'fermo') { n.gruppo = g; n.quanto = n.t + 1 + 2 * n.rango; G.riparti(n) } else n.gruppo ??= g; if (g) { g.membri = vivi; g.stato = 'partenza'; g.t = 0 } return }
-      for (const n of vivi) if (n.stato === 'fermo' && !n.recita) { if (n === vivi[0] && !S.aiuto) S.arriva(n); else if (!n.gesto && n !== vivi[0]) { n.verso = Math.atan2(-S.tx, -S.tz); if (Math.random() < 0.12) G.mente.fa(n, 'croce', 2.4) } } return }
-    if (!g || g.stato !== 'va') return; const c = vivi[0]; if (c.stato !== 'scia') return
-    const T = G.soccorsi.lista.find((S) => S.stato === 'attesa' && !S.squadra && S.q === c.qi && S.s - c.s > 26 && S.s - c.s < 52 && !S.altro); if (!T) return
-    this.aiuta = T; g.lascia(); g.stato = 'servizio'; vivi.forEach((n, k) => { n.posto = null; const o = T.V.qui(T.s - 5 - 4 * k, []); G.arrivaA(n, { q: T.q, s: T.s - 5 - 4 * k, lat: T.lat - T.lato * 0.5 * k, lato: T.lato, tx: o[2], tz: o[3], preso: n }) })
+      if (!vivi.includes(this.soccorritore) || this.soccorritore.giu) {
+        this.soccorritore = vivi.find(n => !n.giu && !n.azione)
+      }
+      for (const n of vivi) {
+        if (n.stato !== 'fermo' || n.recita || n.giu) continue
+        if (n === this.soccorritore) {
+          if (!S.aiuto && this.raggiunge(n, S)) S.arriva(n)
+          continue
+        }
+        // Segnala una volta per arrivo, solo a chi scende verso la scena.
+        n.verso = Math.atan2(-S.tx, -S.tz)
+        const arrivo = this.inArrivo(n, S)
+        if (!n.gesto && arrivo && arrivo !== this.avvertito) {
+          G.mente.fa(n, 'croce', 2.4)
+          this.avvertito = arrivo
+        }
+        if (!arrivo) this.avvertito = null
+      }
+      return
+    }
+    if (!g || g.stato !== 'va' || !G.soccorsi.lista.length || vivi.some(n => n.stato !== 'scia' || n.giu || n.azione || n.recita)) return
+    // Prima i casi gravi, poi chi è solo. Chi è già più a valle scende
+    // dal ferito, senza tagliare davanti al collega che resta a monte.
+    const ordine = [...vivi].sort((a, b) => b.s - a.s)
+    const c = ordine[0]
+    const casi = G.soccorsi.lista.filter(t => t.stato === 'attesa' && !t.finita && !t.squadra && !t.altro &&
+      t.q === c.qi && t.s - c.s > 26 && t.s - c.s < 52)
+    casi.sort((a, b) => Number(b.male) - Number(a.male) || Number(!!a.aiuto) - Number(!!b.aiuto) || a.s - b.s)
+    for (const T of casi) {
+      if (!ordine.every(n => n.qi === T.q) || !ordine.some(n => this.inVista(n, T, .7))) continue
+      const posti = ordine.map((n, k) => this.posto(T, n, k))
+      if (posti.some(p => !p)) continue
+      this.aiuta = T; this.soccorritore = c; this.avvertito = null
+      g.lascia(); g.stato = 'servizio'
+      ordine.forEach((n, k) => { n.posto = null; G.arrivaA(n, posti[k]) })
+      return
+    }
+  }
+
+  inArrivo(n, S) {
+    const d = this.G.d
+    if (d && !d.caduta && d.v > 6) {
+      const x = n.x - d.x, z = n.z - d.z, l = Math.hypot(x, z)
+      if (l < 40 && x*Math.sin(d.rotta) - z*Math.cos(d.rotta) > .8*l && this.inVista(n, d)) return d
+    }
+    return this.G.lista.find(o => o.vivo && !o.serve && o.stato === 'scia' && !o.giu &&
+      o.qi === S.q && o.vc > 6 && o.s < n.s && n.s-o.s < 40 && this.inVista(n, o))
+  }
+
+  raggiunge(n, T) {
+    const [x, z] = T.accanto('aiuto')
+    return !this.forza?.M?.barriere?.tocca(n.x, n.z, x, z) &&
+      !this.forza?.T?.urto(x, z) && this.inVista(n, { x, z }, .7)
+  }
+
+  posto(T, n, k) {
+    const G = this.G, s = T.s - 5 - 4*k
+    const [x, z, tx, tz] = T.V.qui(s, [])
+    for (const sposta of [0, 1.8, -1.8]) {
+      const lat = T.lat - T.lato * (.5*k + sposta)
+      if (Math.abs(lat) > T.V.mezza(s) - .8) continue
+      const p = { q: T.q, s, lat, lato: T.lato, tx, tz, x: x + tz*lat, z: z - tx*lat, preso: n, scelto: true }
+      if (G.soste.libero?.(p.x, p.z) === false || G.pieno(p, n, 2)) continue
+      if (this.forza?.T?.urto(p.x, p.z) || this.forza?.M?.barriere?.tocca(n.x, n.z, p.x, p.z)) continue
+      if (!k && !this.raggiunge(p, T)) continue
+      return p
+    }
   }
   /** Tu hai fatto qualcosa e loro sono qui: da adesso li guida l'inseguimento, dal punto esatto dove stanno. */
   parte(d, vivi, C) {
