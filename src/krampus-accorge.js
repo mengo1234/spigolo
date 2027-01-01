@@ -4,7 +4,7 @@
 const { hypot, abs, min, max, atan2, sin, cos, exp } = Math, lim = (v, a, b) => min(b, max(a, v)), gira = (a) => atan2(sin(a), cos(a))
 
 /** vista, udito: metri; campo: mezza apertura degli occhi; passo: tempo minimo fra i gesti di tutti; insieme: quanti alla volta; largo: quanto si sposta chi lascia passare; tuo: lo spazio che tieni tu; bimbi: metri dai protetti. */
-export const ACCORGE = { vista: 15, udito: 1.2, campo: 1.9, passo: 1.5, insieme: 2, largo: 1.0, tuo: .75, scende: .30, bimbi: 14, corre: 5, vicino: 3.4 }
+export const ACCORGE = { vista: 15, udito: 1.2, campo: 1.9, passo: 1.5, insieme: 2, largo: 1.0, tuo: .75, scende: .30, bimbi: 14, corre: 5, vicino: 4.2 }
 /** lento: quanto ci mette ad accorgersene; curioso: quanto ci bada; duro: quanto è facile che non si sposti; fa: i suoi gesti, i preferiti per primi. */
 export const INDOLE = {
   murl: { lento: 1.0, curioso: .55, duro: 1, fa: ['mento', 'braccia', 'corna', 'via'] }, vroni: { lento: .35, curioso: .95, duro: .6, fa: ['gomito', 'annusa', 'mento', 'corna'] }, zottel: { lento: .85, curioso: .6, duro: .9, fa: ['annusa', 'corna', 'mento'] },
@@ -38,7 +38,7 @@ export class Accorge {
     // se n'è accorto? Guardare costa: la linea si controlla cinque volte al secondo
     if ((q.conta = (q.conta ?? k.i * .014) - dt) <= 0) { q.conta = .2; q.vede = l < ACCORGE.vista && lato < ACCORGE.campo && K.M.libera(k.x, k.z, tu.x, tu.z) } const ode = l < ACCORGE.udito + .85 * min(u.v, 9) /* piano nella neve ti sente a due passi, di corsa da lontano */, prima = q.att; q.sente = q.vede || ode
     const stimolo = !q.sente ? 0 : (lim((ACCORGE.vista * (.6 + .45 * I.curioso - .08 * I.lento) - l) / 9, 0, 1) * .55 + (l < 9 ? .45 * lim(chiude / 2.5, 0, 1) : 0) + (l < 2.6 ? .45 : 0) + (u.v > ACCORGE.corre && l < 8 ? .3 : 0)) * (.45 + .55 * I.curioso) * (1 - .55 * q.uso)
-    q.att = stimolo > q.att ? q.att + (stimolo - q.att) * (1 - exp(-dt / I.lento)) : max(stimolo, q.att - dt * ACCORGE.scende); q.uso = lim(q.uso + (l < ACCORGE.vista ? dt / 50 : -dt / 90), 0, 1); if (chiude > 4 && l < 8) q.uso = max(0, q.uso - dt)
+    q.att = stimolo > q.att ? q.att + (stimolo - q.att) * (1 - exp(-dt / I.lento)) : max(stimolo, q.att - dt * ACCORGE.scende); q.uso = lim(q.uso + (l < ACCORGE.vista ? dt / 110 : -dt / 70), 0, 1); if (chiude > 4 && l < 8) q.uso = max(0, q.uso - dt)
     // lo sguardo: a tratti. Più è preso più ti tiene gli occhi addosso; chi mangia torna al piatto
     if ((q.guarda -= dt) <= 0) { q.su = !q.su; const a = q.att * (k.stato === 'mangia' ? .6 : 1); q.guarda = q.su ? .7 + (.6 + 3 * this.caso()) * a : (.5 + 3.2 * this.caso()) * (1.15 - a) } const fisso = l < ACCORGE.vicino && q.sente && q.uso < .8, vuole = q.att > .14 && (q.su || fisso || u.v > ACCORGE.corre && l < 9) ? lim(.45 + q.att, 0, 1) : 0; k.cura += (vuole - k.cura) * (1 - exp(-dt * (vuole > k.cura ? 6 : 2.5)))
     // in piedi e fermo si gira col corpo, ma solo se non basta il collo
@@ -47,7 +47,7 @@ export class Accorge {
     // alle spalle, o sparato a un metro: fa un salto. Il capo e chi è duro meno
     const dietro = !q.vede && lato > 2.0 && l < 2.1 && prima < .3, sfreccia = u.v > ACCORGE.corre && l < 3.2 && chiude > 0; if ((dietro || sfreccia) && q.spavento <= 0) { q.spavento = 9 + 8 * this.caso(); q.att = max(q.att, .7); if (q.fatti.at(-1) !== 'sussulto' && this.caso() > I.duro * .6) { q.scosso = .45; this.fa(k, 'sussulto', { amp: lim((sfreccia ? u.v / 9 : .8) * (1.25 - .5 * I.duro), .5, 1.3) }, true); return } }
     if (u.v > 6 && l < 2.8) q.neve = this.t + 6; if (q.neve > this.t && l > 5 && q.scosso <= 0 && !k.meta && this.fa(k, 'spolvera')) { q.neve = 0; return }
-    if (q.att < .42 || q.poi > 0 || !q.sente || k.v > .3 && l > 6) return; this.sceglie(k, l, q, I, seduto)
+    if (q.att < .36 || !q.vede /* un gesto si fa a chi si ha davanti: prima ci si volta */ || lato > 1.5 || q.poi > 0 || !q.sente || k.v > .3 && l > 6) return; this.sceglie(k, l, q, I, seduto)
   }
   /** Quale gesto: quello che ci sta, mai gli ultimi due, e non sempre il preferito. */
   sceglie(k, l, q, I, seduto) {
@@ -57,10 +57,13 @@ export class Accorge {
     const n = L[min(L.length - 1, Math.floor(this.caso() ** 1.6 * L.length))]; if (n !== 'gomito') return this.fa(k, n)
     const g = gira(atan2(vicino.x - k.x, -(vicino.z - k.z)) - k.rotta); return this.fa(k, n, { lato: g > 0 ? -1 : 1, a: vicino.id }) && (vicino.nota.att = max(vicino.nota.att, .5 + .3 * vicino.nota.indole.curioso), vicino.nota.su = true, vicino.nota.guarda = 1.6 + this.caso(), vicino.nota.poi = max(vicino.nota.poi, 1.2), true) // rotta cresce verso la sua destra
   }
+  /** Sta passando la panca per sedersi o alzarsi: lì ha le gambe occupate. */
+  scavalca(k) { const s = k.meta ?? k.sta; return !!(k.meta || k.v > .05) && this.B.P.tavolo.some((p) => !p.piedi && hypot(p.x - k.x, p.z - k.z) < 1.25) && !!s }
   /** subito: non aspetta il turno (un sussulto non si programma). */
   fa(k, che, d = {}, subito = false) {
+    if (this.scavalca(k)) return false
     const K = this.K, q = k.nota; if (!subito && (this.t < this.prossimo || this.attivi.length >= ACCORGE.insieme)) { q.poi = .3 + .6 * this.caso(); return false }
-    if (!subito) { this.prossimo = this.t + ACCORGE.passo * (.7 + .9 * this.caso()); this.attivi.push(this.t + 2.6) } q.poi = (5 + 11 * this.caso()) * (1 + q.uso); q.fatti.push(che); if (q.fatti.length > 2) q.fatti.shift(); K.manda('reazione', k, { che, amp: .8 + .4 * this.caso(), ...d }); return true
+    if (!subito) { this.prossimo = this.t + ACCORGE.passo * (.7 + .9 * this.caso()); this.attivi.push(this.t + 2.6) } q.poi = (4 + 8 * this.caso()) * (1 + q.uso); q.fatti.push(che); if (q.fatti.length > 2) q.fatti.shift(); K.manda('reazione', k, { che, amp: .8 + .4 * this.caso(), ...d }); return true
   }
   /** Ti viene addosso, o gli vai addosso tu. Chi è in piedi si scosta, o resta piantato e sei tu a girargli attorno; se lo urti lo senti. */
   corpo(k, l, dt, tu, q, I, u, dove) {
@@ -68,7 +71,7 @@ export class Accorge {
     if (l < .62 && u.v > .5 && q.spinta <= 0) { q.spinta = 1.6; q.att = 1; K.lite.offende(k, min(.5, .2 * u.v)); if (k.rabbia > 2) k.rabbia = 2; K.manda('urtato', k, { x_: u.x / u.v, z_: u.z / u.v, forza: lim(u.v * .28, .25, 1.1) }) }
     if (k.fermo === 'passa') { // sta facendo posto: ci va, ti guarda passare, poi torna a quello che faceva
       const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) p.fatto = B.va(k, p, dt, 1.1); else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto) { this.torna(k); q.poi = max(q.poi, 2) } return }
-    if (k.fermo || u.v < .45 || u.v > 6 || l > 3.6 || !q.sente || q.att < .25 || q.deciso > this.t) return
+    if (k.fermo || this.scavalca(k) || u.v < .45 || u.v > 6 || l > 3.6 || !q.sente || q.att < .25 || q.deciso > this.t) return
     const t = ((k.x - tu.x) * u.x + (k.z - tu.z) * u.z) / (u.v * u.v); if (t < 0 || t > 1.7) return; const px = k.x - tu.x - u.x * t, pz = k.z - tu.z - u.z * t, m = hypot(px, pz); if (m > ACCORGE.tuo) return
     q.deciso = this.t + 5 + 4 * this.caso(); const bimbi = K.M.bimbi(k.x, k.z, ACCORGE.bimbi), b = K.b(k); if (!bimbi && b < 2 && this.caso() < I.duro * (k.meta ? .5 : 1)) { if (!k.meta) this.fa(k, 'braccia'); return } // non si sposta
     const nx = -u.z / u.v, nz = u.x / u.v, s0 = px * nx + pz * nz >= 0 ? 1 : -1; for (const s of [s0, -s0]) { const r = ACCORGE.largo - s * (px * nx + pz * nz), p = { x: k.x + nx * s * max(.5, r), z: k.z + nz * s * max(.5, r) }; if (!B.libero(p.x, p.z) || K.L.some((o) => o !== k && hypot(o.x - p.x, o.z - p.z) < .8)) continue; k.fermo = 'passa'; k.largo_ = p; k.largoT = 3.5 + 1.5 * this.caso(); if (I.duro < .6 || b >= 2) this.fa(k, 'prego'); return }
