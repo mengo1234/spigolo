@@ -1,0 +1,38 @@
+# Tasti · che cosa fa il corpo quando li premi · claude/spigolo-tasti
+
+## L'elenco (1° gennaio 2027)
+«Prima» è main prima di questo ramo. Nessun tasto ha cambiato mestiere.
+
+| Tasto (tastiera · pad · telefono) | Dove | Che cosa fa il corpo | Prima | Adesso |
+|---|---|---|---|---|
+| Spazio · A · salto | sci | si schiaccia finché tieni, salta quando molli | un tocco in volo appena prima di terra andava perso | vale se è entro 0,16 s; sul telefono il bordo si riempie mentre carichi |
+| | a piedi | piega le ginocchia e salta; in guardia schiva | bene | uguale |
+| B (o E) · B · racchette | sci | spinge coi bastoni | sopra i 36 km/h niente | pianta un bastone, una volta di qua e una di là; il pulsante è spento |
+| | tavola | spinge col piede | forte non faceva niente | molleggia sulle gambe |
+| E · B · neve | a piedi | si china e raccoglie la neve | il pulsante non diceva quando era pronto | il bordo si svuota e torna pieno; con la palla in mano il pugno diventa «tira la palla» |
+| Shift · RB · stella | in volo | presa | sul telefono a terra non faceva niente e sembrava acceso | a terra è spento, in volo si accende |
+| Shift · RB · corri | a piedi | corre | bene | il pulsante resta acceso finché corri |
+| Shift · L3 · leva oltre il bordo | sci | uovo | bene | uguale |
+| Q · Y · parla | sci, tavola, piedi | | niente, se non c'era nessuno | alza un braccio e chiama; finché tieni, la mano saluta |
+| I, Tab · X · zaino | | apre lo zaino o mangia | vuoto: solo la voce | la mano lo cerca sulla cinghia o sul fianco, la testa si gira |
+| F · croce giù · scarpone | sci | si ferma e toglie gli sci | sopra i 27 km/h niente | guarda giù agli attacchi e si piega un poco |
+| G · LB · cambia arma | | posa e riprende | senz'arma niente | cerca sul fianco |
+| Y, N · croce destra e sinistra | | risponde | fuori dai dialoghi niente | sì e no con la testa |
+| X · R3 · giù | a piedi, fermo armato | tocco: in ginocchio; tenuto: sdraiato | non si vedeva quanto tenere | il bordo si riempie, poi resta acceso finché sei basso |
+| mouse destro · LT · mirino | | mira; in una lite alza la guardia | **sul telefono in una lite il pulsante della guardia era nascosto** | compare |
+| mouse sinistro · RT · fuoco o pugno | | spara, tira pugni | il pugno non diceva quando era pronto | il bordo si svuota e torna pieno |
+| M, Esc · pad | | telefono e pausa | vedi sotto | |
+
+## Tasti che restavano incastrati
+- In pausa (o cambiando finestra) con un tasto giù, il mondo non sentiva mai «lasciato»: al ritorno l'arma poteva sparare ancora o il corpo sdraiarsi da solo.
+- Il tasto A che chiude la pausa faceva anche saltare. Ora un tasto premuto nei menu va lasciato prima di contare.
+- Se il telefono perdeva un dito (chiamata, notifica) la levetta poteva restare morta.
+
+## Come è fatto
+- `src/risposte-corpo.js`: i cenni. Canali di `gesti-vivi.js`, quindi partono dalla posa e dalla velocità del momento; lato, forma e tempi cambiano ogni volta. Si attacca a `d.vesti` e, a piedi, a `p.inPiedi`: nessun file degli altri è toccato. Salto, mira, sparo, pugno, caduta, volo, dialogo e mezzi li fermano in 0,2 s.
+- `src/comandi.js`: `rispondi` (quando serve un cenno), `libero` (le braccia sono sue?), `stati` (pieno, in ricarica, spento), `smetti` e `muti` (niente incastrato), `segnaGiu` (gli avvisi su PC e pad si abbassano).
+- `src/comandi.css`: i pulsanti stanno su due archi attorno al salto, **gli stessi in piedi e di traverso, sugli sci e a piedi**. Con l'arma restano i posti di `armi.css`.
+
+## Prove
+- `node prove/risposte-corpo.mjs` (pochi secondi): strappi, raffiche di tasti, mai due uguali, tasti incastrati.
+- `prove/spigolo-tasti.mjs prima|dopo`: 14 situazioni per 5 formati, con le misure. Pulsanti che si coprono o finiscono sulle altre cose: **21 prima, 0 dopo**. Poi `spigolo-tasti-partita.mjs`, dentro il gioco.
