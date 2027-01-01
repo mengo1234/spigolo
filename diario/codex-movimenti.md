@@ -1,5 +1,17 @@
 # Movimenti degli animali
 
+## Quarto controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Krampus, camera durante i colpi](https://github.com/mengo1234/spigolo/actions/runs/53166524869) | 7/10 | Prima 3. In contatto/01-colpo fino a 06-colpo entrambi restano in campo di profilo. Le mani si confondono con i guanti neri e la giacca del giocatore. Il punto di contatto resta poco leggibile. |
+| [Krampus, spintone di Vroni](https://github.com/mengo1234/spigolo/actions/runs/53166524869) | 5/10 | Fra 26,4 e 35,4 s le sei foto di colpi distinti mostrano quasi la stessa posa. Vroni spinge sempre all’altezza della vita e il giocatore è dritto con le braccia giù. Recupero dopo la spinta non visto. |
+| [Bar, sedersi al Flecknerhütte](https://github.com/mengo1234/spigolo/actions/runs/53162454538) | 4/10 | Prima 2. In dopo-0-5-siede i guanti galleggiano sulla neve e compare «Alzati» col giocatore ancora in piedi. In dopo-0-6-seduto lo sgabello è sotto il bacino, ma fra le due foto compare anche tutto il banco. |
+| [Bar, mangiare](https://github.com/mengo1234/spigolo/actions/runs/53162454538) | 5/10 | Prima 4. In dopo-0-12-mangia il pane arriva al mento. Fra manica e pane si vede solo il polsino nero aperto, senza dita attorno al pane. Contatto con la bocca non visto. |
+| [Blosegg, camera all’accesso al tappeto](https://github.com/mengo1234/spigolo/actions/runs/53164953251) | 2/10 | In dopo/blosegg-2 a 6,7 s due passeggeri sulla seggiola davanti coprono quasi tutto il giocatore, prima visibile per intero. Anche nelle tre foto precedenti l’auto ostacola la vista. |
+
+I giri del bar e degli impianti sono falliti. I voti riguardano solo le foto disponibili.
+
 ## Terzo controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare |
