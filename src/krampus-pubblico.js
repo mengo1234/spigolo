@@ -55,7 +55,7 @@ export class Pubblico {
       const sicuro = S.forza < .55 ? S.ferma > .1 || S.su > 0 : S.su > .3; if (w.ride && sicuro && w.tra === undefined) { w.tra = 1; w.poi = this.tra(0, 1.3); continue } /* uno comincia, gli altri gli vanno dietro */ if (w.ride && sicuro && S.L.filter((q) => q.fase === 'ride').length < PUBBLICO.ridono) { w.fase = 'ride'; w.poi = 1; this.A.fa(k, 'sganascia', { coda: this.tra(.5, 2.2) }, true); continue }
       if (S.su > .5 && !w.saluta) { w.saluta = true; w.poi = this.tra(0, 1.4) } else if (S.su > .5) { w.fase = 'via'; if (S.forza > .55 && K.lite.freddo <= 0 && this.caso() < w.cuore.batte * .5) this.A.fa(k, 'applaude', { forza: .3 }, true) /* sei ancora intero: due colpi, lenti */; else if (this.caso() < .35) this.A.fa(k, 'mento', {}, true) } else w.poi = .2 }
     // uno solo viene a darti una mano: il più vicino fra quelli che lo farebbero, e che non ha una panca davanti
-    if (!S.salto && !S.chiesto && giu && S.ferma > .5) { S.chiesto = true; if (K.lite.freddo <= 0) { const w = S.L.find((q) => q.l < PUBBLICO.aiuta && q.fase !== 'ride' && !q.ride && !this.seduto(q.k) && !q.k.fermo && !(q.k.sci && q.k.v > 1.9) && !this.A.scavalca(q.k) && this.caso() < q.cuore.aiuta); if (w) this.parte(w.k) } }
+    if (!S.salto && !S.chiesto && giu && S.ferma > .25) { S.chiesto = true; if (K.lite.freddo <= 0) { const w = S.L.find((q) => q.l < PUBBLICO.aiuta && q.fase !== 'ride' && !q.ride && !this.seduto(q.k) && !q.k.fermo && !(q.k.sci && q.k.v > 1.9) && !this.A.scavalca(q.k) && this.caso() < q.cuore.aiuta); if (w) this.parte(w.k) } }
     if (S.su > 4 || S.t > 40 || !giu && S.L.every((w) => w.fase === 'via')) this.S = null
   }
   parte(k) { this.mano = { k, t: 0, fase: 'va', attesa: 0, sta: k.sta }; k.fermo = 'aiuto'; k.via_ = null; this.K.manda('soccorre', k, {}) }
@@ -63,7 +63,7 @@ export class Pubblico {
   porge(dt, giu, v) {
     const M = this.mano, k = M.k, K = this.K, B = K.banda, tu = K.tu, l = hypot(tu.x - k.x, tu.z - k.z), a = atan2(k.x - tu.x, k.z - tu.z), dove = atan2(tu.x - k.x, -(tu.z - k.z)); if (k.fermo !== 'aiuto' || k.fase || k.lite) { this.mano = null; if (k.fermo === 'aiuto') k.fermo = null; return }
     M.t += dt; k.cura += (1 - k.cura) * (1 - exp(-dt * 6)); if (M.fase !== 'saluta' && (!giu || l > 15 || M.t > 14)) { M.fase = 'saluta'; M.attesa = this.tra(1.0, 1.9); if (l < 6) { const n = M.data || l < 2.2 ? 'mento' : this.caso() < .5 ? 'spalle' : 'mento'; this.A.fa(k, n, {}, true) } }
-    if (M.fase === 'va') { if (l > PUBBLICO.arriva + .12) B.verso(k, { x: tu.x + PUBBLICO.arriva * sin(a), z: tu.z + PUBBLICO.arriva * cos(a) }, dt, 1.7); else { M.fase = 'mano'; k.via_ = null } return }
+    if (M.fase === 'va') { if (l > PUBBLICO.arriva + .12) B.verso(k, { x: tu.x + PUBBLICO.arriva * sin(a), z: tu.z + PUBBLICO.arriva * cos(a) }, dt, 2.5); else { M.fase = 'mano'; k.via_ = null } return }
     B.frena(k, dt); B.volta(k, dove, dt, 2.4); if (M.fase === 'mano' && !M.data && k.v < .1) { M.data = true; this.A.fa(k, 'porge', {}, true) } if (M.fase === 'mano' && l > PUBBLICO.arriva + .7) { M.fase = 'va'; M.data = false }
     if (M.fase === 'saluta' && (M.attesa -= dt) < 0) this.lascia()
   }
