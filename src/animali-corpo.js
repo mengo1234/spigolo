@@ -38,6 +38,7 @@ const APPOGGI = new Map([
   [SPECIE.lepre,     { alza: 1, peso: .55, traverso: .49 }],
   [SPECIE.volpe,     { alza: .84, peso: .63, traverso: .42 }],
   [SPECIE.marmotta,  { alza: .91, peso: 1.22, traverso: .52 }],
+  [SPECIE.lupo,      { alza: .89, peso: .65, traverso: .48 }],
   [SPECIE.cane,      { alza: .96, peso: 1.12, traverso: .39 }],
 ])
 
