@@ -1,6 +1,6 @@
 // Quando premi un tasto il corpo risponde sempre, anche se in quel momento il tasto non può fare niente: cerchi lo zaino ed è vuoto, chiami e non c'è nessuno, vuoi
 // toglierti gli sci a tutta velocità. Sono cenni piccoli: partono dalla posa in cui si è (Canali di gesti-vivi.js), lasciano il posto a qualunque cosa vera e non vengono mai uguali.
-// Si appoggia ai due agganci che il gioco chiama già: `d.vesti(p)` e, a piedi, `p.inPiedi(F)`. Prova: node prove/risposte-corpo.mjs
+// Si appoggia ai due agganci che il gioco chiama già: `d.vesti(p)` e, a piedi, alla posa di a-terra.js. Prova: node prove/risposte-corpo.mjs
 import { Canali, direzioni, forma } from './gesti-vivi.js'
 import { limita } from './corpo.js'
 

@@ -29,7 +29,7 @@
 - Se il telefono perdeva un dito (chiamata, notifica) la levetta poteva restare morta.
 
 ## Come è fatto
-- `src/risposte-corpo.js`: i cenni. Canali di `gesti-vivi.js`, quindi partono dalla posa e dalla velocità del momento; lato, forma e tempi cambiano ogni volta. Si attacca a `d.vesti` e, a piedi, a `p.inPiedi`: nessun file degli altri è toccato. Salto, mira, sparo, pugno, caduta, volo, dialogo e mezzi li fermano in 0,2 s.
+- `src/risposte-corpo.js`: i cenni. Canali di `gesti-vivi.js`, quindi partono dalla posa e dalla velocità del momento; lato, forma e tempi cambiano ogni volta. Si attacca a `d.vesti` e, a piedi, dopo `postura.posa`: nessun file degli altri è toccato. Salto, mira, sparo, pugno, caduta, volo, dialogo e mezzi li fermano in 0,2 s.
 - `src/comandi.js`: `rispondi` (quando serve un cenno), `libero` (le braccia sono sue?), `stati` (pieno, in ricarica, spento), `smetti` e `muti` (niente incastrato), `segnaGiu` (gli avvisi su PC e pad si abbassano).
 - `src/comandi.css`: i pulsanti stanno su due archi attorno al salto, **gli stessi in piedi e di traverso, sugli sci e a piedi**. Con l'arma restano i posti di `armi.css`.
 

@@ -296,7 +296,8 @@ export class Comandi {
   /** Ogni quadro: i cenni vanno avanti, e si attaccano alla posa del gioco (d.vesti la chiama scena.js, e a-piedi.js). */
   corpo(d, dt) {
     const R = this.risposte; if (!d) return; if (R.che && !this.libero(d)) R.via(0.2); R.passo(dt)
-    if (d.vesti && !d.vesti.tasti) { const era = d.vesti; d.vesti = (p) => { era(p); R.vesti(p, d); if (d.piedi) { const poi = p.inPiedi; p.inPiedi = (F) => { poi?.(F); R.inPiedi(F) } } }; d.vesti.tasti = true }
+    if (d.vesti && !d.vesti.tasti) { const era = d.vesti; d.vesti = (p) => { era(p); R.vesti(p, d) }; d.vesti.tasti = true }
+    const q = d.piedi?.postura; if (q?.posa && !q.cenni) { q.cenni = true; const era = q.posa; q.posa = function (F, o) { era.call(this, F, o); R.inPiedi(F); return F } } // a piedi dopo la postura: anche in ginocchio le mani si alzano
   }
   /** Gli avvisi dei tasti (PC e controller) si accendono e si abbassano quando premi quel tasto. */
   segnaGiu(ora) {
