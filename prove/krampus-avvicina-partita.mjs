@@ -30,7 +30,7 @@ try {
     window.META = null; window.vai = (v = 1.5) => { const d = S.d, q = META; if (!q) return true; const l = Math.hypot(q.x - d.x, q.z - d.z); if (l < .35) return true; const s = Math.min(v / 60, l); d.x += (q.x - d.x) / l * s; d.z += (q.z - d.z) / l * s; d.rotta = I.P.yaw = Math.atan2(q.x - d.x, d.z - q.z); return false }
   })
   const fatte = [], viste = {}; let letti = 0
-  const scrivi = async (nome, id) => { const f = await ev((c) => scatta(c), id); mkdirSync(DOVE, { recursive: true }); writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from(f.u.split(',')[1], 'base64')); delete f.u; fatte.push(nome); console.log('foto', nome, JSON.stringify(f), sec()); return f }
+  const scrivi = async (nome, id) => { if (!await ev((c) => !!K().vivi.get(c), id)) { console.log('senza corpo', nome, sec()); return null } const f = await ev((c) => scatta(c), id); mkdirSync(DOVE, { recursive: true }); writeFileSync(`${DOVE}/${nome}.jpg`, Buffer.from(f.u.split(',')[1], 'base64')); delete f.u; fatte.push(nome); console.log('foto', nome, JSON.stringify(f), sec()); return f }
   // in giro per il villaggio: dal cancello al fuoco, attorno alla tavola, fra le case
   const GIRO = [[209, 1298], [212, 1310], [217, 1316], [219, 1324], [212, 1328], [205, 1325], [204, 1318], [210, 1316], [222, 1320], [231, 1328], [238, 1328], [233, 1336], [222, 1328]], PICCO = { mento: 14, annusa: 60, corna: 38, braccia: 70, sussulto: 10, gomito: 32, ripara: 50, spolvera: 45, prego: 75, via: 60, urtato: 8 }
   await ev(() => { const a = [209, 1298]; S.d.x = a[0]; S.d.z = a[1]; corri(.3) }); let g = 0, fermo = 0, occhi = 0, tot = 0
