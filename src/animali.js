@@ -367,8 +367,34 @@ export class Animali {
   vola(b, dt) {
     const m = this.me, C = b.C, g = b.g, aq = b.nome === 'aquila', D = b.D = Math.hypot(b.x - m.x, b.z - m.z); b.t += dt
     if (!b.vivo) { // cade: le ali non reggono più
-      if (b.giuInTerra) return; b.vy -= 9.81 * dt; const f = Math.exp(-dt * 0.7); b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * 0.35); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const h = this.suolo(b.x, b.z) + b.X.O.alto * b.k * 0.42
-      C.rollio += dt * 5.5; C.becca = -0.7; C.batte = 0; C.aperte = 0.85; C.diedro = 0.7; if (b.y <= h) { b.y = h; b.giuInTerra = true; C.rollio = 2.7; C.becca = 0.05; C.diedro = 0.25; C.aperte = 0.6; for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, (0.055 + 0.13 * (b.ferite?.quanto ?? 0.5)) * Math.sqrt(b.S.raggio / 0.16) * (0.85 + 0.35 * Math.random()), Math.random() * 6.283, 0.62 + 0.3 * (b.ferite?.quanto ?? 0.5)) }
+      if (b.giuInTerra) return
+      const k = 1 - Math.exp(-dt * (aq ? 6 : 10))
+      if (b.appoggiato) {
+        // La spalla continua a scendere dopo il primo contatto. L'ala
+        // a valle si richiude senza cambiare fianco al passaggio di ±π.
+        const r = giro(b.fianco - C.rollio)
+        C.rollio += r * k; C.becca += (b.pendenza - C.becca) * k
+        C.aperte += (.46 - C.aperte) * k; C.diedro += (.25 - C.diedro) * k
+        C.batte *= 1-k
+        b.giuInTerra = Math.abs(r) < .015 && Math.abs(C.becca-b.pendenza) < .015 && Math.abs(C.aperte-.46) < .015
+        C.aggiorna(dt)
+        return
+      }
+      b.vy -= 9.81 * dt
+      const f = Math.exp(-dt * (aq ? .55 : .85))
+      b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * .35)
+      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt
+      const h = this.suolo(b.x,b.z) + b.X.O.alto * b.k * .42
+      b.latoCaduta ??= Math.sign(C.rollio) || b.senso || 1
+      C.rollio += dt * b.latoCaduta * (aq ? 2.8 : 5.2)
+      C.becca += (Math.atan2(b.vy, Math.max(3,Math.hypot(b.vx,b.vz))) - C.becca) * k
+      C.batte *= 1-k; C.aperte += (.85-C.aperte)*k; C.diedro += (.7-C.diedro)*k
+      if (b.y <= h) {
+        b.y = h; b.appoggiato = true
+        const d = b.S.raggio*b.k, x = Math.sin(b.rotta)*d, z = Math.cos(b.rotta)*d
+        b.pendenza = Math.atan2(this.suolo(b.x+x,b.z+z) - this.suolo(b.x-x,b.z-z), 2*d)
+        b.fianco = b.latoCaduta * 2.7 + Math.atan2(this.suolo(b.x+z,b.z-x) - this.suolo(b.x-z,b.z+x),2*d)
+        for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, (0.055 + 0.13 * (b.ferite?.quanto ?? 0.5)) * Math.sqrt(b.S.raggio / 0.16) * (0.85 + 0.35 * Math.random()), Math.random() * 6.283, 0.62 + 0.3 * (b.ferite?.quanto ?? 0.5)) }
       C.x = b.x; C.y = b.y; C.z = b.z; C.aggiorna(dt); return
     }
     if (!aq) { // i gracchi si avvisano fra i tavoli
