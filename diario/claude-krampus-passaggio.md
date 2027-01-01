@@ -90,3 +90,10 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Ritmo dei gesti se resti fermo con loro: prima 28 al minuto appena arrivi e 0 dopo un minuto (statue). Ora 15,6 nei primi 20 secondi, 9,8 fino al minuto, 7,3 fino a due, 2,5 fino a quattro. Misurato nei conti (`prove/krampus-falo.mjs`, rossa col codice di prima); in partita da vedere.
 - Il ritmo nuovo aveva un effetto cattivo, visto dal Mac (53207735781): di notte non ha scrutato nessuno. La pausa lunga valeva anche per chi sente arrivare qualcuno. Ora lo scrutare aspetta solo il turno normale: nei conti 60 visite su 60, prima 50.
 - Visto in partita (Mac 53210658000, codice a4342c760): di notte scrutano Murl e Zottel, nella bufera Vroni, Perchta e Lumpi; al fuoco 8 gesti invece di 13. Nuvola 53210925923 verde. Mac rosso solo sulla condizione iniziale (5 corpi pronti invece di 6).
+
+## Bomba si siede al fuoco con loro (1 gennaio 2027)
+- Nuovo `krampus-siediti.js`. Davanti a una seduta vuota il tasto degli attacchi dice «Siediti»; da seduti «Alzati», o basta muovere la levetta. Usa solo gli agganci della camminata (`offri`, `porta`, `sopra`, `regia`): `a-piedi.js` non e toccato.
+- Da seduto: gomiti sulle ginocchia, ogni tanto le mani verso le fiamme, la testa segue la camera. Chi siede accanto fa un cenno.
+- Ogni seduta ha un padrone. Se torna si ferma a due metri e la rivuole; dopo due volte ci resta male e va a mangiare, senza rissa. Con bambini vicini, o da amico, la lascia.
+- Chi ti invita (`posto`) sceglie prima chi ha davvero una seduta libera accanto, e la batte da quella parte.
+- Nei conti `prove/krampus-siediti.mjs` (16 prove, camminata vera); in partita `prove/krampus-siediti-partita.mjs`. In partita ancora da vedere.
