@@ -22,7 +22,7 @@ import { Postura } from './a-terra.js'
 
 const tra2 = (a, b, k) => a + (b - a) * k, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = 9.81, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random()
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, A = V(), CENTRO = V()
-export const PASSO = { piano: 1.55, svelto: 3.1, corsa: 5, salto: 2.95, slancio: 0.75 } // slancio: quanto salta di più chi prende la rincorsa
+export const PASSO = { piano: 1.4, svelto: 3.1, corsa: 4.7, salto: 2.95, slancio: 0.75 } // slancio: quanto salta di più chi prende la rincorsa
 const MIE = { granelli: 9, orme: 1 }
 perLivello(MIE, { leggera: { granelli: 3, orme: 0 }, media: { granelli: 6 }, ultra: { granelli: 14 } })
 const STIVALE = { v: 99, resta: 0.75 } // nella fresca lo scarpone va giù dritto: niente galleggiamento
@@ -125,6 +125,7 @@ export class Pedone {
     this.vx += qx * c; this.vz += qz * c
     if (!this.volo) { const tiene = duro || M.lago?.argine(d.x, d.z) ? 9 : 0.62 + 0.5 * fr - 0.46 * d.gelo - 0.08 * liscio(3, 5, d.v), slitta = Math.max(0, G - tiene) * g * dt; if (G > 0.01 && !P) { this.vx -= gx / G * slitta; this.vz -= gz / G * slitta } this.slitta = limita(slitta / dt / 2 + d.gelo * Math.hypot(tx - this.vx, tz - this.vz) * 0.2, 0, 1) }
     if (!P) M.nevicata?.bufera?.piede(this, dt)
+    this.postura.slancio.muovi(this, L, dt, (r) => duro ? (this.neve(d.x + Math.sin(r) * .4, d.z - Math.cos(r) * .4) - this.neve(d.x - Math.sin(r) * .4, d.z + Math.cos(r) * .4)) / .8 : gx * Math.sin(r) - gz * Math.cos(r)) // scivolata in corsa: src/scivolata.js
     let v = Math.hypot(this.vx, this.vz); if (!tetto && v < 0.05) { this.vx = this.vz = v = 0 }
     // da che parte guarda il corpo: dove va; se mira o tira pugni, dove guardi tu
     if (!corpo) { const guarda = this.mira ?? (v > 0.25 && !(P && Math.hypot(P.x - d.x, P.z - d.z) < 0.35) ? verso : null), prima = d.rotta; if (guarda !== null) d.rotta += giro(guarda - d.rotta) * (1 - Math.exp(-dt * (this.mira != null ? 16 : 8))); this.w = limita(giro(d.rotta - prima) / dt, -7, 7); this.manca = guarda === null ? 0 : giro(guarda - d.rotta) }
@@ -139,11 +140,11 @@ export class Pedone {
     if (this.carico && !this.volo) { // prima si piegano le ginocchia, poi si stacca: chi corre salta più lungo e più alto, nella fresca o senza fiato molto meno
       if ((this.carico += dt) > 0.075) { const r = liscio(1.5, 4.6, v); this.carico = 0; this.vy = (PASSO.salto + PASSO.slancio * r) * (1 - 0.34 * fr) * (1 - 0.3 * (this.fiacco ?? 0)); this.volo = 1e-4; this.slancio = r; this.saltati = (this.saltati ?? 0) + 1 + fr; this.corto = Math.min(1, this.corto + 0.05 + 0.08 * fr); this.suoni?.('salto', 0.5); for (const i of [0, 1]) this.posato(i, this.passi.p[i], 1.5 + 2 * fr) }
     }
-    if (this.volo) { this.volo += dt; this.vy -= g * dt; d.y += this.vy * dt; if (d.y <= h && this.vy < 0) { const c = -this.vy; d.y = h; this.volo = this.vy = 0; this.suolo = this.duro; if (c > 7.6 - 0.8 * !!this.duro + 2.4 * fr) { d.immune = 0; d.cade ??= true; d.v = Math.max(v, 1); if (cadi(d, 'atterraggio', undefined, Math.min(1, (c - 6) / 7))) return null } /* da troppo in alto le gambe non bastano */ this.botta = Math.min(1, c / 6); this.passi.metti(this.stato()); for (const i of [0, 1]) this.posato(i, this.passi.p[i], c) } }
+    if (this.volo) { this.volo += dt; this.vy -= g * dt; d.y += this.vy * dt; if (d.y <= h && this.vy < 0) { const c = -this.vy; d.y = h; this.volo = this.vy = 0; this.suolo = this.duro; if (c > 7.6 - 0.8 * !!this.duro + 2.4 * fr) { d.immune = 0; d.cade ??= true; d.v = Math.max(v, 1); if (cadi(d, 'atterraggio', undefined, Math.min(1, (c - 6) / 7))) return null } /* da troppo in alto le gambe non bastano */ this.botta = Math.min(1, c / 6); this.postura.slancio.atterra(this); this.passi.metti(this.stato()); for (const i of [0, 1]) this.posato(i, this.passi.p[i], c) } }
     else if (d.y - h > 0.45) { this.volo = 1e-4; this.vy = 0; this.slancio = 0 } else d.y = h
     this.ultimo = Object.assign(this.ultimo ?? {}, { x: d.x, z: d.z, y: d.y })
     this.botta = Math.max(0, this.botta - dt * 3.4); d.v = v; d.max = Math.max(d.max ?? 0, v); d.s = -d.z; d.ripido = Math.atan(G) * 57.3
-    if (!this.volo) avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)
+    if (this.postura.slancio.via) this.passi.metti(this.stato()); else if (!this.volo) avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)
     if (!this.volo) this.sposta(dt)
     this.guida(dt, L); return null
   }
@@ -232,13 +233,13 @@ export class Pedone {
     const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: ['sciolta', 'sciolta'], scalzo: 1 }; { const R = this.raccordo; if (R) { const w = 1 - dolce(0, 0.4, R.t += dt); if (w <= 0 || d.caduta || this.volo) this.raccordo = null; else for (const k of ['m', 'g', 'p', 'gi', 'sc']) for (const i of [0, 1]) misto(F[k][i], R.F[k][i], w) } /* appena usciti dall'acqua */ const G = M.lago?.gelo; if (G?.tremore > 0.02 && !d.caduta) G.trema(F, 1 - liscio(0.2, 1.4, o.v), !this.pugni && !this.fuso && !this.raccordo, dt) } this.sopra?.(F, p, dt)
     F.fusi = null; if (this.fuso) this.riparte(F, tu, o, dt)
     d.vesti?.(p); d.posaCubi?.(p); if (d.caduta || this.volo) scena.gesto?.via(); scena.gesto?.posa(p, F); p.sparisce = [1, 1]; if (p.mani) p.mani = p.mani.map((q) => (q === 'bastone' && !this.pugni ? 'sciolta' : q ?? 'sciolta'))
-    F.libere = !!p.tiene; if (!d.caduta) { p.inPiedi?.(F) /* chi mira o ricarica gira busto e testa: src/armi.js */; this.postura.posa(F, { v: o.v, mira: p.tieneForte ?? 0, alza: p.alzaTesta ?? 0 }) } let q = p; const mangia = scena.d === d && (d.avantiPetto = null, d.ritocca)
+    F.libere = !!p.tiene; if (!d.caduta) { p.inPiedi?.(F) /* chi mira o ricarica gira busto e testa: src/armi.js */; this.postura.posa(F, { v: o.v, mira: p.tieneForte ?? 0, alza: p.alzaTesta ?? 0 }); this.postura.slancio.posa(F, dt, p.tieneForte ?? 0) } let q = p; const mangia = scena.d === d && (d.avantiPetto = null, d.ritocca)
     if (d.caduta) { q = posaCaduta(p, d.caduta); if (q.caduto) { q.caduto.sganci = [1, 1]; q.caduto.cadute = [0, 0]; q.caduto.nascosta = true } }
     else if (this.semplice?.()) { // si mangia, o ci sono le manette: comandano le braccia di chi le muove
       const w = liscio(0.05, 1, o.v); q = { ...p, base: 0.62, piega: 9 + 8 * w, bustoAvanti: Math.min(16, p.bustoAvanti ?? 9), passi: F.p.map((f) => -f[2] + F.a[2]), alzaS: Math.max(0, F.p[0][1] - (o.suola ?? 0.074)), alzaD: Math.max(0, F.p[1][1] - (o.suola ?? 0.074)), caduto: null }; if (mangia) q = d.ritocca(q, dt) ?? q
     } else { if (mangia) d.ritocca({ ...p, caduto: F }, dt); q.caduto = F }
     tu.applica(q); scena.gesto?.segui(tu); if (T) { const c = this.sotto ??= { aperti: [1, 1], centro: V(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] }; T.segui(c) }
-    tu.colloca(d.x, d.z, d.caduta ? M : this.postura.suolo(DRITTO), d.rotta, (d.caduta ? y : o.quota) - (d.affondo ?? 0) * (1 - .8 * this.postura.steso)); tu.gruppo.updateMatrixWorld(true); this.postura.lascia(tu, scena.fxAp, dt); this.dopo?.(tu, dt)
+    tu.colloca(d.x, d.z, d.caduta ? M : this.postura.suolo(DRITTO), d.rotta, (d.caduta ? y : o.quota) - (d.affondo ?? 0) * (1 - .8 * this.postura.steso)); tu.gruppo.updateMatrixWorld(true); this.postura.lascia(tu, scena.fxAp, dt); this.postura.slancio.neve(this, scena.fxAp, dt); this.dopo?.(tu, dt)
     const fx = scena.fxAp; fx.trAp?.azzera?.(); if (d.caduta) fx.strisci?.(d); fx.solchi?.azzera?.(); fx.tr?.azzera?.(); fx.zolle.aggiorna(dt, d.fresca ?? 0); fx.impronta?.aggiorna(); fx.sp.scorre?.(); fx.scrolla?.(dt, d, tu); this.inquadra(scena, dt)
   }
   /** Sci e bastoni si vedono solo quando ci sono. */
