@@ -101,3 +101,7 @@ I pezzi per terra erano tagliati dalla maglia di media distanza (419 triangoli p
 - **Chi porta il corpo** frullava a 15 radianti al secondo quando il corpo passava da prono a supino. Da vicino non si vedeva, da lontano sì: adesso gira al massimo a 4.
 - I controlli di `crudo.mjs` misurano bacino e mani nei versi del mondo, con gli stessi limiti, e provano anche a urtare chi è già giù.
 - **Chi scappa partendo da fermo:** `avanza` lo girava verso valle in un paio di quadri (fino a 22 radianti al secondo) e, se stava oltre il bordo battuto, lo riportava dentro in un quadro solo. Adesso si gira al massimo a 4 radianti al secondo, prende velocità man mano che guarda dove va, e rientra in diagonale. Lo prova `crudo.mjs`: «chi era accucciato scappa senza scatti».
+
+## Staccionate e stazioni nei loro pezzi veri (1° gennaio)
+
+Vedi `diario/claude-macerie.md`: `src/urti-pezzi.js`, e la tabella di che cosa si rompe.
