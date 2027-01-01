@@ -18,7 +18,7 @@ export const PRESA = 2.7, QUANTO_PRESA = 2.3
 /** T: { altezza(x,z), coperto(x,z) 0..1, urto(x,z) → punto o null, dentro?(x,z), nascita?(d, tipo) → [x,z] } */
 export class Caccia {
   constructor(T, caso = Math.random) { this.T = T; this.caso = caso; this.eventi = []; this.azzera() }
-  azzera() { Object.assign(this, { t: 0, ordine:null, prossimoOrdine:0, prossimaRadio:0, primo:null, guida:null, richiamo:0, calore: 0, stelle: 0, stato: 'quieto', unita: [], ultimo: null, raggio: 0, perso: 0, visto: false, presa: 0, avvisato: 0, cambio: false, voci: [], attesa: 0, sguardo: 0, scappati: this.scappati ?? 0, fermoDa: 0, tregua: 0 }); this.eventi.length = 0 }
+  azzera() { Object.assign(this, { t: 0, placcato: -99, ordine:null, prossimoOrdine:0, prossimaRadio:0, primo:null, guida:null, richiamo:0, calore: 0, stelle: 0, stato: 'quieto', unita: [], ultimo: null, raggio: 0, perso: 0, visto: false, presa: 0, avvisato: 0, cambio: false, voci: [], attesa: 0, sguardo: 0, scappati: this.scappati ?? 0, fermoDa: 0, tregua: 0 }); this.eventi.length = 0 }
   manda(tipo, dati = {}) { this.eventi.push({ tipo, ...dati }) }
 
   /** È successo qualcosa di grave. `testimoni`: quanti l'hanno visto (chi l'ha solo sentito vale mezzo). La voce arriva dopo qualche secondo. */
