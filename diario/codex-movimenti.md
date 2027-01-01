@@ -1,5 +1,28 @@
 # Movimenti degli animali
 
+## Gola della volpe e undici specie da vicino, 1° gennaio
+
+Accorciati gradualmente i ciuffi fra la gola e il muso della volpe, fino al 40% al centro della zona. La modifica agisce sulla radice dei ciuffi quando si prepara il modello. Lascia invariati baffi, coda e mantelli delle altre specie.
+
+- [Foto in partita, ritratti.jpg](https://github.com/mengo1234/spigolo/actions/runs/53155676623/artifacts/18408826905). Visti volpe, camoscio, stambecco, lepre, marmotta, capriolo, cane, aquila, gracchio, cervo e lupo. La volpe mantiene il petto chiaro e le zampe scure. Restano punte visibili sotto il mento. Nel fotogramma dello stambecco una zampa sembra sollevata sul pendio, il ciclo completo del passo non è visibile. Le orecchie del capriolo toccano il bordo superiore della foto.
+- [Prove su 4f9b27e0](https://github.com/mengo1234/spigolo/actions/runs/53155676623/job/164604747191). Verdi costruzione, protetti-urti, bambini-salvi, animali-fuga e animali-ali. Per le foto il giro usa il modulo Three.js installato e una ripresa dedicata al lupo.
+
+## Secondo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Dettaglio visibile |
+|---|---|---|
+| [Regia, passo](https://github.com/mengo1234/spigolo/actions/runs/53148281501) | 7/10 | In 1passo-a e 1passo-b si distinguono le braccia alternate. La mano che va dietro rimane quasi a contatto con il fianco. |
+| [Regia, scavalcare](https://github.com/mengo1234/spigolo/actions/runs/53148281501) | 6/10 | In 6scavalca-4-oltre e 5-oltre il guanto scende oltre la traversa, senza che si veda il palmo reggere il peso. La prova segnala due passaggi mancati nei casi 2 e 3. Non visto l'atterraggio. |
+| [Cabinovia, uscita](https://github.com/mengo1234/spigolo/actions/runs/53149447340) | 3/10 | In dopo/racines-giovo-0 e -2 gli sci sono nel portasci a 0,9 s. A 1,7 s il pilone copre l'uscita. A 3,1 s gli sci sono già sulla spalla. Presa non vista. |
+| [Seggiovia, sbarco](https://github.com/mengo1234/spigolo/actions/runs/53149447340) | 7/10 | In dopo/saxner-0 e wasserfalleralm-0 le gambe si distendono bene. Fra 0,3 e 0,9 s lo zaino lascia il petto mentre le mani reggono i bastoncini. |
+| [Bar, servizio](https://github.com/mengo1234/spigolo/actions/runs/53152338957) | 2/10 | In dopo-0-1-banco e dopo-0-2-serve il giocatore allunga i guanti nel vuoto davanti a un cane sulla neve. Banco e barista assenti dalla ripresa. Da controllare anche il punto di partenza della prova. |
+| [Bar, sorso](https://github.com/mengo1234/spigolo/actions/runs/53152338957) | 6/10 | In dopo-0-7-beve si vede la tazza alla bocca, ma resta una striscia bianca tra il guanto e la tazza. |
+| [Zaino, frugare sugli sci](https://github.com/mengo1234/spigolo/actions/runs/53150856218) | 6/10 | In unito-dopo/posa-zaino-sci-foglio a 11,7 s il braccio supera la testa ma il guanto resta sospeso sopra il bordo. A 12,7 s è già tornato al bastone. |
+| [Krampus, risposta alla palla da seduto](https://github.com/mengo1234/spigolo/actions/runs/53153236446) | 3/10 | In avvicina/palle-1-presa, leva e scrolla il personaggio resta seduto. La prova conferma che manca la risposta. Lancio di ritorno non visto. |
+| [Krampus, lancio in piedi](https://github.com/mengo1234/spigolo/actions/runs/53153236446) | 6/10 | In avvicina/palle-0-pigia la palla si vede sul petto. In tira e volo è già davanti alla spalla, ma il pelo nasconde il rilascio della mano. |
+
+Questi giri hanno salvato le foto ma sono rossi nel complesso. I voti riguardano ciò che le immagini permettono di vedere.
+
 ## Voti del 1° gennaio dopo il settimo aggiornamento
 
 Le foto sono quelle delle altre chat. Sotto 9 il gesto resta aperto. Il voto riguarda solo quello che si vede in partita, anche quando la prova automatica è verde.
