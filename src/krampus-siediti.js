@@ -39,10 +39,10 @@ export class Siediti {
     if (this.su) return { x, z, r: 9, prima: 99, figura: 'freccia', nome: 'Alzati', fai: () => this.alzati() }; if (!this.puo() || this.K.lite.freddo > 0) return null
     const s = this.cerca(x, z); if (!s) return null; const q = this.piedi(s); return { x: q.x, z: q.z, r: SIEDITI.mano + .1, nome: 'Siediti', figura: 'persona', fai: () => this.siediti(s) }
   }
-  siediti(s) { if (!this.puo() || !this.libera(s)) return false; const q = this.piedi(s); this.su = s; this.stato = 'va'; this.k = 0; this.voglia = 0; this.P.porta = this.meta = { ...q, fine: () => { if (this.su !== s) return; this.meta = null; this.stato = 'siede'; this.qui = q } }; return true }
+  siediti(s) { if (!this.puo() || !this.libera(s)) return false; const q = this.piedi(s); this.su = s; this.stato = 'va'; this.volta = true; this.k = 0; this.voglia = 0; this.P.porta = this.meta = { ...q, fine: () => { if (this.su !== s) return; this.meta = null; this.stato = 'siede'; this.qui = q } }; return true }
   alzati() { if (this.stato === 'va') return this.via(); if (this.su && this.stato !== 'alza') { this.stato = 'alza'; this.voglia = 0 } }
   /** Subito, senza gesti: una caduta, gli sci, il mondo che cambia. */
-  via() { if (this.meta && this.P?.porta === this.meta) this.P.porta = null; this.su = this.stato = this.meta = this.qui = null; this.k = 0; this.caldo = 0; this.da = 0; this.chiesto = 0 }
+  via() { if (this.meta && this.P?.porta === this.meta) this.P.porta = null; this.su = this.stato = this.meta = this.qui = null; this.volta = false; this.giroV = 0; this.k = 0; this.caldo = 0; this.da = 0; this.chiesto = 0 }
   /** Una volta per ogni pedone. */
   aggancia(P) {
     if (!P || P === this.P) return; if (this.su) this.via(); this.P = P; const io = this, passo = P.passo.bind(P), sopra = P.sopra, regia = P.regia
@@ -62,12 +62,14 @@ export class Siediti {
   }
   /** I piedi non si spostano, qualunque cosa spinga. */
   tieni() { const d = this.P.d, q = this.qui; if (!q || d.caduta) return; d.x = q.x; d.z = q.z; d.rotta = q.rotta; d.v = 0; this.P.vx = this.P.vz = 0 }
+  /** Mentre ci si siede la camera viene alle spalle, così si vedono il fuoco e chi c'è attorno. Se la muovi tu, comandi tu. */
+  occhi(dt, P) { if (!this.volta) return; if (P.quiete < dt * 1.5) { this.volta = false; return } const e = gira(this.su.giro + .22 - P.yaw); if (this.stato === 'alza' || abs(e) < .02) { this.volta = false; return } const v = lim(e * 2.6, -2.1, 2.1); this.giroV = (this.giroV ?? 0) + (v - (this.giroV ?? 0)) * (1 - exp(-dt * 5)); P.yaw += this.giroV * dt }
   /** Il sedile sopra i piedi. */
   alto() { const d = this.P.d, s = this.su; return lim((s.alto ?? .44) + this.terra(s.x, s.z) - this.terra(d.x, d.z), .25, .62) + (d.affondo ?? 0) }
   posa(F) { const P = this.P, d = P.d; if (!this.su) return; posaSeduta(F, { k: this.k, alto: this.alto(), caldo: this.caldo, t: this.t, alza: this.stato === 'alza', testa: lim(gira(P.yaw - d.rotta) * 43, -62, 62), su: (P.alza ?? 0) * 25 }) }
   passo(dt, occupato = false) {
     if (!(dt > 0)) return; this.t += dt; const P = this.P; if (!this.su) { this.k = 0; return } const d = P.d
-    if (!P.attivo || P.nuoto || P.modo || d.caduta || P.volo) return this.via(); if (this.stato === 'va') { if (P.porta !== this.meta) { if (!this.qui) this.via() } return }
+    if (!P.attivo || P.nuoto || P.modo || d.caduta || P.volo) return this.via(); this.occhi(dt, P); if (this.stato === 'va') { if (P.porta !== this.meta) { if (!this.qui) this.via() } return }
     if (hypot(d.x - this.qui.x, d.z - this.qui.z) > 1.2) return this.via() // l'hanno portato altrove
     if (this.stato === 'siede') { this.k = min(1, this.k + dt / SIEDITI.giu); if (this.k >= 1) { this.stato = 'seduto'; this.da = 0; this.K.manda('seduto', { id: 'bomba', x: this.su.x, z: this.su.z }, {}) } } else if (this.stato === 'alza') { this.k = max(0, this.k - dt / SIEDITI.su); if (!this.k) return this.via() }
     this.veste(); if (this.stato !== 'seduto') { this.caldo *= exp(-dt * 5); return } this.da += dt; if ((this.poi -= dt) < 0) { this.vuole = this.vuole ? 0 : 1; this.poi = this.vuole ? 5 + 9 * this.caso() : 3 + 6 * this.caso() } this.caldo += (this.vuole - this.caldo) * (1 - exp(-dt * 1.8))
