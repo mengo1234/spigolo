@@ -1,5 +1,21 @@
 # Movimenti degli animali
 
+## Terzo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Regia, presa a piedi](https://github.com/mengo1234/spigolo/actions/runs/53155505701) | 4/10 | In agenti-piede/3preso il carabiniere di spalle copre il giocatore. In 4fermo rimane luce fra guanto e zaino mentre entrambi sembrano ancora in corsa. Presa non vista. |
+| [Regia, placcaggio](https://github.com/mengo1234/spigolo/actions/runs/53155505701) | 6/10 | In 5placcato si legge lo slancio a terra con la scia di neve. Il bordo inferiore taglia il guanto all'altezza della caviglia, proprio dove andrebbe verificato il contatto. |
+| [Cabinovia, uscita](https://github.com/mengo1234/spigolo/actions/runs/53156541021) | 7/10 | Prima 3. In dopo/racines-giovo-0 e -2 ora si vede la presa a 1,7 s. Fra 2,4 e 3,1 s la staccionata nasconde il primo passo. Fra 3,9 e 5,0 s gli sci passano dalla spalla alla neve, posa a terra non vista. |
+| [Bar, sedersi](https://github.com/mengo1234/spigolo/actions/runs/53155660143) | 2/10 | In dopo-0-6-seduto e dopo-0-7-beve due persone siedono nel vuoto. Banco e sgabelli compaiono in dopo-0-8-guarda. Verificare il caricamento degli arredi prima della ripresa. |
+| [Krampus, risposta da seduto](https://github.com/mengo1234/spigolo/actions/runs/53158078359) | 7/10 | Prima 3. Ora risponde. In avvicina/palle-1-raccoglie la mano è ancora accanto al ceppo e in palle-1-pigia è già in piedi con la palla al petto. Contatto con la neve non visto. |
+| [Krampus, camera durante i colpi](https://github.com/mengo1234/spigolo/actions/runs/53158078359) | 3/10 | Nel [giro precedente](https://github.com/mengo1234/spigolo/actions/runs/53155631259) in contatto/03-colpo e 04-colpo si vedevano solo tavole. Adesso 01-colpo mostra il profilo, ma in 02-colpo e 03-colpo lo sciatore è fuori campo. |
+| [Palle di neve, raccolta a piedi](https://github.com/mengo1234/spigolo/actions/runs/53153294816) | 5/10 | In gesto-piedi a 0,40 e 0,60 s il guanto destro si vede oltre il ginocchio, ancora sollevato dalla neve. A 1,40 s l'avambraccio copre la palla. |
+| [Palle di neve, lancio a piedi](https://github.com/mengo1234/spigolo/actions/runs/53153294816) | 6/10 | Il guanto sinistro lascia il fianco. In gesto-piedi fra 0,53 e 0,62 s la palla si confonde con gli alberi dietro la mano destra. A 0,85 s ha già raggiunto il bordo sinistro. |
+| [Palle di neve, lancio sugli sci](https://github.com/mengo1234/spigolo/actions/runs/53153294816) | 8/10 | Prima 5. In gesto-sci a 0,47–0,58 s la destra è libera. Fra 0,70 e 1,80 s entrambi i bastoncini restano a sinistra. Ritorno alla presa normale non visto. |
+
+Giri verdi per carabinieri, impianti e palle di neve. Il bar e l'ultimo giro Krampus hanno prodotto le foto ma sono rossi nel complesso. Le immagini dei tasti mostrano i comandi su fondo vuoto, gesto in partita non visto.
+
 ## Gola della volpe e undici specie da vicino, 1° gennaio
 
 Accorciati gradualmente i ciuffi fra la gola e il muso della volpe, fino al 40% al centro della zona. La modifica agisce sulla radice dei ciuffi quando si prepara il modello. Lascia invariati baffi, coda e mantelli delle altre specie.
