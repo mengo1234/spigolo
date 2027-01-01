@@ -1,1 +1,1 @@
-export const COSA = 'coda,terrazza'
+export const COSA = ''

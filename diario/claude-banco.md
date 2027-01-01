@@ -30,4 +30,5 @@
 - Coda (donne e bambine, da vicino): era un nastro liscio, adesso è stretta all'elastico, piena a metà e finisce a lunghezze diverse. 29 mila → 38 mila triangoli (ricci e lunghi ne hanno 40 mila).
 - Raccolti delle donne: capelli fini all'attaccatura (`chioma-cucita.js`), via quasi tutte le strisce di pelle accanto alla riga. Il taglio vecchio (`TAGLIO_DI_PRIMA`) è stato provato e scartato: davanti fa il casco piatto.
 - Trecce guardate e lasciate com'erano. Coda bassa e treccia sola non le porta nessuna donna oggi.
-- Foto di studio: prove/fogli/code-raccolti-0101.jpg. In partita non ancora visti.
+- Foto di studio: prove/fogli/code-raccolti-0101.jpg. In partita (Mac 53177984771, prima e dopo): raccolti visti a 1,5 m, tengono; code NON viste, non ne è capitata nessuna. Quel giro è rosso prima e dopo allo stesso modo: gente-nuova si ferma in terrazza su una persona che non trova («reading 'n'»). Nuvola 53174297654 verde.
+- Dalla camera di quella prova, in seggiovia, oltre la cupola il cielo è nero: uguale prima e dopo, non si sa se si veda giocando.
