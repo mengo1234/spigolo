@@ -27,12 +27,25 @@ export class Branco {
   passo(dt) {
     dt = Math.min(dt, 0.1); this.t += dt; this.tempo += dt; if (!this.lupi.length) this.nasci()
     const { A } = this, vivi = this.lupi.filter((b) => b.vivo).length
-    if (this.ulula > 0 && (this.ulula -= dt) <= 0) { const b = this.lupi[0]; if (b?.vivo) { b.canta = 3.6; const D = Math.hypot(b.x - A.me.x, b.z - A.me.z); A.voci.ululato(D, A.lato(b.x, b.z)); if (this.lupi[1]) A.voci.ululato(D + 40, A.lato(this.lupi[1].x, this.lupi[1].z), 1.16, 1.3) } this.ulula = this.modo === 'segue' ? 22 + 20 * Math.random() : 0 }
+    if (this.ulula > 0 && (this.ulula -= dt) <= 0) {
+      const b = this.lupi[0]
+      if (b?.vivo && (this.guidato || !['via','attacca'].includes(this.modo))) {
+        b.canta = 3.6
+        b.voceInAttesa = !this.guidato
+        if (this.guidato) this.canto(b)
+      }
+      this.ulula = this.modo === 'segue' ? 22 + 20 * Math.random() : 0
+    }
     if (this.modo === 'accosta' && vivi && this.lupi.every((b) => !b.vivo || Math.hypot(b.x - this.x, b.z - this.z) < this.raggio + 6)) { this.modo = 'gira'; this.t = 0 }
     if (this.modo === 'gira') this.raggio = Math.max(6.5, this.raggio - dt * 0.30)
     this.addosso = 0; for (const b of this.lupi) if (b.stato === 'addosso') this.addosso++
     if (this.modo === 'via' && (this.t > 25 || this.lupi.every((b) => b.D > 150))) return this.togli()
     if (this.guidato) { for (const b of this.lupi) { A.uno(b, dt); this.stretta?.avvicina(b) } }
+  }
+  canto(b) {
+    const A = this.A, d = Math.hypot(b.x - A.me.x, b.z - A.me.z), altro = this.lupi[1]
+    A.voci.ululato(d, A.lato(b.x, b.z))
+    if (altro?.vivo) A.voci.ululato(d + 40, A.lato(altro.x, altro.z), 1.16, 1.3)
   }
   pensa(b,dt) {
     this.intenzione(b,dt)
@@ -50,7 +63,22 @@ export class Branco {
   }
   intenzione(b, dt) {
     const { A } = this, S = b.S, C = b.C, ex = this.x - b.x, ez = this.z - b.z, D = Math.hypot(ex, ez), h = Math.atan2(ex, ez); b.gx = this.x; b.gz = this.z; b.stato = b.stato === 'addosso' ? 'addosso' : 'branco'; let basso = 0, bocca = 0, ringhio = 0, agguato = 0
-    if (b.canta > 0) { b.canta -= dt; b.vuole = 0; C.ulula += ((b.canta > 0.5 ? 1 : 0) - C.ulula) * Math.min(1, dt * 3); return } C.ulula *= Math.exp(-dt * 4)
+    if (!this.guidato && (this.modo === 'via' || this.modo === 'attacca' || b.esita > 0)) b.canta = 0
+    if (b.canta > 0) {
+      b.vuole = 0
+      // Prima pianta le zampe, poi alza il muso e dà voce.
+      const pronto = this.guidato || (b.v < .35 && C.piedi.filter(p => !p.su).length >= 3)
+      if (pronto || !b.voceInAttesa) {
+        C.ulula += ((b.canta > .5 ? 1 : 0) - C.ulula) * (this.guidato ? Math.min(1, dt * 3) : 1 - Math.exp(-dt * 4))
+        if (b.voceInAttesa && C.ulula > .48) {
+          b.voceInAttesa = false
+          this.canto(b)
+        }
+        if (!b.voceInAttesa) b.canta -= dt
+      }
+      return
+    }
+    C.ulula *= Math.exp(-dt * 4)
     if (b.esita > 0) { b.esita -= dt; b.verso = h + 2.4 * (b.i & 1 ? 1 : -1); b.vuole = 5; return }
     if (this.modo === 'via') { b.vuole = S.corre * 0.7; if ((b.presto ?? 0) <= 0) { b.presto = 0.3; A.scegli(b, A.me.x, A.me.z) } return }
     if (this.modo === 'attacca') {
