@@ -1,5 +1,17 @@
 # Movimenti degli animali
 
+## Settimo controllo delle foto del 1° gennaio
+
+[Pubblico dei Krampus in partita](https://github.com/mengo1234/spigolo/actions/runs/53188199706). Il giro fallisce al controllo iniziale del villaggio, con 4 Krampus attivi sui 6 richiesti. Le foto successive sono nella cartella `pubblico`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Applauso dopo il salto | 6/10 | In salto-applaude-zack-18 e salto-applaude-ploff-21 si distinguono le braccia sollevate. Di fronte, gli avambracci di Ploff si confondono col pelo del petto. Contatto fra le mani in partita non visto. |
+| Risata dopo la botta | 5/10 | In botta-sganascia-vroni-66 Vroni tiene la testa alta e le mani sulla pancia. In botta-sganascia-zack-67 Zack china la testa, ma le mani spariscono nel pelo bianco. Dalle due pose è difficile capire che ridono. |
+| Soccorso di Zottel | 3/10 | In cadutella-soccorre-zottel-7 il giocatore è a terra secondo la prova, ma resta fuori campo. Zottel è in piedi a 6,3 m con le braccia basse. In cadutella-tutti-14 il giocatore è già in piedi. Avvicinamento non visto. |
+
+Nel [provino separato](https://github.com/mengo1234/spigolo/actions/runs/53186490429) in `ridono/pubblico_applaude.jpg` le mani si incontrano a 1,32 e 1,65 s, con le braccia tese e le spalle quasi ferme. Mano tesa verso un’altra persona in partita, non visto.
+
 ## Sesto controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare |
