@@ -24,8 +24,16 @@ export class Ricerca {
       if (this.metri !== null && (this.prossimo -= dt) <= 0) { this.prossimo = limita(this.metri / 22, 0.09, 1.3); this.bip++; E.push({ tipo: 'bip', f: 620 + 1500 * (1 - limita(this.metri / 40, 0, 1)) ** 2 }) }
     }
     const L = this.lavoro; if (L) {
-      const era = L.t; L.t += dt; const batte = (ogni) => Math.floor(L.t / ogni) !== Math.floor(era / ogni)
-      if (L.che === 'scava' || L.che === 'viso') { if (batte(L.che === 'scava' ? 0.72 : 0.5)) E.push({ tipo: 'palata', mani: L.che === 'viso' }); this.scavato = L.che === 'scava' ? 0.8 * Math.min(1, L.t / L.dura) : 0.8 + 0.2 * Math.min(1, L.t / L.dura) }
+      L.t += dt
+      if (L.che === 'scava' || L.che === 'viso') {
+        // La neve si sposta nella risalita della pala o della mano.
+        // Il modello senza schermo usa lo stesso arco della posa in scena.
+        const pala = L.che === 'scava', n = pala ? 9 : 5
+        const ciclo = Math.min(1, L.t / L.dura) * n, giro = Math.floor(ciclo)
+        const solleva = limita((ciclo - giro - .4) / .32, 0, 1)
+        const tolto = (giro + solleva * solleva * (3 - 2 * solleva)) / n
+        this.scavato = pala ? .8 * tolto : .8 + .2 * tolto
+      }
       if (L.t >= L.dura) { this.lavoro = null; this[L.che + 'Fatto'](L, E) }
     }
     if (this.t > TEMPI.aiuto && this.stato !== 'salva' && !this.aiutati) { this.aiutati = true; this.lavoro = null; this.stato = 'aiutata'; this.scavato = 1; E.push({ tipo: 'aiutata' }) }
@@ -37,7 +45,13 @@ export class Ricerca {
     if (this.stato === 'cerca') return this.metri !== null && this.metri < ARTVA.fine + 0.6 ? { che: 'sonda', nome: 'Sonda' } : null
     if (l > 2.6) return null; return { colpita: { che: 'scava', nome: 'Scava' }, scavata: { che: 'viso', nome: 'Libera il viso' }, viva: { che: 'copre', nome: 'Chiama il 112' } }[this.stato] ?? null
   }
-  fai(x, z, davanti = null) { const o = this.offre(x, z); if (!o) return false; this.lavoro = { che: o.che, t: 0, dura: TEMPI[o.che], x: davanti?.x ?? x, z: davanti?.z ?? z }; return true }
+  interrompi() { this.sospeso = this.lavoro; this.lavoro = null }
+  fai(x, z, davanti = null) {
+    const o = this.offre(x, z); if (!o) return false
+    this.lavoro = this.sospeso?.che === o.che ? this.sospeso : { che: o.che, t: 0, dura: TEMPI[o.che], x: davanti?.x ?? x, z: davanti?.z ?? z }
+    this.sospeso = null; this.lavoro.ripresa = this.lavoro.t
+    return true
+  }
   sondaFatto(L, E) {
     const dx = L.x - this.x, dz = L.z - this.z, sx = Math.sin(this.asse), sz = -Math.cos(this.asse), lungo = dx * sx + dz * sz, lato = Math.abs(dx * sz - dz * sx), q = Math.hypot(Math.max(0, Math.abs(lungo) - 0.75), lato), colpita = q < 0.55 // un corpo steso, non un punto
     this.sonde.push({ x: L.x, z: L.z, colpita }); if (colpita) { this.stato = 'colpita'; this.freccia = null } E.push({ tipo: colpita ? 'colpita' : 'vuota', n: this.sonde.length, fondo: this.fondo, manca: q })

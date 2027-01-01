@@ -1,0 +1,20 @@
+# Il gioco in Chrome su un Android simulato: parte solo dai rami claude/android-*, quando cambia prove/android-nuvola.txt (una versione di gh-pages)
+name: android
+on:
+  push:
+    branches: ['claude/android-*']
+    paths: [prove/android-nuvola.txt]
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: sudo chmod 666 /dev/kvm; bash prove/android-nuvola.sh "$(head -1 prove/android-nuvola.txt)"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: android, path: prove/uscite/android, if-no-files-found: ignore }
