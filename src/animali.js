@@ -371,8 +371,8 @@ export class Animali {
       C.rollio += dt * 5.5; C.becca = -0.7; C.batte = 0; C.aperte = 0.85; C.diedro = 0.7; if (b.y <= h) { b.y = h; b.giuInTerra = true; C.rollio = 2.7; C.becca = 0.05; C.diedro = 0.25; C.aperte = 0.6; for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, (0.055 + 0.13 * (b.ferite?.quanto ?? 0.5)) * Math.sqrt(b.S.raggio / 0.16) * (0.85 + 0.35 * Math.random()), Math.random() * 6.283, 0.62 + 0.3 * (b.ferite?.quanto ?? 0.5)) }
       C.x = b.x; C.y = b.y; C.z = b.z; C.aggiorna(dt); return
     }
-    if (!aq) { // i gracchi beccano fra i tavoli e si alzano tutti insieme
-      if (D < b.S.fugge && m.v > 0.5 && !(g.vola > 0)) { g.vola = 14 + 12 * Math.random(); this.voci.gracchio(D, this.lato(b.x, b.z)) } if (g.lista[0] === b) g.vola = Math.max(0, (g.vola ?? 0) - dt)
+    if (!aq) { // i gracchi si avvisano fra i tavoli
+      if (D < b.S.fugge && m.v > 0.5 && !(g.vola > 0)) { g.vola = 14 + 12 * Math.random(); this.voci.gracchio(D, this.lato(b.x, b.z)) } if (g.lista.find(q => q.vivo) === b) g.vola = Math.max(0, (g.vola ?? 0) - dt)
       if (!b.inAria && g.vola > 0 && (b.scossa = (b.scossa || b.ritardo) - dt) <= 0.01) { b.inAria = true; b.scossa = 0; b.vy = 2.5; b.vx = Math.sin(b.rotta) * 2; b.vz = Math.cos(b.rotta) * 2; b.lx = b.x; b.lz = b.z }
       if (Math.random() < dt * 0.05 && D < 90) this.voci.gracchio(D, this.lato(b.x, b.z))
     }
@@ -380,16 +380,36 @@ export class Animali {
       b.vuole = 0; if (b.t > b.dura) { b.t = 0; b.dura = 0.8 + 3 * Math.random(); b.verso = Math.random() * 6.283; b.salti = Math.random() < 0.5 ? 0.3 : 0 }
       if (b.salti > 0) { b.salti -= dt; const x = b.x + Math.sin(b.rotta) * 1.1 * dt, z = b.z + Math.cos(b.rotta) * 1.1 * dt; if (Math.hypot(x - g.x, z - g.z) < 8 && this.margine(x, z) < -2 && !this.mondo.urto(x, z)) { b.x = x; b.z = z; if (b.salti <= 0 && D < 40) this.tracce.metti(I.uccello, x, z, 0.022, b.rotta, 0.05) } }
       b.rotta += giro(b.verso - b.rotta) * Math.min(1, dt * 6); b.y = this.suolo(b.x, b.z) + b.X.O.alto * b.k + (b.salti > 0 ? Math.sin(b.salti / 0.3 * Math.PI) * 0.05 : 0); const giu = Math.sin(this.t * 2.1 + b.base) > 0.35
-      C.aperte = 0; C.batte = 0; C.zampe = 1; C.rollio = 0; C.becca += ((giu ? -0.75 - 0.25 * Math.sin(this.t * 13) : 0.12) - C.becca) * Math.min(1, dt * 9); C.gYaw = giu ? 0 : 0.7 * Math.sin(this.t * 1.3 + b.base); C.gSu = 0; b.v = 0
+      C.aperte = Math.max(0, C.aperte - dt * 4); C.batte *= Math.exp(-dt * 10); C.zampe = 1; C.rollio *= Math.exp(-dt * 9); C.coda *= Math.exp(-dt * 6); C.becca += ((giu ? -0.75 - 0.25 * Math.sin(this.t * 13) : 0.12) - C.becca) * Math.min(1, dt * 9); C.gYaw = giu ? 0 : 0.7 * Math.sin(this.t * 1.3 + b.base); C.gSu = 0; b.v = 0
     } else {
-      b.fase += b.senso * dt * (aq ? 0.2 : 0.55); const base = this.suolo(g.x, g.z), rientra = !aq && !(g.vola > 0), r = b.r * (1 + 0.25 * Math.sin(b.fase * 0.37 + b.base)); let tx = g.x + Math.cos(b.fase) * r, tz = g.z + Math.sin(b.fase) * r, ty = base + b.q + (aq ? 14 : 3) * Math.sin(b.fase * 0.61 + b.base)
-      if (rientra) { tx = b.lx ?? g.x; tz = b.lz ?? g.z; ty = this.suolo(tx, tz) + b.X.O.alto * b.k }
+      b.fase += b.senso * dt * (aq ? 0.2 : 0.55); const base = this.suolo(g.x, g.z), torna = !aq && !(g.vola > 0), r = b.r * (1 + 0.25 * Math.sin(b.fase * 0.37 + b.base)); let tx = g.x + Math.cos(b.fase) * r, tz = g.z + Math.sin(b.fase) * r, ty = base + b.q + (aq ? 14 : 3) * Math.sin(b.fase * 0.61 + b.base)
+      let rientra = torna
+      if (rientra) {
+        const x = b.lx ?? g.x, z = b.lz ?? g.z
+        // Se il posto è occupato, resta in circuito e ritenta al prossimo giro.
+        if (Math.hypot(m.x-x, m.z-z) > b.S.fugge && !this.mondo.urto(x,z)) {
+          tx = x; tz = z; ty = this.suolo(tx, tz) + b.X.O.alto * b.k
+        } else rientra = false
+      }
       const ex = tx - b.x, ey = ty - b.y, ez = tz - b.z, l = Math.hypot(ex, ey, ez) || 1, vel = aq ? 13 : rientra ? Math.min(7, 0.8 + l * 0.9) : 8, q = Math.min(1, dt * (aq ? 0.8 : rientra ? 3 : 1.7)), r0 = b.rotta
       b.vx += (ex / l * vel - b.vx) * q; b.vy += (limita(ey / l * vel, -4, 3.5) - b.vy) * q; b.vz += (ez / l * vel - b.vz) * q; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const pav = this.suolo(b.x, b.z) + b.X.O.alto * b.k; if (b.y < pav) b.y = pav
       const vo = Math.hypot(b.vx, b.vz); if (vo > 0.3) b.rotta = Math.atan2(b.vx, b.vz); const gir = giro(b.rotta - r0) / Math.max(dt, 1e-3), atterra = rientra && l < 3.5; b.v = vo
       C.rollio += (limita(-gir * vo / 9.81 * 1.0, -0.8, 0.8) - C.rollio) * Math.min(1, dt * 3); C.becca += (limita(b.vy / Math.max(3, vo) * 0.8, -0.5, 0.5) + (atterra ? 0.6 : 0) - C.becca) * Math.min(1, dt * 4)
-      const batte = aq ? (Math.sin(this.t * 0.23 + b.base) > 0.86 || b.vy > 1.5 ? 0.8 : 0) : atterra ? 1 : b.vy > 0.4 || Math.sin(this.t * 0.8 + b.base) > 0.1 ? 0.9 : 0.05; C.batte += (batte - C.batte) * Math.min(1, dt * 3); C.aperte = Math.min(1, C.aperte + dt * 5); C.zampe += ((atterra ? 1 : 0) - C.zampe) * Math.min(1, dt * 5); C.coda = atterra ? 0.5 : 0; C.diedro = aq ? 0.14 : 0.10; C.indietro = aq ? 0.05 : limita(-b.vy * 0.12, 0, 0.6); C.gYaw = aq ? 0.35 * Math.sin(this.t * 0.4) : 0; C.gSu = aq ? -0.35 : 0
-      if (rientra && l < 0.25) { b.inAria = false; b.x = tx; b.z = tz; b.t = 0; C.aperte = 0 }
+      // Il battito segue salita e perdita di velocità. In virata lo
+      // sguardo anticipa il corpo, mentre la coda si apre per frenare.
+      const salita = liscio(.15, 2.8, b.vy), lento = 1 - liscio(.35, .9, vo / vel)
+      const batte = atterra ? 1 : aq ? .8 * Math.max(salita, lento) : .08 + .85 * Math.max(salita, lento, liscio(0, .7, Math.abs(C.rollio)))
+      const k = 1 - Math.exp(-dt * (aq ? 3 : 6))
+      C.batte += (batte - C.batte) * k
+      C.aperte = Math.min(1, C.aperte + dt * 5)
+      C.zampe += ((atterra ? 1 : 0) - C.zampe) * k
+      C.coda += ((atterra ? .75 : .3 * Math.abs(C.rollio)) - C.coda) * k
+      C.diedro = aq ? .14 : .10; C.indietro = aq ? .05 : limita(-b.vy * .12, 0, .6)
+      C.gYaw += (limita(gir * .4, -.48, .48) - C.gYaw) * k
+      C.gSu += ((aq ? -.35 : 0) - C.gSu) * k
+      if (rientra && Math.hypot(tx-b.x,tz-b.z) < .12 && b.y-pav < .08 && b.vy <= 0) {
+        b.inAria = false; b.y = pav; b.t = 0; b.verso = b.rotta
+      }
       if (aq && D < 400 && Math.random() < dt * 0.02) this.voci.aquila(Math.hypot(D, b.y - m.y), this.lato(b.x, b.z))
     }
     C.x = b.x; C.y = b.y; C.z = b.z; C.rotta = b.rotta; C.aggiorna(dt)
