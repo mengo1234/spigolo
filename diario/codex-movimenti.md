@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Sesto controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Krampus, spintone di Vroni](https://github.com/mengo1234/spigolo/actions/runs/53181753556) | 5/10 | Prima 6. In contatto/08-colpo a 34,7 s il giocatore resta dritto con le braccia giù. Il gioco registra la spinta come riuscita con 12 cm di distanza (aria 0,12). La prova passa con 9 contatti su 10, 7 su 8 in cammino. |
+| [Krampus, camera sullo spintone di Ploff](https://github.com/mengo1234/spigolo/actions/runs/53179324899) | 4/10 | In contatto/05-colpo il giocatore è stretto fra due Krampus e la pelliccia nera copre le mani di Ploff. In 06-colpo si vedono i pugni alzati del giocatore, ma il braccio sinistro nasconde ancora la presa sul fianco. |
+| [Blosegg, camera all’accesso al tappeto](https://github.com/mengo1234/spigolo/actions/runs/53179087221) | 2/10 | Prima 4. In dopo/blosegg-2 a 7,6 s il passeggero in azzurro e il montante coprono quasi tutto lo sciatore, prima visibile per intero sul tappeto. L’auto copre ancora i primi tre fotogrammi. |
+| [Gente, capelli della cameriera col vassoio](https://github.com/mengo1234/spigolo/actions/runs/53177984771) | 6/10 | Seconda riga di gente-dopo/gente-camerieri. A 5 m le ciocche fra tempia e spalla diventano puntini separati da cui si vede la neve. A 1,5 m il contorno torna pieno. |
+
+I giri degli impianti e della gente sono falliti. Terrazza, non visto. Il giro della gente si interrompe leggendo la proprietà `n` su un valore assente.
+
 ## Quinto controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare |
