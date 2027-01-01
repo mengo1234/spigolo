@@ -19,10 +19,10 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 | Krampus | `claude/lucid-hawking-873xss` | mosse e reazioni dei Krampus a chi si avvicina (il villaggio è online) | `krampus*.js` |
 | Voci | `claude/spigolo-voci-arresto` | più battute per carabinieri, passanti e baristi, così non dicono sempre la stessa; solo elenco e audio, l'aggancio lo fa il padrone del file | voci e incisioni |
 | Telefono | `claude/spigolo-acqua-carponi` | nuoto, acqua gelida e uscita dall'acqua | `nuoto.js`, `sull-acqua.js` |
-| Palle di neve (chat nuova) | `claude/spigolo-palle-di-neve` | raccogliere, pressare, lanciare, chi è colpito, battaglie | `palle-neve.js`, `palle-corpo.js`, `palla-suoni.js` |
+| Palle di neve (chat nuova) | `claude/spigolo-palle-di-neve` | raccogliere, pressare, lanciare, chi è colpito, battaglie | `palle-neve.js`, `palle-corpo.js`, `palla-suoni.js`, `impatto-neve.js`, `neve-attaccata.js`, `raccolta.js`, `lancio.js`, `lancio-pista.js` |
 | Tasti (chat nuova) | `claude/spigolo-tasti` | ogni tasto e pulsante col suo gesto, pulsanti sul telefono | `comandi.js`, `comandi.css`, `mani-comandi.js`, `menu.css`, `gesti.js`, `gesti-vivi.js` |
 | Scontri e macerie (chat nuova) | `claude/spigolo-macerie` | tutto si rompe nei suoi pezzi veri e le macerie restano: paletti, reti, cartelli, stazione, poi il resto; scontri fra persone e oggetti | `urti*.js`, `schegge.js`, `frantumi.js`, `crolli.js`, `breccia.js`, `danni.js`, `chiosco-rotto.js`, `rami-rotti.js`, `barriere.js`, `oggetti.js`, `cedimento.js`, `contatti.js` |
-| Fluidità | `claude/spigolo-salire-mezzi` | salire, sedersi, guidare e scendere da auto e mezzi | `guidare.js`, `guida-*.js`, `mezzi*.js` |
+| Fluidità | `claude/spigolo-salire-mezzi` | salire, sedersi, guidare e scendere da auto e mezzi | `guidare.js`, `guida-*.js`, `portiere-auto.js`, `mezzi*.js`, `gatto.js`, `neve-lama.js`, `corpi-lama.js`, `neve-mossa.js` |
 
 ## Che cosa vuol dire «non sembra scriptato»
 1. **Guarda attorno.** Prima di partire il gesto controlla muri, cubi, auto, gente e pendenza, e sceglie posto e verso. Mai attraversare qualcosa.
