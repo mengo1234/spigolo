@@ -110,17 +110,19 @@ export class Lite {
     if (K.M.bimbi(tu.x, tu.z, LITE.bimbi) || L.some((k) => dist(k, tu) < 20 && K.M.bimbi(k.x, k.z, LITE.bimbi))) return this.chiude('bimbi')
     if (S.casa ? dist(tu, this.centro()) > LITE.confine : dist(tu, S.da) > LITE.fuori) return this.chiude('fuga'); const vuoto = K.M.fiato ? K.M.fiato() <= 0 : S.fiato <= 0; if (S.t > LITE.dura || vuoto || tu.giu) return this.chiude(S.t > LITE.dura ? 'stanchi' : 'giu')
     const su = L.filter((k) => k.lite.giu <= 0); const attesi = S.corno || S.suonato && !S.ondate && !S.finiti /* qualcuno sta già correndo qui */; if (!su.length && !attesi || (S.capo.lite.giu > 0 && su.length * 2 <= L.length && L.length > 2 && !S.corno)) return this.chiude('vinti'); if (!S.armi && S.t > 45) return this.chiude('niente')
-    this.tregua(dt, su); if (S.parla) { for (const k of su) { k.lite.att = null; this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 1.6) } return }
+    this.tregua(dt, su); if (S.parla) { for (const k of su) { k.lite.att = null; const x = k.x, z = k.z; this.B.frena(k, dt); if (!k.lite.strada) this.solido(k, x, z); /* se si ferma mezzo dentro la tavola, ne esce */ this.B.volta(k, this.verso(k), dt, 1.6) } return }
     if ((S.passo_ -= dt) <= 0) { S.passo_ = 0.25; this.ordina(su) } this.corno(dt, su); for (const k of L) { const x = k.x, z = k.z; this.uno(k, dt); if (k.lite && !k.lite.strada) this.solido(k, x, z) } if (this.ora) this.larghi(L, dt)
   }
   /** Un muro è un muro anche nella foga: ci si striscia lungo, non ci si entra. */
-  solido(k, x, z) { const B = this.B, ok = (a, b) => B.libero(a, b, 0.08); if (ok(k.x, k.z)) return; if (!ok(x, z)) return this.esci(k, x, z); if (ok(k.x, z)) k.z = z; else if (ok(x, k.z)) k.x = x; else { k.x = x; k.z = z; k.v *= 0.5 } }
+  solido(k, x, z) { const B = this.B, ok = (a, b) => B.libero(a, b, 0.08); if (ok(k.x, k.z)) return; if (!ok(x, z)) return this.esci(k, x, z); const a = atan2(k.x - x, k.z - z), s = hypot(k.x - x, k.z - z), q = k.lite, prova = (v) => { for (let i = 1; i <= 6; i++) { const g = a + v * i * PI / 10, X = x + s * sin(g), Z = z + s * cos(g); if (ok(X, Z)) return { X, Z, i } } return null }
+    if (!(q.girT > B.t)) { const d = prova(1), e = prova(-1); q.gir = !e || d && d.i <= e.i ? 1 : -1 } q.girT = B.t + .6; const p = prova(q.gir); if (p) { k.x = p.X; k.z = p.Z } else { k.x = x; k.z = z; k.v *= 0.5; q.girT = 0 } } /* gira attorno sempre dallo stesso lato: davanti a un palo storto restava a correre sul posto */
   /** Chi si ritrova sul filo di un muro ne esce dal lato più vicino: prima poteva attraversare tutta la capanna. */
   esci(k, x, z) {
-    const m = this.B.P.muri.find((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + .08 && Math.abs(w) < m.d / 2 + .08 }); if (!m) return
-    const fondo = (a, b) => { const [u, w] = versoLocale(m, a, b); return min(m.w / 2 - Math.abs(u), m.d / 2 - Math.abs(w)) }, qui = fondo(x, z); if (fondo(k.x, k.z) < qui - .004) return /* sta già uscendo */
-    let M = null; for (let i = 0; i < 16; i++) { const a = i * PI / 8, p = { x: x + .02 * sin(a), z: z + .02 * cos(a) }, f = fondo(p.x, p.z); if (!M || f < M.f) M = { ...p, f } } k.x = M.x; k.z = M.z
+    const qui = this.fondo(x, z); if (qui < -.08 || this.fondo(k.x, k.z) < qui - .004) return /* sta già uscendo */
+    let M = null; for (let i = 0; i < 16; i++) { const a = i * PI / 8, p = { x: x + .02 * sin(a), z: z + .02 * cos(a) }, f = this.fondo(p.x, p.z); if (!M || f < M.f) M = { ...p, f } } k.x = M.x; k.z = M.z
   }
+  /** Quanto si è dentro i muri, guardandoli tutti insieme: uscendo da uno non si finisce nell'altro. Sotto zero si è fuori. */
+  fondo(x, z) { let f = -9; for (const m of this.B.P.muri) if (Math.abs(m.x - x) + Math.abs(m.z - z) < m.w + m.d + 1) { const [u, w] = versoLocale(m, x, z); f = max(f, min(m.w / 2 - Math.abs(u), m.d / 2 - Math.abs(w))) } return f }
   verso(k) { return atan2(this.K.tu.x - k.x, -(this.K.tu.z - k.z)) }
   /** Se stai fermo e non tocchi nessuno, uno ti rivolge la parola. */
   tregua(dt, su) {
@@ -208,7 +210,8 @@ export class Lite {
   rialza(k, vita) { const q = k.lite; q.giu = 0; q.vita = vita; q.dopo = 1.5; q.attesa = 1; q.su = 0; k.campane = true; this.K.manda('rialza', k) }
   /** Nessuno dentro un altro, nessuno dentro di te: si scostano piano, coi piedi. */
   larghi(L, dt) {
-    const tu = this.K.tu, B = this.B, via = (k, dx, dz, l, m) => { const v = min(1.6 * dt, (m - l) * 0.5), x = k.x + dx / l * v, z = k.z + dz / l * v; if (B.libero(x, z, 0.15) || !B.libero(k.x, k.z, 0.15)) { k.x = x; k.z = z } }
+    const tu = this.K.tu, B = this.B, via = (k, dx, dz, l, m) => { const v = min(1.6 * dt, (m - l) * 0.5), g = atan2(dx, dz), stretto = !B.libero(k.x, k.z, 0.15), qui = stretto ? this.fondo(k.x, k.z) : 0
+      for (const a of [0, .8, -.8, 1.4, -1.4]) { const x = k.x + v * sin(g + a), z = k.z + v * cos(g + a); if (B.libero(x, z, 0.15) || stretto && this.fondo(x, z) <= max(qui, -.08) /* mai più dentro: contro il muro scivola di lato */) { k.x = x; k.z = z; return } } }
     for (let i = 0; i < L.length; i++) { const a = L[i]; if (a.lite.strada || a.lite.giu > 0) continue; for (const b of this.K.L) { if (b === a || b.nascosto || b.capanna) continue; const dx = a.x - b.x, dz = a.z - b.z, l = hypot(dx, dz) || 0.01, m = a.lite.aiuta === b ? 0.75 : 0.95; if (l < m) via(a, dx, dz, l, m) } const dx = a.x - tu.x, dz = a.z - tu.z, l = hypot(dx, dz) || 0.01; if (l < 0.85) via(a, dx, dz, l, 0.85) }
   }
 
