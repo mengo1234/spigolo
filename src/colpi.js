@@ -60,7 +60,10 @@ export function tira(F, C, u, T, grosso) {
   F.te[1] += (g / RAD) * -0.85 * k; F.te[0] += (p / RAD) * 0.75 * k - 5 * spalla * dopo // il mento resta giù, gli occhi sull'altro
   // il piede dietro spinge: tallone su, punta che gira
   const dietro = F.p[0][2] > F.p[1][2] ? 0 : 1, su = anca * dopo * (C.che === 'jab' ? 0.35 : 1); F.p[dietro][1] += 0.062 * su; F.p[dietro][2] -= 0.03 * su; misto(F.sc[dietro], [-0.18 * (dietro ? 1 : -1) * su, -0.55 * su, -1], 0.9 * su); F.gi[dietro][0] -= (dietro ? 1 : -1) * 0.25 * su
-  const y0 = F.a[1] + 0.44, bersaglio = T ?? [0, y0 + (M.dove === 'testa' ? 0.12 : M.dove === 'petto' ? -0.05 : -0.24), -0.86]
+  // A vuoto il bersaglio virtuale comprende anche le nocche. Il limite
+  // anatomico del gomito è calcolato sul braccio del personaggio.
+  const disteso = !T && !grosso && (C.che === 'jab' || C.che === 'diretto')
+  const y0 = F.a[1] + 0.44, bersaglio = T ?? [0, y0 + (M.dove === 'testa' ? 0.12 : M.dove === 'petto' ? -0.05 : -0.24), disteso ? -1.02 : -0.86]
   for (const i of due ? [0, 1] : [C.mano]) {
     const q = i ? 1 : -1; polso(C, bersaglio, grosso ?? 0.1, i, P); if (!T && C.che === 'gancio') P[0] -= q * 0.12; const sotto = C.che === 'corpo' ? -0.32 : C.che === 'gancio' ? -0.02 : -0.13
     // La mano parte dalla carica e rientra direttamente in guardia, senza rifare la carica all'indietro.

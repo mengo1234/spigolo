@@ -232,7 +232,7 @@ export class Lotta {
     const y = P.corpoY ?? d.y ?? 0
     const centro = (this.centroCam ??= V()).set(d.x, y + 1.26, d.z)
     if (k > .003) {
-      const alto = P.scena.verticale, yaw = P.yaw, g = alto ? .77 : .98
+      const alto = P.scena.verticale, yaw = P.yaw, g = alto ? .92 : 1.28
       const D = (alto ? 4.1 : 3.25) + (vicino ? .5 * Math.max(0, l - 1) : 0)
       const x = vicino ? (q.x + d.x) / 2 : d.x + .46 * Math.sin(d.rotta)
       const z = vicino ? (q.z + d.z) / 2 : d.z - .46 * Math.cos(d.rotta)
