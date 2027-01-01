@@ -17,6 +17,10 @@ const via = (v) => (d) => { d.v = v; d.x += Math.sin(d.rotta) * v * dt; d.z -= M
 { const S = avvia(); const r = gira(S, 9, via(4.7)); assert.notEqual(S.C.stato, 'arresto', 'chi corre ha il suo vantaggio'); const l = Math.min(...S.C.unita.map((u) => Math.hypot(u.x - S.d.x, u.z - S.d.z))); assert(l < 22, `non si staccano subito ${l}`); console.log('di corsa: dopo 9 s sono a', l.toFixed(1), 'm') }
 { const S = avvia({ O: [[0, 4, 3, 0.5], [3.2, 1, 0.5, 2]] }), r = gira(S, 25); assert.equal(S.C.stato, 'arresto', 'un muro si aggira'); assert.equal(r.dentro, 0); console.log('dietro un muro: preso in', S.t.toFixed(1), 's') }
 { const S = avvia({ pende: -0.35 }); S.d.rotta = Math.PI * 0; gira(S, 20); assert.equal(S.C.stato, 'arresto', 'in salita arrivano lo stesso') ; console.log('in salita: preso in', S.t.toFixed(1), 's') }
+{ // terzo livello: qualcuno si butta, e non più di uno ogni tanto
+  let presi = 0, vuoti = 0; for (let k = 0; k < 14; k++) { const S = avvia({ stelle: 3, l: 6 }); let cade = 0; gira(S, 18, (d, t) => { if (S.eventi.includes('placca') && !cade) { cade = 1; presi++ } via(cade ? 0 : t < 3 ? 4.1 : 3.1)(d); d.caduta = !!cade }); vuoti += S.eventi.filter((e) => e === 'vuoto').length; assert(S.eventi.filter((e) => e === 'placca' || e === 'vuoto').length < 4) }
+  assert(presi > 2 && vuoti > 0, `${presi} ${vuoti}`); console.log('si buttano: presi', presi, 'a vuoto', vuoti)
+}
 { // riparti sugli sci: tornano ai loro, girati come li avevano lasciati, e ripartono
   const S = avvia(); gira(S, 3.4, via(3.4)); const U = S.C.unita.filter((u) => u.piede), posti = U.map((u) => ({ ...u.piede.sci })); assert(U.length, 'nessuno è sceso'); S.d.piedi = false; let tornato = null; gira(S, 16, (d, t) => { via(t < 2 ? 4 : 9)(d); for (const [i, u] of U.entries()) { if (u.piede?.fase === 'sale') tornato ??= { i, x: u.x, z: u.z, yaw: u.yaw } } })
   assert(tornato, 'non torna agli sci'); const p = posti[tornato.i]; assert(Math.hypot(p.x - tornato.x, p.z - tornato.z) < 0.02 && Math.abs(Math.sin(p.yaw - tornato.yaw)) < 0.01); assert(U.every((u) => !u.piede || u.finito), 'qualcuno resta a piedi'); console.log('riparti: hanno rimesso gli sci') }
