@@ -1,0 +1,32 @@
+// node prove/prendi-passando.mjs — cubi, gettoni e monete del baule: la mano giusta si allunga poco prima, la cosa si prende quando la mano ci arriva, e poi il braccio torna. Con USCITE=cartella lascia i disegni. Nessun browser.
+import { campo, tu, THREE } from './lancio-nodo.mjs'
+import * as D from './disegna-nodo.mjs'
+import { mkdirSync } from 'node:fs'
+const { PrendiPassando, tocca, passa } = await import('../src/prendi-passando.js'), { posaIdeale } = await import('../src/sciatore.js')
+const dir = process.env.USCITE; if (dir) mkdirSync(dir, { recursive: true }); let male = 0; const ok = (si, che, d = '') => { if (!si) male++; console.log(`${si ? 'ok ' : 'NO '} ${che}${d ? ' · ' + d : ''}`) }, dt = 1 / 60
+const foto = (n, cosa, giro = 145) => { if (!dir) return; tu.gruppo.updateMatrixWorld(true); const g = tu.gruppo.position, a = giro * Math.PI / 180, palla = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshStandardMaterial()); if (cosa) { palla.position.set(cosa.x, cosa.y, cosa.z); tu.gruppo.worldToLocal(palla.position); tu.gruppo.add(palla); palla.updateMatrixWorld(true) } const da = new THREE.Vector3(g.x + Math.sin(a) * 2.7, 1.5, g.z + Math.cos(a) * 2.7); D.png(`${dir}/${n}.png`, D.quadro(D.maglie(tu.gruppo, (o) => o === palla ? [.95, .75, .1] : o.isSkinnedMesh ? [.86, .55, .3] : [.35, .4, .5]), { da, a: new THREE.Vector3(g.x, 1, g.z), w: 380, h: 420, fov: 42, pend: 0 }), 380, 420); palla.removeFromParent() }
+
+// ── quando si prende
+{ for (const v of [1.5, 5, 12, 25, 33]) for (const lato of [0, .8, 1.5]) { const q = {}; let preso = null; for (let z = 6 + v * .013; z > -6; z -= v * dt) { const l = Math.hypot(lato, z); if (preso === null && tocca(q, l, l < 1.7)) preso = l } if (!(typeof preso === 'number' && preso < Math.max(.86, lato + .02) + v * dt)) ok(false, `a ${v} m/s, a ${lato} m di lato`, String(preso)) } ok(true, 'da 1,5 a 33 m/s, dritti o di lato: si prende una volta sola e quando ci si è accanto')
+  const q = {}; let p = false; for (let i = 0; i < 4; i++) p ||= tocca(q, 1.2, true); ok(p, 'chi si ferma lì vicino la prende'); const r = {}; tocca(r, 1.5, true); ok(!tocca(r, 300, false), 'chi viene spostato lontano no'); const s = passa(1, -4, 0, -8); ok(Math.abs(s.fra - .5) < .01 && Math.abs(s.lato - 1) < .01, 'sa fra quanto e da che parte passa') }
+
+// ── il corpo vero
+async function corsa(modo, v, x, y, { taglia = null, occupate = [false, false], cade = false, foto: nf } = {}) {
+  const C = await campo('granata', modo), { d, ped, scena } = C; C.G.via(); const R = new PrendiPassando(), q = { x, y, z: -v * 1.2 - 1 }; let presa = null, min = 9, ora = 0, salto = 0, prima = null, maxK = [0, 0], chiusa = false, scatto = false
+  const posa = (p) => R.vesti(p, tu); if (modo === 'piedi') d.vesti = posa
+  const disegna = () => { if (modo === 'piedi') { ped.yaw = 0; ped.passo({ passo: { x: 0, y: Math.min(1, v / 1.55) } }, dt); ped.disegna(scena, dt) } else { d.v = v; d.z -= v * dt; const p = { ...posaIdeale(0), rotta: 0 }; posa(p); tu.applica(p); tu.gruppo.position.set(d.x, 0, d.z); tu.gruppo.updateMatrixWorld(true) } }
+  for (let i = 0; i < 60; i++) { if (modo !== 'piedi') d.z += v * dt; disegna() } if (modo === 'piedi') q.z = d.z - 2.2; const riposo = [C.mano(0), C.mano(1)]
+  for (let i = 0; i < 240; i++) {
+    ora += dt; if (taglia && Math.abs(q.z - d.z) < taglia) q.x = 40; if (cade && R.b.some((b) => b.k > .5)) d.caduta = { t: 0 }; const l = Math.hypot(q.x - d.x, q.z - d.z); if (!presa && !d.caduta && tocca(q, l, l < 1.7)) { presa = { ora, l }; }
+    R.passo(dt, { d, vx: modo === 'piedi' ? ped.vx : 0, vz: modo === 'piedi' ? ped.vz : -v, cose: l < 12 || presa ? [{ q, x: q.x, y: q.y, z: q.z, presa: !!presa }] : [], occupate, ferma: !!d.caduta }); if (d.caduta) { d.caduta = null; disegna(); d.caduta = { t: 0 } } else disegna()
+    for (const j of [0, 1]) maxK[j] = Math.max(maxK[j], R.b[j].k); const j = maxK[1] >= maxK[0] ? 1 : 0, m = C.mano(j), w = C.az.mano(j); if (prima && prima.j === j) salto = Math.max(salto, m.distanceTo(prima.m)); prima = { j, m }; if (presa && ora - presa.ora < .06) { min = Math.min(min, w.distanceTo(new THREE.Vector3(q.x, q.y, q.z))); if (nf && !scatto) { scatto = true; foto(nf, q) } } if (R.b[j].presa < .25) chiusa = true
+  }
+  const torna = Math.max(C.mano(0).distanceTo(riposo[0]), C.mano(1).distanceTo(riposo[1])); C.via(); return { presa, min, salto, maxK, chiusa, torna }
+}
+for (const [modo, v] of [['piedi', 1.5], ['sci', 6], ['sci', 14], ['tavola', 9]]) for (const [x, y, che] of [[.7, .95, 'gettone a destra'], [-.7, .95, 'gettone a sinistra'], [.1, 1.06, 'cubo davanti']]) {
+  const r = await corsa(modo, v, x, y, { foto: `${modo}-${v}-${che.replace(/ /g, '-')}` }), i = x > .18 ? 1 : x < -.18 ? 0 : r.maxK[1] >= r.maxK[0] ? 1 : 0
+  ok(r.presa && r.maxK[i] > .95 && r.maxK[1 - i] < .05, `${modo} a ${v} m/s, ${che}: va la mano giusta`, `presa a ${r.presa?.l.toFixed(2)} m`); ok(r.min < (v > 10 ? .45 : .36) && r.chiusa, `… e ci arriva, chiudendosi`, `${(r.min * 100).toFixed(0)} cm`); ok(r.salto < .16, '… senza scatti', `${(r.salto * 100).toFixed(0)} cm a fotogramma`); if (modo !== 'piedi') ok(r.torna < .05, '… e torna com’era', `${(r.torna * 100).toFixed(1)} cm`)
+}
+{ const r = await corsa('sci', 8, .7, .95, { taglia: 1.8 }); ok(!r.presa && r.torna < .05, 'la cosa non c’è più: il braccio torna giù'); const c = await corsa('sci', 8, .7, .95, { cade: true }); ok(!c.presa && !c.chiusa, 'chi cade non la prende'); const o = await corsa('sci', 8, .3, .95, { occupate: [false, true] }); ok(o.presa && o.maxK[0] > .9 && o.maxK[1] === 0, 'con la destra occupata va la sinistra'); const t = await corsa('sci', 8, .3, .95, { occupate: [true, true] }); ok(t.presa && Math.max(...t.maxK) === 0, 'con le mani occupate la si prende lo stesso, senza gesto') }
+{ const C = await campo('granata', 'piedi'), R = new PrendiPassando(), z = { t: 0 }; C.G.via(); C.d.vesti = (p) => R.vesti(p, tu); for (let i = 0; i < 40; i++) C.passo(); const r = C.mano(1); let min = 9; for (let i = 0; i < 200; i++) { z.t += dt; R.passo(dt, { d: C.d, vx: 0, vz: 0, cose: [], baule: z }); C.passo(); if (Math.abs(z.t - 1.2) < .009) { min = C.mano(0).distanceTo(C.mano(1)); foto('baule-conca', null, 155) } } ok(min < .26, 'le monete del baule cadono nelle mani a conca', `${(min * 100).toFixed(0)} cm fra le mani`); ok(C.mano(1).distanceTo(r) < .05, '… e poi le mani tornano'); C.via() }
+console.log(male ? `${male} da sistemare` : 'tutto giusto'); process.exit(male ? 1 : 0)

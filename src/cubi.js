@@ -18,6 +18,7 @@ import { lanciaInPista, tempi } from './lancio-pista.js'
 import { lancia } from './lancio.js'
 import { Lancio, Sorsi, posto, scavalca } from './lancio-vivo.js'
 import { misto } from './posa-piedi.js'
+import { PrendiPassando, tocca } from './prendi-passando.js'
 import { Fronte, PallaInMano, Rotolone, RAGGIO, buco, materiaNeve, pallaPigiata, schianto } from './palle-neve.js'
 
 const caso = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
@@ -65,7 +66,7 @@ function cristalli() {
 
 export class Cubi {
   constructor({ scena, altezza, posti, polvere, gente, sorprese, urto, mondo }) {
-    Object.assign(this, { scena, altezza, polvere, gente, sorprese, urto, mondo, t: 0, posto: new THREE.Matrix4(), gesti: new Gesti(), tiro: new Lancio(), sorsi: new Sorsi(), ho: null, palle: [], ultimo: null })
+    Object.assign(this, { scena, altezza, polvere, gente, sorprese, urto, mondo, t: 0, posto: new THREE.Matrix4(), gesti: new Gesti(), tiro: new Lancio(), sorsi: new Sorsi(), coglie: new PrendiPassando(), ho: null, palle: [], ultimo: null })
     // file di due o tre attraverso la pista: se ne prende uno
     this.lista = posti.flatMap((p, k) => { const n = p.w > 24 ? 3 : 2; return Array.from({ length: n }, (_, i) => { const l = (i - (n - 1) / 2) * 3.4, x = p.x + p.tz * l, z = p.z - p.tx * l; return { x, z, y: altezza(x, z), rotto: 0, fase: k * 1.7 + i * 0.8, tx: p.tx, tz: p.tz } }) })
     this.crea(); this.o = new THREE.Object3D(); this.corpo = new PalleCorpo(this)
@@ -170,12 +171,13 @@ export class Cubi {
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */
   passo(dt, S, A, G) {
-    const d = S.d, out = [], L = this.tiro; this.t += dt; this.fretta = !!S.R?.extra?.inGiro?.svelto?.(); this.carta(document.getElementById('sci') ?? document.body); this.corpo.passo(dt, S, A, G)
+    const d = S.d, out = [], L = this.tiro; this.t += dt; this.fretta = d.difretta = !!S.R?.extra?.inGiro?.svelto?.(); this.carta(document.getElementById('sci') ?? document.body); this.corpo.passo(dt, S, A, G)
     // ── i cubi
     const o = this.o; let k0 = 0; for (const f of this.finezze) f.k = 0 // si mandano alla scheda grafica solo quelli vicini
     this.lista.forEach((q) => {
       const l = Math.hypot(d.x - q.x, d.z - q.z)
-      if (!q.rotto && l < 1.75 && !d.caduta && Math.abs((d.y ?? q.y) - q.y) < 1.7) { q.rotto = this.t; G.cubo(); this.rompi(q, d); if (this.ho || S.passi || S.fermati) { /* nei primi passi e in missione niente oggetti in mano */ A.moneta(2); out.push({ tipo: 'doppio' }) } else { const arma = this.armi?.trova(S); out.push(arma ? { tipo: 'arma', id: arma } : { tipo: 'preso', id: this.dai() }) } }
+      if (d.caduta) q.avvicina = null
+      if (!q.rotto && !d.caduta && tocca(q, l, l < 1.75 && Math.abs((d.y ?? q.y) - q.y) < 1.7)) { q.rotto = this.t; G.cubo(); this.rompi(q, d); if (this.ho || S.passi || S.fermati) { /* nei primi passi e in missione niente oggetti in mano */ A.moneta(2); out.push({ tipo: 'doppio' }) } else { const arma = this.armi?.trova(S); out.push(arma ? { tipo: 'arma', id: arma } : { tipo: 'preso', id: this.dai() }) } }
       if (q.rotto && this.t - q.rotto > 15 && l > 25) q.rotto = 0
       if (q.rotto || l > 240) return
       const k = (1 + Math.max(0, l - 70) / 220) * Math.min(1, (240 - l) / 40)
@@ -201,7 +203,7 @@ export class Cubi {
     } else { this.coda = null; for (const q of Object.values(this.mani)) q.visible = false }
     if (d.caduta) L.tronca(); else if (L.carica && (d.trick || OGGETTI[this.ho?.id]?.gesto !== 'lancio')) L.smetti() // chi cade o fa un trick la tiene in mano
     if (L.passo(dt) && this.ho) { const e = this.usa(d, G, A.mano?.(1)); if (e) out.push(e) }
-    this.urlo = this.urlo > 0 && this.urlo < 1.15 && !d.caduta ? this.urlo + dt * (this.urla?.v ?? 1) : 0; d.posaCubi = (p) => { this.vesti(p, S); this.corpo.vesti(p) }; d.dopoPosa = (T) => { const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']; if (m?.visible && m.parent === T.gruppo && (L.attivo || d.piedi)) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) } } // nel lancio la mano corre: la palla si rimette fra le dita a corpo già messo
+    this.urlo = this.urlo > 0 && this.urlo < 1.15 && !d.caduta ? this.urlo + dt * (this.urla?.v ?? 1) : 0; d.posaCubi = (p) => { this.vesti(p, S); this.corpo.vesti(p); this.coglie.vesti(p, A.corpo?.()) }; this.cogli(dt, S); d.dopoPosa = (T) => { const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']; if (m?.visible && m.parent === T.gruppo && (L.attivo || d.piedi)) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) } } // nel lancio la mano corre: la palla si rimette fra le dita a corpo già messo
 
     // ── le palle in volo e quelle che rotolano
     this.palle = this.palle.filter((b) => {
@@ -236,6 +238,14 @@ export class Cubi {
     for (const m of this.macchie) if (m.g.visible) { m.t += dt; m.g.scale.setScalar(m.t > 6 ? Math.max(0, 1 - (m.t - 6) / 1.5) : 1); if (m.t > 7.5) { m.g.visible = false; m.g.removeFromParent() } }
     for (const n of this.parlano ?? []) if (this.t > n.fumFino) { if (n.fum) n.fum.visible = false; this.parlano.delete(n) }
     return out
+  }
+  /** Che cosa c'è da prendere qui attorno, e quali mani sono libere: il resto lo fa prendi-passando.js. */
+  cogli(dt, S) {
+    const d = S.d, E = S.R?.extra, R = this.coglie, W = d.piedi, r = d.corsa ?? d.rotta, vx = W ? W.vx : Math.sin(r) * d.v, vz = W ? W.vz : -Math.cos(r) * d.v, cose = [], vicino = (d.v ?? 0) * 0.55 + 2.5, M = E?.azione, armato = (M?.armi?.kk ?? 0) > 0.05 || !!M?.armi?.ric
+    for (const q of this.lista) if (Math.abs(q.x - d.x) < vicino && Math.abs(q.z - d.z) < vicino && Math.abs((d.y ?? q.y) - q.y) < 1.7) cose.push({ q, x: q.x, y: q.y + 1.06, z: q.z, presa: !!q.rotto })
+    if (!((d.uovo ?? 0) > 0.5)) for (const m of E?.segnali?.vicine ?? []) if (m.l < vicino && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < 1.6) cose.push({ q: m, x: m.x, y: m.y, z: m.z, presa: !!m.presa })
+    for (const b of R.b) if (b.cosa && !cose.some((c) => c.q === b.cosa.q)) cose.push({ ...b.cosa, presa: !!(b.cosa.q.presa || b.cosa.q.rotto) }) // appena presa esce dall'elenco delle vicine
+    R.passo(dt, { d, vx, vz, cose, svelto: this.fretta, baule: E?.giochi?.zampillo, ferma: !!(d.caduta || d.trick || d.mezzo || d.tuffo || W?.nuoto || (W?.postura?.q ?? 0) > 0.3), occupate: [armato || (!!this.ho && this.palla.t < this.palla.dura * 1.15) || this.urlo > 0 || this.tiro.attivo, armato || !!this.ho || !!M?.granate?.ho || this.tiro.attivo || !!M?.granate?.gesto.attivo] })
   }
   /** La mano: la presa vera, con le dita chiuse attorno; la cosa sta appesa al corpo e quindi non trema mai. */
   tieni(h, i, d, A, dt) {
