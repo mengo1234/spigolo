@@ -13,8 +13,8 @@ export const INDOLE = {
   hias: { lento: .35, curioso: .9, duro: .55, fa: ['gomito', 'mento', 'prego', 'corna'] }, hois: { lento: .4, curioso: .9, duro: .5, fa: ['gomito', 'annusa', 'mento', 'prego'] }, burga: { lento: .5, curioso: .75, duro: .7, fa: ['mento', 'corna', 'gomito'] },
   vigil: { lento: 1.3, curioso: .75, duro: .6, fa: ['annusa', 'mento', 'prego', 'via'] }, nandl: { lento: .25, curioso: 1, duro: .15, fa: ['annusa', 'gomito', 'prego'] },
 }
-/** Al buio e nella bufera si vede meno, e si tendono le orecchie. buio, bufera: quanto resta della vista; fuoco: metri dal falò in cui sei in piena luce; poco: sotto questa vista si scruta. */
-export const SCURO = { buio: .40, bufera: .55, fuoco: 6.5, poco: .8 }
+/** Al buio e nella bufera si vede meno, e si tendono le orecchie. buio, bufera: quanto resta della vista; fuoco: metri dal falò in cui sei in piena luce; poco: sotto questa vista si scruta; sagoma: fin dove, oltre la vista, si intravede qualcosa che si muove. */
+export const SCURO = { buio: .40, bufera: .55, fuoco: 6.5, poco: .8, sagoma: 1.6 }
 const GENTILI = new Set(['mento', 'annusa', 'gomito', 'prego']), FREDDI = ['via', 'braccia', 'corna'], AMICI = ['mento', 'prego', 'gomito'], SOLO_IN_PIEDI = new Set(['braccia']), ALTRO = { lento: .6, curioso: .8, duro: .5, fa: ['mento', 'annusa'] }
 
 export class Accorge {
@@ -44,7 +44,7 @@ export class Accorge {
   uno(k, dt, l, tu) {
     const K = this.K, q = k.nota, I = q.indole, u = this.v, dx = (tu.x - k.x) / (l || 1), dz = (tu.z - k.z) / (l || 1), chiude = -(u.x * dx + u.z * dz), dove = atan2(dx, -dz), lato = abs(gira(dove - k.rotta)), seduto = (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !(k.sta?.piedi)
     // se n'è accorto? Guardare costa: la linea si controlla cinque volte al secondo
-    if ((q.conta = (q.conta ?? k.i * .014) - dt) <= 0) { q.conta = .2; q.vede = l < this.vedi && lato < ACCORGE.campo && K.M.libera(k.x, k.z, tu.x, tu.z) } const ode = l < (ACCORGE.udito + .85 * min(u.v, 9)) * this.orecchie /* piano nella neve ti sente a due passi, di corsa da lontano */, prima = q.att; q.sente = q.vede || ode
+    if ((q.conta = (q.conta ?? k.i * .014) - dt) <= 0) { q.conta = .2; q.vede = l < this.vedi && lato < ACCORGE.campo && K.M.libera(k.x, k.z, tu.x, tu.z); q.ombra = !q.vede && this.vedi < ACCORGE.vista * SCURO.poco && u.v > 1.2 && l < this.vedi * SCURO.sagoma && lato < 1.2 && K.M.libera(k.x, k.z, tu.x, tu.z) } const ode = l < (ACCORGE.udito + .85 * min(u.v, 9)) * this.orecchie /* piano nella neve ti sente a due passi, di corsa da lontano */, prima = q.att; q.sente = q.vede || ode || q.ombra
     const stimolo = !q.sente ? 0 : (lim((ACCORGE.vista * (.6 + .45 * I.curioso - .08 * I.lento) - l) / 9, 0, 1) * .55 + (l < 9 ? .45 * lim(chiude / 2.5, 0, 1) : 0) + (l < 2.6 ? .45 : 0) + (u.v > ACCORGE.corre && l < 8 ? .3 : 0)) * (.45 + .55 * I.curioso) * (1 - .55 * q.uso)
     q.att = stimolo > q.att ? q.att + (stimolo - q.att) * (1 - exp(-dt / I.lento)) : max(stimolo, q.att - dt * ACCORGE.scende); q.uso = lim(q.uso + (l < ACCORGE.vista ? dt / 110 : -dt / 70), 0, 1); if (chiude > 4 && l < 8) q.uso = max(0, q.uso - dt)
     // lo sguardo: a tratti. Più è preso più ti tiene gli occhi addosso; chi mangia torna al piatto
@@ -56,7 +56,7 @@ export class Accorge {
     const dietro = !q.vede && lato > 2.0 && l < 2.1 && prima < .3, sfreccia = u.v > ACCORGE.corre && l < 3.2 && chiude > 0; if ((dietro || sfreccia) && q.spavento <= 0) { q.spavento = 9 + 8 * this.caso(); q.att = max(q.att, .7); if (q.fatti.at(-1) !== 'sussulto' && this.caso() > I.duro * .6) { q.scosso = .45; this.fa(k, 'sussulto', { amp: lim((sfreccia ? u.v / 9 : .8) * (1.25 - .5 * I.duro), .5, 1.3) }, true); return } }
     if (u.v > 6 && l < 2.8) q.neve = this.t + 6; if (q.neve > this.t && l > 5 && q.scosso <= 0 && !k.meta && this.fa(k, 'spolvera')) { q.neve = 0; return }
     // sente dei passi e non vede chi è: la mano sopra gli occhi, finché non ti riconosce
-    if (this.vedi < ACCORGE.vista * SCURO.poco) { if (q.vede && q.scruta) { if (q.scruta > this.t) q.capisce = this.t + .35 + .6 * this.caso(); q.scruta = 0 } else if (ode && u.v > .3 && l > this.vedi * .8 && q.att > .12 && q.poi <= 0 && !(q.scruta > this.t) && !k.meta && k.stato !== 'mangia' && lato < 1.2 && this.fa(k, 'scruta', { vedi: this.vedi })) { q.scruta = this.t + 12; return } }
+    if (this.vedi < ACCORGE.vista * SCURO.poco) { if (q.vede && q.scruta) { if (q.scruta > this.t) q.capisce = this.t + .35 + .6 * this.caso(); q.scruta = 0 } else if ((ode || q.ombra) && u.v > .3 && l > this.vedi * .8 && q.att > .12 && q.poi <= 0 && !(q.scruta > this.t) && !k.meta && k.stato !== 'mangia' && lato < 1.2 && this.fa(k, 'scruta', { vedi: this.vedi })) { q.scruta = this.t + 12; return } }
     if (q.capisce && this.t > q.capisce) { q.capisce = 0; if (q.vede && l > 1.5) { const buoni = K.M.bimbi(k.x, k.z, ACCORGE.bimbi) || K.b(k) >= 2; this.fa(k, buoni ? 'prego' : K.lite.freddo > 0 ? 'via' : this.caso() < .65 ? 'mento' : I.fa.find((n) => n !== 'gomito' && n !== 'braccia' && (n !== 'annusa' || l < 5.5)) ?? 'mento', {}, true); return } } // ah, sei tu
     if (q.att < .36 || !q.vede /* un gesto si fa a chi si ha davanti: prima ci si volta */ || lato > 1.5 || q.poi > 0 || !q.sente || k.v > .3 && l > 6) return; this.sceglie(k, l, q, I, seduto)
   }
