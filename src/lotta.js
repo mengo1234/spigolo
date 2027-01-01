@@ -10,6 +10,7 @@ import { protetto } from './armi.js'
 import { ferisci } from './male.js'
 import { dice } from './gente-pista.js'
 import { passa } from './reazione-punti.js'
+import { SS, SD } from './corpo-attivo.js'
 import { Reazione } from './reazione.js'
 import { ZONA, dove as sullaPelle, tocca } from './punti-corpo.js'
 import { perLivello } from './qualita.js'
@@ -58,7 +59,35 @@ export class ReazioneLotta extends Reazione {
     T[B.sz] -= 8 * lato * peso
     T[B.sy] += (7*lato - 5*avanti*this.parte) * peso
     T[B.sx] += 6 * avanti * peso
+    this.recupera()
     return fine
+  }
+
+  // Proietta il peso sul segmento tra le due suole. Se il busto esce
+  // dalla base, anticipa un solo passo. Di corsa decide già Corpo.bilancia.
+  recupera() {
+    const c = this.c, p = this.A?.p
+    if (!p || this.cede || c.nuovo || c.fermi || c.aria || c.seduta || this.barcolla < .16 ||
+        Math.hypot(c.vx, c.vz) > 1.5 || c.piedi.some(f => f.t < 1)) return
+    const [a, b] = c.piedi, dx = b.x-a.x, dz = b.z-a.z
+    const x = .6*c.x + .2*(p[3*SS]+p[3*SD]) + .13*c.vx
+    const z = .6*c.z + .2*(p[3*SS+2]+p[3*SD+2]) + .13*c.vz
+    const t = Math.max(0, Math.min(1, ((x-a.x)*dx + (z-a.z)*dz) / (dx*dx + dz*dz || 1)))
+    const u = x-a.x-t*dx, v = z-a.z-t*dz, fuori = Math.hypot(u,v)
+    if (fuori < .11*c.k) return
+    const i = t < .2 ? 0 : t > .8 ? 1 : c.turno, f = c.piedi[i], altro = c.piedi[1-i]
+    const h = c.casa(i, {}, 0), k = Math.min(1, .22*c.k/fuori)
+    for (const scala of [1, .55]) {
+      const X = h.x + u*k*scala, Z = h.z + v*k*scala
+      const d = Math.hypot(X-f.x, Z-f.z)
+      if (d < .09*c.k || d > .58*c.k || Math.hypot(X-altro.x, Z-altro.z) < .17*c.k) continue
+      const y = c.terra(X, Z)
+      if (Math.abs(y-f.y) > .18*c.k || this.casa.muro?.(X,Z) ||
+          this.casa.muro?.((X+f.x)/2, (Z+f.z)/2)) continue
+      c.passo(i, X, Z, h.g, .16 + d*.19, .055*c.k + Math.max(0, y-f.y)*.4, y)
+      c.turno = 1-i
+      return
+    }
   }
 }
 
