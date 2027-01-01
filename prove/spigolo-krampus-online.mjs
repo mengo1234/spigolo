@@ -10,7 +10,7 @@ const USCITE = process.env.USCITE ?? 'prove/uscite/spigolo', PEZZI = { // nome: 
   lite: [['prove/con-server.mjs', 'prove/krampus-lite-partita.mjs'], { DIFESA: '1', NEVE: '1', FINE: '1200', PORTA: '5451' }, 25],
   avvicina: [['prove/con-server.mjs', 'prove/krampus-avvicina-partita.mjs'], { FINE: '1200', PORTA: '5455' }, 25],
   pubblico: [['prove/con-server.mjs', 'prove/krampus-pubblico-partita.mjs'], { FINE: '1200', PORTA: '5461' }, 25],
-  ridono: [['prove/krampus-mosse-studio.mjs', 'krampus-pubblico', 'pubblico_smorfia', 'pubblico_sganascia', 'pubblico_applaude', 'pubblico_porge', 'congedo_saluta', 'congedo_corno'], { ATTESA: '400000', PORTA: '5463' }, 10],
+  ridono: [['prove/krampus-mosse-studio.mjs', 'krampus-pubblico', 'pubblico_smorfia', 'pubblico_sganascia', 'pubblico_applaude', 'pubblico_porge', 'congedo_saluta', 'congedo_corno', 'buio_scruta'], { ATTESA: '400000', PORTA: '5463' }, 10],
   gesti: [['prove/krampus-mosse-studio.mjs', 'krampus-vicino', 'vicino_mento','vicino_annusa','vicino_corna','vicino_braccia','vicino_sussulto','vicino_gomito','vicino_spolvera','vicino_prego','vicino_via','vicino_ripara'], { ATTESA: '400000', PORTA: '5457' }, 15],
   palle: [['prove/krampus-mosse-studio.mjs', 'krampus-palle', 'palle_testa', 'palle_dietro', 'palle_petto', 'palle_gamba', 'palle_tira', 'palle_tira_lato'], { ATTESA: '400000', PORTA: '5459' }, 12],
   zero: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '1', TEMPO_ZERO: '1', PORTA: '5453' }, 15], // qui gli errori si vogliono vedere: non conta per l'esito
