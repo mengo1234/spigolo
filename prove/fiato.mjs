@@ -97,7 +97,7 @@ const rifugio = (p) => p.evaluate(async (limiteOste, soloPose) => {
   // al banco con il corpo: piegarsi a sinistra scorre, a destra prende
   // qui i secondi passano tutti insieme e senza disegnare: il banco si costruisce prima, e il nero non aspetta quello che ha bisogno di tempo vero (l'attesa si prova con guardia-tiene, chi-serve-intero e in partita)
   W.banco.sposta(posto); for (const da = performance.now(); !W.banco.finito && performance.now() - da < limiteOste;) await new Promise((r) => setTimeout(r, 50))
-  Object.defineProperty(W.banco, 'finito', { get: () => true }); Object.defineProperty(W.banco.oste, 'visibile', { get: () => true })
+  Object.defineProperty(W.banco, 'finito', { get: () => true }); Object.defineProperty(W.banco, 'siVede', { get: () => true }); Object.defineProperty(W.banco.oste, 'visibile', { get: () => true })
   io.monete = 60; f.v.energia = 0.35; f.v.zaino = {}; ok('fermi sulla terrazza si entra', arriva() && visto('rifugio', (q) => q.dentro)); vai(0.4); const i0 = L.i; vai(0.8, () => corpo(-18)); ok('piegati a sinistra: la prossima', L.i === (i0 + 1) % L.voci.length); vai(0.5); const v = L.voci[L.i], m0 = io.monete, e0 = f.energia; vai(0.9, () => corpo(18)); ok('piegati a destra: preso e pagato', io.monete === m0 - v.prezzo && visto('acquisto'), `${v.nome} ${v.prezzo}`)
   disegna(); vai(4, null, () => L.fase !== 'serve'); ok('mentre mangia il corpo è al banco', L.fase === 'tavola' || L.fase === 'riempie'); vai(30, null, () => L.fase === 'menu'); ok('la forza torna', v.tipo === 'zaino' || f.energia > e0 + 0.05, `${e0.toFixed(2)} → ${f.energia.toFixed(2)}`)
   // comandi e zaino
