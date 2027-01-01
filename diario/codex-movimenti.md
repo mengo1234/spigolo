@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Decimo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare in pubblico/ |
+|---|---|---|
+| [Ploff sussulta al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53203926550) | 6/10 | In fuoco-sussulto-ploff-1 il busto arretra e le braccia si aprono. Del giocatore si vede solo il guanto con la palla di neve al bordo della foto. È difficile capire cosa abbia spaventato Ploff. |
+| [Ploff e Vroni scrutano nella bufera](https://github.com/mengo1234/spigolo/actions/runs/53203926550) | 5/10 | In bufera-scruta-ploff-21 e bufera-scruta-vroni-7 l’avambraccio copre il viso. Sembrano ripararsi dalla neve. Anche nel giro successivo, in bufera-scruta-ploff-18, non si distingue dove guarda Ploff. |
+| [Perchta fa posto al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53207735781) | 4/10 | Prima 3. In fuoco-posto-perchta-27 il viso è finalmente di tre quarti e lo sciatore è visibile dietro di lei. Il bordo inferiore taglia la seduta. Spostamento per fare posto non visto. |
+| [Murl chiede spazio al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53207735781) | 7/10 | Prima 6. In fuoco-scansati-murl-71 si distinguono le dita aperte davanti allo zaino. La camera taglia però la testa dello sciatore sulla sinistra. Reazione del giocatore non vista. |
+
+Il primo giro fallisce con cinque Krampus attivi sui sei richiesti. Nel secondo passano la bufera e il fuoco. Di notte la prova registra solo i gesti «mento» e «via» e fallisce di nuovo.
+
 ## Nono controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare in pubblico/ |
