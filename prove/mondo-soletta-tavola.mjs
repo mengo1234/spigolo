@@ -105,7 +105,7 @@ for (const id of taglie) for (const l of process.argv.includes('--rapida') ? [2]
   const g=modella('fermo',id,l)
   // Lo zero abilita il calcolo delle distanze nella prova esistente.
   // La geometria, già generata da modella, resta quella del livello l.
-  const prima=id===8 ? [5624,2022,784] : [6398,2246,808]
+  const prima=id===8 ? [5624,2022,784] : [6434,2366,808] /* +36 e +120: la giacca piegata nuova (04f5dff8, e86898fa) */
   assert.equal(g.index.count/3,prima[l]+(base ? 0 : [0,64,124][l]))
   const m=misura(g,1,base ? l : 0)
   if (!base) {

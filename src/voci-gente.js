@@ -18,6 +18,9 @@ export function comE(n) {
   if (n.ruolo === 'festa') return { chi: vecchio ? 'anziano' : 'ospite', donna }
   return { chi: n.preso ? 'carabiniere' : chiParla(n), donna }
 }
+/** Le frasi che dice lei, in un elenco lungo: gli uomini una sì e una no, le donne le altre. Così due persone non hanno lo stesso repertorio e se ne incide la metà. Gli elenchi di tre o meno restano interi. */
+export const meta = (L, donna) => (L.length < 4 ? L : L.filter((_, i) => i % 2 === (donna ? 1 : 0)))
+export const sue = (n, L) => { const { chi, donna } = comE(n); return chi === 'bimbo' ? L : meta(L, donna && chi !== 'carabiniere') }
 const DATE = new WeakMap(), VICINI = 14
 const stabile = (n) => { const p = n.persona; return p && Number.isInteger(p.seme) ? p.seme * 7 + 3 : registro(n) }
 /** La voce di questa persona. `intorno`: chi ha già una voce ed è a portata d'orecchio. */

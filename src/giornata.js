@@ -2,6 +2,7 @@
 // va a mangiare; la sera si scopa, si ritira la lavagna e si torna a casa. E ogni tanto succede qualcosa fra due persone che si capisce senza parole:
 // una lite che finisce, un guanto perso, due che si ritrovano. Nessuno in più: sono le stesse persone di prima, con qualcosa da fare.
 import { AZIONI, B, conserte, liscio } from './movimenti.js'
+import { inPaese, mestiere, scorre, giorno } from './orari.js'
 import { appoggia, braccio, caso, cavo, cosaDi, frac, lerp, onda } from './mestieri.js'
 import * as THREE from 'three'
 
@@ -33,8 +34,34 @@ export class Giornata {
   }
   togli() { if (this.oggetti) for (const q of this.oggetti) q.capo.cose.lascia(q.h); this.oggetti = null }
 
+  // ───────── Chi c'è a quest'ora
+  /** Il posto di p fra quelli che fanno la stessa cosa, da 0 a 1, diverso ogni giorno: chi ha il numero basso arriva per primo e va via per ultimo. */
+  turno(p) {
+    const g = p.gruppo, n = giorno(); if (this.turni?.g !== g || this.turni.n !== n) { const T = (this.turni = { g, n, di: new Map() }), per = {}; for (const q of g.gente) if (q.d.capo === undefined) (per[mestiere(q.d.ruolo)] ??= []).push(q); for (const L of Object.values(per)) L.sort((a, b) => caso(a.seme + n * 7.3) - caso(b.seme + n * 7.3)).forEach((q, i) => T.di.set(q, (i + 0.5) / L.length)) }
+    return this.turni.di.get(p) ?? 0
+  }
+  /** È la sua ora? Chi accompagna segue chi accompagna. Chi è fuori resta finché manca poco: niente avanti e indietro sul confine. */
+  tocca(p, fuori = false) { return this.turno(p) < inPaese(p.d.ruolo, this.h, this.G.mondo.cielo?.nome) + (fuori ? 0.04 : 0) }
+  /** A casa finché non è la sua ora: il tempo da aspettare si rilegge ogni volta. */
+  casa(p, da = 'bordo', dopo = 0) { const G = this; return { k: 'assente', da, get t() { return G.tocca(p) ? dopo : Infinity } } }
+  /** Chi ha finito la giornata e non è sotto gli occhi di nessuno è già a casa (l'ora può saltare: si dorme, si aspetta al banco). Ogni due secondi. */
+  rincasa(dt) {
+    if ((this.conta = (this.conta ?? 0) - dt) > 0) return; this.conta = 2; const G = this.G
+    for (const p of G.gruppo.gente) { if (p.d.capo !== undefined || !p.m.piano || p.rif.stato !== 'festa' || p.allarme || p.m.storia || p.m.auto || p.m.riparo || this.tocca(p, true)) continue; const c = p.corpo; if (!G.nascosto(c.x + G.ox, c.z + G.oz)) continue; if (p.m.piano[p.m.n]?.k === 'bus') { const b = G.pulmino(); if (b) b.trattieni = false } p.m.sp = undefined; p.m.piano = [this.casa(p, 'bordo', fra(2, 20))]; p.m.n = 0; p.m.via = p.m.vuole = null; p.m.porta = null; G.sparisce(p) }
+  }
+
   // ───────── Che cosa c'è da fare a quest'ora
   piano(p) {
+    if (!this.tocca(p, !!p.m.piano)) return this.saluta(p)
+    return this.compiti(p)
+  }
+  /** Si va a casa: a piedi o col pulmino, chi è appena nato c'è già. */
+  saluta(p) {
+    const casa = this.casa(p, 'bordo', fra(2, 25)); if (!p.m.piano) return [casa]
+    const c = p.corpo, G = this.G, bordo = caso(p.seme) < 0.5 ? 'ovest' : 'est', [x, z] = G.mete[bordo]; if (Math.hypot(c.x + G.ox - x, c.z + G.oz - z) < 6) return [{ k: 'sta', t: fra(6, 12) }, casa] // è già sul bordo ma lo si guarda: aspetta lì
+    return p.d.ruolo !== 'oste' && this.h < 20.5 && this.h > 7 && caso(p.seme + 3) < 0.4 ? [{ k: 'vai', a: 'fermata', largo: 2.2 }, { k: 'bus' }, casa] : [{ k: 'vai', a: bordo }, casa]
+  }
+  compiti(p) {
     const r = p.d.ruolo, o = this.ora, via = { k: 'assente' }, a = (n, piu) => ({ k: 'vai', a: n, ...piu }), sta = (t, fa) => ({ k: 'sta', t, fa }), dentro = (t, porta = null) => [a('sala'), { ...via, da: 'sala', t, porta }]
     if (r === 'spalatore') {
       if (o === 'mattina') { const z = ['nord', 'sud'].find((n) => this.zone[n] && this.zone[n].fatto < 1); if (z) return [{ k: 'arnese', che: 'pala' }, a(z), { k: 'spala', zona: z, t: 240 }, a('piazza'), sta(fra(3, 6))]; return [{ k: 'arnese', che: null }, ...dentro(8, 'scopa'), a('cassa'), { k: 'scopa', t: fra(35, 55), verso: Math.PI / 2 }] }
@@ -50,8 +77,7 @@ export class Giornata {
       if (o === 'pomeriggio') return [...dentro(r === 'oste' ? 7 : 24, 'scopa'), a(r === 'oste' ? 'lavagna' : 'piazza'), { k: 'scopa', t: fra(25, 40), verso: Math.PI / 2, lungo: 3 }, ...dentro(fra(20, 35)), a('piazza'), sta(fra(8, 14))]
       return [...(r === 'oste' && this.lavagna.fuori ? [a('lavagna'), { k: 'togliLavagna' }, a('sala'), { ...via, da: 'sala', t: 7 }] : []), a('piazza', { largo: 2.4 }), { k: 'stiracchia', t: 5.5 }, a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(60, 120) }]
     }
-    if (r === 'amici') return [uno([a('angolo', { largo: 4.4 }), a('angolo', { largo: 4.4 }), a('lavagna', { largo: 2.4 }), a('parco', { largo: 2.4 })]), sta(fra(35, 70), 'parla'), a(o === 'pranzo' ? 'sala' : uno(['fermata', 'ovest'])), ...(o === 'pranzo' ? [{ ...via, da: 'sala', t: fra(25, 50) }] : [sta(fra(20, 40), 'parla')])]
-    if (r === 'passeggia') return o === 'pranzo' ? [a('legge'), { k: 'legge', t: 8 }, ...dentro(fra(30, 60)), { k: 'stiracchia', t: 4 }, a(uno(['ovest', 'est'])), sta(fra(4, 9))] : o === 'sera' ? [a(uno(['piazza', 'legge'])), sta(fra(6, 14), 'parla'), a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(20, 60) }] : null
+    if (r === 'amici' || r === 'passeggia') return null // mete-paese.js: secondo i bisogni
     // chi scia: la mattina si sale, a pranzo qualcuno entra a mangiare, la sera si scende, ci si stira e si va via. Dopo le quattro non si compra più niente.
     const sale = [a('cassa'), { k: 'fila' }, a('scala'), { k: 'scala', su: true }], scende = (t) => [{ ...via, da: 'scala', t }, { k: 'scala', su: false }], casa = p.d.ruolo === 'auto' ? [a('auto'), { k: 'sale' }] : uno([[a('fermata', { largo: 2.2 }), { k: 'bus' }, { ...via, da: 'bus', t: fra(10, 30) }], [a(uno(['ovest', 'est'])), { ...via, da: 'bordo', t: fra(10, 30) }]])
     if (r === 'parla' || r === 'con') return null
@@ -73,6 +99,7 @@ export class Giornata {
 
   // ───────── Le cose ferme: la lavagna, i mucchi, la neve ancora da spalare
   passo(eng, dt) {
+    scorre(this.h); this.rincasa(dt)
     const G = this.G, g = G.gruppo, L = this.lavagna; if (!L) return; if (!this.oggetti) this.oggetti = []; const o = this.oggetti, prendi = (n, tipo) => { let q = o.find((q) => q.n === n); if (!q) { const h = eng.cose.prendi(tipo); if (!h) return null; o.push(q = { n, h, capo: eng }) } return q.h }, E = g.eroe, lontana = (x, z) => Math.hypot(x - E.x, z - E.z) > 120, y = (x, z) => G.quota(x + G.ox, z + G.oz) - G.oy
     { const h = prendi('lavagna', 'lavagna'); if (h) { if (!L.fuori || lontana(L.x, L.z)) eng.cose.nascondi(h); else appoggia(eng, g, h, L.x, L.y ??= y(L.x, L.z), L.z, L.giro + L.storta, 0, 0, [1, 1, 0.12 + 0.88 * L.apre]) } }
     for (const n in this.zone) { const z = this.zone[n], fuori = lontana(...z.a), s = Math.sin(z.giro); if (fuori && this.ora === 'mattina' && z.fatto >= 1 && this.h < 8) { z.fatto = 0; for (const q of z.mucchi) q.k = 0 }

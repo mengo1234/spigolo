@@ -1,14 +1,10 @@
-# Zaino di chi scia: spallacci e cintura (chiesto da Fabio con una foto)
+# Zaino, lancio, raccolta, premi
 
-**Difetto.** «Quello a destra ha zaino e sui agganci fatti male»: spallacci come due ganci staccati dal sacco, cintura a pezzetti. Gli zaini sono due: quello dei corpi veri (i più vicini) e quello delle sagome semplici, che in qualità leggera si vedono anche da vicino. Quello della foto è il secondo.
-
-**Corretto.**
-- Corpi veri (`src/zaino-gente.js`, `src/corpi-pista.js`): cinghie cucite sulla giacca di chi lo porta, coi pesi delle sue ossa; il sacco resta rigido e prende la pendenza della schiena. Cinghie sotto la stoffa, media delle tre parti della misura: 31/33/19% → 3,6/4,3/4,6%.
-- Sagome (`zaino` in `src/folla.js`): sacco appeso fra le scapole, spallacci che nascono dietro il sacco, fettuccia e cintura che ci tornano.
-
-**Visto nello studio (Mac, giro 52605328309, prima e dopo):** i ganci staccati c'erano sullo zaino `lampo`, ora arrivano al sacco. La cintura che esce da dietro il sacco è venuta dopo quel giro: non ancora vista.
-**In partita:** non ancora visto (giro 52615711247 in corso).
-
-**Prove Node dopo l'unione con main:** folla-corta, figurante-pista, corpi-buttati, protetti-urti, zaino-gente-misure (tre parti).
-
-**Resta.** Cucire uno zaino costa 0,1–1,9 s in tutto, a pezzetti: da guardare se si sente. `src/persone.js`: chi sta al rifugio usa ancora lo zaino rigido, possibile stesso difetto.
+## Pezzo 1: lancio e uso del premio
+- Prima, a piedi, chi lanciava una granata o una palla restava con il braccio fermo lungo il fianco: il gesto muoveva solo le braccia di chi scia. Ora a piedi si muove tutto il corpo (`src/lancio.js`, lo stesso lancio delle palle di neve), anche per pigiare la palla, bere e urlare.
+- Un orologio solo per granate e palle: `src/lancio-vivo.js`. Di fretta è più svelto, da soli più calmo, e due lanci non sono mai uguali.
+- Prima di partire sente i muri: con un muro dietro la spalla il braccio resta davanti; con un muro davanti, se non si sta mirando, si tira più alto. L'arco della mira rimbalza sui muri come il volo vero e parte da dove la mano lascerà la cosa.
+- Chi cade mentre carica tiene la granata in mano (prima partiva lo stesso). Chi fa un trick o ci ripensa abbassa il braccio da dove sta.
+- La cioccolata si beve a sorsi: uno di fretta, due o tre da soli. La spinta arriva al primo sorso, non quando si preme. Chi cade prima la rovescia. La tazza si tiene di fianco e l'orlo arriva alle labbra (prima si fermava al naso, 5 cm più in là).
+- `src/tunnel-ghiaccio.js`: un punto che non è un numero non rompe più la galleria (richiesta di Telefono).
+- Prove: `prove/lancio-vivo.mjs` (Node, col corpo vero), `prove/spigolo-zaino.mjs` (gioco vero, sui Mac).

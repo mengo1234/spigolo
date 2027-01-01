@@ -1,0 +1,26 @@
+// Chi pretende un programma della scheda prima che sia pronto: è quello che ferma la pagina su Windows. Qui ogni programma finge di cuocere per COTTURA secondi, così si vede su qualunque computer e non dipende dalla fortuna.
+//   USCITE=cartella node prove/programmi-attesi.mjs      LIVELLO=ultra  COTTURA=15  DOPO=60 (secondi di gioco dopo il clic)  AL=30 (quando si clicca, dall'apertura)      Rossa se qualcuno aspetta.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import puppeteer from 'puppeteer-core'
+import { createServer } from 'vite'
+const E = process.env, dir = E.USCITE ?? 'prove/uscite/programmi-attesi'; mkdirSync(dir, { recursive: true }); let ko = 0
+const v = await (await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0, watch: null, hmr: false } })).listen(), b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 1800000, args: ['--no-sandbox', '--enable-gpu', `--use-angle=${E.ANGOLO ?? 'swiftshader'}`, '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
+const spia = (cottura) => {
+  const G = WebGL2RenderingContext.prototype, FINITO = 0x91B1, nati = new Map(), A = window.__attesi = [], ora = () => performance.now(), ext = G.getExtension, link = G.linkProgram, dimmi = G.getProgramParameter, usa = G.useProgram; Error.stackTraceLimit = 40; window.__fase = 'apertura'; window.__nati = nati
+  G.getExtension = function (n) { return ext.call(this, n) ?? (n === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: FINITO } : null) }
+  G.linkProgram = function (p) { nati.set(p, { t: ora(), fase: window.__fase, nato: new Error().stack }); return link.call(this, p) }
+  const pretende = (p, che) => { const q = nati.get(p); if (!q || q.detto || ora() - q.t > cottura * 1000) return; q.detto = true; A.push({ p, che, fase: window.__fase, t: ora(), manca: cottura - (ora() - q.t) / 1000, nato: q.nato, dove: new Error().stack }) }
+  G.getProgramParameter = function (p, k) { if (k === FINITO) { const q = nati.get(p); return !q || ora() - q.t > cottura * 1000 } pretende(p, 'legge'); return dimmi.call(this, p, k) }
+  G.useProgram = function (p) { if (p) pretende(p, 'disegna'); return usa.call(this, p) }
+}
+try {
+  const p = await b.newPage(); await p.setViewport({ width: 480, height: 300 }); p.setDefaultTimeout(1500000); p.setDefaultNavigationTimeout(600000); p.on('pageerror', (e) => { ko++; console.log('NO errore', e.message) }); await p.evaluateOnNewDocument(spia, +(E.COTTURA ?? 15))
+  await p.evaluateOnNewDocument((q) => { localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', voce: false, qualita: q, opz: { upscaling: 'spento' } })) }, E.LIVELLO ?? 'ultra')
+  await p.goto(`http://127.0.0.1:${v.httpServer.address().port}/`); await p.waitForFunction('window.__s?.scena && document.body.dataset.vivo'); await new Promise((r) => setTimeout(r, +(E.AL ?? 30) * 1000)); await p.evaluate(() => { window.__fase = 'dopo il clic'; document.getElementById('giretto').click() })
+  await p.waitForFunction("document.body.dataset.schermo === 'sci' && !document.body.classList.contains('sipario')"); await p.evaluate(() => { window.__fase = 'si scia' }); console.log('si scia'); await new Promise((r) => setTimeout(r, +(E.DOPO ?? 60) * 1000))
+  const L = await p.evaluate(() => { const P = __s.scena.r.info.programs, corta = (s) => s.split('\n').slice(2).map((r) => r.trim().replace(/^at /, '').replace(/https?:\/\/[^/]+\//, '').replace(/\?[^:)]*/g, '')).filter((r) => /src\//.test(r) || /renderBufferDirect|compileAsync|\bcompile\b/.test(r)).slice(0, 7), cerca = (p) => P.find((q) => q.program === p)
+    return __attesi.map((a) => { const q = cerca(a.p), k = q?.cacheKey ?? ''; let vicino = null; if (q) for (const o of P) if (o !== q && o.name === q.name && o.type === q.type && __nati.get(o.program)?.t < __nati.get(q.program).t) { const A = k.split(','), B = o.cacheKey.split(','); if (A.length !== B.length || A[0] !== B[0]) continue; const d = A.map((x, i) => (x === B[i] ? null : `${i}: ${B[i].slice(0, 60)} -> ${x.slice(0, 60)}`)).filter(Boolean); if (!vicino || d.length < vicino.length) vicino = d } return { nome: q ? `${q.type} ${q.name}` : 'buttato', che: a.che, fase: a.fase, manca: +a.manca.toFixed(1), chiave: k.slice(-160), vicino, dove: corta(a.dove), nato: corta(a.nato) } }) })
+  writeFileSync(`${dir}/attesi.json`, JSON.stringify(L, null, 1)); const G = new Map(); for (const a of L) { const k = [a.fase, a.che, a.nome, a.dove.slice(0, 3).join(' < ')].join(' | '); (G.get(k) ?? G.set(k, []).get(k)).push(a) }
+  console.log(`${L.length} programmi pretesi prima del tempo`); for (const [k, q] of [...G].sort((a, c) => c[1].length - a[1].length).slice(0, 40)) console.log(`${String(q.length).padStart(4)}  ${k}\n        nato: ${q[0].nato.slice(0, 4).join(' < ')}\n        diverso dal più vicino: ${q[0].vicino?.slice(0, 4).join('; ') ?? 'nessuno simile'}`); if (L.some((a) => a.fase !== 'apertura')) ko++
+} catch (e) { ko++; console.log('NO', e.stack) } finally { await b.close(); await v.close() }
+process.exit(ko ? 1 : 0)

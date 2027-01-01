@@ -32,7 +32,7 @@ export function misura(L, d, { t = 0, carica = 0, trick = null, usa = false, uov
   const piatto = T ? 1 - frena : traversa ? 1 - 0.75 * frena : 1 - 0.3 * frena, { gambe, angolazione } = gambeDa(aria ? 0 : x * SPIGOLO[T ? 'tavola' : 'sci'] * piatto * (1 - 0.42 * uovo)), s = Math.sign(x) || 0
   const basso = aria ? 0 : liscio(0.12, 0.95, su) * (1 - uovo), chino = 43 + (T ? 10 : 19) * basso + 8 * frena + 7 * Math.abs(x) // giù con le gambe, ma la schiena e le mani restano da sciatore: a uovo no
   const piega = limita(Math.max(chino + 30 * carica, chino + (99 - chino) * uovo), 0, 104)
-  const m = { t, leva: true, piegaS: piega, piegaD: piega, gambe, angolazione, batte: batte?.vivo ?? 0, busto: -s * 3 * Math.abs(x), spalle: 0, bustoAvanti: 28 + 13 * basso + 26 * uovo + 8 * carica, basso, uovo, caricoD: 0.5 - 0.24 * x * piatto, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, spostato: 0, visto: 1, polsiSu: false, manoS: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, manoD: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, braccia: BRACCIA, testaGiro: x * 16, usa, trick, sterzo: x, avvita: aria ? x : 0 }
+  const m = { t, leva: true, piegaS: piega, piegaD: piega, gambe, angolazione, batte: batte?.vivo ?? 0, busto: -s * 3 * Math.abs(x), spalle: 0, bustoAvanti: 28 + 13 * basso + 26 * uovo + 8 * carica, basso, uovo, caricoD: 0.5 - 0.24 * x * piatto, giroSpalle: 0, base: 0.85, largo: 1, lato: 0, asseGinocchia: 1, spostato: 0, visto: 1, polsiSu: false, manoS: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, manoD: { alta: 0.4, larga: 0.3, basso: 1, v: 1 }, braccia: BRACCIA, testaGiro: x * 16, usa, trick, sterzo: x, avvita: aria ? x : 0, picchia: aria ? L.y : 0 }
   if (T) { // la leva indietro mette la tavola di traverso; lì, destra e sinistra lasciano scorrere la foglia morta
     m.traverso = frena; m.lamina = 17 + 27 * giu * giu; m.foglia = frena > 0.7 ? x : 0; m.spinta = d.v < 8 ? Math.max(d.v < 5 ? Math.max(su, uovo) : 0, batte?.vivo ?? 0) : 0; m.ritmo = batte?.k ?? 0
     if (frena > 0.02) m.verso = Math.abs(x) > 0.12 && (d.trav ?? 0) < 0.4 ? Math.sign(x) : (misura.verso ??= 0) || Math.sign(d.spigolo) || 1
@@ -71,17 +71,17 @@ export class Scioltezza {
 
 // ───────── Chi li manda
 const PAD = { salto: 0, usa: 1, zaino: 2, parla: 3, trick: 5, cambia: 4, mira: 6, spara: 7, mappa: 8, pausa: 9, corre: 10, dietro: 11, su: 12, giu: 13, no: 14, si: 15 } // questi sono i posti; il mestiere di qualcuno cambia con quello che hai ai piedi e in mano: `mestiere`
-const TASTI = { Space: 'salto', KeyE: 'usa', KeyQ: 'parla', Tab: 'zaino', KeyI: 'zaino', ShiftLeft: 'trick', ShiftRight: 'trick', KeyM: 'mappa', Escape: 'pausa', KeyP: 'pausa', KeyC: 'dietro', KeyF: 'attacchi', KeyY: 'si', KeyN: 'no', KeyR: 'rifai', KeyG: 'cambia', KeyB: 'racchetta' }
+const TASTI = { Space: 'salto', KeyE: 'usa', KeyQ: 'parla', Tab: 'zaino', KeyI: 'zaino', ShiftLeft: 'trick', ShiftRight: 'trick', KeyM: 'mappa', Escape: 'pausa', KeyP: 'pausa', KeyC: 'dietro', KeyF: 'attacchi', KeyY: 'si', KeyN: 'no', KeyR: 'rifai', KeyG: 'cambia', KeyB: 'racchetta', KeyX: 'china' }
 const FRECCE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }
 const SEGNI = {
-  xbox: { salto: 'A', usa: 'B', racchetta: 'B', croce: '✚▴', zaino: 'X', parla: 'Y', trick: 'RB', uovo: 'L3', cambia: 'LB', mira: 'LT', spara: 'RT', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', attacchi: '✚▾', rifai: 'Y' },
-  ps: { salto: '✕', usa: '○', racchetta: '○', croce: '✚▴', zaino: '□', parla: '△', trick: 'R1', uovo: 'L3', cambia: 'L1', mira: 'L2', spara: 'R2', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', attacchi: '✚▾', rifai: '△' },
-  tasti: { salto: 'Spazio', usa: 'E', racchetta: 'B', zaino: 'I', parla: 'Q', trick: 'Shift', uovo: 'Shift', cambia: 'G', mira: 'Mouse dx', spara: 'Mouse sx', pausa: 'Esc', mappa: 'M', si: 'Y', no: 'N', attacchi: 'F', rifai: 'R' },
+  xbox: { salto: 'A', usa: 'B', racchetta: 'B', croce: '✚▴', zaino: 'X', parla: 'Y', trick: 'RB', uovo: 'L3', cambia: 'LB', mira: 'LT', spara: 'RT', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', attacchi: '✚▾', rifai: 'Y', china: 'R3' },
+  ps: { salto: '✕', usa: '○', racchetta: '○', croce: '✚▴', zaino: '□', parla: '△', trick: 'R1', uovo: 'L3', cambia: 'L1', mira: 'L2', spara: 'R2', pausa: '≡', mappa: '⧉', si: '✚▸', no: '◂✚', attacchi: '✚▾', rifai: '△', china: 'R3' },
+  tasti: { salto: 'Spazio', usa: 'E', racchetta: 'B', zaino: 'I', parla: 'Q', trick: 'Shift', uovo: 'Shift', cambia: 'G', mira: 'Mouse dx', spara: 'Mouse sx', pausa: 'Esc', mappa: 'M', si: 'Y', no: 'N', attacchi: 'F', rifai: 'R', china: 'X' },
 }
 /** I grilletti scattano appena affondano e si riarmano quasi su: come un grilletto, non come un interruttore. */
 const SCATTA = 0.28, RIARMA = 0.16, GRILLETTI = { mira: 1, spara: 1 }
 export const SENSIBILITA = { bassa: ['Bassa', 0.68], media: ['Media', 1], alta: ['Alta', 1.4], massima: ['Massima', 1.9] }
-export const VIVI = ['parla', 'zaino', 'usa', 'spara', 'si', 'no', 'cambia'] // quelli che il mondo ascolta così come sono; `mira` porta anche la direzione
+export const VIVI = ['parla', 'zaino', 'usa', 'spara', 'si', 'no', 'cambia', 'china'] // quelli che il mondo ascolta così come sono; `mira` porta anche la direzione
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 
 export class Comandi {
@@ -100,7 +100,7 @@ export class Comandi {
   disegna(dove) {
     const E = this.el = Object.assign(document.createElement('div'), { id: 'leve' })
     E.innerHTML = `<div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i><b class="chiede"><svg class="ico" aria-hidden="true"><use href="#i-uovo"/></svg></b></div><div class="leva l-des"><i></i></div>
-      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Togli gli sci']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
+      <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Togli gli sci'], ['china', 'uovo', 'Accovacciati, tieni premuto per sdraiarti'], ['vista', 'scelta', 'Guarda dalle mire o da dietro la spalla']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
     dove.append(E); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
     const raggio = () => limita(Math.min(innerWidth, innerHeight) * 0.15, 46, 84)
     const metti = (l, x, y, dx = 0, dy = 0) => { l.classList.add('su'); l.style.left = `${x}px`; l.style.top = `${y}px`; l.firstChild.style.transform = `translate(${dx}px, ${dy}px)` }
@@ -124,7 +124,7 @@ export class Comandi {
     }, () => { this.C.dito = null; via(this.leva.des) })
     for (const [k, b] of Object.entries(this.bottoni)) { // il tasto dei trick è anche una levetta: lo trascini dove vuoi la presa
       let id = null, o = null; const dir = b.querySelector('.dir')
-      b.addEventListener('pointerdown', (e) => { if (!this.acceso) return; e.preventDefault(); id = e.pointerId; o = [e.clientX, e.clientY]; try { b.setPointerCapture(id) } catch { /* dito già alzato */ } if (e.pointerType !== 'mouse') this.usa('tocco'); if (k === 'mira' && e.pointerType !== 'mouse') this.miraFissa = !this.miraFissa && this.armato?.() !== false; else this.dita.add(k); if (k !== 'mira') this.colpo.add(k); b.classList.add('giu'); if (k === 'trick') this.presaDito = [0, 0] })
+      b.addEventListener('pointerdown', (e) => { if (!this.acceso) return; e.preventDefault(); id = e.pointerId; o = [e.clientX, e.clientY]; try { b.setPointerCapture(id) } catch { /* dito già alzato */ } if (e.pointerType !== 'mouse') this.usa('tocco'); if (k === 'mira' && e.pointerType !== 'mouse' && !(this.armato?.() === false && this.piedi?.pugni?.difesa.lite)) this.miraFissa = !this.miraFissa && this.armato?.() !== false; else this.dita.add(k); if (k !== 'mira') this.colpo.add(k); b.classList.add('giu'); if (k === 'trick') this.presaDito = [0, 0] })
       b.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; if (k === 'mira' || k === 'spara') { const g = 4.4 / Math.min(innerWidth, innerHeight); this.sguardo[0] += (e.clientX - o[0]) * g; this.sguardo[1] -= (e.clientY - o[1]) * g * 0.8; o = [e.clientX, e.clientY]; return } if (k !== 'trick') return; const r = 46, dx = e.clientX - o[0], dy = e.clientY - o[1], q = Math.min(1, r / (Math.hypot(dx, dy) || 1)); this.presaDito = [dx * q / r, -dy * q / r]; dir.style.transform = `translate(${dx * q}px, ${dy * q}px)` })
       const fine = (e) => { if (e.pointerId !== id) return; id = null; this.dita.delete(k); b.classList.remove('giu'); if (k === 'trick') this.presaDito = null; dir.style.transform = '' }; b.addEventListener('pointerup', fine); b.addEventListener('pointercancel', fine); b.addEventListener('lostpointercapture', fine)
     }
@@ -152,11 +152,11 @@ export class Comandi {
   // ── chi sta comandando: cambiano i segni sui suggerimenti
   usa(tipo) { if (tipo === 'xbox') { const p = this.pad(); if (p && !/xbox|045e/i.test(p.id) && /054c|dualsense|dualshock|playstation|wireless controller/i.test(p.id)) tipo = 'ps' } if (tipo === this.tipo) return; this.tipo = tipo; this.segna() }
   segna() { document.body.dataset.leva = this.tipo; for (const [k, b] of Object.entries(this.bottoni ?? {})) b.querySelector('b').textContent = SEGNI[this.tipo]?.[k] ?? ''
-    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ['mappa', 'Telefono']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
+    const l = document.getElementById('legenda'), P = this.eraP; if (l) l.innerHTML = [['salto', 'Salta'], ['trick', P ? 'Corri' : 'Presa'], ...(P ? [] : [['uovo', 'Uovo']]), ...(P ? [['usa', 'Neve']] : [['racchetta', 'Racchetta'], [this.tipo === 'xbox' || this.tipo === 'ps' ? 'croce' : 'usa', 'Usa']]), ['zaino', 'Zaino'], ['mira', 'Mira'], ['spara', P ? 'Pugno' : 'Spara'], ['parla', 'Parla'], ['attacchi', P ? 'Rimetti gli sci' : 'Togli gli sci'], ['cambia', 'Cambia arma'], ...(P ? [['china', 'Giù']] : []), ['mappa', 'Telefono']].map(([k, n]) => `<span>${this.segno(k)}${n}</span>`).join('')
     const c = document.querySelector('#cuboBox .segno'); if (c) c.outerHTML = this.segno('oggetto'); this.che('segni')
   }
   /** Il disegno di un comando, per scritte e carte. */
-  segno(k) { if (k === 'oggetto') k = this.tipo === 'tocco' || this.tipo === 'tasti' ? 'usa' : this.armato?.() ? 'croce' : 'spara'; return this.tipo === 'tocco' ? `<kbd class="segno">${ico({ salto: 'salto', trick: 'stella', usa: 'mano', racchetta: 'racchette', rifai: 'gara', attacchi: 'attacchi' }[k] ?? k)}</kbd>` : `<kbd class="segno ${this.tipo} s-${k}">${SEGNI[this.tipo][k] ?? ''}</kbd>` }
+  segno(k) { if (k === 'oggetto') k = this.tipo === 'tocco' || this.tipo === 'tasti' ? 'usa' : this.armato?.() ? 'croce' : 'spara'; return this.tipo === 'tocco' ? `<kbd class="segno">${ico({ salto: 'salto', trick: 'stella', usa: 'mano', racchetta: 'racchette', rifai: 'gara', attacchi: 'attacchi', china: 'uovo' }[k] ?? k)}</kbd>` : `<kbd class="segno ${this.tipo} s-${k}">${SEGNI[this.tipo][k] ?? ''}</kbd>` }
   pad() { for (const p of navigator.getGamepads?.() ?? []) if (p?.connected && p.buttons.length > 9) return p; return null }
 
   accendi(si) { this.acceso = si; document.body.classList.toggle('leva', si); this.molla(); this.giu.clear(); this.prima.clear(); this.colpo.clear(); this.carica = 0; this.camera.azzera(); this.scioltezza.azzera(); if (this.mira) this.mandaMira(false); if (!si && document.pointerLockElement) document.exitPointerLock?.() }
@@ -195,9 +195,11 @@ export class Comandi {
     this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
     // ── la camera, o il mirino
     const g = this.sguardo, piena = Math.hypot(vx, vy) > 0.86; this.spinge = limita(this.spinge + (piena ? vero / 0.45 : -vero * 6), 0, 1); g[0] *= this.sensi; g[1] *= this.sensi * (this.inverti ? -1 : 1); const spinta = this.sensi * (1 + 0.55 * this.spinge), rallenta = this.mira ? 0.62 * (1 - 0.5 * (this.aggancio?.() ?? 0)) : 1 // tenuta in fondo accelera; in mira va più piano, e sul bersaglio ancora un po'
+    if (this.mira && this.armato?.() !== false) { const k = this.tipo === 'tocco' ? 0.42 * (1 - 0.4 * (this.aggancio?.() ?? 0)) : this.tipo === 'tasti' ? 0.6 : 1; g[0] *= k; g[1] *= k } // mirando mouse e dito vanno più fini: un punto di schermo valeva quasi un grado
     if (!destra) { g[0] += vx * vero * 3.2 * spinta * rallenta; g[1] += vy * vero * 2.1 * spinta * rallenta * (this.inverti ? -1 : 1) }
+    if (A?.ottica && this.mira) { g[0] *= .15; g[1] *= .15 } { const f = !!A?.ottica && this.mira && ora.has('trick'); if (f !== !!this.fiatoTiene) { this.fiatoTiene = f; vivo.manda('comando', { che: 'fiato', giu: f, dx: 0, dy: 0 }) } } // dentro l'ottica la mano va piano, e il tasto dei trick trattiene il fiato: ottica.js
     if (ora.has('mira')) this.punta(g, vero); else { if (this.mira) this.mandaMira(false); this.mm = null; this.camera.muovi(g[0], g[1]); this.guardato = Math.abs(this.camera.giro) + Math.abs(this.camera.su) }
-    g[0] = g[1] = 0; if (this.premuti.has('dietro')) this.camera.quiete = 9, this.camera.giro *= 0.02, this.camera.su = 0
+    g[0] = g[1] = 0; if (this.mira && A && ['dietro', 'corre', 'vista'].some((k) => this.premuti.has(k))) { this.premuti.delete('corre'); vivo.manda('comando', { che: 'vista', giu: true, dx: 0, dy: 0 }) } else if (this.premuti.has('dietro')) this.camera.quiete = 9, this.camera.giro *= 0.02, this.camera.su = 0
     // ── i comandi del mondo vivo e quelli del gioco
     for (const k of VIVI) { if (this.premuti.has(k)) vivo.manda('comando', { che: k, giu: true, dx: 0, dy: 0 }); else if (this.lasciati.has(k)) vivo.manda('comando', { che: k, giu: false, dx: 0, dy: 0 }) }
     if (ora.has('usa')) { this.tenuto = (this.tenuto ?? 0) + dt; if (this.tenuto > 0.9 && !this.reso) { this.reso = true; vivo.manda('comando', { che: 'resa', giu: true, dx: 0, dy: 0 }) } } else { if (this.reso) vivo.manda('comando', { che: 'resa', giu: false, dx: 0, dy: 0 }); this.tenuto = 0; this.reso = false }
@@ -208,6 +210,7 @@ export class Comandi {
   /** Sugli sci (o sulla tavola) il tasto rosso dà la racchettata; la cosa che hai in mano si usa con la croce in su, o col grilletto se non hai un'arma. A piedi, vicino a un mezzo e alla guida resta «usa». */
   mestiere(k) {
     if (this.torna && k === 'si' && (this.tipo === 'xbox' || this.tipo === 'ps')) return 'rifai'
+    if (k === 'dietro' && (this.tipo === 'xbox' || this.tipo === 'ps') && (this.piedi || (this.armato?.() && (this.d?.v ?? 9) < 1.2))) return 'china' // a piedi, o fermo con un'arma, la levetta destra premuta abbassa il corpo: src/postura.js
     if (k === 'giu') return 'attacchi'; const d = this.d, pad = this.tipo === 'xbox' || this.tipo === 'ps'; if (!d || this.piedi || d.mezzo || d.scena || this.tipo === 'tasti') return k; const arma = this.armato?.(), cosa = this.oggetto?.()
     if (k === 'usa') return !this.vicino?.() && (pad || (!arma && !cosa)) ? 'racchetta' : k
     return pad && ((k === 'su' && !this.combo?.vive) || (k === 'spara' && cosa && !arma && !this.mira)) ? 'usa' : k
@@ -216,7 +219,7 @@ export class Comandi {
   punta(g, dt) {
     const C = this.camera, M = this.mm ??= this.piedi ? [0, limita((this.piedi.alza ?? 0) / 0.44, -1, 1)] : [limita(C.giro / 0.98, -1, 1), limita(C.su / 0.44, -1, 1)]
     M[1] = limita(M[1] + g[1] / 0.44, -1, 1); if (this.piedi || this.armato?.() === false) { C.muovi(g[0], g[1]); if (!this.piedi) M[0] = limita(M[0] + g[0] / 0.98, -1, 1) } else { M[0] = limita(M[0] + g[0] / 0.98, -1, 1); const k = Math.exp(-dt * 12); C.giro *= k; C.su *= k }
-    this.mandaMira(true, this.piedi ? 0 : M[0], M[1])
+    this.mandaMira(true, this.piedi ? 0 : M[0], M[1], g[0], g[1])
   }
   /** Mentre un trick chiede i tasti, i tasti sono suoi: né zaino né chiacchiere a mezz'aria. Chi è tenuto giù resta muto finché non lo lasci. */
   tasteggia(ora) {
@@ -229,7 +232,8 @@ export class Comandi {
     const d = this.d; if (this.piedi || !d || d.caduta || d.mezzo || d.scena || this.L.y < -0.2) { this.uovo = false; return }
     if (this.tipo === 'tocco') this.uovo = !!this.uovoDito; else if (this.tipo === 'tasti') this.uovo = !d.aria && ora.has('trick'); else if (this.premuti.has('corre')) { this.uovo = !this.uovo; this.tremito.colpo(this.uovo ? 0.3 : 0.12, 0.5, this.uovo ? 80 : 50) }
   }
-  mandaMira(giu, dx = 0, dy = 0) { if (giu && this.mira && dx === this.ux && dy === this.uy) return; this.mira = giu; this.ux = dx; this.uy = dy; vivo.manda('comando', { che: 'mira', giu, dx, dy, svelta: true }) }
+  mandaMira(giu, dx = 0, dy = 0, gx = 0, gy = 0) { if (giu && this.mira && !gx && !gy && dx === this.ux && dy === this.uy) return; // gx, gy: di quanto si è mosso lo sguardo, in radianti (src/mira.js)
+    this.mira = giu; this.ux = dx; this.uy = dy; vivo.manda('comando', { che: 'mira', giu, dx, dy, gx, gy, svelta: true }) }
 
   /** La misura di questo istante; intanto carica e fa partire il salto. */
   leggi(d, dt) {

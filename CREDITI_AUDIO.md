@@ -8,7 +8,7 @@ Il modello e i preset distribuiti insieme hanno [licenza BigScience Open RAIL-M 
 
 In ogni riga i due file contengono la stessa registrazione. Montaggio per Spigolo a 24 kHz mono, filtro sulle frequenze basse, attenuazione dinamica delle sibilanti, tagli con dissolvenza, livellamento, codifica Opus a 40 kb/s e AAC a 64 kb/s. Il [registro delle battute](prove/testi-voce.json) riporta i singoli testi e i timbri. Gli intervalli in secondi sono nell'[indice](src/battute-incise.json).
 
-I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinieri, dei venditori e di Bomba per strada: testi originali, Supertonic 3, timbri miscelati fra i dieci preset (`strumenti/cast-timbri.json`), Open RAIL-M. Nessuna voce di persone reali.
+I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinieri, dei venditori e dei Krampus e di Bomba per strada: testi originali, Supertonic 3, timbri miscelati fra i dieci preset (`strumenti/cast-timbri.json`), Open RAIL-M. Nessuna voce di persone reali.
 
 | File in public/voci | Autore e fonte dei timbri | Licenza del modello e dei timbri | Uso |
 |---|---|---|---|
@@ -76,9 +76,6 @@ I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinier
 | rivali-mirta.ogg, rivali-mirta.m4a | Supertone, Supertonic 3 F2 | Open RAIL-M | Mirta, sfide |
 | rivali-zeno.ogg, rivali-zeno.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Il Bianco, sfide |
 | rivali-pista.ogg, rivali-pista.m4a | Supertone, Supertonic 3 M3 e F5 | Open RAIL-M | Sfidanti in pista, sfide |
-| dintorni-0.ogg, dintorni-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Ordini e richiami della pattuglia |
-| dintorni-1.ogg, dintorni-1.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Sciatori a bordo pista |
-| dintorni-2.ogg, dintorni-2.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Sciatrici a bordo pista |
 | dintorni-3.ogg, dintorni-3.m4a | Supertone, Supertonic 3 M1, F1–F3 e F5 | Open RAIL-M | Istruttore e risposte della scuola sci |
 | aiuto-0.ogg, aiuto-0.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 1–12 |
 | aiuto-1.ogg, aiuto-1.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Seconda correzione, battute 13–24 |
@@ -209,11 +206,6 @@ I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinier
 | incarichi-samuel-1.ogg, incarichi-samuel-1.m4a | Supertone, Supertonic 3, miscela M0-42 | Open RAIL-M | Samuel, slalom, fiaccolata e foto |
 | incarichi-samuel-2.ogg, incarichi-samuel-2.m4a | Supertone, Supertonic 3, miscela M0-42 | Open RAIL-M | Samuel, sfida, furto e salti |
 | incarichi-samuel-3.ogg, incarichi-samuel-3.m4a | Supertone, Supertonic 3, miscela M0-42 | Open RAIL-M | Samuel, chiamate in pista |
-| neve26-carabinieri-0.ogg, neve26-carabinieri-0.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Dialoghi carabinieri |
-| neve26-panico-0.ogg, neve26-panico-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
-| neve26-panico-1.ogg, neve26-panico-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
-| neve26-panico-2.ogg, neve26-panico-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi panico |
-| neve26-festa-0.ogg, neve26-festa-0.m4a | Supertone, Supertonic 3 F4 | Open RAIL-M | Dialoghi festa |
 | neve26-trama-0.ogg, neve26-trama-0.m4a | Supertone, Supertonic 3 F5, M3 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-1.ogg, neve26-trama-1.m4a | Supertone, Supertonic 3 F5, M3 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-2.ogg, neve26-trama-2.m4a | Supertone, Supertonic 3 M3, M4 | Open RAIL-M | Dialoghi trama |
@@ -228,19 +220,6 @@ I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinier
 | neve26-trama-11.ogg, neve26-trama-11.m4a | Supertone, Supertonic 3 F3, F5, M2, M3 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-12.ogg, neve26-trama-12.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi trama |
 | neve26-trama-13.ogg, neve26-trama-13.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi trama |
-| neve26-soccorso-0.ogg, neve26-soccorso-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
-| neve26-soccorso-1.ogg, neve26-soccorso-1.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
-| neve26-soccorso-2.ogg, neve26-soccorso-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi soccorso |
-| neve26-frasi-0.ogg, neve26-frasi-0.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-1.ogg, neve26-frasi-1.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-2.ogg, neve26-frasi-2.m4a | Supertone, Supertonic 3 F2, F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-3.ogg, neve26-frasi-3.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-4.ogg, neve26-frasi-4.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-5.ogg, neve26-frasi-5.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-6.ogg, neve26-frasi-6.m4a | Supertone, Supertonic 3 F2, F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-7.ogg, neve26-frasi-7.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-8.ogg, neve26-frasi-8.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-9.ogg, neve26-frasi-9.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
 | neve26-imprese-0.ogg, neve26-imprese-0.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Dialoghi imprese |
 | neve26-incontri-0.ogg, neve26-incontri-0.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
 | neve26-incontri-1.ogg, neve26-incontri-1.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi incontri |
@@ -252,48 +231,8 @@ I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinier
 | incontri-marta-neve26-2.ogg, incontri-marta-neve26-2.m4a | Supertone, Supertonic 3, miscela F4-45 | Open RAIL-M | Dialoghi marta |
 | incontri-samuel-neve26-2.ogg, incontri-samuel-neve26-2.m4a | Supertone, Supertonic 3, miscela M0-42 | Open RAIL-M | Dialoghi samuel |
 | incontri-otto-neve26-2.ogg, incontri-otto-neve26-2.m4a | Supertone, Supertonic 3, miscela M0-22 | Open RAIL-M | Dialoghi otto |
-| neve26-comparse-0.ogg, neve26-comparse-0.m4a | Supertone, Supertonic 3 F2, F3, F4, M2, M5 | Open RAIL-M | Dialoghi comparse |
-| neve26-comparse-1.ogg, neve26-comparse-1.m4a | Supertone, Supertonic 3 F2, F3, M2 | Open RAIL-M | Dialoghi comparse |
 | incontri-nives-neve26-2.ogg, incontri-nives-neve26-2.m4a | Supertone, Supertonic 3, miscela F0-81 | Open RAIL-M | Dialoghi nives |
 | incontri-jonas-neve26-2.ogg, incontri-jonas-neve26-2.m4a | Supertone, Supertonic 3, miscela M2-91 | Open RAIL-M | Dialoghi jonas |
-| neve26-frasi-10.ogg, neve26-frasi-10.m4a | Supertone, Supertonic 3 F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-11.ogg, neve26-frasi-11.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-12.ogg, neve26-frasi-12.m4a | Supertone, Supertonic 3 F3, M1, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-13.ogg, neve26-frasi-13.m4a | Supertone, Supertonic 3 F2, F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-14.ogg, neve26-frasi-14.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-15.ogg, neve26-frasi-15.m4a | Supertone, Supertonic 3 F2, F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-16.ogg, neve26-frasi-16.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-17.ogg, neve26-frasi-17.m4a | Supertone, Supertonic 3 F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-18.ogg, neve26-frasi-18.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-comparse-2.ogg, neve26-comparse-2.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi comparse |
-| neve26-comparse-3.ogg, neve26-comparse-3.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi comparse |
-| neve26-comparse-4.ogg, neve26-comparse-4.m4a | Supertone, Supertonic 3 F3, M2, M5 | Open RAIL-M | Dialoghi comparse |
-| neve26-frasi-19.ogg, neve26-frasi-19.m4a | Supertone, Supertonic 3 F3, M2, M4 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-20.ogg, neve26-frasi-20.m4a | Supertone, Supertonic 3 F2, F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-21.ogg, neve26-frasi-21.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-22.ogg, neve26-frasi-22.m4a | Supertone, Supertonic 3 F3, M1, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-23.ogg, neve26-frasi-23.m4a | Supertone, Supertonic 3 M1 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-24.ogg, neve26-frasi-24.m4a | Supertone, Supertonic 3 F2, F3, M1, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-25.ogg, neve26-frasi-25.m4a | Supertone, Supertonic 3 F2, F3, M1, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-26.ogg, neve26-frasi-26.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-27.ogg, neve26-frasi-27.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-28.ogg, neve26-frasi-28.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-29.ogg, neve26-frasi-29.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-comparse-5.ogg, neve26-comparse-5.m4a | Supertone, Supertonic 3 F3, M2, M5 | Open RAIL-M | Dialoghi comparse |
-| neve26-comparse-6.ogg, neve26-comparse-6.m4a | Supertone, Supertonic 3 F3, M2, M5 | Open RAIL-M | Dialoghi comparse |
-| neve26-frasi-30.ogg, neve26-frasi-30.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-31.ogg, neve26-frasi-31.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-32.ogg, neve26-frasi-32.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-33.ogg, neve26-frasi-33.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-34.ogg, neve26-frasi-34.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-35.ogg, neve26-frasi-35.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-36.ogg, neve26-frasi-36.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-37.ogg, neve26-frasi-37.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-38.ogg, neve26-frasi-38.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-comparse-7.ogg, neve26-comparse-7.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi comparse |
-| neve26-comparse-8.ogg, neve26-comparse-8.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi comparse |
-| neve26-frasi-39.ogg, neve26-frasi-39.m4a | Supertone, Supertonic 3 F3, M2 | Open RAIL-M | Dialoghi frasi |
-| neve26-frasi-40.ogg, neve26-frasi-40.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Dialoghi frasi |
 | incontri-luca-neve26-0.ogg, incontri-luca-neve26-0.m4a | Supertone, Supertonic 3, miscela M0-45 | Open RAIL-M | Dialoghi luca |
 | incontri-luca-neve26-1.ogg, incontri-luca-neve26-1.m4a | Supertone, Supertonic 3, miscela M0-45 | Open RAIL-M | Dialoghi luca |
 | incontri-luca-neve26-3.ogg, incontri-luca-neve26-3.m4a | Supertone, Supertonic 3, miscela M0-45 | Open RAIL-M | Dialoghi luca |
@@ -349,14 +288,6 @@ I pacchetti `gente-*` e `dialoghi26-*` sono le voci dei passanti, dei carabinier
 | incarichi-otto-neve26-4.ogg, incarichi-otto-neve26-4.m4a | Supertone, Supertonic 3, miscela M0-22 | Open RAIL-M | Dialoghi otto |
 | incarichi-nives-neve26-4.ogg, incarichi-nives-neve26-4.m4a | Supertone, Supertonic 3, miscela F0-81 | Open RAIL-M | Dialoghi nives |
 | incarichi-jonas-neve26-4.ogg, incarichi-jonas-neve26-4.m4a | Supertone, Supertonic 3, miscela M2-91 | Open RAIL-M | Dialoghi jonas |
-| ordini-est-ovest.ogg, ordini-est-ovest.m4a | Supertone, Supertonic 3 M2 e M3 | Open RAIL-M | Avvisi dalla pattuglia, due interpreti per direzione |
-| compagni-0.ogg, compagni-0.m4a | Supertone, Supertonic 3 M4 e F1 | Open RAIL-M | Cinque scambi fra amici |
-| compagni-1.ogg, compagni-1.m4a | Supertone, Supertonic 3 M4 e F1 | Open RAIL-M | Quattro scambi in coppia |
-| tavolo-M4.ogg, tavolo-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Brindisi, saluti, allarmi e battute al tavolo |
-| tavolo-M5.ogg, tavolo-M5.m4a | Supertone, Supertonic 3 M5 | Open RAIL-M | Brindisi, saluti, allarmi e battute al tavolo |
-| tavolo-F1.ogg, tavolo-F1.m4a | Supertone, Supertonic 3 F1 | Open RAIL-M | Brindisi, saluti, allarmi e battute al tavolo |
-| servizio-M3.ogg, servizio-M3.m4a | Supertone, Supertonic 3 M3 | Open RAIL-M | Sedici richiami di servizio |
-| servizio-M4.ogg, servizio-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Sedici richiami di servizio |
 | insieme-pista-M2.ogg, insieme-pista-M2.m4a | Supertone, Supertonic 3 M2 | Open RAIL-M | Conversazioni in pista |
 | insieme-pista-M4.ogg, insieme-pista-M4.m4a | Supertone, Supertonic 3 M4 | Open RAIL-M | Conversazioni in pista |
 | insieme-pista-F3.ogg, insieme-pista-F3.m4a | Supertone, Supertonic 3 F3 | Open RAIL-M | Conversazioni in pista |

@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf8><style>body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+// I cibi da soli su un tavolo di legno, con la luce e il cielo del gioco. Si usa con: node prove/cibi-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { modello, riempi, morsicato, stato } from '../src/cibi.js'
+import { crauti, porcellana, senape, wurstel } from '../src/piatto-vicino.js'
+import { impasto } from '../src/boccone-tavola.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, 0.01, 500), SOLE = new THREE.Vector3(0.62, 0.55, 0.5).normalize()
+Object.assign(A.sole.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6 }); A.sole.shadow.camera.updateProjectionMatrix(); A.sole.position.copy(SOLE).multiplyScalar(80); A.sole.shadow.normalBias = 0.0012; A.volta.position.set(0, 0, 0)
+const asse = modello('asse'), legno = asse.userData.corpo.material // la materia dei cibi, per vederli sul legno di un tavolo
+const tavolo = new THREE.Group(); for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.03, 0.134), new THREE.MeshStandardMaterial({ color: new THREE.Color('#a98a68').multiplyScalar(0.72 + 0.1 * ((i * 3) % 4)), roughness: 0.82 })); m.position.set(0, -0.0152, (i - 3) * 0.14); m.receiveShadow = true; tavolo.add(m) } s.add(tavolo)
+const G = new THREE.Group(); s.add(G)
+/** Il piatto della gente in terrazza, com'è in persone-cose.js. */
+const terrazza = () => { const g = new THREE.Group(), m = (ru) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: ru }), lu = m(0.3), op = m(0.75), u = (q, k) => { const o = new THREE.Mesh(q, k); o.castShadow = o.receiveShadow = true; g.add(o) }
+  u(porcellana(), lu); u(impasto('tagliato'), op); u(impasto('intero'), op); u(wurstel().rotateY(0.5).translate(0.022, 0.0205, -0.040), lu); for (const q of crauti()) u(q.translate(-0.050, 0.0058, -0.046), op); u(senape().translate(0.076, 0.0058, -0.012), lu); return g }
+/** L: [nome, x, z, quanto mangiato, variante]. Torna triangoli e disegni. */
+window.metti = (L) => { G.clear(); let tri = 0, d = 0; for (const [id, x = 0, z = 0, k = 0, v] of L) { const g = id === 'terrazza' ? terrazza() : modello(id, v); if (g.userData.resti) stato(g, k >= 1 ? 'avanzi' : k > 0.8 ? 'quasi' : k > 0.4 ? 'meta' : 'intero'); else if (g.userData.tagli) morsicato(g, k); else riempi(g, 1 - k); g.position.set(x, id === 'fetta' ? 0.008 : 0, z); if (id === 'boccone' || id === 'forchetta') g.position.y = 0.012; G.add(g) } G.updateMatrixWorld(true)
+  G.traverse((o) => { if (o.isMesh && o.visible) { tri += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3; d++ } }); const q = new THREE.Box3().setFromObject(G).getCenter(new THREE.Vector3()); return { tri: Math.round(tri), disegni: d, centro: q.toArray() } }
+/** quanto: metri dall'occhio al centro; su e giro in gradi. */
+window.scatta = (m, quanto, su, giro, campo) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = campo; c.updateProjectionMatrix(); const a = su * Math.PI / 180, b = giro * Math.PI / 180; c.position.set(m[0] + quanto * Math.cos(a) * Math.sin(b), m[1] + quanto * Math.sin(a), m[2] + quanto * Math.cos(a) * Math.cos(b)); c.lookAt(...m); c.updateMatrixWorld(); r.render(s, c); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.92).split(',')[1] }
+/** Quanto costa in più, alternando con e senza: millisecondi con la scheda aspettata davvero. */
+window.costo = (n = 30) => { const gl = r.getContext(), px = new Uint8Array(4), giro = (v) => { G.visible = v; const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, C = [], S = []; giro(true); giro(false); for (let i = 0; i < n; i++) { C.push(giro(true)); S.push(giro(false)) } G.visible = true; const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; return +(m(C) - m(S)).toFixed(3) }
+/** Quanto pesa ogni pezzo: il piatto intero meno il piatto senza quel pezzo. */
+window.pezzi = (n = 24) => { const gl = r.getContext(), px = new Uint8Array(4), U = G.children[0].userData, P = { ciotola: [U.corpo], bocconi: U.tagli, liquido: [U.liquido], galla: [U.galla] }, giro = () => { const t = performance.now(); for (let i = 0; i < 4; i++) r.render(s, c); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 4 }, me = (a) => a.sort((x, y) => x - y)[a.length >> 1], out = {}
+  for (const [k, L] of Object.entries(P)) { const V = (L ?? []).filter(Boolean); if (!V.length) continue; const A = [], B = []; for (let i = 0; i < n; i++) { A.push(giro()); for (const o of V) o.visible = false; B.push(giro()); for (const o of V) o.visible = true } out[k] = +(me(A) - me(B)).toFixed(3) } return out }
+window.pronto = true
+</script>

@@ -150,3 +150,133 @@ Fabio ha visto le prime (su main con `b4cd298e`): i sorrisi fanno paura. Causa: 
 - **Errore mio, su main da `c64ddec6` e corretto dopo:** i muscoli del viso scrivevano nelle caselle 218-219 della riga delle ossa, già usate dalle molle di `orli.js` (216-219). Con la stoffa in movimento il sorriso si cancellava. Ora la riga ha due caselle in più, 222-223, solo del viso (`VISO` in `muscoli-viso.js`). `prove/facce-gente.mjs` lo controlla: col vecchio posto 0 quadri su 30, ora 30 su 30.
 - Bocca della gente: denti con colore vero (nella foto erano già in ombra), lingua e guance interne scure e calde (prima riflettevano il cielo ed erano viola), denti arretrati di 2,5 mm perché bucavano il labbro.
 - Foto finali: giro Mac 52535003092, studio. Non ancora visto in partita.
+
+## 30 dicembre, Krampus: luce della scena e foglio per il voto
+Tolte dal pelo le due luci proprie; corna di Vigil e Burga fuori dal crine, barba di Vigil dal mento, pelo fin sotto la maschera. Prova nuova: `krampus-corpo.mjs <cartella> <chi> voto|buio` con la luce del gioco; a luci spente zero (giro 52641864226). Visto nello studio, non in partita.
+
+Pelo della tuta rifatto (c79e8340): immagine nuova a ciuffetti, radici distribuite uguali, niente chiazze nude. Camera dei dialoghi da vicino: ramo claude/spigolo-inquadrature, ddfe3990, prova `inquadrature-vicini`. Studio e numeri, non partita.
+
+Poi 686f87c2: il pelo della tuta si piega attorno alla mandibola di ogni maschera (prima attraversava la bocca di Vigil e Perchta e copriva il mento di Zottel). Costo non rimisurato.
+
+Tetti di triangoli della regia (4c3682b4): maschere sfoltite nei file, sagoma sola da 8 m, corpo di sole facce da 25 e da 60 m, ombra sempre leggera. Foto secche di passaggi e bocche su cinque maschere, studio e non partita. ms non misurati.
+
+File dei Krampus da 28,4 a 11,6 MB: immagini AVIF alla stessa risoluzione, forme strette (strumenti/krampus/stringi.*, src/krampus-forme.js). Si nasce con la maschera leggera, piena() porta quella da vicino, leggera() la lascia. Prima e dopo a 1,5 m su Vigil, Perchta e Murl: nello studio non si distinguono (qualche ciocca della barba di Vigil a parte). Non visto in partita.
+
+Maschera per il telefono (38f76a63): piena(prepara, true), 0,18 MB, 3,3 MB in tutto. Vigil, Vroni e Nandl a 1,5 m nello studio: si perde solo un poco di vena fine. Non vista su un telefono vero. Il peso da 28,4 a 11,6 MB è votato dalla regia 8,5.
+## Visi e capelli della gente (29/12, ramo `claude/spigolo-visi`, in lavorazione)
+**Perché sembravano rasati.** Sciatore, montanaro, piumino, nonna e bambini nel gioco portano il berretto, che schiaccia i capelli apposta; la pagina di prova non disegnava il berretto. Il foglio nuovo (`prove/spigolo-visi.mjs`) mostra le teste scoperte e, a parte, col berretto vero.
+- `src/visi.js`: tratti scolpiti sopra le due teste di partenza; otto donne con nome (`DONNE`), nonne, bambini. Ci passano anche ossa, ciglia e capelli.
+- `src/pelle-viso.js`: palpebre, sopracciglia, narici, lentiggini, trucco, rughe, pieghe delle orecchie. I bambini non hanno trucco. Casella 60 delle tinte: lentiggini, trucco, rosso delle labbra, età.
+- `src/capelli.js`: `gonfia()` dà volume mentre si cuce, solo a testa scoperta; attaccatura più bassa e irregolare; coda, trecce e chignon con uno strato largo sotto e il bordo più fitto. `src/chiome.js`: un capello che piega oltre 35 gradi si distende.
+- `src/volti.js`: denti separati uno a uno, colletto caldo, bordo chiaro; lingua con papille e solco.
+- `prove/visi-sagome.mjs`: disegna visi e chiome senza browser, in pochi secondi. Non mostra la pelle dipinta dalla scheda grafica.
+- `capelli-vicini` e `ciocche-dialoghi` falliscono già su main `e419c40e`, agli stessi punti.
+- **Unito `claude/spigolo-figure` (`c99baa86`)**: questo ramo entra su main solo dopo quello. In `deforma()` il viso di chi ha i tratti lo fa `visi.js` (campo `forma.tratti`); `forma.viso` resta il numero dei corpi (quanto il viso è di donna, 0,35 per le bambine). `testaModello()` serve anche ad attaccatura e capelli dipinti. Il volume dei capelli lo dà `gonfia()`, al posto di `chiomaPiena()`.
+- `figure-cappelli`, `figure-misure` (600 minori senza forme da adulto), `figure-giunture`, `figure-lontane`, `facce-gente`, `chioma-lunga`, `volto-vivo`, `protetti-urti` passano. `capelli-berretti` falliva (9 invece di 7) anche su `c99baa86` da solo: ora anche la testa porta il segno `lana`, per schiacciare l'orecchio, e la prova la contava fra i capelli. Corretta la prova.
+
+## Fabio: i personaggi non sono tripla A, principali e gente (29/12). Proposta, aspetta il suo sì
+**Limite trovato:** principali e gente nascono da due sole teste da uomo Rocketbox (circa 10.000 triangoli) con foto di pelle da 1024 punti che contiene anche occhi, denti e collo. Scolpirle ancora non basta.
+**Da scaricare (niente è stato scaricato):**
+- Google GNM Head 4.0, `gnm_head.npz`, 53,8 MB, huggingface.co/google/gnm-v4, Apache 2.0; i due campionatori in github.com/google/GNM (`identity_decoder_model.npz` 1,2 MB, `expression_decoder_model.npz` 1,5 MB). Forme da scansioni di persone, occhi, denti, gengive e lingua veri. Senza foto di pelle.
+- Pelli dei Microsoft Rocketbox, github.com/microsoft/Microsoft-Rocketbox, MIT (la licenza che usiamo già): 2048 punti, colore, rilievo e rughe, circa 38 MB a persona.
+**Scartati:** MetaHuman (vuole Unreal, licenza ufficiale non leggibile da qui), scansioni Ten24 (non commerciali), Digital Reality Lab e Human Scan Repository (i file non si possono ridistribuire, e in un gioco nel browser si scaricano).
+
+## Teste nuove: la prova su due persone (29/12, sì di Fabio ai download)
+Scaricati GNM Head 4.0 (impronta uguale a quella pubblicata), i due campionatori e due pelli Rocketbox (f001, m002). Strumenti e ordine in `strumenti/volti-nuovi/LEGGIMI.md`.
+- La testa Google combacia con quella Rocketbox (mediana 0,4 mm, 99 su 100 entro 2,3 mm) e usa lo stesso disegno della pelle: ogni pelle Rocketbox ci va sopra senza lavoro a mano.
+- Lineamenti a millimetri (`tratti.py`: mandibola, naso, occhi, labbra, collo) ricavati dalle scansioni; capelli a strisce di ciocche che crescono dalla cute.
+- Triangoli da vicino: ragazza circa 73.000, uomo circa 63.000. Vanno fatte le versioni leggere per chi è lontano.
+**Visto solo in Blender.** La pagina con la luce del gioco (`prove/volto-nuovo.mjs`) è in coda sul PC; al primo tentativo si è fermata a 3 minuti senza foto. Non fatti: espressioni, parlato, ossa, costo in ms.
+- **Da fare, da trama:** il fiato di notte è una macchia bianca su bocca e naso (`otto-proposta`, `otto-rosa`): col cielo nuovo `SCURO` resta a 1. Si corregge in `src/alito.js`. I seduti sospesi (`parlato-con-trama.patch`) li porta trama.
+- **Confine coi gesti:** io testa, collo, pelle del viso e capelli; loro giacche e pieghe; corpi e spalle a figure. Proposto di tenere il taglio del collo di oggi.
+- **Fabio dice sì alla strada (29/12).** Prime foto **viste nello studio** (luce del gioco, scheda del PC): le due teste stanno sul corpo del gioco e nella giacca senza toccare i vestiti. Da correggere: capelli troppo pieni e gialli, luce che passa sotto la mascella, bianco degli occhi, petto di lei di un altro colore.
+- Undici mosse del viso dal modello Google (`mosse.py`): apri, sorriso, riso, stretta, tonda, stupore, ira, triste, sigilla, denti, chiudi. I denti di sopra restano fermi. In coda le foto.
+
+**Teste nuove, dodici personaggi principali.** `src/testa-nuova.js`, file in `public/gente/teste/` (16 MB), ricette in `strumenti/volti-nuovi/`.
+- Visti nello studio interi: solo Thea ed Egon (prima versione). Gli altri dieci visti solo in Blender. Niente ancora visto in partita.
+- Costo in studio, una misura: a 1 m 15,5 ms la testa nuova, 65,4 la vecchia; a 4 m 17,9 contro 30,2. Da rifare: numeri ballerini.
+- Corretti ma non ancora rivisti in foto: bordi dei peli, sopracciglia piu' leggere, capelli lunghi sopra la giacca (`appoggia`: punti dentro da 287 a 6), tinta di Thea, fiato di notte (`src/alito.js`).
+- La prova `testa-attore` passava l'umore come parola: le facce restavano serie. Corretta; le espressioni sui personaggi interi vanno riguardate.
+- In coda: foto di tutti e dodici e costo, poi espressioni di Thea, Toni e Cardamone. Poi: partita, gente comune (servono altre pelli, chiedere a Fabio), nonni e bambini, foglio per il voto.
+
+**Otto donne per la gente comune** (chiara, nora, marta, amina, giulia, elena, sofia, irene): ricette in `strumenti/volti-nuovi/`, pelli chiara con lentiggini, olivastra e scura ricavate dalla stessa foto con `pelli.py`, nessun download nuovo. Viste solo in Blender, non ancora agganciate al gioco. Prova in partita dei dodici personaggi: `prove/spigolo-visi.mjs`, giro Mac 52558804936 in corso.
+
+## 29 dicembre, sera: i dodici visti in partita, e le correzioni
+
+Visto in partita (giro Mac 52558804936): ognuno ha la sua faccia, Thea, Greta e Ilse sono donne. Disegno mediano 102 ms contro 121 di prima, 0 errori. Non era finito, e la causa era sempre nelle teste nuove:
+
+- pelle scura e grigia: mancava la luce che rimbalza dalla neve (la gente ce l'ha in `persone-corpo.js`);
+- il collo bucava la giacca di Ilse e Milo: ora la pelle coperta rientra sotto la stoffa;
+- capelli della nuca aperti ad ala: `appoggia` spingeva fuori anche quelli corti;
+- trattini sulla fronte sotto il cappello: le ciocche che spuntano meno di un dito ora stanno tutte sotto;
+- barba di due giorni a trattini: peli più sottili;
+- la gioia sembrava disgusto: la mossa del sorriso allargava la bocca senza alzare gli angoli (`sorridi`);
+- palpebre rosa: `strumenti/volti-nuovi/palpebre.py`.
+
+Le correzioni sono provate coi conti e il sorriso in Blender: **in partita vanno ancora viste**.
+
+### Da fare quando mascherine e teste nuove stanno insieme (accordo col ramo `claude/spigolo-mascherine`)
+- In `corpo-attore.js`, `testa()`, subito dopo `N.calza`: `calzaSciatore(this.a.s, N.maglie.find((m) => m.name === 'pelle'))` da `mascherine.js`. La mette chi arriva secondo su main.
+- `N.calza` misura tutto quello che sta sulla testa: una mascherina sugli occhi non deve entrare in `punti`, se no il berretto si allarga per lei. Quella sul berretto invece deve allargarsi con lui (Volpe).
+- Cambiate le teste della gente: `node strumenti/cuoci-pelle.mjs`, poi `node prove/mascherine-misure.mjs`.
+
+### Dopo le foto in studio del 29 sera (12 personaggi, `testa-attore.mjs`)
+Visto nello studio: pelle, sguardo e fronte sotto il cappello a posto. Corretto dopo, da rivedere: basette a ciuffi (circa 500 capelli nascevano nella zona della barba), ciocche corte troppo larghe, nero troppo nero (Loris, Cardamone), piega dei capelli di Greta dietro il collo, pelle di Milo che bucava la giacca sul petto.
+Costo del solo disegno in studio, Thea: a 1 m 8,9 ms contro 42,7 di prima; a 4 m 1,3 contro 20,1 (una misura sola).
+Unito main cac5a6c6: il petto è quello di main; i tratti del viso della gente restano quelli di `visi.js`.
+
+### Fabio, 29 dicembre 18:13: «la barba quelli che ne hanno poco molto meglio e anche ciglia forse, capelli in qualcuno troppo grezzi»
+Cambiato in `testa-nuova.js`, **ancora da vedere**: la barba di pochi giorni è disegnata pelo per pelo nella pelle, più 1300 peli veri sottili (0,3-0,5 mm) con la punta; ciglia più piene e con la riga scura dove nascono; sopracciglia e capelli corti a ciocche più fini e meno coprenti da lontano.
+
+## 29 dicembre, 19:20: barbe corte viste in partita
+Giro 52573181911 (codice b064dbd4, Ultra). **Visto in partita**: barba di pochi giorni di Rudi e Loris fatta di peli, ciglia che si vedono; disegno 93,4 ms sul Mac, 5,27 M triangoli. Il giro segna rosso: nella scena di notte la grafica si perde (`grafica persa`), poi al secondo tentativo ombra non valida ed errore in `una-copia.js:28`. Non so ancora se c'entrano le teste.
+Corretto dopo, da rivedere: basette rade di Milo (700 ciocche di barba scambiate per soli baffi), tre o quattro ciuffi isolati sulla fronte sotto il berretto (Rudi, Kassian), tempie a macchie.
+**Aperto**: sul PC la prima immagine di una persona resta ferma circa due minuti, coi visi e coi Krampus; `prove/testa-attore.mjs … compila` misura pezzo per pezzo.
+Dal disco tolti 6 GB di mie copie vecchie.
+
+## 29 dicembre, 20:10: lo scollo di Greta (segnalato da Fabio)
+Fabio: «questa tipa atacco magletta da fixare per bene». Il maglione ha un girocollo normale: era la pelle della testa nuova che lo bucava, fino a 2,4 cm, a dentini. Ora la pelle segue il tubo vero del colletto e sta 6 mm sotto la stoffa. `prove/scollo-misure.mjs`: 0 punti fuori con maglione, giacca e piumino su Greta, Thea, Ilse, Sepp e Toni; col codice di prima ne trova 153 su 374. **Da vedere** in studio e in partita.
+Visto in partita nel giro 52583791453 (3670cbab, riuscito): grigi non più viola, barba di Milo a posto. Corretti dopo: ciuffetti sotto il berretto di Rudi e Kassian.
+
+## 29 dicembre, 20:45: unione di main e girocollo
+Visto nello studio (`n8`): fronti di Rudi e Kassian pulite, colletti delle giacche a posto; Greta aveva ancora l'orlo seghettato e, in posa, un lembo di pelle dietro la spalla. Ora la pelle coperta prende i pesi della stoffa e il maglione ha un girocollo a coste (`colletto()` in `testa-nuova.js`). `scollo-misure.mjs` prova anche testa girata, spalle su e busto curvo: 0 punti fuori. **Girocollo da vedere.** Unito main (cd533d6f); la mascherina si adatta alla testa nuova (`calzaSciatore` in `corpo-attore.js`), da vedere.
+
+## 29 dicembre, 21:10: «scollo di greta regolare deve essere»
+La prima versione del girocollo non andava: ai lati la pelle passava sopra il bordo, e la prova non lo vedeva. Ora la pelle entra dentro l'anello (raggio e altezza lisciati, `anello()`), e `scollo-misure.mjs` controlla anche che nessun punto lo passi e che il bordo non faccia gradini (0,28 mm). Forma vista in Blender da quattro lati; **nel gioco ancora da vedere**.
+
+## 29 dicembre, 22:00: «è il manichino del collo che devi mettere più in basso»
+Fabio aveva ragione: dal mento alle spalle c'erano circa 12-13 cm invece di 8-9. Testa, collo e spalle delle teste nuove scendono di 3,2 cm (`GIU` in `testa-nuova.js`), col cappello (`testaGiu` in `sciatore.js`). Lo scollo del maglione scende 3,4 cm davanti e resta su dietro; i colletti delle giacche scendono di 2-3 cm, se no il mento li tocca (`scolla`). Tolta una piega alla gola: i punti sull'asse della testa prendevano l'altezza dell'orlo di dietro.
+Prove: scollo-misure pulita per i dodici coi loro vestiti in quattro pose, tranne Luis chinato in avanti (mento nell'imbottitura, 4 cm, sotto la barba). Forma vista in Blender (`prove/forma-collo.mjs`), **nel gioco da vedere**.
+
+## 29 dicembre, 22:45: le correzioni chieste dalla regia
+- **Berretto che mancava nel primo quadro** (Loris, Fumagalli): `guardia.js` salta un pezzo finché la sua immagine non è sulla scheda, e il berretto arrivava dopo la testa. Ora la persona compare solo quando è completa (`compare()` in `attori.js`, al massimo 6 secondi).
+- **Memoria**: contati i dodici con `prove/testa-nuova-memoria.mjs`. Una testa 70 MB, dodici 401 MB, mai liberati. Ora chi non è in scena da 20 secondi lascia la memoria (`riposa`, `sveglia`). `una-copia.js:28` era una conseguenza della scheda già persa, non la causa: ora non dà più errore.
+- **Sorriso**: il modello alzava tutta la bocca di 12 mm e la lasciava dritta. `sorridi()` rifatta: centro fermo, angoli su, guance, palpebra di sotto. A riposo angoli appena su e occhi più aperti (`calma` in `mosseDa`).
+- **Palpebre**: il bordo (608 punti) era dipinto di rosso scuro al 75%, ora al 42% e color pelle. Aggiunta la luce del cielo riflessa sulla cornea.
+- **Capelli** di Rudi, Kassian, Loris, Fumagalli, Cardamone: lati da 3 a 4,6 cm invece di 1,4-2,2, sopra da 5,8 a 9,2, circa un terzo di peli in più; basette corte.
+Visto in Blender (`prove/forma-viso.mjs`), **nel gioco da vedere**. Build e prove una-copia, volto-vivo, scollo-misure, testa-nuova-conti passate.
+
+## 29 dicembre, 23:20: il collo di Greta visto in partita, e un difetto nuovo trovato
+Giro Mac 52602775847 (1303433e): altezza del collo e scollo giusti in partita. Però **Greta aveva la pelle a macchie e un anello nero sotto il collo**: ricalcolavo le normali coi triangoli della forma da lontano e 11.268 punti restavano a zero. Ora `rifaiNormali()` tocca solo i punti mossi e usa la forma piena; `scollo-misure.mjs` lo controlla (col vecchio codice fallisce, col nuovo passa).
+Puntini bianchi su giacche e lana: idea, da confermare con le foto: in controluce il rilievo del tessuto girava qualche punto verso il sole dietro, e i fori della mappa delle ombre lo lasciavano passare. Tre righe in `persone-corpo.js` e `berretti.js`.
+
+## 29 dicembre, 00:15: foto di studio nella nuvola
+Fabio: «ma anche github windows o linux». Provato: `testa-attore.mjs` con `ANGOLO=swiftshader` fa le foto su Linux e Windows di GitHub in 30-50 secondi, senza turno del PC. Non vale per i tempi. Lì si è visto subito un errore di scrittura nello shader delle persone (riga `#endif`), corretto in 5aecab19.
+Visto nello studio (Linux): Thea e Greta sorridono e la pelle di Greta è pulita; Rudi, Loris e Kassian con capelli pieni, berretti presenti, giacche senza puntini. I puntini dei berretti erano i peletti della lana col riflesso bianco (`fibra`): abbassato in dd48eb4e, da rivedere. **Nel gioco ancora da vedere** (giro Mac lanciato su dd48eb4e, confronto con main).
+
+## 30 dicembre, 0:15: colli dei dodici
+Fabio: «troppo in basso e vanno allargate». Testa e collo più alti di 1,1 cm (`GIU` .032 → .021), collo più largo e aperto verso le spalle (`allarga()`), colletti delle giacche più stretti, bordo della pelle sfumato. Le toppe a coste sulle spalle di Volpe, Ilse e Milo erano il corpo del vecchio modello rimasto acceso: spento. **Visto nello studio** (giro 52622364391), non ancora in partita.
+Puntini bianchi: nel confronto Mac 52614524763 sui berretti spariti, sulle giacche di Volpe e Milo ancora presenti (ci sono anche su main). Causa: la correzione valeva per le pieghe e non per la trama; ora per entrambe, pulito nello studio, da vedere in partita.
+Stesso giro, scena di dialogo su Mac condiviso: disegno 106,2 ms main, 144 ms nuovo (mediana); 399 e 355 ms al 95%. Da rimisurare.
+
+## 29 dicembre, 23:45: ritocchi chiesti dalla regia ai dodici
+Berretti di Thea e Milo: seguono il cranio e la stoffa scende verso la nuca. Barbe corte di Rudi, Loris e Milo rifatte a peli con una direzione. Colletti delle giacche stretti sul collo vero di ognuno. Fodera di un colore solo. Lana nera senza velo bianco.
+Errore mio in d5970693: stringendo la pelle dentro il colletto rientrava anche il mento (barbe staccate, labbra storte). In b93dc07e si stringono solo nuca e lati, e `scollo-misure` controlla che la mandibola resti ferma (col codice sbagliato fallisce: 4,7 mm).
+Nuova parte `memoria` in `spigolo-volti-vivi.mjs`: conta nel gioco i byte veri sulla scheda, coi dodici visti e dopo che se ne sono andati.
+
+## 30 dicembre, 0:50: dalla partita (giro Mac 52625129009, aad9ed43) tre difetti veri
+- **Puntini bianchi sulle giacche**: non erano riflessi, come avevo scritto il 29 e il 30, ma buchi. Chi sta a meno di 74 cm dalla camera si scioglie a puntini (regola della folla) e dietro si vedeva la neve. Ora chi recita resta intero fino a 40 cm. Si vedevano anche su main.
+- **Berretto mancante** nel primo quadro di Loris e Fumagalli: l'attesa scadeva dopo 6 secondi d'orologio, cioè una trentina di quadri sul Mac lento. Ora servono anche 240 quadri. Anche la prova forzava la comparsa dopo 9 secondi: ora 90.
+- **Bordo a dentini dietro il collo**: la pelle passava dai pesi del collo a quelli della giacca in 3 cm, sopra l'orlo. Ora il passaggio è sotto l'orlo, e i pesi del collo sono lisciati (`strumenti/volti-nuovi/liscia-pesi.py`). Visto nello studio, giro 52635656878.
+Tempi dello stesso giro, scena di dialogo, Mac condiviso: disegno 112,7 ms main e 127,6 nuovo (mediana); 480 e 333 al 95%.
+Prove `mondo-abiti-npc-cursore`, `-orlo` e `-zip`: falliscono già con la `sartoria.js` di main, non toccate.

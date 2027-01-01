@@ -88,3 +88,16 @@ Visto nello studio, non in partita: `node strumenti/turno-pc.mjs oggetti --minut
 - **Box**: scritta nitida a 50 cm, righe degli sci e viti.
 - **Seggiola**: sedili a canali cuciti col cordolo nero, poggiapiedi di gomma coi denti.
 - **Restano**: da 50 cm la trama consumata dei sedili è un po' a quadretti; la punta di qualche cinghia finisce tagliata netta sul telo.
+
+## Gazebi del bar, uno per rifugio (29 dicembre, ramo claude/spigolo-cibi)
+
+A rifugi, come chiesto: in `src/bancone.js` ho toccato quattro righe. L'arredo si sceglie dal nome del rifugio (`arredoDi` in `src/gazebi.js`) e non più a giro di cinque; le luci calde vengono da `chiarori()` di `src/chiosco.js`; il vapore si spegne dove non c'è il paiolo. Gli export di prima restano. `src/profili-bar.js`: solo i colori dei liquori.
+Prove nuove: `prove/gazebi.mjs [arredo …]` (misure, viso dell'oste e posto del piatto liberi), `prove/gazebi-cede.mjs [arredo …]` (sta in piedi intero, cede senza pali), `prove/gazebi-studio.mjs [arredo …]` (foto e costo).
+
+**Fumo (29 dicembre, notte):** otto volute al secondo più dense (0,76) al posto di undici, e nove punti di controllo per decidere quali non si vedono: `prove/fumo-nascosto.mjs` verde su dodici nubi. Il nuovo aspetto non è ancora visto in foto e il costo sul PC va rimisurato; la fumogena resta fuori dai cubi (peso 0).
+**Rifiniture (29 dicembre, sera, ancora da vedere in foto):** quattordici baristi e quattordici abiti (`CHI` in `src/oste.js`, `ABITI` in `src/abito-oste.js`, stesso ordine degli arredi), clienti coi capelli sotto il berretto (`OSPITI`), un menù per lavagna (`DELLA_CASA` in `src/gazebi.js`; sotto la riga ci sono le voci vere di `src/dispensa.js`). Chi serve ha `abito: true`: il maglione sotto non si disegna più, da qualche metro spuntava dalla camicia. Le voci in cima alla lavagna per ora sono solo scritte, non si ordinano. Rosse anche su main: `capelli-vicini` (chiome oltre 62.000 triangoli) e `sguardo-gente` (occhio sinistro di `testa_tu`).
+
+**Mollica del panino e abito di chi serve (30 dicembre, ramo claude/spigolo-mollica):** foto dai Mac nel giro 52776265423, foglio `prove/fogli/mollica-abito-3012.jpg`.
+- Mollica (`src/cibi.js`): prima aveva macchie piatte color oliva. Ora la pasta è più chiara e i buchi sono piccoli, bruno caldo, con l'ombra sul bordo alto. Stesso disegno, 34 mila triangoli come prima.
+- Abito (`claude/spigolo-abito-leggero`, già unito): dal cliente al banco l'oste passa da 81 a 39 mila triangoli e la fornaia da 240 a 63 mila; da qualche passo 11 e 21 mila. Accanto a quello intero non si vede differenza.
+- Difetti: visto solo nello studio, non in partita; in controluce la mollica resta un po' ocra. Chi serve sta all'ombra del gazebo e il viso è scuro, uguale con l'abito intero. Nella prova l'oste ha i capelli bluastri in ombra. Da misurare sul PC: tempi della scheda col gazebo davanti.

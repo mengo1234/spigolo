@@ -9,7 +9,7 @@ const E = process.env, [versione, ...coda] = process.argv.slice(2); if (!['prima
 const cartella = `${E.USCITE ?? 'prove/uscite/spigolo'}/unito-${versione}`, t0 = Date.now(), esiti = {}, errori = []; mkdirSync(cartella, { recursive: true })
 let b, p, tappa = 'avvio', server = null
 // sul PC il server se lo apre da sé; sui Mac c'è già
-if (!await fetch(`http://127.0.0.1:${E.PORTA ?? 5410}/`).then((r) => r.ok, () => false)) { const { createServer } = await import('vite'); server = await createServer({ server: { port: +(E.PORTA ?? 5410), strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen() }
+if (!await fetch(`http://127.0.0.1:${E.PORTA ?? 5410}/`).then((r) => r.ok, () => false)) { const { createServer } = await import('vite'); server = await createServer({ optimizeDeps: { entries: ['index.html'] }, server: { port: +(E.PORTA ?? 5410), strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen() }
 const segna = (che) => { const q = `[${tappa}] ${che}`; if (!errori.includes(q) && errori.length < 80) errori.push(q) }
 const scrivi = () => writeFileSync(`${cartella}/esiti.json`, JSON.stringify({ versione, secondi: Math.round((Date.now() - t0) / 1000), esiti, errori }, null, 1))
 const pagina = async (n) => { await p.evaluate(async () => { if (window.T) { T.pronta(); await T.riposa(120) } }); writeFileSync(`${cartella}/${n}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })) }
@@ -33,12 +33,12 @@ async function apri(prima) {
     const leggi = K.leggi.bind(K); K.leggi = (q, dt) => { for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) T.giu.has(k) ? K.tasti.add(k) : K.tasti.delete(k); return leggi(q, dt) }
     T.tocca = async (k, ms = 0.12) => { dispatchEvent(new KeyboardEvent('keydown', { code: k, bubbles: true })); await T.va(ms); dispatchEvent(new KeyboardEvent('keyup', { code: k, bubbles: true })); await T.va(0.05) }
     // il foglio: dodici fotogrammi della camera di gioco
-    T.nuovo = () => { const k = document.createElement('canvas'); k.width = 1920; k.height = 1440; T.k = k; T.n = 0; T.nere = 0; T.fatti.length = T.salti.length = T.visti.length = 0; T.ora = 0; T.x = undefined }
+    T.nuovo = () => { const k = document.createElement('canvas'); k.width = 1920; k.height = 1440; T.k = k; T.max = 12; T.n = 0; T.nere = 0; T.fatti.length = T.salti.length = T.visti.length = 0; T.ora = 0; T.x = undefined }
     T.nera = () => { const k = document.createElement('canvas'); k.width = 32; k.height = 18; const x = k.getContext('2d'); x.drawImage(sc.r.domElement, 0, 0, 32, 18); const v = x.getImageData(0, 0, 32, 18).data; let l = 0; for (let i = 0; i < v.length; i += 4) l = Math.max(l, v[i], v[i + 1], v[i + 2]); return l < 14 || sc.r.getContext().isContextLost() }
     T.scritte = () => [...document.querySelectorAll('.cartello,.stampa,#avviso.su,#dialogo.su,#compito,#impresa.su,.fumetto,.tasto,#consiglio')].filter((e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && +s.opacity > 0.3 && s.display !== 'none' })
     T.riposa = riposa; /** I modelli nuovi restano nascosti finché il gioco non ha disegnato qualche fotogramma vero: si aspetta che ci siano. */
     T.pronta = () => { unPasso(); for (let i = 0; i < 40 && sc.guardia && !sc.guardia.libera; i++) sc.disegna(0) }
-    T.quadro = (nome = '') => { T.pronta(); if (T.nera()) T.nere++; if (T.n < 12) { const g = T.k.getContext('2d'), x = T.n % 3 * 640, y = Math.floor(T.n / 3) * 360; g.drawImage(sc.r.domElement, x, y, 640, 360); g.fillStyle = '#000a'; g.fillRect(x, y + 336, 640, 24); g.fillStyle = '#fff'; g.font = '600 15px sans-serif'; g.fillText(`${T.ora.toFixed(1)} s ${nome} v ${d.v.toFixed(1)}`, x + 8, y + 353); T.n++ } }
+    T.quadro = (nome = '') => { T.pronta(); if (T.nera()) T.nere++; if (T.n < (T.max ?? 12)) { const g = T.k.getContext('2d'), x = T.n % 3 * 640, y = Math.floor(T.n / 3) * 360; g.drawImage(sc.r.domElement, x, y, 640, 360); g.fillStyle = '#000a'; g.fillRect(x, y + 336, 640, 24); g.fillStyle = '#fff'; g.font = '600 15px sans-serif'; g.fillText(`${T.ora.toFixed(1)} s ${nome} v ${d.v.toFixed(1)}`, x + 8, y + 353); T.n++ } }
     /** Va avanti: ogni quarto di secondo lascia respirare i caricamenti. `basta` ferma prima. `ogni`: un fotogramma nel foglio ogni tanti secondi. */
     T.va = async (sec, { guida, basta, ogni = 0, nome, passo } = {}) => {
       const fine = T.ora + sec; let prossima = T.ora
@@ -51,6 +51,10 @@ async function apri(prima) {
       } return false
     }
     T.metti = async (x, z, r, v = 0) => { d.caduta = null; S.giro.vai(x, z, r); d.v = v; sc.salta = true; sc.trAp?.azzera?.(); M.prepara(x, z); await Promise.race([M.pronto, riposa(8000)]); T.x = undefined; await T.va(0.3); T.x = undefined; T.salti.length = 0 }
+    // giro 0 = da dietro, 90 = dal fianco destro, 180 = davanti: attorno a dove guarda il corpo
+    T.foto = (nome, giro, l = 2.7, su = 1.25, alto = .95, avanti = 0) => { const A = X.azione; T.pronta(); /* un passo solo, poi si sposta la camera e si ridisegna senza far andare avanti il gioco */ const c = sc.c, k = { p: c.position.clone(), q: c.quaternion.clone(), f: c.fov, n: c.near }, H = sc.tu.atleta?.W?.Hips?.p, r = Math.atan2(A.armi.dir?.x ?? Math.sin(d.rotta), -(A.armi.dir?.z ?? -Math.cos(d.rotta))), a = r + Math.PI - giro * Math.PI / 180, y = M.altezza(d.x, d.z), g = sc.tu.gruppo.position
+      const cx = g.x + Math.sin(r) * avanti, cz = g.z - Math.cos(r) * avanti, px = cx + Math.sin(a) * l, pz = cz - Math.cos(a) * l; c.position.set(px, Math.max(y + su, M.altezza(px, pz) + .25), pz); c.up.set(0, 1, 0); c.fov = 42; c.near = .05; c.lookAt(cx, M.altezza(cx, cz) + alto, cz); c.updateProjectionMatrix(); c.updateMatrixWorld(true); const pronta = T.pronta, O = A.armi.ottica, v = O?.visible; T.pronta = () => { if (sc.nitida) sc.nitida.vale = false; for (let i = 0; i < 6; i++) sc.ritrae() } /* come fa obiettivo.js: disegna() lasciava il quadro della camera di gioco */; if (O) O.visible = false; T.quadro(nome); T.pronta = pronta; if (O) O.visible = v
+      c.position.copy(k.p); c.quaternion.copy(k.q); c.fov = k.f; c.near = k.n; c.updateProjectionMatrix(); c.updateMatrixWorld(true) }
     T.monete = () => T.X.segnali?.mucchio?.n.reduce((a, b) => a + b, 0) ?? null
     T.libera = async () => { T.giu.clear(); T.passo = null; X.azione.carabinieri.azzera(); X.azione.carabinieri.caccia.voci.length = 0; X.vivi?.H.interrompi?.(); if (M.mezzi?.q) { M.mezzi.q.f.v = 0; M.mezzi.scendi() } await T.va(1.5) }
     /** Tiene la rotta verso un punto coi tasti A e D, come farebbe un dito. */
@@ -64,6 +68,48 @@ async function apri(prima) {
   return { casa_s: +(casa / 1000).toFixed(1), pista_s: +(pista / 1000).toFixed(1) }
 }
 const TAPPE = {
+  /** Il fucile di precisione come lo usa chi gioca: giù dagli sci, in ginocchio, sdraiato, ottica, colpo, si striscia, ci si rialza. */
+  cecchino: async () => {
+    const r = await p.evaluate(async () => {
+      const { X, S, d, M, sc } = T, A = X.azione, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.metti(x, z, Math.atan2(u - x, z - w), 0); A.raccogli('cecchino', S, { avviso() {}, voce: { di() {} } }); await A.armi.gruppo?.userData.pronto; await T.va(1.5); M.pedone.scendi(); await T.va(2.5); T.quadro('a piedi')
+      T.punta = async (si, s) => { si ? T.K.dita.add('mira') : T.K.dita.delete('mira'); await T.va(s) }; const o = { arma: A.armi.arma?.id, piedi: !!d.piedi }
+      await T.tocca('KeyX', 0.1); await T.va(1); await T.punta(true, 1.2); o.ginocchio = M.pedone.postura.q; o.ottica1 = A.armi.ko; await T.punta(false, 1); T.quadro('in ginocchio')
+      await T.tocca('KeyX', 0.6); await T.va(2); o.steso = M.pedone.postura.q; o.avviso = M.pedone.postura.avviso; T.quadro('sdraiato'); return o
+    }); await pagina('cecchino-steso')
+    await p.evaluate(async () => { T.K.dita.add('mira'); await T.va(1.6); T.quadro('ottica') }); await pagina('cecchino-ottica')
+    return p.evaluate(async (r) => {
+      const { X, d, M, vivo } = T, A = X.azione, n = A.armi.arma?.dentro; r.bimbi = 0; for (let i = 0; i < 24 && (A.armi.mirato?.fermo || !A.armi.mirato); i++) { r.bimbi++; await T.va(0.5) } /* un bambino nel mirino: non si spara, si aspetta che passi */ vivo.manda('comando', { che: 'spara', giu: true }); await T.va(0.15); vivo.manda('comando', { che: 'spara', giu: false }); T.quadro('colpo'); await T.va(0.7); T.quadro('otturatore'); r.sparato = n - A.armi.arma.dentro; await T.va(1.2); await T.punta(false, 1.5); T.quadro('riposa')
+      const a = [d.x, d.z]; T.giu.add('KeyW'); await T.va(3); T.quadro('striscia'); T.giu.clear(); r.strisciati = +Math.hypot(d.x - a[0], d.z - a[1]).toFixed(1); await T.tocca('KeyX', 0.6); await T.va(3); T.quadro('in piedi'); r.su = M.pedone.postura.q
+      A.raccogli('caccia', T.S, { avviso() {}, voce: { di() {} } }); await A.armi.gruppo?.userData.pronto; await T.va(1.5); await T.punta(true, 1.3); T.quadro('alla spalla'); await T.tocca('KeyC', 0.1); await T.va(0.8); r.occhi = A.armi.occ; T.quadro('con gli occhi'); await T.punta(false, 1); r.testa = T.sc.tu.testa.visible; T.quadro('dopo')
+      return { ...r, ok: r.piedi && r.ginocchio === 1 && r.steso === 2 && r.sparato === 1 && r.strisciati > 0.8 && r.su === 0 && r.occhi === 1 && r.testa }
+    }, r)
+  },
+  /** Come sta il corpo con ogni arma, a piedi, nel gioco vero: di fianco, da dietro e davanti; fermo, che cammina, in ginocchio e sdraiato. E mentre ricarica. Un foglio per arma: posa-cecchino, posa-pompa… */
+  ...Object.fromEntries(['cecchino', 'caccia', 'doppietta', 'biathlon', 'pompa', 'mitraglietta', 'pistola', 'neve', 'vernice'].map((id) => ['posa-' + id, async () => p.evaluate(async (id) => {
+    T.k.height = 1800; T.max = 15; const { X, S, d, M, sc } = T, A = X.azione, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.metti(x, z, Math.atan2(u - x, z - w), 0); A.raccogli(id, S, { avviso() {}, voce: { di() {} } }); await A.armi.gruppo?.userData.pronto; await T.va(1.2); if (!d.piedi) { M.pedone.scendi(); await T.va(2.5) }
+    const foto = (nome, ...q) => T.foto(id + ' ' + nome, ...q)
+    const punta = async (si, s) => { si ? T.K.dita.add('mira') : T.K.dita.delete('mira'); await T.va(s) }, o = { arma: A.armi.arma?.id, piedi: !!d.piedi }
+    for (let i = 0; i < 50 && (A.armi.cambio || A.armi.attesa > 0); i++) await T.va(.2) // la nuova arma prima esce dallo zaino
+    foto('fermo dietro', 20); await punta(true, 1.3); foto('mira fianco', 90); foto('mira davanti', 150, 2.3, 1.45, 1.1); foto('mira sinistra', 270, 2.3, 1.45, 1.1); foto('mira spalla', 40, 1.5, 1.75, 1.3); await punta(false, .8)
+    T.giu.add('KeyW'); await T.va(1.4); foto('cammina fianco', 90); T.giu.clear(); await T.va(.8)
+    const { ARMI } = await import('/src/armi.js'), a = A.armi.arma, m = A.armi.maneggio; a.dentro = 0; a.colpi = Math.max(1, ARMI[id].colpi - 1); for (let i = 0; i < 60 && !A.armi.ric; i++) await T.va(.1); o.ricarica = !!A.armi.ric
+    for (const [q, giro] of [[.3, 150], [.55, 110], [.8, 210]]) { for (let i = 0; i < 160 && A.armi.ric && m.t < q * A.armi.ric.S.durata; i++) await T.va(.05); foto('ricarica ' + q, giro, 1.9, 1.5, 1.1) } for (let i = 0; i < 200 && (A.armi.ric || A.armi.kr > 0); i++) await T.va(.1)
+    await T.tocca('KeyX', .1); await T.va(1); await punta(true, 1.3); o.ginocchio = M.pedone.postura?.q; foto('ginocchio fianco', 90, 2.4, .9, .6); foto('ginocchio davanti', 145, 2.2, 1, .7); await punta(false, .8)
+    await T.tocca('KeyX', .6); await T.va(2.6); o.steso = M.pedone.postura?.q; foto('steso fianco', 90, 2.7, .7, .2, -.2); await punta(true, 1.6); foto('steso mira fianco', 90, 2.7, .5, .2, -.2); foto('steso mira dietro', 20, 2.9, 1.3, .15, -.2); foto('steso mira davanti', 140, 2.2, .8, .2, .1); await punta(false, .8)
+    await T.tocca('KeyX', .6); await T.va(2.5); o.su = M.pedone.postura?.q; return { ...o, ok: o.arma === id && o.piedi && o.ricarica && o.ginocchio === 1 && o.su === 0 }
+  }, id)])),
+  /** Lanciare e usare i premi, nel gioco vero: a piedi e con gli sci. Le foto si scattano quando il gesto è arrivato lì, non a secondi. */
+  ...Object.fromEntries(['piedi', 'sci', 'tavola'].map((modo) => ['posa-lancio-' + modo, async () => p.evaluate(async (modo) => {
+    T.k.height = 2160; T.max = 18; const { X, S, d, M } = T, A = X.azione, G = (A.crea(), A.granate), C = X.giochi.cubi, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308), a = Math.atan2(u - x, z - w), zitto = { avviso() {}, voce: { di() {} } }, o = { ok: true }, male = (si, che) => { if (!si) { o.ok = false; (o.manca ??= []).push(che) } }
+    d.attrezzo = modo === 'tavola' ? 'tavola' : 'sci'; await T.metti(x, z, a, 0); if (modo === 'piedi' && !d.piedi) { M.pedone.scendi(); await T.va(2.5) } const ferma = () => { if (modo !== 'piedi') d.v = Math.min(d.v, 1) }; T.passo = ferma
+    const va = (s, basta) => T.va(s, { guida: ferma, basta }), foto = (n, giro, l = 2.5, su = 1.5, alto = 1.1) => T.foto(modo + ' ' + n, giro, l, su, alto), gesto = async (L, n) => { let h = 0; for (const [q, nome, giro] of [[.09, 'carica', 130], [L.ore.parte - .02, 'sta per partire', 110], [L.ore.parte + .12, 'finisce', 130]]) { for (let i = 0; i < 90 && L.attivo && L.u < q; i++) await va(1 / 60); if (L.attivo) { h++; foto(n + ' ' + nome, giro) } } return h }
+    A.raccogli('granata', S, zitto); await va(2); foto('granata in mano', 140); const n0 = G.ho?.n; G.comando({ che: 'spara', giu: true }, true); await va(1 / 60); male(await gesto(G.gesto, 'granata') === 3, 'gesto della granata'); await va(1.2); male(G.ho && G.ho.n === n0 - 1, 'granata partita'); foto('dopo il lancio', 140)
+    G.comando({ che: 'mira', giu: true, dx: 0, dy: 0 }, true); await va(.8); foto('mira', 20, 3.6, 2, 1.3); male(G.cerchio.visible, 'cerchio'); G.comando({ che: 'mira', giu: false }, true); await va(.5)
+    G.comando({ che: 'spara', giu: true }, true); await va(.1); const n1 = G.ho.n; G.gesto.smetti(); await va(1); male(G.ho.n === n1, 'ripensata: resta in mano'); G.via(); await va(.6)
+    C.dai('palla'); await va(.35); foto('palla, la pigia', 150, 1.9); await va(1.3); await T.tocca('KeyE', 1 / 60); male(await gesto(C.tiro, 'palla') >= 2, 'gesto della palla'); await va(1); C.posa(); await va(.5)
+    C.dai('tazza'); await va(1.2); foto('tazza in mano', 150, 1.9); await T.tocca('KeyE', 1 / 60); for (let i = 0; i < 200 && C.sorsi.attivo && !(C.sorsi.su > .98 && C.sorsi.livello < .8); i++) await va(1 / 60); male(C.sorsi.attivo, 'beve'); await va(.1); foto('beve davanti', 150, 1, 1.75, 1.6); foto('beve da destra', 90, 1, 1.75, 1.6); foto('beve da sinistra', 250, 1, 1.75, 1.6); o.sorsi = C.sorsi.n; for (let i = 0; i < 400 && C.ho; i++) await va(1 / 30); male(!C.ho, 'finita'); await va(.5)
+    C.dai('yeti'); await va(1); await T.tocca('KeyE', .25); await va(.15); foto('urlo', 155, 2.4); C.posa(); T.passo = null; await va(1); foto('di nuovo libero', 130); return o
+  }, modo)])),
   /** Trenta secondi in pista, con le svolte. */
   discesa: async () => p.evaluate(async () => {
     const { d } = T, P = T.pista(); let s = 60; const [x, z] = P.p(s), [u, w] = P.p(s + 8); await T.metti(x, z, Math.atan2(u - x, z - w), 4); let max = 0
@@ -139,7 +185,7 @@ const TAPPE = {
     await pagina('dieci-fine'); const g = (q) => giri.map((o) => o[q]); return { minuti: +(g('sim').reduce((a, b) => a + b, 0) / 60).toFixed(1), js: g('js'), geo: g('geo'), tex: g('tex'), nodi: g('nodi'), dom: g('dom'), disegna: g('disegna'), dialoghi: giri.at(-1).dialoghi, ok: await p.evaluate(() => T.mai === 0 && Number.isFinite(T.d.x + T.d.z + T.d.v)) }
   },
 }
-const nomi = coda.length ? coda : Object.keys(TAPPE); let male = 0
+const nomi = coda.length ? coda : Object.keys(TAPPE).filter((n) => !n.startsWith('posa-')); let male = 0
 try {
   esiti.avvio = await apri(true); console.log('avvio', JSON.stringify(esiti.avvio))
   for (const n of nomi) for (let volta = 0; volta < 3; volta++) {
