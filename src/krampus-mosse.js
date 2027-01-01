@@ -159,7 +159,7 @@ export class Mosse {
   smetti() { for (const s of this.strati) s.via = true }
   get fa() { for (const s of this.strati) if (!s.via && GESTI[s.nome]) return s.nome; return this.R ? 'zuffa' : null }
   /** Cammina fin lì. giro: come girarsi all'arrivo. */
-  vai(x, z, { v = .95, giro = null, entro = .06 } = {}) { this.meta = { x, z, v, giro, entro }; if (this.stare !== 'piedi') this.alza() }
+  vai(x, z, { v = .95, giro = null, entro = .06, fianco = false /* cammina di lato, guardando dove dice giro */ } = {}) { this.meta = { x, z, v, giro, entro, fianco }; if (this.stare !== 'piedi') this.alza() }
   ferma() { this.meta = null }
   /** posto: { x, z, giro, quota, tavolo } col centro del sedile. come: 'stravacca' | 'mangia' | 'dorme'. */
   siedi(posto, come = 'stravacca') { if (this.R) return; this.posto = { quota: .46, y: this.c.y, ...posto }; this.voglia = 'siede'; this.come = come; this.meta = null; this.smetti() }
@@ -301,7 +301,7 @@ export class Mosse {
   sposta(dt) {
     const c = this.c; if (this.stare !== 'piedi') { c.vx = c.vz = 0; this.v = 0; this.g = c.giro; return }
     let vuole = 0, g = this.verso_, presto = this.svolta, dx = 0, dz = 0; const M = this.meta
-    if (M) { dx = M.x - c.x; dz = M.z - c.z; const l = hypot(dx, dz); if (l < M.entro && this.v < .2) { if (M.giro != null) { g = M.giro; presto = .8 } if (M.giro == null || abs(gira(M.giro - c.giro)) < .06) { this.meta = null; this.arrivato = true } } else { g ??= Math.atan2(dx, dz); if (l < .45 && M.giro != null && abs(gira(M.giro - Math.atan2(dx, dz))) > .6) g = c.giro; presto = max(presto, .75); const storto = abs(gira(Math.atan2(dx, dz) - c.giro)); vuole = min(M.v, Math.sqrt(2 * .95 * l)) * (l < .5 ? 1 : 1 - .85 * liscio(.5, 1.5, storto)); dx /= l || 1; dz /= l || 1 } }
+    if (M) { dx = M.x - c.x; dz = M.z - c.z; const l = hypot(dx, dz); if (l < M.entro && this.v < .2) { if (M.giro != null) { g = M.giro; presto = .8 } if (M.giro == null || abs(gira(M.giro - c.giro)) < .06) { this.meta = null; this.arrivato = true } } else { if (M.fianco) { g ??= M.giro; presto = 1 } g ??= Math.atan2(dx, dz); if (!M.fianco && l < .45 && M.giro != null && abs(gira(M.giro - Math.atan2(dx, dz))) > .6) g = c.giro; presto = max(presto, .75); const storto = abs(gira(Math.atan2(dx, dz) - c.giro)); vuole = min(M.v, Math.sqrt(2 * .95 * l)) * (l < .5 || M.fianco ? 1 : 1 - .85 * liscio(.5, 1.5, storto)); dx /= l || 1; dz /= l || 1 } }
     // la partenza: prima il peso
     const voltare = g != null && abs(gira(g - c.giro)) > .25, muove = vuole > .08 || voltare; let aspetta = false
     if (muove && !this.partito && this.v < .06) { if (this.partenza <= 0) { this.partenza = .32; const G = c.giro, d = (i) => (c.piedi[i].x - c.x) * sin(G) + (c.piedi[i].z - c.z) * cos(G); if (abs(d(0) - d(1)) > .05) c.turno = d(0) < d(1) ? 0 : 1; else if (abs(c.X[B.bx]) > .015) c.turno = c.X[B.bx] > 0 ? 1 : 0 } this.partenza -= dt; this.peso(1); if (this.partenza > 0) { vuole = 0; aspetta = true } else this.partito = true } else if (this.v > .06) this.partito = true; else if (!muove) { this.partito = false; this.partenza = 0 } else if (this.v < .3) this.peso(.6)

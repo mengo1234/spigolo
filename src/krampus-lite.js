@@ -186,7 +186,13 @@ export class Lite {
   }
   /** Quanto corre chi gioca. A piedi tu.v resta a zero: vale quello che si misura in krampus-accorge.js. */
   get corre() { return max(this.K.tu.v ?? 0, this.K.accorge?.v.v ?? 0) }
-  vai(k, p, dt, fretta, entro = 0.4) { if (dist(k, p) < entro) { this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 2.6) } else this.B.verso(k, this.avanti(k, p), dt, fretta) }
+  /** Ti è accanto e cammini: gli occhi e il petto restano su di te, le gambe ti tengono dietro di fianco. Girato dove andava, ti camminava a lato per mezzo minuto senza mai menare. */
+  fianco(k, p, dt) {
+    const q = k.lite, u = this.K.accorge?.v, l = dist(k, this.K.tu); if (!(q.token > 0) || q.ruolo !== 'addosso' || !(this.corre > .3) || !u?.v || l > (q.punta > this.B.t ? 1.6 : 1.35) || !this.B.libero(k.x, k.z, .45)) return false
+    const w = { x: u.x + lim((p.x - k.x) * 1.6, -.9, .9), z: u.z + lim((p.z - k.z) * 1.6, -.9, .9) }, m = hypot(w.x, w.z), c = min(1, k.chi.passo * 1.5 * (k.fatica ?? 1) / (m || 1)); if (!(q.punta > this.B.t)) { q.px = sin(k.rotta) * k.v; q.pz = -cos(k.rotta) * k.v } const e = min(1, dt * 5); q.px += (w.x * c - q.px) * e; q.pz += (w.z * c - q.pz) * e; q.punta = this.B.t + .15
+    this.B.volta(k, this.verso(k), dt, 3.4); k.v = hypot(q.px, q.pz); const x = k.x + q.px * dt, z = k.z + q.pz * dt; if (this.B.intorno) this.B.intorno.muovi(k, x, z); else { k.x = x; k.z = z } k.via_ = null; return true
+  }
+  vai(k, p, dt, fretta, entro = 0.4) { if (this.fianco(k, p, dt)) return; if (dist(k, p) < entro) { this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 2.6) } else this.B.verso(k, this.avanti(k, p), dt, fretta) }
   /** Chi ha il turno mira dove sarai: andando dove sei, frenava per fermarcisi e a chi passeggia restava sempre due metri dietro. Di più del suo passo non corre: se scappi, scappi. */
   avanti(k, p) {
     const v = this.corre, u = this.K.accorge?.v; if (!(k.lite.token > 0) || k.lite.ruolo !== 'addosso' || !(v > .3) || !u?.v) return p
