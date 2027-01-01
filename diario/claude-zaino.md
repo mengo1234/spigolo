@@ -16,3 +16,11 @@
 - Le monete del baule finiscono nelle mani a conca davanti alla pancia, non dentro il petto.
 - Difetto noto: passando veloce la mano resta a 25-37 cm dal gettone, perché è basso e il busto non si china ancora.
 - Prova: `prove/prendi-passando.mjs`.
+
+## Pezzo 3: lo zaino
+- La merenda esce quando la mano è davvero nello zaino, di fretta si mangia più svelti, i morsi non sono più a tempo di orologio, e in aria o in piega forte si aspetta a mordere.
+- La mano va allo zaino passando in alto accanto all'orecchio: prima attraversava la spalla di scatto (28 cm in un fotogramma, ora 11).
+- Merenda lasciata a metà: il braccio torna giù da dove sta.
+- Da fermi, con lo zaino aperto, la mano ci fruga dentro; prima il corpo restava immobile.
+- Difetto di prima, non risolto: in tavola «goofy» il boccone resta a 6-10 cm dalle labbra (`prove/merenda-tavola.mjs`, rossa anche su main), il braccio è già al limite.
+- Prova: `prove/zaino-merenda.mjs`.

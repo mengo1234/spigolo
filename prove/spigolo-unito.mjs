@@ -121,6 +121,13 @@ const TAPPE = {
     const m = X.segnali.monete.filter((m) => !m.presa && !m.volo)[3]; if (m) await prendi('gettone', m, .9, () => !!m.presa, -.6)
     const r = d.rotta; X.giochi.zampillo.parti([d.x + Math.sin(r) * 2.2, d.z - Math.cos(r) * 2.2, M.altezza(d.x + Math.sin(r) * 2.2, d.z - Math.cos(r) * 2.2) + .6]); for (const [s, n] of [[.9, 'arrivano'], [.35, 'nelle mani']]) { await T.va(s, { guida: () => { if (!W) d.v = 0 } }); T.foto(`${modo} baule: ${n}`, 150, 2.4, 1.6, 1) } o.conca = R.conca; if (!(R.conca > .9)) o.ok = false; return o
   }, modo)])),
+  /** La merenda dallo zaino e lo zaino aperto da fermi, a piedi e con gli sci. */
+  ...Object.fromEntries(['piedi', 'sci'].map((modo) => ['posa-zaino-' + modo, async () => p.evaluate(async (modo) => {
+    T.k.height = 1440; T.max = 12; const { X, d, M, S } = T, { dentro } = await import('/src/sopravvivi.js'), W = dentro(), Z = W.zaino, W_ = modo === 'piedi', o = { ok: true }, P = T.pista(), [x, z] = P.p(300), [u, w] = P.p(308); await T.libera(); if (X.giochi.cubi.ho) X.giochi.cubi.posa()
+    if (!W_ && d.piedi) { M.pedone.monta?.(); d.piedi = null } await T.metti(x, z, Math.atan2(u - x, z - w), 0); if (W_ && !d.piedi) { M.pedone.scendi(); await T.va(2.5) } const guida = () => { if (!W_) d.v = Math.min(d.v, 1) }, foto = (n, g, l = 2.2) => T.foto(`${modo} ${n}`, g, l, 1.6, 1.15)
+    W.fiato.v.zaino = { panino: 1, thermos: 1 }; W.fiato.v.energia = .5; await T.va(.3, { guida }); for (const id of ['panino', 'thermos']) { o[id] = Z.apri(id); if (!o[id]) { o.ok = false; continue } for (const [t, n, g] of [[.45, 'pesca', 60], [1.3, 'primo morso', 150], [1.75, 'mastica', 150]]) { await T.va(3, { guida, basta: () => !Z.ora || Z.ora.t >= t }); foto(`${id}: ${n}`, g) } await T.va(14, { guida, basta: () => !Z.ora }); if (Z.ora) o.ok = false; await T.va(.5, { guida }) }
+    W.fiato.v.zaino = { panino: 1, stecca: 1 }; d.v = 0; W.aperto.apri(S); await T.va(1.2, { guida: () => { if (!W_) d.v = 0 } }); o.aperto = W.aperto.attiva; foto('zaino aperto, fruga', 40); foto('zaino aperto, davanti', 150); W.aperto.chiudi(true); await T.va(1, { guida }); foto('richiuso', 150); if (!o.aperto) o.ok = false; return o
+  }, modo)])),
   /** Trenta secondi in pista, con le svolte. */
   discesa: async () => p.evaluate(async () => {
     const { d } = T, P = T.pista(); let s = 60; const [x, z] = P.p(s), [u, w] = P.p(s + 8); await T.metti(x, z, Math.atan2(u - x, z - w), 4); let max = 0

@@ -171,7 +171,7 @@ export class Cubi {
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */
   passo(dt, S, A, G) {
-    const d = S.d, out = [], L = this.tiro; this.t += dt; this.fretta = !!S.R?.extra?.inGiro?.svelto?.(); this.carta(document.getElementById('sci') ?? document.body); this.corpo.passo(dt, S, A, G)
+    const d = S.d, out = [], L = this.tiro; this.t += dt; this.fretta = d.difretta = !!S.R?.extra?.inGiro?.svelto?.(); this.carta(document.getElementById('sci') ?? document.body); this.corpo.passo(dt, S, A, G)
     // ── i cubi
     const o = this.o; let k0 = 0; for (const f of this.finezze) f.k = 0 // si mandano alla scheda grafica solo quelli vicini
     this.lista.forEach((q) => {
