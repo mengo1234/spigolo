@@ -35,7 +35,7 @@ export class Accorge {
   /** occupato: un dialogo, un filmato, una lite. Allora la parte è di altri. */
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu; if (!tu) return; this.t += dt; const e = this.era, u = this.v; if (e && dt > 0) { const f = 1 - exp(-dt * 9), vx = (tu.x - e.x) / dt, vz = (tu.z - e.z) / dt; if (hypot(vx, vz) < 45) { u.x += (vx - u.x) * f; u.z += (vz - u.z) * f } else u.x = u.z = 0 } u.v = hypot(u.x, u.z); this.era = { x: tu.x, z: tu.z }
-    this.attivi = this.attivi.filter((t) => t > this.t); this.vedi = ACCORGE.vista * this.chiaro(tu); this.orecchie = (1 + 1.3 * (1 - lim(this.B.aria?.luce ?? 1, 0, 1))) * (1 - .4 * (this.B.aria?.bufera ?? 0)) /* di notte c’è silenzio: la neve che scricchiola si sente prima di vederti. Nella bufera no */
+    this.attivi = this.attivi.filter((t) => t > this.t); this.fitti = (this.fitti ?? 0) * exp(-dt / 20) /* quanti gesti negli ultimi secondi: dopo i primi ci si calma */; this.vedi = ACCORGE.vista * this.chiaro(tu); this.orecchie = (1 + 1.3 * (1 - lim(this.B.aria?.luce ?? 1, 0, 1))) * (1 - .4 * (this.B.aria?.bufera ?? 0)) /* di notte c’è silenzio: la neve che scricchiola si sente prima di vederti. Nella bufera no */
     for (const k of K.L) {
       if (k.fermo === 'palle' || k.fermo === 'aiuto') continue // ci pensano krampus-palle.js e krampus-pubblico.js
       const l = hypot(tu.x - k.x, tu.z - k.z); if (occupato || l > 34 || !this.libero(k)) { if (k.cura > .01 || k.nota.att > 0 || k.fermo === 'passa') this.lascia(k, dt); continue } this.uno(k, dt, l, tu)
@@ -58,7 +58,7 @@ export class Accorge {
     // sente dei passi e non vede chi è: la mano sopra gli occhi, finché non ti riconosce
     if (this.vedi < ACCORGE.vista * SCURO.poco) { if (q.vede && q.scruta) { if (q.scruta > this.t) q.capisce = this.t + .35 + .6 * this.caso(); q.scruta = 0 } else if ((ode || q.ombra) && u.v > .3 && l > this.vedi * .8 && q.att > .12 && q.poi <= 0 && !(q.scruta > this.t) && !k.meta && k.stato !== 'mangia' && lato < 1.2 && this.fa(k, 'scruta', { vedi: this.vedi })) { q.scruta = this.t + 12; return } }
     if (q.capisce && this.t > q.capisce) { q.capisce = 0; if (q.vede && l > 1.5) { const buoni = K.M.bimbi(k.x, k.z, ACCORGE.bimbi) || K.b(k) >= 2; this.fa(k, buoni ? 'prego' : K.lite.freddo > 0 ? 'via' : this.caso() < .65 ? 'mento' : I.fa.find((n) => n !== 'gomito' && n !== 'braccia' && (n !== 'annusa' || l < 5.5)) ?? 'mento', {}, true); return } } // ah, sei tu
-    if (q.att < .36 || !q.vede /* un gesto si fa a chi si ha davanti: prima ci si volta */ || lato > 1.5 || q.poi > 0 || !q.sente || k.v > .3 && l > 6) return; this.sceglie(k, l, q, I, seduto)
+    if (q.att < (q.uso > .6 ? .15 : .36) || !q.vede /* un gesto si fa a chi si ha davanti: prima ci si volta */ || lato > 1.5 || q.poi > 0 || !q.sente || k.v > .3 && l > 6) return; this.sceglie(k, l, q, I, seduto)
   }
   /** Quale gesto: quello che ci sta, mai gli ultimi due, e non sempre il preferito. */
   sceglie(k, l, q, I, seduto) {
@@ -74,7 +74,7 @@ export class Accorge {
   fa(k, che, d = {}, subito = false) {
     if (this.scavalca(k)) return false
     const K = this.K, q = k.nota; if (!subito && (this.t < this.prossimo || this.attivi.length >= ACCORGE.insieme)) { q.poi = .3 + .6 * this.caso(); return false }
-    if (!subito) { this.prossimo = this.t + ACCORGE.passo * (.7 + .9 * this.caso()); this.attivi.push(this.t + 2.6) } q.poi = (4 + 8 * this.caso()) * (1 + q.uso); q.fatti.push(che); if (q.fatti.length > 2) q.fatti.shift(); K.manda('reazione', k, { che, amp: .8 + .4 * this.caso(), ...d }); return true
+    if (!subito) { this.prossimo = this.t + ACCORGE.passo * (.7 + .9 * this.caso()) * (1 + 1.05 * (this.fitti ?? 0)); this.fitti = (this.fitti ?? 0) + 1; this.attivi.push(this.t + 2.6) } q.poi = (4 + 8 * this.caso()) * (1 + q.uso + (q.uso > .6 ? 24 * (q.uso - .6) : 0)) /* ormai sei di casa: ogni tanto, non mai */; q.fatti.push(che); if (q.fatti.length > 2) q.fatti.shift(); K.manda('reazione', k, { che, amp: .8 + .4 * this.caso(), ...d }); return true
   }
   /** Ti viene addosso, o gli vai addosso tu. Chi è in piedi si scosta, o resta piantato e sei tu a girargli attorno; se lo urti lo senti. */
   corpo(k, l, dt, tu, q, I, u, dove) {
