@@ -42,7 +42,12 @@ Sugli sci: chiama, cerca lo zaino, pianta il bastone, guarda gli attacchi. In ta
 Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, menu, gare). `avventura`/`fiato` rossa per le due cose già rosse su main: l'errore di `tunnel-ghiaccio.js` e «i piatti con la levetta».
 
 ## Non visto, e difetti rimasti
-- Non visto: un telefono vero (la vibrazione) e un pad vero; il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
-- A piedi il gesto dello zaino è misurato ma nelle foto lo copre una scritta.
+- Non visto: un telefono vero (la vibrazione) e un pad vero; «Lascia» e «Spara neve» al cannone sparaneve (solo nella pagina di prova); il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
 - Lo sguardo agli attacchi, da dietro, resta un cenno piccolo.
-- Chi sale su un mezzo usa ancora i pulsanti come prima: non li ho fotografati alla guida.
+
+## Il secondo pezzo: scavalcare e guidare
+- A piedi davanti a un ostacolo basso il salto diventa «Scavalca» o «Sali» (figura e nome; su PC e pad una lastra col tasto). Chiede a `scavalca.trova` sette volte al secondo; una lettura a vuoto si perdona, così il nome non lampeggia.
+- Alla guida ogni pulsante dice che cosa fa: Derapa, Lama su, Lama giù, Scendi, Clacson (che sul telefono non c'era), al cannone Spara neve e Lascia. I cartellini doppi spariscono, resta «Da dentro». Accanto a un mezzo la palla di neve diventa la mano.
+- **Difetto trovato e tolto, c'era anche online:** `body.guida` prendeva lo stile del riquadro `.guida` della scuola sci (bordo, maschera ondulata in cima, margini).
+- Visto dal vivo: motoslitta e gatto (salire, guidare, scendere), staccionata scavalcata, terrazza salita, zaino a piedi.
+- Cenni a raffica: la mano arriva al massimo a 5,8 m/s su 1500 copioni; la prova usa copioni numerati (`SEME=`).

@@ -274,6 +274,7 @@ export class AltriSciatori {
 
   /** Appoggiato al terreno, girato di `yaw`: sci sulla neve anche di traverso al pendio. */
   posa(n, x, z, yaw, su = 0.035) {
+    if (n.aPiedi) return n.aPiedi.posa(n, x, z, yaw) // un carabiniere che ha lasciato gli sci: src/agenti-passo.js
     const y = this.altezza(x, z)
     n.g.position.set(x, y + su, z) // un filo sopra: la neve disegnata è a quadretti e coprirebbe gli sci
     NORMALE.set(this.altezza(x - 0.8, z) - this.altezza(x + 0.8, z), 1.6, this.altezza(x, z - 0.8) - this.altezza(x, z + 0.8)).normalize()

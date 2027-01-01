@@ -74,11 +74,12 @@ export class CorpiVeri {
   lascia(n) { const o = n.ossuto; if (!o) return; o.g.visible = false; o.g.removeFromParent(); o.mix = 0; o.carne.lava(); this.liberi.push(o); n.ossuto = null; n.maglie[0].parent.visible = true }
   /** A ogni quadro, per chi è vicino (chi è a terra lo tiene anche più in là). n: { corpo, maglie } di gente-pista; w: i pesi delle mosse. */
   veste(n, chi, w, dist, dt) {
+    if (n.aPiedi) dist = Math.min(dist, 27) // senza sci c'è solo il corpo vero
     if (n.azione?.terra) this.fretta = !n.ossuto // chi è già a terra ha fretta di avere il corpo vero
     this.conta(); const giu = n.azione?.terra ? 20 : 0; if (dist > 34 + giu || (!n.ossuto && this.usati >= VICINI + 2)) { if (n.ossuto) { n.ossuto.mix -= dt * 5; if (n.ossuto.mix <= 0 || dist > 60 + giu) return this.lascia(n) } else return } else if (!n.ossuto) { if (dist > 28 + giu) return; const o = this.chiedi(chi.nome, chi); if (!o) return; n.ossuto = o; o.mix = n.corpoVero ? 1 : 0; n.corpo.add(o.g); chi.tingi?.(o); o.nato = true } else n.ossuto.mix = Math.min(1, n.ossuto.mix + dt * 5)
     const o = n.ossuto, L = dist < (o.L ? 6.5 : 7.5) ? 0 : 1, D = K.datiOssa, k = o.riga * K.RIGA + LIV; o.L = L; o.g.visible = true; D[k] = L; D[k + 1] = -5; D[k + 2] = o.mix; D[k + 3] = 1; o.maglie[0].visible = !L; o.maglie[1].visible = !!L; if (!L && this.persone?.punti) fascia(o.maglie[0].geometry, this.persone.punti / Math.max(0.3, dist - 0.6)); n.maglie[0].parent.visible = o.mix < 1; const cose = o.mix > 0.5; for (const m of [...o.sci, ...o.aste]) m.visible = cose; if (n.azione?.perso) { o.sci[0].visible &&= !n.azione.perso.sci; for (const i of [0, 1]) if (n.azione.perso.via?.[i]) o.sci[i].visible = false; o.aste[1].visible &&= !n.azione.perso.asta } /* volati via nell'urto: src/urti.js */ if (o.caschi) o.caschi.forEach((c, i) => { c.visible = cose && i === L && n.azione?.perso?.casco !== 'via' })
     o.az = n.azione; o.n = n; K.interno(o.riga, n.interno ?? 0); this.posa(o, w, chi); if (n.azione?.perso?.casco === 'vuole' && o.caschi && o.mix > 0.9) this.saltaCasco(n, o, L); if (o.caschi && o.mix > 0.5) this.viso(n, o, o.caschi); if (o.caschi) capoScoperto(o, n.azione?.perso?.casco === 'via', L)
-    if (o.nato) { o.nato = false; this.eredita(n, o) }
+    n.aPiedi?.vede(o); if (o.nato) { o.nato = false; this.eredita(n, o) }
     if (dist < 24 && !n.azione?.monco && !n.azione?.aperto) { const q = o.primoPiano ??= { chi: o, spec: o.spec, posa: o.P, riga: o.riga, maglia: null, dist: 0 }; q.maglia = o.maglie[L] ?? o.maglie[1 - L]; q.maglie = o.maglie; q.qui = o.mix >= 1; q.dist = dist; propone(q) } // il viso da vicino: src/visi-vicini.js
   }
   /** Botta in faccia: la lente si crepa o parte (sfuse.js). Resta così per tutta la partita, anche se il corpo passa a un altro e poi torna. */
@@ -109,7 +110,7 @@ export class CorpiVeri {
   }
   posa(o, w, chi = {}) {
     const X = o.X, F = o.mosse, P = o.P, k = P.scala, I = K.INDICE; let s = 1; for (let i = 1; i < w.length; i++) s -= w[i]; for (let j = 0; j < N; j++) X[j] = F[0][j] * s; for (let i = 1; i < w.length; i++) if (w[i] > 0.003 || w[i] < -0.003) { const f = F[i], u = w[i]; if (f) for (let j = 0; j < N; j++) X[j] += f[j] * u }
-    ripristinaPiedi(X, O.SUOLA)
+    ripristinaPiedi(X, O.SUOLA); const piedi = o.n?.aPiedi; piedi?.scrivi(X, w, O.SUOLA)
     vivacizza(X, o.az); o.n?.addosso?.scrivi(X, 1); sdraia(o, !!o.az?.terra)
     P.azzera(); su.fromArray(X, 3).normalize(); fr.fromArray(X, 6); fr.addScaledVector(su, -fr.dot(su)).normalize(); sx.crossVectors(su, fr); base(qT, sx, su, fr); ab.fromArray(X, 71); ab.addScaledVector(su, -ab.dot(su)).normalize(); base(qB, ab, su, a.crossVectors(ab, su)); qP.copy(qB).slerp(qT, 0.3)
     P.avanti(); for (const [n, u] of [['Pelvis', 0], ['Spine', 0.25], ['Spine1', 0.65], ['Spine2', 1]]) fissa(P, I[n], q.copy(qP).slerp(qT, u)); q.fromArray(X, 41).normalize(); fissa(P, I.Neck, qB.copy(qT).slerp(q, 0.5)); fissa(P, I.Head, q)
@@ -118,7 +119,7 @@ export class CorpiVeri {
     // In motoslitta gli sci restano di lato e vale la quota del predellino.
     const piano = o.quotaSuola ??= pianoSuola(chi.colori?.sci ?? COLORI_PISTA.sci)
     const inSella = (w[POSA.guida] ?? 0) + (w[POSA.passeggero] ?? 0)
-    P.avanti(); const h = P.L.caviglia + THREE.MathUtils.lerp(piano, 0.05, inSella) / k, sopra = P.P, A = [I.L_Thigh * 3, I.R_Thigh * 3], lg = (P.L.coscia + P.L.stinco) * 0.995; for (let j = 0; j < 3; j++) a.setComponent(j, X[j] / k - (sopra[A[0] + j] + sopra[A[1] + j]) / 2)
+    P.avanti(); const h = P.L.caviglia + THREE.MathUtils.lerp(piano, 0.05, inSella) * (1 - (piedi?.m ?? 0)) / k, sopra = P.P, A = [I.L_Thigh * 3, I.R_Thigh * 3], lg = (P.L.coscia + P.L.stinco) * 0.995; for (let j = 0; j < 3; j++) a.setComponent(j, X[j] / k - (sopra[A[0] + j] + sopra[A[1] + j]) / 2)
     const cav = o.cav ??= [V(), V()], qp = o.qp ??= [Q(), Q()]; for (let i = 0; i < 2; i++) { qp[i].fromArray(X, 33 + i * 4).normalize(); cav[i].set(0, -O.SUOLA, 0).applyQuaternion(qp[i]); cav[i].x += X[27 + i * 3]; cav[i].y += X[28 + i * 3]; cav[i].z += X[29 + i * 3]; cav[i].divideScalar(k).add(b.set(0, h, 0).applyQuaternion(qp[i])) }
     for (let g = 0; g < 4; g++) for (let i = 0; i < 2; i++) { b.fromArray(sopra, A[i]).add(a); const d = b.distanceTo(cav[i]) - lg; if (d > 0) a.addScaledVector(c.copy(cav[i]).sub(b).normalize(), d) }
     P.bx = a.x; P.by = a.y; P.bz = a.z; P.avanti()
