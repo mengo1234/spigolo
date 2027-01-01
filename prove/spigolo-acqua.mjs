@@ -38,7 +38,7 @@ const pagina = async (nome, C) => {
       const metti = (x, z, r, v) => { d.caduta = null; S.giro.vai(x, z, r); d.v = v; sc.salta = true; sc.trAp?.azzera?.(); M.prepara(x, z) }
       metti(bx - s * 6, bz + c * 6, r, 0); await M.pronto; corri(0.5, () => { d.v = 0 }); unPasso() /* da qui il tempo è fermo: se no fra T.va e la prima foto il ciclo vero fa qualche fotogramma che nessuno registra (il «salto» di 2,67 m della motoslitta) */
       if (C.mezzo) {
-        const Z = M.mezzi, q = Z?.lista.find((q) => q.T.di === C.mezzo && !q.perso && !q.chi); if (!q) return { senza: C.mezzo }; Z.sveglia(q); const x = bx - s * 5, z = bz + c * 5; q.f.metti(x, z, r, 0); metti(x + c * 2.4, z + s * 2.4, r, 0); corri(0.4, () => { d.v = 0 }); Z.sali(q); corri(6, () => Z.fase === 'guida'); q.f.metti(bx, bz, r, C.v); T.q = q; T.Z = Z
+        const Z = M.mezzi, q = Z?.lista.find((q) => q.T.di === C.mezzo && !q.perso && !q.chi); if (!q) return { senza: C.mezzo }; Z.sveglia(q); const x = bx - s * 5, z = bz + c * 5; q.f.metti(x, z, r, 0); metti(x + c * 2.4, z + s * 2.4, r, 0); corri(0.4, () => { d.v = 0 }); Z.sali(q); corri(22, () => Z.fase === 'guida'); q.f.metti(bx, bz, r, C.v); T.q = q; T.Z = Z
         T.ogni = () => { T.su = T.ora < C.gas; if (C.usa && !T.uscito && T.ora > C.usa) { T.uscito = 1; if (Z.q === q) Z.usa() } }
       } else { metti(bx + s * l, bz - c * l, r, C.v); d.y = P.livello + 0.02 }
       T.x = T.z = undefined; T.ora = 0; return { x: +d.x.toFixed(1), z: +d.z.toFixed(1), rotta: +r.toFixed(2) }
