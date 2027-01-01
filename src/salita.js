@@ -73,8 +73,8 @@ export function saltaSalita(S) { if (S.scene && S.k < S.scene.length - 1) { S.va
 /** Fa avanzare la salita. `d` è la discesa di chi scia. Restituisce 'cima' quando si riparte con gli sci. */
 export function avanza(S, dt, d, M, m) {
   if (S.verso) {
-    if (S.vai) { S.verso = null; S.attesa = 0.15; return null } // «salta»: la dissolvenza, e sei su
-    const e = S.verso.passo(dt, d, m); if (e === 'via') return 'lascia'; if (e === 'sali') siediti(S, d); return null
+    if (S.vai) { S.verso = null; S.sciando = true; S.imp.tuoZ = undefined; S.attesa = 0.15; return null } // «salta»: la dissolvenza, e sei su
+    const e = S.verso.passo(dt, d, m); if (e) S.imp.tuoZ = undefined; if (e === 'via') return 'lascia'; if (e === 'sali') siediti(S, d); return null
   }
   const L = S.imp.L, K = S.imp.tipo === 'cabinovia', fine = L - 0.5
   if (S.attesa) { S.attesa -= dt; if (S.copiata || S.attesa <= 0) { S.attesa = 0; S.sciando = S.copiata = false; S.nuova = true; M?.scalda(tappe(S)) } return null }
@@ -304,7 +304,7 @@ function cammina(tu, posaIdeale, S, k) {
 /** Passando dalla posa della seggiola a quella di chi scia (scena.js) il corpo non scatta. */
 export function raccorda(scena, S, p, dt) {
   if (S?.attesa && !scena.dopo) tenda(scena).copia(S)
-  if (S?.verso) { scena.tuEra = (scena.tuEra ?? V(0, 0, 0)).copy(scena.tu.gruppo.position); return (scena.posaPrima = S.verso.posa(p)) }
+  if (S?.verso) { scena.tRaccordo = 0; scena.tuEra = (scena.tuEra ?? V(0, 0, 0)).copy(scena.tu.gruppo.position); return (scena.posaPrima = S.verso.posa(p)) }
   if (!S) { if (!scena.posaPrima || (scena.tRaccordo += dt) > 0.7) { scena.posaPrima = null; return p } } else scena.tRaccordo = (scena.tRaccordo ?? 0) + dt
   return scena.posaPrima ? mescola(scena.posaPrima, p, smooth(0, 0.7, scena.tRaccordo)) : p
 }

@@ -4,8 +4,9 @@
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+if (process.argv[2] === 'prima' && !process.env.PRIMA) { console.log('prima: le foto sono già nel foglio; con PRIMA=1 si rifanno'); process.exit(0) }
 const E = process.env, quando = process.argv[2] ?? 'dopo', dove = join(E.USCITE ?? 'prove/uscite/impianti', quando); mkdirSync(dove, { recursive: true }); let ko = 0; const t0 = Date.now(), ore = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`, errori = new Set()
-const SCELTE = E.SOLO?.split(',') ?? ['Saxner', 'Enzian', 'Wasserfalleralm', 'Malga Calice', 'Rinneralm', 'Blosegg'], ARRIVI = [[0.15, 7], [0.9, 5], [-0.7, 4]] // [da che parte rispetto alla coda, a che velocità]
+const SCELTE = E.SOLO?.split(',') ?? ['Saxner', 'Enzian', 'Wasserfalleralm', 'Malga Calice', 'Rinneralm', 'Blosegg', 'Racines-Giovo'], ARRIVI = [[0.15, 7], [0.9, 5], [-0.7, 4]] // [da che parte rispetto alla coda, a che velocità]
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 420000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
 try {
   const p = await b.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 1280, height: 720 }); p.on('pageerror', (e) => errori.add(String(e.stack ?? e).slice(0, 400))); p.on('console', (m) => { if (/^CICLO|shader error/i.test(m.text())) errori.add(m.text().slice(0, 500)) })
@@ -25,7 +26,7 @@ try {
       d.x = x; d.z = z; d.rotta = rot; d.v = v; G.riposo = 0; sc.salta = true
       const F = document.createElement('canvas'), c = F.getContext('2d'), w = 640, h = 360; F.width = 4 * w; F.height = 2 * (h + 26); c.fillStyle = '#111'; c.fillRect(0, 0, 9999, 9999); c.font = '18px sans-serif'; let foto = 0
       const scatta = async (che) => { if (foto > 7) return; const E = await T.scatto(), X = (foto % 4) * w, Y = (foto >> 2) * (h + 26); c.drawImage(E, X, Y + 26, w, h); c.fillStyle = '#fff'; c.fillText(che, X + 8, Y + 19); foto++ }
-      const R = { nome, lato, entra: null, siede: null, muri: [], saltoTu: 0, saltoCam: 0, seduta: null, perche: null }; let t = 0, tp = null, cp = null, q = null, ultima = -9, fatti = new Set()
+      const R = { nome, lato, entra: null, siede: null, muri: [], saltoTu: 0, saltoCam: 0, seduta: null, perche: null }; const A_PIEDI = imp.tipo === 'cabinovia'; let t = 0, tp = null, cp = null, q = null, ultima = -9, fatti = new Set()
       const una = async (chiave, che) => { if (fatti.has(chiave)) return; fatti.add(chiave); await scatta(che) }
       for (let i = 0; i < 30 * 60; i++) {
         await T.muto(1); t += 1 / 30; const s = G.salita; if (!s) { if (q) { R.perche = 'finita'; break } if (t > 8) { R.perche = 'non entra'; break } continue }
@@ -34,7 +35,7 @@ try {
         if (tp && !(s.k > 0)) { const u = tu.distanceTo(tp), y = cam.distanceTo(cp); if (u > R.saltoTu) { R.saltoTu = +u.toFixed(2); R.quandoTu = +t.toFixed(1) } if (y > R.saltoCam) { R.saltoCam = +y.toFixed(2); R.quandoCam = +t.toFixed(1) } if (A && A.q < A.qV - 1.5) { const m = M.barriere.tocca(tp.x, tp.z, tu.x, tu.z); if (m && R.muri.length < 4) R.muri.push([+A.q.toFixed(1), m.s.tipo]) } }
         tp = tu; cp = cam
         if (A) { const L = A.via.L; R.lunga = +L.toFixed(1); if (A.q > A.qV * 0.55) await una('coda', `verso il varco · ${t.toFixed(1)} s`); if (A.q > A.qV + 0.3) await una('varco', `varco · ${t.toFixed(1)} s`); if (A.q > L - 3) await una('tappeto', `tappeto · ${t.toFixed(1)} s`); if (A.q > L - 0.2 && A.vicina < 2.2) await una('aspetta', `aspetta · la seggiola fra ${A.vicina.toFixed(1)} s`); R.attesa = +A.attesa.toFixed(1) }
-        else { R.siede ??= +t.toFixed(1); const k = s.t ?? 0; if (k > 0.3) await una('siede', `si siede · ${t.toFixed(1)} s`); if (k > 1.3) await una('seduto', `seduto · ${t.toFixed(1)} s`); if (s.s > 11 || s.k) await una('barra', `barra · ${t.toFixed(1)} s`); if (s.k) { R.parte = +t.toFixed(1); break } }
+        else { R.siede ??= +t.toFixed(1); const k = s.t ?? 0; if (k > 0.3) await una('siede', `si siede · ${t.toFixed(1)} s`); if (k > (A_PIEDI ? 1.15 : 1.3)) await una('seduto', `seduto · ${t.toFixed(1)} s`); if (A_PIEDI ? k > 2.3 : s.s > 11 || s.k) await una('barra', `${A_PIEDI ? 'dentro' : 'barra'} · ${t.toFixed(1)} s`); if (s.k) { R.parte = +t.toFixed(1); break } }
       }
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
     }, [nome, lato, v, 11 + n * 31 + k * 7]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }

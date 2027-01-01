@@ -55,7 +55,7 @@ export class VersoImpianto {
     const avanti = [S[0][0] + 1.4 * (Math.sin(d.rotta) * uz + Math.cos(d.rotta) * ux), S[0][1] + 1.4 * (Math.sin(d.rotta) * ux - Math.cos(d.rotta) * uz)]
     const avvio = !cab && d.v > 1.5 && S.length > 1 && Math.hypot(S[1][0] - S[0][0], S[1][1] - S[0][1]) > 4 && !M.barriere?.tocca(...W(S[0]), ...W(avanti)) ? [avanti] : []
     this.via = new Via([S[0], ...avvio, ...S.slice(1), ...resto].map(W)); if (this.via.L > 46) return
-    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); if (cab) this.linea = Math.atan2(-uz + 0.3 * ux, -ux - 0.3 * uz); // in cabina ci si volta verso la porta this.t = 0; this.attesa = 0
+    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); if (cab) this.linea = Math.atan2(-uz + 0.3 * ux, -ux - 0.3 * uz); // in cabina ci si volta verso la porta this.t = 0; this.attesa = 0; this.vicina = 99
     this.lato = Math.random() < 0.5 ? 1 : -1; this.svelto = 0.9 + 0.2 * Math.random(); this.ok = true; this.scegli()
   }
   metri([x, z]) { let m = 1e9, k = 0; this.via.p.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - z); if (d < m) { m = d; k = i } }); return k * 0.25 }
@@ -66,6 +66,7 @@ export class VersoImpianto {
   /** Un passo. 'sali' quando il sedile ti tocca le gambe, 'via' se hai cambiato idea, se no null. `m` sono i tuoi comandi. */
   passo(dt, d, m) {
     const { imp, M, via } = this, L = via.L; this.t += dt; if (dt <= 0) return null
+    if (this.attesa > 0 && imp.tempo >= this.quando) return 'sali'
     // ci ripensi: freni a fondo o ti giri, prima del varco
     this.no = this.q < this.qV - 0.4 && m && (Math.abs(m.sterzo ?? 0) > 0.75 || (m.largo ?? 1) > 1.5 && m.leva) ? (this.no ?? 0) + dt : 0; if (this.no > 0.55) return 'via'
     const eta = this.quanto(), va = Math.max(0.2, imp.va ?? 1), manca = (this.quando - imp.tempo) / va
@@ -75,7 +76,7 @@ export class VersoImpianto {
     this.v += limita(this.passoA(this.q) * f - this.v, -5.5 * dt, 2.4 * dt); this.q = Math.min(L, this.q + Math.max(0, this.v) * dt); const fermo = L - this.q < 0.06; if (fermo) { this.v = 0; this.attesa += dt }
     const P = via.a(this.q), k = liscio(0, 1.6, this.q), rot = this.rot0 + gira(P.rot - this.rot0) * k, fine = liscio(L - 1.2, L, this.q), verso = rot + gira(this.linea - rot) * fine, g = this.v * P.curva * k * (1 - fine)
     d.metti(P.x, P.z, verso); d.v = this.v; d.giro = g; d.spigolo = d.piega = limita(Math.atan(this.v * g / 9.81) * 57.3 * 1.5, -22, 22); d.y = M.altezza(P.x, P.z) + (this.cabina ? this.soletta(P.x, P.z) : this.gomma(P.x, P.z)); this.verso = verso
-    this.vicina = Math.max(0, manca); return fermo && imp.tempo >= this.quando ? 'sali' : null
+    this.vicina = Math.max(0, (this.quando - imp.tempo) / va); imp.tuoZ = -((P.x - imp.valle[0]) * imp.ux + (P.z - imp.valle[1]) * imp.uz); return null
   }
   /** Il tappeto alza gli sci (figuranti.js, pavimento). */
   gomma(x, z) {
