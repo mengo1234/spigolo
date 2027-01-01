@@ -1,5 +1,8 @@
 // La sosta al banco nel gioco vero, col tempo vero: ordinare, pagare, brindare, sedersi, bere seduti, alzarsi, lasciare a metà.   PORTA=5410 USCITE=… node prove/spigolo-bar.mjs prima|dopo
 // «prima» fotografa soltanto; «dopo» controlla anche i fatti: piedi fermi, nessuno scatto, due bicchieri diversi, camera non coperta.
+// Cosa si guarda: in spigolo-bar-cosa.mjs. '' = banco e finale; 'coda,terrazza' = la gente da vicino coi fogli di gente-nuova (capelli in partita).
+import { COSA } from './spigolo-bar-cosa.mjs'
+if (COSA) { process.env.PARTI = COSA; await import('./spigolo-gente-nuova.mjs'); process.exit(process.exitCode ?? 0) }
 import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 const E = process.env, quando = process.argv[2] ?? 'dopo', dir = E.USCITE ?? 'prove/uscite/bar', t0 = Date.now(), errori = [], righe = []; mkdirSync(dir, { recursive: true })
