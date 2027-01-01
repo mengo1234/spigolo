@@ -6,7 +6,7 @@
 - Il nero all'ingresso conta i secondi veri e si alza quando chi serve c'è ed è vestito; al massimo 25 s.
 - Chi serve arrivava tardi sui computer lenti (giri 53149224327, 53152338957, 53155660143). Misurato con prove/oste-tempi.mjs: dodici secondi se ne andavano a misurare la neve sotto il chiosco, cinque millesimi per fotogramma; poi i berretti a passi di questo ramo cedevano la mano a ogni passo. Ora tutto va a quarti di fotogramma, e nel nero a pezzi grandi.
 - La causa più grossa (giro 53162454538): chiosco costruito ma non ancora disegnabile, coi suoi programmi in coda alla scheda dietro a tutta la montagna. In guardia.js chi ha userData.primo passa avanti, anche se era già in fila. In locale il vestito di chi serve è pronto a 32 s invece di 81-95. Il nero si alza solo col chiosco disegnabile.
-- Difetto: chi viene calato al banco dal nulla (cartina) su un computer molto lento può ancora aspettare, o trovare il banco senza chi serve, finché la scheda non ha preparato i suoi materiali.
+- Giro Mac 53166433479: chiosco e oste presenti in tutti e tre gli ingressi. Il primo a gioco appena acceso ha 35 s di nero (gli altri 2 e 9); main sulla stessa macchina in 40 s non entra. Difetto: su un computer così lento il nero può arrivare al tetto di 40 s. Da misurare sul PC.
 - Limiti: mentre l'oste serve (3,5 s) non si annulla; telefono in verticale e tavola da snow non visti.
 
 ## Finale
