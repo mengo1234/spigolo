@@ -16,11 +16,11 @@ export const aTerraPer = (v) => tra(0.6, 0.34, liscio(1.9, 3.1, v))
 export class Passi {
   constructor() { this.fase = 0; this.p = [0, 1].map(() => ({ x: 0, z: 0, r: 0, su: 0, becco: 0, giu: true, t: 1, striscia: 0 })) }
   /** Il posto di riposo del piede i. */
-  casa(i, o, largo, avanti = 0) { const l = (i ? 1 : -1) * largo, c = Math.cos(o.rotta), s = Math.sin(o.rotta); return [o.x + c * l + s * avanti, o.z + s * l - c * avanti, o.rotta + (i ? 1 : -1) * 0.13] }
+  casa(i, o, largo, avanti = 0) { const l = (i ? 1 : -1) * (largo + (o.rigido ? 0.028 : 0)), c = Math.cos(o.rotta), s = Math.sin(o.rotta); return [o.x + c * l + s * avanti, o.z + s * l - c * avanti, o.rotta + (i ? 1 : -1) * (o.rigido ? 0.16 : 0.13)] }
   metti(o) { this.fase = 0; for (const i of [0, 1]) { const f = this.p[i]; [f.x, f.z, f.r] = this.casa(i, o, 0.115); f.su = f.becco = 0; f.giu = true; f.t = 1 } }
   /** o: { x, z, rotta, vx, vz, v, alza (in più nella fresca), guardia (0..1 piedi da pugile), w (quanto gira il corpo, rad/s), manca (quanto gli manca da girare) }. tocca(i, piede): un piede si è posato. */
   passo(dt, o, tocca) {
-    const { v } = o, w = o.w ?? 0, co = liscio(1.9, 3.1, v), T = cadenza(v), s = aTerraPer(v), A = v * T * s / 2, largo = tra(0.105, 0.075, co), fermo = v < 0.14
+    const { v } = o, w = o.w ?? 0, co = liscio(1.9, 3.1, v), T = cadenza(v), s = aTerraPer(v), A = v * T * s / 2, largo = o.rigido ? tra(0.142, 0.118, co) : tra(0.105, 0.075, co) /* con gli scarponi da sci si cammina a gambe larghe: in fila si toccherebbero */, fermo = v < 0.14
     if (Math.hypot(this.p[0].x - o.x, this.p[0].z - o.z) > 1.6 || Math.hypot(this.p[1].x - o.x, this.p[1].z - o.z) > 1.6) this.metti(o)
     // di quanto avrà girato il corpo fra t secondi, senza passare la direzione che cerca
     this.acc = (this.acc ?? 0) + (limita((v - (this.v ?? v)) / Math.max(dt, 1e-4), -11, 8) - (this.acc ?? 0)) * Math.min(1, dt * 20); this.v = v // chi frena posa il piede più vicino, chi parte più avanti
@@ -35,7 +35,7 @@ export class Passi {
         const f = this.p[i], altro = this.p[1 - i]
         if (f.t >= 1) { if (i === chi && L[i] > 0.12 && altro.t >= 1) { f.t = 0; f.giu = false } else { this.perno(f, o); f.su = Math.max(0, f.su - dt * (f.su * 16 + 0.02)); f.becco -= Math.sign(f.becco) * Math.min(Math.abs(f.becco), dt * (Math.abs(f.becco) * 13 + 0.05)) } }
         if (f.t < 1) {
-          const t0 = f.t, resta = (1 - t0) * svelto, avanza = girera(resta + svelto * 0.55), [x, z, r] = this.casa(i, { x: o.x, z: o.z, rotta: o.rotta + limita(avanza, -0.95, 0.95) }, tra(0.115, 0.15, q), q * (i ? -0.17 : 0.2))
+          const t0 = f.t, resta = (1 - t0) * svelto, avanza = girera(resta + svelto * 0.55), [x, z, r] = this.casa(i, { x: o.x, z: o.z, rigido: o.rigido, rotta: o.rotta + limita(avanza, -0.95, 0.95) }, tra(0.115, 0.15, q), q * (i ? -0.17 : 0.2))
           f.t = Math.min(1, t0 + dt / svelto); const k = quota(liscio(0, 1, t0), liscio(0, 1, f.t)); f.x += (x - f.x) * k; f.z += (z - f.z) * k; f.r += giro(r - f.r) * k; const e = Math.min(1, dt * 16); f.su += ((0.055 + 0.7 * (o.alza ?? 0)) * Math.sin(Math.PI * f.t) - f.su) * e; f.becco += (-0.16 * Math.sin(Math.PI * f.t) - f.becco) * e
         }
       }
@@ -61,7 +61,7 @@ export class Passi {
         let x = X + ca * lato + (ux * C - uz * N) * B, z = Z + sa * lato + (uz * C + ux * N) * B
         if (altro.giu) { const co_ = Math.cos(o.rotta), si = Math.sin(o.rotta), m = limita(0.05 - l * ((x - altro.x) * co_ + (z - altro.z) * si), 0, 0.3) * l; x += co_ * m; z += si * m } // né si incrociano le gambe adesso, se la curva è cambiata a metà passo
         const onda = (r) => r * r * (3 - 2 * r) * 0.7 + 0.3 * r, k = quota(onda(r0), onda(r))
-        f.x += (x - f.x) * k; f.z += (z - f.z) * k; f.r += giro(o.rotta + oltre + l * 0.13 - f.r) * k
+        f.x += (x - f.x) * k; f.z += (z - f.z) * k; f.r += giro(o.rotta + oltre + l * (o.rigido ? 0.16 : 0.13) - f.r) * k
         const su = (tra(0.085, 0.24, co) + (o.alza ?? 0)) * Math.sin(Math.PI * r ** tra(0.9, 0.72, co)); f.su += (su - f.su) * Math.min(1, dt * 60 * (0.4 + r)); f.becco = tra(-0.3 - 0.35 * co, 0.2 * (1 - co) + 0.05, liscio(0.1, 0.85, r))
       }
     }

@@ -18,4 +18,9 @@ for (const attrezzo of ['sci', 'tavola']) {
   while (!C.palla.pronta || C.ho.t < 0.5) passo(); const q = C.palle.length; S.m.usa = true; passo(); S.m.usa = false; for (let i = 0; i < 6; i++) passo(); d.caduta = { t: 0 }; for (let i = 0; i < 40; i++) passo(); assert.equal(C.palle.length <= q, true); assert.equal(C.ho.n, n - 1); console.log(attrezzo, 'chi cade mentre si carica la tiene')
   d.caduta = null; C.posa()
 }
+{ // bambini, scuola sci e maestri: il mirino non li prende mai, nemmeno da soli e a due passi
+  const d = { x: 0, y: 0, z: 0, v: 0, rotta: 0 }, n = (piu) => ({ vivo: true, g: { visible: true }, x: 0, y: 0, z: -6, yaw: 0, v: 0, ...piu }), chi = (...L) => { C.gente = () => L; return C.bersaglio(d)?.o ?? null }, adulto = n({ z: -14 })
+  assert.equal(chi(adulto), adulto, 'un adulto davanti si prende'); for (const piu of [{ bimbo: true }, { bambino: true }, { ruolo: 'allievo' }, { ruolo: 'maestro' }]) { assert.equal(chi(n(piu)), null, 'il mirino prende un protetto: ' + JSON.stringify(piu)); assert.equal(chi(n(piu), adulto), adulto) }
+  C.gente = () => []; console.log('mirino: mai su bambini, scuola e maestri')
+}
 assert.equal(tempi(null), null); console.log('lancio: tutto bene'); process.exit(0)
