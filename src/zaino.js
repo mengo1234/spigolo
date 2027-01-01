@@ -39,6 +39,8 @@ export class Zaino {
     const n = Math.floor((O.t - 1.3) / MORSO); if (O.t > 1.3 && n >= O.morsi && O.t < O.dura - 0.5) { O.morsi = n + 1; O.mastica = 0.8 + 0.45 * Math.random(); O.k = O.morsi / O.tot; morsicato(this.pezzi.get(O.id), O.k * 0.97); return 'morso' }
     return null
   }
+  /** Con lo zaino aperto passo() non gira (il gioco aspetta), ma il braccio che ci fruga sì. */
+  tempo(dt) { this.dt = (this.dt ?? 0) + dt }
   /** Quanto va avanti il gesto: il suo ritmo, ma la merenda esce quando la mano è davvero nello zaino, e in aria o in piega forte si aspetta a mordere. */
   avanza(O, dt, tu) {
     let u = dt * O.v; const d = tu.chi, f = O.t - 1.3
