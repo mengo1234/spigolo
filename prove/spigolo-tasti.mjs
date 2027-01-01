@@ -13,7 +13,7 @@ for (const [v, [w, h]] of Object.entries(VISTE)) {
   for (const n of S) { await p.evaluate((q) => scena(q), n); for (const g of await p.evaluate('misura()')) no(`${v} ${n}: ${g}`); await p.screenshot({ path: `${USCITE}/${FASE}-${v}-${n}.png` }) }
   console.log(`${v}: ${S.length} scene, ${difetti - n0} difetti`)
 }
-if (!soloV || soloV.includes('pc')) { await pronta(1280, 800, false); for (const t of ['tasti', 'xbox', 'ps']) for (const n of ['sci-gente', 'sci-cubo', 'piedi-arma', 'scavalca']) { await p.evaluate((n, t) => scena(n, t), n, t); await p.screenshot({ path: `${USCITE}/${FASE}-pc-${t}-${n}.png` }) } }
+if (!soloV || soloV.includes('pc')) { await pronta(1280, 800, false); for (const t of ['tasti', 'xbox', 'ps']) for (const n of ['sci-gente', 'sci-cubo', 'piedi-arma', 'scavalca', 'braccato']) { await p.evaluate((n, t) => scena(n, t), n, t); await p.screenshot({ path: `${USCITE}/${FASE}-pc-${t}-${n}.png` }) } }
 await b.close(); console.log(difetti ? `${difetti} difetti` : 'tutto bene')
 if (process.env.PARTITA) difetti += spawnSync(process.execPath, [new URL('spigolo-tasti-partita.mjs', import.meta.url).pathname, FASE], { stdio: 'inherit', timeout: 20 * 60000, env: { ...process.env, USCITE: USCITE + '/partita' } }).status ? 1 : 0 // poi dentro il gioco vero; solo con PARTITA=1, sui Mac è lungo
 process.exit(FASE === 'prima' ? 0 : difetti ? 1 : 0)

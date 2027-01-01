@@ -9,7 +9,7 @@ const misto = (a, b, k) => a + (b - a) * k, O = 0.1, peso = (v) => { const t = l
 const PESO = 4, B = 5, GIRO = 10, SU = 11, BUSTO = 12, GIU = 13, N = 14
 /** Da una direzione all'altra girando, non tagliando dritto: a metà strada il braccio non corre e non si accorcia. */
 const gira = (a, b, w) => { const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1, c = limita((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (la * lb), -0.999, 1), t = Math.acos(c), s = Math.sin(t), x = s < 1e-4 ? 1 - w : Math.sin((1 - w) * t) / s, y = s < 1e-4 ? w : Math.sin(w * t) / s; const l = misto(la, lb, w); return a.map((v, i) => (v / la * x + b[i] / lb * y) * l) }
-const BRACCIO = { chiama: forma([0.58, 0.02, 0.5], [0.14, 0.97, 0.2]), cenno: forma([0.72, -0.2, 0.42], [0.3, 0.92, 0.2]), cinghia: forma([0.42, -0.84, 0.34], [-0.56, 0.7, 0.44]), fianco: forma([0.42, -0.86, -0.28], [-0.24, -0.78, 0.56]), pianta: forma([0.62, -0.18, 0.76], [0.2, 0.34, 0.92]) }
+const BRACCIO = { resa: forma([0.72, 0.12, 0.3], [0.06, 0.98, 0.16]), chiama: forma([0.58, 0.02, 0.5], [0.14, 0.97, 0.2]), cenno: forma([0.72, -0.2, 0.42], [0.3, 0.92, 0.2]), cinghia: forma([0.42, -0.84, 0.34], [-0.56, 0.7, 0.44]), fianco: forma([0.42, -0.86, -0.28], [-0.24, -0.78, 0.56]), pianta: forma([0.62, -0.18, 0.76], [0.2, 0.34, 0.92]) }
 const caso = Math.random, tra = (a, b) => a + (b - a) * caso()
 
 export class Risposte {
@@ -30,8 +30,9 @@ export class Risposte {
   premi(che, { mani = [true, true] } = {}) {
     const libere = [0, 1].filter((l) => mani[l]); if (this.tiene && this.che === che) return false
     const altra = libere.length > 1 ? (caso() < 0.3 ? this.mano : 1 - this.mano) : libere[0], l = altra ?? -1, s = l ? 1 : -1, T = che === 'parla' ? tra(0.25, 0.32) : tra(0.2, 0.27), K = this
-    const gira = (gradi, su, ms = T) => { K.va(GIRO, gradi, ms); K.va(SU, su, ms) }; if (this.che && l !== this.mano) this.scende(this.mano, 0.2)
+    const gira = (gradi, su, ms = T) => { K.va(GIRO, gradi, ms); K.va(SU, su, ms) }; if (this.che === 'resa') this.scende(1 - l, 0.2); else if (this.che && l !== this.mano) this.scende(this.mano, 0.2)
     if (che === 'parla') { if (l < 0) gira(tra(-14, 14), 4); else { this.braccio(l, caso() < 0.65 ? 'chiama' : 'cenno', T); gira(s * tra(6, 20), tra(2, 7)); this.va(BUSTO, tra(-4, -1), T) } this.dura = tra(0.6, 0.85) }
+    else if (che === 'resa') { for (const m of [0, 1]) if (mani[m]) this.braccio(m, 'resa', T * 1.25); gira(tra(-4, 4), tra(-3, 2)); this.va(BUSTO, -tra(2, 5), T); this.dura = 0.4 }
     else if (che === 'zaino') { if (l < 0) gira(tra(-20, 20), -10); else { this.braccio(l, caso() < 0.5 ? 'cinghia' : 'fianco', T); gira(s * tra(14, 26), -tra(10, 18)) } this.dura = tra(0.35, 0.5) }
     else if (che === 'attacchi') { gira(tra(-14, 14), -tra(26, 36)); this.va(BUSTO, tra(13, 19), T); this.va(GIU, tra(13, 19), T); this.dura = tra(0.28, 0.42) }
     else if (che === 'pianta') { if (l < 0) return false; this.braccio(l, 'pianta', 0.16, 0.85); this.va(GIU, tra(9, 13), 0.15); this.va(BUSTO, tra(4, 7), 0.16); gira(s * tra(2, 7), 0, 0.16); this.dura = 0.17 }
@@ -46,7 +47,7 @@ export class Risposte {
   /** Arriva una cosa vera: le braccia tornano subito a lei, da dove sono. */
   via(T = 0.21) { if (!this.che) return; this.che = null; this.tiene = false; for (const i of [GIRO, SU, BUSTO, GIU]) this.va(i, 0, T); for (const l of [0, 1]) this.scende(l, T) }
   passo(dt) {
-    if (this.che) { this.t += dt; if (this.t > this.dura && !(this.giu && this.che === 'parla' && this.t < 3)) this.via(tra(0.26, 0.36)); else if (this.che === 'parla' && this.t > 0.24) { const k = this.mano * B + 2; if (this.K.modo[k] !== 1) this.va(k, this.K.p[k] + (this.onda = -(this.onda ?? 1)) * tra(0.26, 0.4), tra(0.17, 0.22)) } } // la mano che va di qua e di là
+    if (this.che) { this.t += dt; if (this.t > this.dura && !(this.giu && (this.che === 'resa' || (this.che === 'parla' && this.t < 3)))) this.via(tra(0.26, 0.36)); else if (this.che === 'parla' && this.t > 0.24) { const k = this.mano * B + 2; if (this.K.modo[k] !== 1) this.va(k, this.K.p[k] + (this.onda = -(this.onda ?? 1)) * tra(0.26, 0.4), tra(0.17, 0.22)) } } // la mano che va di qua e di là
     this.K.passo(Math.min(dt, 0.1)); const p = this.K.p; for (const l of [0, 1]) { const k = l * B; if (p[k + PESO] > 0) direzioni(p[k], p[k + 1], p[k + 2], p[k + 3], this.L[l].sopra, this.L[l].sotto) }
   }
   /** Con gli sci o la tavola ai piedi: sopra la posa già pronta. */
