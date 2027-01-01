@@ -204,7 +204,7 @@ export class Locanda {
   corri(si) { const P = this.mondo.persone; if (P) P.fretta = !si; return si }
   /** Si può alzare il nero? Meglio con chi serve già intero; dopo tre secondi basta che ci sia, vestito. I secondi sono quelli veri: il tempo del gioco sui computer lenti va piano, e sul Mac il nero durava più di quaranta secondi. */
   siVede() {
-    const B = this.banco, ora = performance.now(), nero = ora - this.nero0; if (!B.finito) return nero > 40000 /* a 25 si ordinava sulla neve, senza chiosco (giro Mac 53155660143) */
+    const B = this.banco, ora = performance.now(), nero = ora - this.nero0; if (!B.siVede) return nero > 40000 /* a 25 si ordinava sulla neve, senza chiosco (giro Mac 53155660143) */
     const da = ora - (this.fatto ||= ora); return !!B.oste.visibile || da > 3000 && !!B.oste.presente || da > 9000 || nero > 40000
   }
   paga(prezzo) { const D = this.dita, n = prezzo > 12 ? 3 : prezzo > 6 ? 2 : prezzo ? 1 : 0; this.conto = { n, t: 0, fatto: 0 }; for (const g of D.gettoni(n)) { this.banco.G.add(g); g.visible = false } }
