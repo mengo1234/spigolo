@@ -171,7 +171,7 @@ export class Locanda {
     S.giro.vai(X, Z, r); d.v = 0; if (!mondo.pedone?.esce()) S.giro.staccati(-1, () => { d.v = 3.2 }); d.immune = 4; d.affondo = 0; scena.salta = true; scena.trAp?.azzera(); this.dopo = 14; this.lasciato = posto; vivo.manda('rifugio', { nome: posto.nome, dentro: false }); this.sgombra()
   }
   /** Tutto com'era, da qualunque punto della scena. */
-  sgombra() {
+  sgombra() { this.corri(true);
     if (!this.attiva) return; if (this.pacchi) { if (this.colpi < 2) this.A.moneta(this.incassa); this.portaVia() } this.attiva = false; this.bere.chiudi(); this.tasti = null; this.bSi.style.display = ''; this.bNo.querySelector('span').textContent = 'Altro'; this.cartelli = rimettiBollini(this.cartelli); this.dita.finisce(); this.riunisci(); this.fase = null; this.k = 0; this.scelta.azzera(); this.box.className = ''; this.nero.classList.remove('su'); document.body.classList.remove('inLocanda'); this.banco.oste.lascia(); this.pila?.togli(); this.pila = null; for (const m of this.pezzi.values()) m.removeFromParent(); this.giostra.replaceChildren(); this.banco.fai('calmo'); vivo.lascia('rifugio')
   }
 
@@ -182,7 +182,7 @@ export class Locanda {
     this.pila?.passo(dt, this.mondo.altezza.bind(this.mondo), this.V?.a ?? 0)
     if (this.k && !this.orme) { if (this.fase !== 'entra' || t > 0.48) { this.orme = true; arriva(this.scena.fxAp, this.scena.tu.piedi, 0.5 * Math.cos(posto.rot) - Math.sin(posto.rot), -0.5 * Math.sin(posto.rot) - Math.cos(posto.rot), { buono: (x, z) => !this.mondo.urto(x, z) }) } } // le tue impronte fino al banco: qui ti ci mette la scena, non ci hai camminato
     if (this.fase === 'entra') { if (t > 0.34 && !this.k) { this.metti(); this.fatto = 0; this.nero0 = performance.now() } // il nero si apre quando chi serve è già lì, vestita e con le mani sue (sui computer lenti qualche secondo in più)
-      if (t > 0.5 && !this.visti && this.siVede()) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
+      if (t > 0.5 && !this.visti && this.corri(this.siVede())) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
     else if (this.fase === 'vende') { if (t < 0.1 && !(this.banco.oste.visibile ?? this.banco.oste.vicino) && (this.attendo += dt) < 5) this.t = 0; this.vendendo(this.t) } // i pacchi si posano quando dietro al banco c'è qualcuno
     else if (this.fase === 'serve') this.serve(t)
@@ -200,6 +200,8 @@ export class Locanda {
   apri(id) { this.fase = 'menu'; this.box.classList.remove('tavola', 'lavoro'); this.box.classList.add('su'); this.carte(id); this.scelta.azzera(); this.banco.fai('aspetta') }
 
   /** Si paga: la destra posa i gettoni sul legno, chi serve li raccoglie. */
+  /** Finché è nero la gente del banco nasce in fretta; appena si alza (o si scappa via) si torna al passo di sempre. */
+  corri(si) { const P = this.mondo.persone; if (P) P.fretta = !si; return si }
   /** Si può alzare il nero? Meglio con chi serve già intero; dopo tre secondi basta che ci sia, vestito. I secondi sono quelli veri: il tempo del gioco sui computer lenti va piano, e sul Mac il nero durava più di quaranta secondi. */
   siVede() {
     const B = this.banco, ora = performance.now(), nero = ora - this.nero0; if (!B.finito) return nero > 25000

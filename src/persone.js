@@ -118,7 +118,7 @@ export class Gruppo {
     try {
       await K.carica(); if (this.via) return
       while (C.righe.length < this.dati.length) { if (!C.libera(this)) { this.monta = false; return } }
-      let t0 = performance.now(); const fiato = async () => { if (performance.now() - t0 > 5) { await respiro(); t0 = performance.now() } }
+      let t0 = performance.now(); const fiato = async () => { if (performance.now() - t0 > C.pezzo) { await respiro(); t0 = performance.now() } }
       for (let i = 0; i < this.dati.length; i++) { const p = new Persona(this, this.dati[i], this.dati[i].seme ?? this.seme * 131 + i * 17 + 3); p.riga = C.righe.pop(); tinteggia(p.spec, p.riga); spegni(p.riga); C.riparo.nasce(p); this.gente.push(p); await fiato(); if (this.via) return this.spegni() }
       for (const p of this.gente) { const m = p.m; if (p.d.davanti !== undefined) m.davanti = this.gente[p.d.davanti].corpo; if (p.d.vicini) m.vicini = p.d.vicini.map((k) => (k === null ? null : this.gente[k].corpo)); if (p.d.vicino !== undefined) m.vicino = this.gente[p.d.vicino].corpo }
       const tutti = this.gente.map((p) => ({ ...p.spec, riga: p.riga }))
@@ -126,7 +126,7 @@ export class Gruppo {
       await K.caricaTrame()
       { // berretti, zaini, occhiali e boccali: ogni forma nuova si modella adesso, un pezzo per volta. Presi tutti insieme dalle vasche fermavano il gioco anche un secondo
         const tipi = new Set(this.scene?.serve ?? []); for (const p of this.gente) { if (p.spec.lana) tipi.add(lanaDi(p)); for (const [t] of orpelliDi(p)) tipi.add(t); for (const [lato, t] of p.d.cose ?? []) if (lato !== 'T' || !t.startsWith('casco') || p.spec.casco) tipi.add(t) }
-        for (const t of tipi) { const g = C.cose.vascaPiano(t); while (!g.next().done) { await respiro(); t0 = performance.now() } await fiato(); if (this.via) return this.spegni() }
+        for (const t of tipi) { const g = C.cose.vascaPiano(t); while (!g.next().done) await fiato() /* a tempo, non a passi: un berretto ha una settantina di passi corti, e a quattro fotogrammi al secondo ognuno poteva costarne uno intero */; await fiato(); if (this.via) return this.spegni() }
       }
       for (const p of this.gente) { if (p.spec.lana) { const l = lanaDi(p), h = C.cose.prendi(l); if (h) p.cose.push({ h, lato: 'T', tipo: l }) } orpelli(p) } for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { if (lato === 'T' && tipo.startsWith('casco') && !p.spec.casco) continue; const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }); if (h?.v.calza) { C.cose.calza(h, p, p.capo ??= misuraCapo(p.spec.forma)); await fiato() } } this.scene?.nasce?.(this, C); for (const p of this.gente) C.sfuse?.portaAddosso(p); this.pronto = true
     } catch (e) { console.warn('[persone]', e) } finally { this.monta = false }
@@ -210,6 +210,8 @@ export class Persone {
     this.livello = typeof q === 'string' ? q : this.livello ?? 'alta'; const Q = Object.assign(this.Q, QUALITA[this.livello] ?? QUALITA.alta, typeof q === 'object' ? q : null)
     K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0 && !g.senzaOmbra
   }
+  /** Millesimi di lavoro per volta mentre nasce un gruppo: un quarto del fotogramma medio; nel nero di quando si entra al banco pezzi grandi, nessuno vede uno scatto. */
+  get pezzo() { return this.fretta ? 150 : Math.min(30, Math.max(5, 250 * (this.medio || 0))) }
   gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
   /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
   libera(chiede) { let peggio = null; for (const g of this.gruppi) if (g.pronto && g !== chiede && g.visto > (chiede.visto ?? 0) && (!peggio || g.visto > peggio.visto)) peggio = g; if (!peggio) return false; peggio.spegni(); return true }
