@@ -105,21 +105,24 @@ export class VersoImpianto {
     this.tC = ora; if (this.q > this.via.L - 8) this.dentroCasa(pos)
     // ti si vede sempre: mai più vicina di due metri e mezzo, e lo sguardo non ti lascia ai bordi
     if (this.q > this.via.L - 9) {
-      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = this.imp.nome === 'Malga Calice' ? 1.45 : 2.5 /* lì la casa è stretta */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
+      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5, this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
       const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
     }
   }
   /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
   spazio(s) {
     const S0 = -13, P = 0.5; if (!this.larghi) {
-      const { M, W } = this, B = M.barriere, L = Array.from({ length: 60 }, (_, i) => { const v = S0 + i * P; for (let l = LATO + 0.8; l < 10; l += 0.4) { const m = B?.tocca(...W([l, v]), ...W([l + 0.4, v])); if (m && (m.s.alto ?? 0) > 1.5) return l - 0.55 } return 10 })
+      const { M, W } = this, B = M.barriere, L = Array.from({ length: 60 }, (_, i) => { const v = S0 + i * P; for (let l = this.cabina ? 6.9 : LATO + 0.8; l < 10; l += 0.4) { const m = B?.tocca(...W([l, v]), ...W([l + 0.4, v])); if (m && (m.s.alto ?? 0) > 1.5) return l - 0.55 } return 10 })
       this.larghi = L.map((_, i) => L.reduce((m, q, j) => Math.min(m, q + 0.6 * Math.max(0, Math.abs(i - j) - 1)), 10))
     }
-    const u = limita((s - S0) / P, 0, 58.99), i = Math.floor(u); return this.larghi[i] + (this.larghi[i + 1] - this.larghi[i]) * (u - i)
+    const u = limita((s - S0) / P, 0, 58.99), i = Math.floor(u), q = this.larghi[i] + (this.larghi[i + 1] - this.larghi[i]) * (u - i)
+    return this.imp.nome === 'Malga Calice' ? Math.min(q, 4.3 + 6 * liscio(10, 14, s) + 6 * liscio(-3.2, -9, s)) : q // la casa di legno: resta di qua dallo stipite
   }
+  /** Quanto si può allargare la camera di fianco a `d`, all'altezza di `p` lungo la linea. */
+  fianco(d, p) { const { ux, uz, valle: [a, b] } = this.imp; return Math.max(1.5, this.spazio((p.x - a) * ux + (p.z - b) * uz) - ((d.x - a) * uz - (d.z - b) * ux)) }
   /** La casa di legno di Malga Calice è stretta: finché la camera è dentro, resta di qua dallo stipite. */
   dentroCasa(p) {
-    if (this.cabina) return; const { ux, uz, valle: [a, b] } = this.imp, l = (p.x - a) * uz - (p.z - b) * ux, s = (p.x - a) * ux + (p.z - b) * uz, piu = Math.max(0, l - Math.min(this.spazio(s), this.imp.nome === 'Malga Calice' ? 4.3 + 6 * liscio(10, 14, s) + 6 * liscio(-1, -3.4, s) : 99)); p.x -= uz * piu; p.z += ux * piu
+    const { ux, uz, valle: [a, b] } = this.imp, l = (p.x - a) * uz - (p.z - b) * ux, s = (p.x - a) * ux + (p.z - b) * uz, piu = Math.max(0, l - this.spazio(s)); p.x -= uz * piu; p.z += ux * piu
   }
   accanto(scena, pos, mira) {
     const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
@@ -127,7 +130,7 @@ export class VersoImpianto {
     const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([this.cabina ? 3.7 : LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
     // da dietro a davanti si passa ad arco, dalla parte aperta: mai attraverso di te
     const c = this.chi; if (!c) return; const { ux, uz } = this.imp, polare = (X, Z) => { const l = X * uz - Z * ux, v = X * ux + Z * uz; let g = Math.atan2(l, v); if (g < -Math.PI / 2) g += 2 * Math.PI; return [g, Math.hypot(l, v)] }
-    const stretta = this.imp.nome === 'Malga Calice', [g0, r0] = polare(pos.x - c.x, pos.z - c.z), [g1, r1] = polare(x - c.x, z - c.z), g = g0 + (g1 - g0) * k, r = Math.max(2.7, r0 + (r1 - r0) * k), l = Math.sin(g) * (stretta ? Math.min(r, 1.5) : r), v = Math.cos(g) * r
+    const [g0, r0] = polare(pos.x - c.x, pos.z - c.z), [g1, r1] = polare(x - c.x, z - c.z), g = g0 + (g1 - g0) * k, r = Math.max(2.7, r0 + (r1 - r0) * k), v = Math.cos(g) * r, l = Math.min(Math.sin(g) * r, this.fianco(c, { x: c.x + ux * v, z: c.z + uz * v }))
     pos.x = c.x + ux * v + uz * l; pos.z = c.z + uz * v - ux * l; pos.y += (y - pos.y) * k
     const d = this.chi, j = d ? liscio(this.via.L - 2.2, this.via.L - 0.2, this.q) : 1, km = Math.min(1, k * 2.2), mx = d ? d.x + (a - d.x) * j : a, mz = d ? d.z + (b - d.z) * j : b // si guarda te finché non sei alla riga, poi anche chi arriva
     mira.x += (mx - mira.x) * km; mira.z += (mz - mira.z) * km; mira.y += (M.altezza(mx, mz) + 1.1 - mira.y) * km
