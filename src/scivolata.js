@@ -1,5 +1,5 @@
 // Scivolata in corsa e tuffo a terra, col comando di chi si abbassa («china», src/a-terra.js).
-// Di corsa: premuto si scivola sulla neve e si finisce accovacciati, o sdraiati se lo si tiene; in aria ci si butta a pancia in giù.
+// Di corsa: premuto si scivola sulla neve e ci si rialza se si corre ancora, accovacciati se no, sdraiati se lo si tiene; in aria ci si butta a pancia in giù.
 // Non c'è una durata: si va finché la neve, il pendio o un muro lo permettono. Prova: node prove/scivolata.mjs
 import { limita } from './corpo.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
@@ -36,7 +36,7 @@ export class Scivolata {
     if (S.t > .1 && reale < S.v * .4) S.v = Math.min(S.v, reale + .2) // contro qualcosa: ci si ferma lì, non si spinge
     S.v += (-frena(d, P.suolo) - 9.8 * .8 * pende(S.rotta)) * dt; S.v = Math.min(S.v, 9.5)
     if (L && Math.hypot(L.x ?? 0, L.y ?? 0) > .3) S.rotta += limita(giro(P.yaw + Math.atan2(L.x, L.y) - S.rotta), -1, 1) * .55 * dt
-    if (P.volo || d.caduta || S.v < FINE || L?.salto || !this.B.vuole /* il salto rimette in piedi: a-terra.js */ || P.porta) { this.fine(P, !!L?.salto || !this.B.vuole); return }
+    if (P.volo || d.caduta || S.v < FINE || L?.salto || !this.B.vuole /* il salto rimette in piedi: a-terra.js */ || P.porta) { this.fine(P, !!L?.salto || !this.B.vuole || !this.B.premuto && !!L?.corri && (L.y ?? 0) > .3 /* chi corre ancora si rialza correndo */); return }
     P.vx = Math.sin(S.rotta) * S.v; P.vz = -Math.cos(S.rotta) * S.v; d.rotta += giro(S.rotta - d.rotta) * Math.min(1, dt * 10); P.w = P.manca = 0
   }
   fine(P, salta = false) {

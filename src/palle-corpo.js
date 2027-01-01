@@ -155,6 +155,7 @@ export class PalleCorpo {
   inFila(n, fra) { if (!this.fila.some((q) => q.n === n)) this.fila.push({ n, da: this.t + fra, fino: this.t + fra + 7 }) }
   turni() {
     for (const n of this.lite.keys()) if (!n.vivo || Math.hypot(n.x - this.S.d.x, n.z - this.S.d.z) > 40) this.lite.delete(n)
+    if (this.t - this.ultimoTiro < 12) for (const n of this.lite.keys()) if (n.stato === 'fermo' && n.quanto < (n.t ?? 0) + 3) n.quanto = (n.t ?? 0) + 3 // finché tu tiri, chi gioca non se ne riparte per la pista
     if (!this.fila.length) return; this.fila = this.fila.filter((q) => q.n.vivo && this.t < q.fino); for (const q of this.fila) q.n.guardaTe = Math.max(q.n.guardaTe ?? 0, 0.5)
     if (this.t < this.turno || [...this.attivi].some((n) => n.addosso?.tiro && n.addosso.tiro.t < TIRO.parte + 0.15)) return
     const i = this.fila.findIndex((q) => this.t >= q.da && !q.n.azione && !(q.n.addosso?.fino > 0) && this.puo(q.n) && this.sgombra(q.n)); if (i < 0) return
@@ -243,7 +244,7 @@ export class PalleCorpo {
     if (o && T.t > TIRO.presa - 0.25 && !T.b && T.t < TIRO.parte) { const g = this.sfera ??= Object.assign(new THREE.Mesh(pallaPigiata(0.7), materiaNeve()), { castShadow: true }); g.scale.setScalar(0.001); o.g.add(g); a.palla = g; T.b = { x: W.x, y: W.y, z: W.z, r: 0.09, t: 0, a: 0, da: n }; T.via = () => { g.removeFromParent(); a.palla = null } } // in mano sta appesa al corpo, e quindi non trema mai
     if (a.palla) { const b = T.b; b.x = W.x; b.y = W.y; b.z = W.z; const fx = this.cubi.mondo?.fx; if (fx && m[3] > 0.15 && T.t < TIRO.pigia && Math.random() < dt * 40) fx.sp.lancia(b.x, b.y - 0.04, b.z, tra(-0.4, 0.4), 0.1, tra(-0.4, 0.4), tra(0.006, 0.014), 0, b.y - 3)
       if (prima < TIRO.parte && T.t >= TIRO.parte) { const l = Math.hypot(d.x - b.x, d.z - b.z), q = (T.dolce ? 0.5 : 0.22) + 0.016 * l, w = this.miaCorsa(d), y = (d.y ?? this.cubi.altezza(d.x, d.z)) + (T.dolce ? 0.95 : tra(1, 1.4)), M = mira([b.x, b.y, b.z], [d.x + tra(-q, q), y + tra(-q, q) * 0.5, d.z + tra(-q, q)], w, T.dolce ? 10 : 15 + 0.5 * Math.hypot(w[0], w[2])); b.vx = M[0]; b.vy = M[1]; b.vz = M[2]; b.massa = T.dolce ? 0.08 : 0.16; b.dolce = T.dolce; T.via(); T.via = null; this.cubi.palle.push(b); this.G?.lancio && Math.hypot(d.x - b.x, d.z - b.z) < 14 && this.G.soffio?.(700, 2000, 0.2, 0.12, { q: 1.4, attacco: 0.05 }) } }
-    if (T.t > TIRO.fine) { a.tiro = null; const k = this.lite.get(n); if (k > 0 && this.t - this.ultimoTiro < 12) { this.lite.set(n, k - 1); this.inFila(n, tra(1, 3.4)) } else this.lite.delete(n) } // finché la cosa va avanti ne tira un'altra, poi basta
+    if (T.t > TIRO.fine) { a.tiro = null; const k = this.lite.get(n), gioca = this.t - this.ultimoTiro < 12; if (gioca || k > 0) { if (!gioca) this.lite.set(n, k - 1); this.inFila(n, tra(1, 3.4)) } else this.lite.delete(n) } // finché tu continui continua anche lui; se smetti, ne tira ancora una o due e basta
   }
   /** L'ha tirata e non ti ha preso. */
   mancata(n) { if (n.vivo && !n.azione?.terra && Math.random() < 0.4) dice(n, VOCI.mancato[Math.random() * VOCI.mancato.length | 0], 2, 2.35, 2, 'ti ha mancato con una palla di neve') }
