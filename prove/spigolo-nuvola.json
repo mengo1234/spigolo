@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"partita","fai":"node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5410 >/tmp/vite.log 2>&1 & pid=$!; trap \"kill $pid\" EXIT; sleep 4; export ANGOLO=swiftshader; QUALI=lato LIVELLO=leggera LARGO=400 ALTO=240 USCITE=prove/uscite/nuvola timeout 620 node prove/spigolo-valanga.mjs dopo"}]
