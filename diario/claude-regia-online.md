@@ -110,3 +110,26 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Uniti `claude/spigolo-festa-lenta` 060aadff (sci piantati uno per volta, la guardia non aspetta la scheda piena) e `claude/spigolo-cellulare` e2943ac0 (stoffe e rilievi dei muri 67 MB più leggeri sulla scheda, muri giusti dopo aver cambiato app).
 - Verdi: nuvola 53041614879, partita Mac 53041613046. Fluidità su telefono e PC veri: non misurata.
 - Ferme in attesa di Fabio: gente, paese, tunnel e armi, Krampus, voci. Codex non ha ancora spinto niente.
+
+## 1° gennaio: camminata con gli scarponi, scivolata, tuffo
+- `passo-scarponi.js`, `posa-piedi.js`: con gli scarponi da sci gambe larghe, peso che passa da un lato all'altro, tacco che picchia, passi corti, braccia aperte; corsa pesante e non da velocista. Al passo 1,4 m/s (era 1,55), di corsa 4,7 (era 5). Profilo della suola completato coi punti d'appoggio veri.
+- `scivolata.js` (nuovo): di corsa il comando che abbassa fa scivolare (tenuto: si finisce sdraiati), in aria ci si butta a pancia in giù. Frena secondo neve, ghiaccio e pendio, si ferma contro i muri, lascia il solco. Prova: `prove/scivolata.mjs`.
+- Viste in studio (strisce di fotogrammi), non ancora nel gioco vero. Resta da fare: scavalcare.
+- Verdi: nuvola 53139488740. Partita Mac 53139479282: verde la versione nuova; rossa quella di prima (scheda del Mac virtuale persa a 217 s, causa non accertata).
+- Scavalcare nel gioco vero: cinque ostacoli veri su cinque attorno a tre case (Linux, senza foto). Le foto le fa il Mac. Dopo la scivolata chi corre ancora si rialza da solo.
+- Il gioco vero gira anche su Linux qui: `--enable-unsafe-swiftshader`, `s.disegna` spento. Vale per i movimenti, non per le foto né per la fluidità.
+- iPhone simulato sulla versione del 6°: entra in pista e scia, nessun ricaricamento (53141794503). Android simulato: la pagina si apre senza errori, ma con la grafica via programma non arriva in pista (53143764387).
+- Settimo aggiornamento: scavalcare, animali e discesa di Codex, tasti, mira che salta i protetti, riparo nel tunnel di ghiaccio. Verdi: nuvola 53146186680, partita Mac 53143194994 (fatta prima degli ultimi ritocchi a scavalca.js, provati qui nel gioco vero).
+
+## 1° gennaio, pomeriggio: carabinieri a piedi
+- **`src/agenti-piede.js`** (la testa) e **`src/agenti-passo.js`** (il corpo). Chi scappa a piedi con un carabiniere entro 15 m lo vede fermarsi, lasciare i bastoni, sganciare uno sci per volta e corrergli dietro con gli scarponi (4,95 m/s contro i 4,7 di chi gioca, ma il fiato dura 9 s). Il più vicino punta alla spalla e allunga la mano, gli altri chiudono ai lati, girano attorno alle cose. Chi riparte sugli sci li fa tornare ai loro, che restano sulla neve dove li hanno lasciati.
+- Le gambe sono la stessa camminata di chi gioca; fermo, documenti e manette tengono le mani della loro mossa. Solo da vicino (corpo vero): da lontano restano sugli sci.
+- Prove: `prove/agenti-piede.mjs` (numeri), `prove/agenti-piede-studio.mjs` (strisce), `prove/agenti-piede-gioco.mjs` (gioco vero, anche su Linux senza foto), `bash strumenti/giro-mac.sh agenti-piede` (foto).
+- Non fanno ancora: scavalcare e sparare a piedi. Dal terzo livello si buttano e ti tirano giù.
+- **Scavalcare, difetto trovato dalle foto:** si passava attraverso porte e finestre chiuse e addosso a chi sedeva. Ora `strada()` controlla tutto il tragitto, vetri e persone compresi.
+- `prove/breccia.mjs` ogni tanto è rossa su «superficie conservata» (2 su 40, anche su main): soglia stretta con pezzi a caso, non è un guasto nuovo.
+
+## 1° gennaio, verso l'8° aggiornamento
+- Dentro: macerie, carabinieri a piedi, scavalcare corretto (muri, vetri e persone su tutta la strada), braccia nella camminata, pugni, passanti e colore degli animali di Codex, Tasti 35ffe5ebb, Palle di neve 20e697d9.
+- Difetto vecchio tolto: `Caccia.azzera()` riportava a zero l'orologio ma non `placcato`, e dal secondo inseguimento quasi nessuno placcava più.
+- `panico.js`, `calmato()`: `scarto` mancante non fa più sparire la persona.
