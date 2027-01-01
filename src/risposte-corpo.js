@@ -9,7 +9,7 @@ const misto = (a, b, k) => a + (b - a) * k, peso = (v) => { const t = limita(v, 
 const PESO = 4, B = 5, GIRO = 10, SU = 11, BUSTO = 12, GIU = 13, N = 14
 /** Da una direzione all'altra girando, non tagliando dritto: a metà strada il braccio non corre e non si accorcia. */
 const gira = (a, b, w) => { const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1, c = limita((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (la * lb), -0.999, 1), t = Math.acos(c), s = Math.sin(t), x = s < 1e-4 ? 1 - w : Math.sin((1 - w) * t) / s, y = s < 1e-4 ? w : Math.sin(w * t) / s; return a.map((v, i) => v / la * x + b[i] / lb * y) }
-const BRACCIO = { chiama: forma([0.58, 0.02, 0.5], [0.14, 0.97, 0.2]), cenno: forma([0.5, -0.42, 0.62], [0.12, 0.8, 0.5]), cinghia: forma([0.42, -0.84, 0.34], [-0.56, 0.7, 0.44]), fianco: forma([0.42, -0.86, -0.28], [-0.24, -0.78, 0.56]), pianta: forma([0.28, -0.5, 0.82], [0.03, 0.14, 0.99]) }
+const BRACCIO = { chiama: forma([0.58, 0.02, 0.5], [0.14, 0.97, 0.2]), cenno: forma([0.72, -0.2, 0.42], [0.3, 0.92, 0.2]), cinghia: forma([0.42, -0.84, 0.34], [-0.56, 0.7, 0.44]), fianco: forma([0.42, -0.86, -0.28], [-0.24, -0.78, 0.56]), pianta: forma([0.28, -0.5, 0.82], [0.03, 0.14, 0.99]) }
 const caso = Math.random, tra = (a, b) => a + (b - a) * caso()
 
 export class Risposte {
