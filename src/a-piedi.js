@@ -22,7 +22,7 @@ import { Postura } from './a-terra.js'
 
 const tra2 = (a, b, k) => a + (b - a) * k, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = 9.81, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random()
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, A = V(), CENTRO = V()
-export const PASSO = { piano: 1.55, svelto: 3.1, corsa: 5, salto: 2.95, slancio: 0.75 } // slancio: quanto salta di più chi prende la rincorsa
+export const PASSO = { piano: 1.4, svelto: 3.1, corsa: 4.7, salto: 2.95, slancio: 0.75 } // slancio: quanto salta di più chi prende la rincorsa
 const MIE = { granelli: 9, orme: 1 }
 perLivello(MIE, { leggera: { granelli: 3, orme: 0 }, media: { granelli: 6 }, ultra: { granelli: 14 } })
 const STIVALE = { v: 99, resta: 0.75 } // nella fresca lo scarpone va giù dritto: niente galleggiamento
