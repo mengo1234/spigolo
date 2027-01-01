@@ -1,5 +1,15 @@
 # Movimenti degli animali
 
+## Quinto controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Krampus, spintone di Vroni](https://github.com/mengo1234/spigolo/actions/runs/53174527061) | 6/10 | Prima 5. La prova registra otto contatti, sei in cammino. In contatto/05-colpo il giocatore si inclina e alza il braccio. In 01-colpo e 02-colpo rimane dritto con entrambe le braccia giù. Recupero dopo la spinta non visto. |
+| [Krampus, camera durante i colpi](https://github.com/mengo1234/spigolo/actions/runs/53174527061) | 6/10 | Prima 7. In 06-colpo e 07-colpo la camera passa dietro al giocatore. Lo zaino nasconde le mani di Vroni. In 08-colpo di profilo si distinguono di nuovo le braccia. |
+| [Bar, sedersi al Flecknerhütte](https://github.com/mengo1234/spigolo/actions/runs/53169419835) | 7/10 | Prima 4. Banco e sgabello ci sono già in dopo-0-1-banco. In dopo-0-4-passi compare «Alzati» quando il giocatore è ancora in piedi. Il bacino si appoggia solo in dopo-0-6-seduto. |
+| [Bar, brindisi](https://github.com/mengo1234/spigolo/actions/runs/53169419835) | 4/10 | Prima 6. In dopo-0-3-brindisi la tazza resta sospesa davanti al guanto. Fra i due si vede la neve. |
+| [Blosegg, camera all’accesso al tappeto](https://github.com/mengo1234/spigolo/actions/runs/53172256499) | 4/10 | Prima 2. In dopo/blosegg-2 a 6,8 s sul tappeto si vede lo sciatore intero. Nei primi tre fotogrammi fino al varco a 0,4 s l’auto lascia intravedere appena il casco. La prova fallisce in tutti e tre gli accessi a Blosegg. |
+
 ## Quarto controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare |
