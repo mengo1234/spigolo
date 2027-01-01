@@ -1,7 +1,7 @@
 // I trick dei salti grandi: prima del ciglio si vede cosa fare, in volo lo fai davvero, e se manca si cade.
 import { cadi } from './caduta.js'
 import { TRICK_TAVOLA } from './trick-tavola.js'
-import { direzione, passoLeva } from './trick-leva.js'
+import { direzione, passoLeva, spazioVolo } from './trick-leva.js'
 import { corpoDi, dolce as liscio, gestoSci } from './volo-corpo.js'
 import { presaSci } from './presa-volo.js'
 
@@ -61,7 +61,11 @@ export class Trick {
     const lista = d.attrezzo === 'tavola' ? TRICK_TAVOLA : TRICK; if (m?.leva) return passoLeva(this, dt, d, m, avanti, lista) // src/trick-leva.js
     const T = this.ora
     this.pausa = Math.max(0, this.pausa - dt)
-    if (d.caduta) { if (T) this.togli(d); return null }
+    if (d.caduta) {
+      if (T?.t.gira && T.fatto) d.giroResto = residuo(T) * (1 - liscio(0, .22, T.giu))
+      if (T) this.togli(d)
+      return null
+    }
     if (!T) {
       if (avanti === null || this.pausa > 0 || d.aria || avanti > d.v * 1.8 || avanti < d.v * 0.6) return null
       const scelta = lista.filter((q) => q !== this.ultimo), t = this.ultimo = scelta[Math.random() * scelta.length | 0]
@@ -82,7 +86,19 @@ export class Trick {
     // in volo, e un attimo dopo aver toccato
     if (vede && (prova || T.t.ok(m))) T.buono += dt; else if (certo) T.buono = Math.max(0, T.buono - dt * 0.5)
     if (!T.fatto && T.buono > 0.14) { T.fatto = true; this.targhetta.textContent = `${T.t.nome} ✓`; this.targhetta.classList.add('ok') }
-    if (d.aria) { T.aria += dt; T.giu = 0; return null }
+    if (d.aria) {
+      T.aria += dt; T.giu = 0
+      spazioVolo(T, d, dt)
+      if (T.t.gira && T.fatto) {
+        // Il 360 inizia al riconoscimento del gesto. Se cambia la stima
+        // dell'atterraggio, ridistribuisci solo la parte ancora da fare.
+        const resta = Math.max(.08, (T.rientra ? .22 : T.tocca ?? (T.durata ?? 1) - T.aria) - .08)
+        const fase = T.faseGiro ?? 0
+        T.faseGiro = Math.min(1, fase + Math.min(dt * 1.8, (1 - fase) * dt / resta))
+      }
+      return null
+    }
+    if (!T.giu && T.t.gira && T.fatto) T.resto = residuo(T)
     if ((T.giu += dt) < 0.22) return null
     const esito = T.fatto ? { tipo: 'fatto', t: T.t } : T.aria < 0.3 || T.visto < 0.2 ? null : { tipo: 'mancato', t: T.t }
     this.togli(d); this.pausa = 2.5
@@ -104,8 +120,9 @@ export function posaTrick(p, tua, T, d = null) {
 function posaFigura(p, tua, T) {
   if (!T || T.fase === 'annuncio') return p
   if (T.libera) return posaLibera(p, tua, T)
+  T.tocca = p.tocca
   T.durata = T.giu ? T.durata : Math.max(T.durata ?? 0, T.aria + (p.tocca ?? 0.5))
-  const chiude = p.tocca === undefined ? 1 : dolce(p.tocca / 0.26)
+  const chiude = Math.min(T.spazio ?? 1, p.tocca === undefined ? 1 : dolce(p.tocca / 0.26))
   const k = T.fatto ? dolce((T.aria - (T.presaT ?? 0.02)) / (T.libera ? 0.16 : 0.24)) * (T.giu ? Math.max(0, 1 - T.giu / 0.2) : 1) * chiude : 0, V = { ...T.t.posa, ...T.t.volo }
   const out = { ...p, braccia: tua.braccia ?? p.braccia }
   if (k <= 0) return out
@@ -141,12 +158,22 @@ function figura(p, tua, t, k, tiro = 0) {
 }
 
 /** Quanto del giro è fatto (0..1): parte deciso, finisce un attimo prima di toccare. */
-const avvita = (T) => { const k = Math.min(1, Math.max(0, T.aria / Math.max(0.5, (T.durata ?? 0.8) - 0.1))); return k * k * (3 - 2 * k) * 0.55 + (1 - (1 - k) ** 1.6) * 0.45 }
+const avvita = (T) => { const k = T.faseGiro ?? Math.min(1, Math.max(0, T.aria / Math.max(0.5, (T.durata ?? 0.8) - 0.1))); return k * k * (3 - 2 * k) * 0.55 + (1 - (1 - k) ** 1.6) * 0.45 }
+
+const residuo = (T) => {
+  const g = avvita(T)
+  return (g - Math.round(g)) * Math.PI * 2
+}
 
 /** Il 360: un giro intero mentre sei in aria, se l'hai fatto. */
 export function giraTrick(gruppo, T, d = null) {
   const C = d?.caduta; if (C && d.giroResto) { const a = d.giroResto * (1 - liscio(0, 0.45, C.t)); gruppo.rotateY(-a); gruppo.updateMatrixWorld(); if (C.t > 0.45) d.giroResto = 0; return } // caduto a metà giro: il corpo finisce di girare a terra
-  if (T?.libera) { if (T.angolo) { gruppo.rotateY(-T.angolo); gruppo.updateMatrixWorld() } return }
-  if (!T?.t.gira || !T.fatto || T.giu) return
-  gruppo.rotateY(-avvita(T) * Math.PI * 2); gruppo.updateMatrixWorld()
+  if (T?.libera) {
+    const angolo = T.angolo + (T.residuo ?? 0) * (1 - liscio(0, .18, T.aria + T.giu))
+    if (angolo) { gruppo.rotateY(-angolo); gruppo.updateMatrixWorld() }
+    return
+  }
+  if (!T?.t.gira || !T.fatto) return
+  const angolo = T.giu ? (T.resto ?? 0) * (1 - liscio(0, .22, T.giu)) : avvita(T) * Math.PI * 2
+  gruppo.rotateY(-angolo); gruppo.updateMatrixWorld()
 }
