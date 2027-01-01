@@ -65,4 +65,7 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 ## Te ne vai dal villaggio (1 gennaio 2027)
 - Quando arrivi ti notavano, quando te ne andavi niente. Ora decide `krampus-congedo.js`, gesto `saluta` in `krampus-vicino.js` (mano in alto, o due dita al corno).
 - Regole: solo se sei rimasto almeno 12 secondi e te ne vai davvero; da nessuno a tre, chi e da lui; uno comincia e gli altri gli vanno dietro; se torni indietro smettono; se ti fermi e ti volti uno ti risponde una volta; dopo una lite nessuno saluta e al massimo un duro ti manda via, mai coi bambini vicini.
-- Prova nei conti `prove/krampus-congedo.mjs`. In partita: scena «congedo» di `prove/krampus-pubblico-partita.mjs`, col dado fermo per avere le foto. Ancora da vedere in partita.
+- Prova nei conti `prove/krampus-congedo.mjs`. In partita: scena «congedo» di `prove/krampus-pubblico-partita.mjs`, col dado fermo per avere le foto.
+- Visto in partita (Mac 53190856520, codice 150571ec0): Ploff saluta, Lumpi gli va dietro un secondo dopo, Bomba si volta e Ploff risponde. Nuvola 53191013050 verde. La mano passava davanti alla faccia: portata piu in fuori dopo quel giro, prova rossa col codice di prima; il ritocco non e ancora stato rivisto in foto.
+- Il giro Mac resta rosso nello stesso punto: 4 Krampus coi corpi pronti invece di 6 dopo 520 s.
+- Nello stesso giro si vede Murl che tira su Bomba: chiuso il difetto «mano porta mai vista in partita».
