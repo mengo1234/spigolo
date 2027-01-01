@@ -25,6 +25,7 @@ const PRESE_COSE = { munizione: 'cartuccia', caricatore: 'caricatore', serbatoio
 export const SORREGGE = {
   pistola: { presa: 'bottiglia', p: [-.004, -.1, .006], asse: [0, 1, -.2], gira: 0 },
   mitraglietta: { presa: 'caricatore', p: [0, -.075, -.114], asse: [0, 1, -.06], gira: .25 }, // il caricatore fa da impugnatura davanti: mano bassa, lontana dalla bocca della canna e dal viso
+  neve: { presa: 'caricatore', p: [0, -.047, -.25], asse: [0, 1, 0], gira: -1.2 }, // un pugno chiuso sul pomello di gomma, non il palmo aperto sotto il tubo
   vernice: { presa: 'caricatore', p: [0, -.04, -.292], asse: [0, 1, 0], gira: .3 },
 }
 const Ms = new THREE.Matrix4()

@@ -8,29 +8,17 @@ import { INDICE } from './persone-corpo.js'
 import { Reazione } from './reazione.js'
 import { protetto } from './armi.js'
 import { GESTI_ARMI, inGuardia, matrice } from './krampus-impugna.js'
+import { arto, gobba, piu, verso } from './krampus-attrezzi.js'
+import { GESTI_VICINO } from './krampus-vicino.js'
 
 const { sin, cos, abs, PI, hypot, exp, min, max } = Math, GRADI = 180 / PI
 const lerp = (a, b, k) => a + (b - a) * k, stringi = (x, a, b) => max(a, min(b, x)), gira = (a) => Math.atan2(sin(a), cos(a))
-/** Una gobba: sale fra a e b, resta, scende fra c e d. */
-const gobba = (a, b, c, d, u) => liscio(a, b, u) * (1 - liscio(c, d, u))
 const QUI = { x: 0, y: 0, z: 0 }, QUA = { x: 0, y: 0, z: 0 }
 
 /** Quanto vicino deve esserci un bambino, un allievo o un maestro perché smettano di fare i bulli (metri). */
 export const CALMA = 14
 /** Quanto prima il bacino si prepara a un piede lontano (secondi). */
 const ANTICIPO = .16, SUOLA = .03 /* lo sci fra lo scarpone e la neve */, T_GIU = (c) => max(0, c.T[B.ginocchia] - c.T[B.by])
-
-// ───────── Gli attrezzi delle pose. x è «dalla sua parte»: + in fuori, − oltre il centro. Punti e versi seguono il busto, tranne quanto `m` li inchioda a un punto fermo.
-function arto(c, i, k, p, d, q, dita, g, m = 0) {
-  if (k <= 0) return
-  const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, a = (T[B.brx] * .5 + T[B.sx]) / GRADI * (1 - m), co = cos(a), si = sin(a), verso = (j, v) => { T[o + j] += (s * v[0] - T[o + j]) * k; T[o + j + 1] += (v[1] * co - v[2] * si - T[o + j + 1]) * k; T[o + j + 2] += (v[1] * si + v[2] * co - T[o + j + 2]) * k }
-  T[o] += (s * p[0] - T[o]) * k; T[o + 1] += (p[1] - T[o + 1]) * k; T[o + 2] += (p[2] - T[o + 2]) * k
-  verso(3, g); verso(6, d); verso(9, q); T[o + 12] += (dita - T[o + 12]) * k; T[o + 13] += (dita * .8 - T[o + 13]) * k; const h = i ? B.mR : B.mL; T[h] += (m - T[h]) * k
-}
-/** Somma gradi e metri ai bersagli: { sx: 4, bz: .03 }. */
-const piu = (c, k, o) => { for (const n in o) c.T[B[n]] += o[n] * k }
-/** Porta un canale verso un valore, qualunque cosa ci fosse. */
-const verso = (c, k, o) => { for (const n in o) c.T[B[n]] += (o[n] - c.T[B[n]]) * k }
 
 // ───────── I gesti. u = secondi dall'inizio, k = quanto conta adesso (entra ed esce piano), m = quello che gli serve, K = chi lo fa.
 // `serve`: distanza a cui bisogna essere per farlo; `cattiva`: mai con un protetto vicino. `segue` gira prima di posa e muove il corpo o fa partire gli eventi.
@@ -139,7 +127,7 @@ export const VIZI = {
   rutto: { dura: 1.8, seduto: true, segue(K, dt, u, m) { if (u > .5 && !m.n) { m.n = 1; K.esce('rutto', {}) } }, posa(K, c, u, k) { const g = gobba(0, .42, .8, 1.1, u) * k; piu(c, g, { sx: -7, tx: -13 }); verso(c, k * gobba(.42, .5, .95, 1.1, u), { bocca: .85 }); verso(c, k * liscio(1, 1.3, u), { sorriso: .9 }); arto(c, 0, g, [.02, 1.08, .19], [-.95, .1, 0], [0, 0, -1], .2, [1, -.6, 0]) } }
 }
 Object.assign(GESTI, GESTI_ARMI)
-const TUTTI = { ...GESTI, ...VIZI }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
+const TUTTI = { ...GESTI, ...VIZI, ...GESTI_VICINO }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
 
 export class Mosse {
   /** corpo: un Corpo di movimenti.js. evento(nome, dati): spintone, manca, testata, berretto, reso, pacca, spallata, passo, rintocco, resa, vinto, inchino…
@@ -236,6 +224,11 @@ export class Mosse {
   /** Il peso sulla gamba che regge, prima che l'altra si stacchi. */
   peso(k) { this.caricoLato = max(this.caricoLato, k) }
   occhiSu(q, k) { if (!q || k <= .01) return; const h = q === this.tu ? this.testa(QUI) : { x: q.x, y: (q.y ?? 0) + 1.6, z: q.z }; this.c.guarda(h.x, h.y, h.z, k) }
+  /** Chi si avvicina lo si segue con gli occhi: `cura` (0..1) la decide krampus-accorge.js. La testa arriva fin dove arriva un collo; da seduti aiuta il busto. */
+  tieneDocchio(dt) {
+    const c = this.c, q = this.tu; let vuole = this.cura ?? 0; if (!q || this.altro || this.letto || this.come === 'dorme' && this.posto || c.cade) vuole = 0; const a = q ? gira(Math.atan2(q.x - c.x, q.z - c.z) - c.giro) : 0, lim = this.gira_ ? 1.75 : 1.95; this.gira_ = abs(a) > lim; if (this.gira_) vuole = 0
+    const w = this.occhi = lerp(this.occhi ?? 0, vuole, 1 - exp(-dt * (vuole > (this.occhi ?? 0) ? 5 : 2.6))); if (w < .02) return; if (this.stare !== 'piedi') piu(c, w, { sy: stringi(a * GRADI * .28, -20, 20), brx: -2 }); this.occhiSu(q, w * .92)
+  }
   risata(k) { if (k > .02) ridi(this.c, this.t, k) }
   colpetto(f) { this.campane.va += 2.6 * f * (this.caso() < .5 ? -1 : 1); this.campane.vl += 2.2 * f * (this.caso() < .5 ? -1 : 1); if (f > .1) this.esce('rintocco', { forza: min(1, f * this.libere()) }) }
   libere() { return 1 - .92 * this.muta }
@@ -259,6 +252,7 @@ export class Mosse {
     inGuardia(this, dt, true)
     // dopo uno scherzo non si perdono di vista: si tengono d'occhio finché non ne parte un altro
     if (this.altro && this.stare === 'piedi') { const w = this.occhio = lerp(this.occhio ?? 0, this.fa || this.lontano() > 2.6 ? 0 : 1, 1 - exp(-dt * 4)); this.occhiSu(this.tu, w * .8 * (.8 + .2 * sin(this.t * .9 + this.seme))) }
+    this.tieneDocchio(dt)
     if (this.tiene && !this.strati.some((s) => s.nome === 'berretto' || s.nome === 'rende')) { T[B.R + 12] = .85; T[B.R + 13] = .7 }
     this.portaPeso(dt); this.braccia(); this.suona(dt)
     // chi si ferma con un piede in aria lo posa con la stessa caviglia: senza, la punta cambiava di colpo

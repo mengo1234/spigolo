@@ -8,7 +8,7 @@ import { Strizza } from './strizza.js'
 export const REGOLE = { vicino: 60, fermo: 20000, nuovo: 5000, minimo: 300e3, nodi: 350, ogni: 500, tetto: 760, lontana: 60, quadro: 8e6, calma: 6000, tanto: 45000, scatto: 1000, molto: 100 } // metri attorno a chi gioca; millesimi senza servire prima di scendere (nuovo: mai servita da quando è salita); byte; oggetti guardati per fotogramma; millesimi fra un giro e l'altro; MB fra immagini e forme oltre i quali scendono anche le forme non viste da un po', le più vecchie per prime; metri oltre i quali una forma può scendere; byte di forme che risalgono in un fotogramma; da quanto un'immagine non cambia prima di stringerla; oltre il tetto, da quanto non si disegna una forma vicina per scendere anche lei; quanto conta al massimo un fotogramma; MB oltre il tetto prima di toccare le forme vicine
 const QUI = new Vector3()
 /** Quanto pesa sulla scheda, miniature comprese (le nostre sono tutte a quattro byte per punto). */
-export const peso = (t) => { const I = t.image; return (I?.width ?? 0) * (I?.height ?? 0) * (I?.depth ?? 1) * 4 * (t.generateMipmaps ? 4 / 3 : 1) }
+export const peso = (t) => { if (t.userData?.pesa) return t.userData.pesa /* le pile strette (stoffe-telefono.js) non hanno un'immagine da misurare */; const I = t.image; return (I?.width ?? 0) * (I?.height ?? 0) * (I?.depth ?? 1) * 4 * (t.generateMipmaps ? 4 / 3 : 1) }
 /** Si può rifare da quello che c'è nella memoria del gioco? Le foto fatte dalla scheda, i filmati e le immagini già chiuse no. */
 export function rifacibile(t) {
   const I = t?.image; if (!I || !I.width || t.isRenderTargetTexture || t.isVideoTexture || t.isCompressedTexture || t.isFramebufferTexture || t.isExternalTexture || t.isDepthTexture || t.isCubeTexture || t.mipmaps?.length || t.userData.resta) return false
@@ -76,7 +76,7 @@ export class Magazzino {
   }
   /** Le forme: finché c'è posto restano tutte. Oltre il tetto scendono quelle lontane che non si disegnano da più tempo; se servono ancora, three.js le rimanda su da solo. */
   alleggerisci() {
-    let b = 0, im = 0; const L = []; for (const [g, f] of this.F) { if (!f.su) { if (this.ora - f.t > 120000) this.F.delete(g); continue } b += f.b; if (!f.fissa && f.b > 20000 && this.ora - f.t > (f.d > REGOLE.lontana ? REGOLE.fermo / 2 : REGOLE.tanto)) L.push([g, f]) }
+    let b = 0, im = 0; const L = []; for (const [g, f] of this.F) { if (!f.su) { if (this.ora - f.t > 120000) this.F.delete(g); continue } b += f.b; if (!f.fissa && !g.userData.condivisa && f.b > 20000 && this.ora - f.t > (f.d > REGOLE.lontana ? REGOLE.fermo / 2 : REGOLE.tanto)) L.push([g, f]) }
     for (const t of this.T.keys()) if (this.sulla(t)) im += peso(t) / (this.strizza.stretta(t) ? 4 : 1); this.forme = b / 1048576; this.immagini = im / 1048576
     let troppo = b + im - REGOLE.tetto * 1048576; if (troppo <= 0) return
     L.sort((a, c) => (c[1].d > REGOLE.lontana) - (a[1].d > REGOLE.lontana) || a[1].t - c[1].t); for (let n = 0; n < L.length && n < 150 && troppo > (L[n][1].d > REGOLE.lontana ? 0 : REGOLE.molto * 1048576); n++) { const [g, f] = L[n]; this.giu(g); f.su = false; f.scesa = true; troppo -= f.b; this.scese++ }
@@ -84,7 +84,7 @@ export class Magazzino {
   giu(g) { g.userData.scende = true; try { g.dispose() } finally { delete g.userData.scende } }
   /** Si lascia un posto (la copertina): quello che serviva solo lì scende tutto. Va chiamato quando nell'altro si gioca già. */
   lascia(scena) {
-    scena.traverse((o) => { if (!o.material) return; const f = o.geometry && this.F.get(o.geometry); if (f?.su && !f.fissa && this.ora - f.t > 3000) { this.giu(o.geometry); f.su = false; f.scesa = true }
+    scena.traverse((o) => { if (!o.material) return; const f = o.geometry && this.F.get(o.geometry); if (f?.su && !f.fissa && !o.geometry.userData.condivisa && this.ora - f.t > 3000) { this.giu(o.geometry); f.su = false; f.scesa = true }
       for (const m of [o.material].flat()) for (const t of m ? this.di(m) : []) { const q = this.T.get(t); if (this.sulla(t) && rifacibile(t) && !(q && this.ora - q.serve < REGOLE.fermo)) { richiama(t); if (q) q.via = true; t.dispose(); this.scesi++; this.mb += peso(t) / 1048576 } } })
   }
 }

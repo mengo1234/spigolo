@@ -105,7 +105,7 @@ export class Pedone {
     if (L?.gira) this.yaw += L.gira * 1.9 * dt
     if (quanto > 0.02) tetto = L.corri ? PASSO.corsa * Math.max(0.6, quanto) : quanto < 0.72 ? PASSO.piano * quanto / 0.72 : PASSO.piano + (PASSO.svelto - PASSO.piano) * (quanto - 0.72) / 0.28
     if (P) { // il gioco ti porta a un punto preciso (gli sci da rimettere): si va lì e ci si gira giusti
-      const l = Math.hypot(P.x - d.x, P.z - d.z); P.t = (P.t ?? 0) + dt; if (l > 0.06 && l < (P.l ?? 1e9) - 0.05) { P.l = l; P.t = 0 } verso = Math.atan2(P.x - d.x, d.z - P.z); tetto = l > 0.05 ? Math.min(PASSO.piano, l * 3.4 + 0.15) : 0; quanto = tetto ? 1 : 0
+      const l = Math.hypot(P.x - d.x, P.z - d.z); P.t = (P.t ?? 0) + dt; if (l > 0.06 && l < (P.l ?? 1e9) - 0.05) { P.l = l; P.t = 0 } verso = Math.atan2(P.x - d.x, d.z - P.z); tetto = l > 0.05 ? Math.min((P.svelto ?? this.svelto?.()) ? PASSO.corsa * 0.8 : PASSO.piano, l * 3.4 + 0.15) : 0; quanto = tetto ? 1 : 0
       if (l < 0.35) d.rotta += giro(P.rotta - d.rotta) * Math.min(1, dt * 8); if ((l < 0.06 && Math.abs(giro(P.rotta - d.rotta)) < 0.12) || P.t > 3.5) { // 3,5 s senza avvicinarsi: è bloccato. Chi arranca nella fresca invece ci arriva coi suoi piedi
          d.x = P.x; d.z = P.z; d.rotta = P.rotta; this.vx = this.vz = d.v = 0; this.porta = null; P.fine(); return null }
     }

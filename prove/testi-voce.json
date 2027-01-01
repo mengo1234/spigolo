@@ -71043,5 +71043,955 @@
   "personaggio": "bomba",
   "chiave": "bomba/Ma non comanda Murl?",
   "pacco": "dialoghi26-bomba-8"
+ },
+ {
+  "id": "dialoghi26-6c5fcf57",
+  "voce": "F1",
+  "testo": "Questa è andata. Buttala, dai.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Questa è andata. Buttala, dai.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-6daf5c59",
+  "voce": "F1",
+  "testo": "Senti che odore. No, grazie.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Senti che odore. No, grazie.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-2822aee5",
+  "voce": "F1",
+  "testo": "Per oggi sono pieno. Torna domani.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Per oggi sono pieno. Torna domani.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-7c9f4f1d",
+  "voce": "F1",
+  "testo": "Ho la cella piena, provaci in un altro rifugio.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Ho la cella piena, provaci in un altro rifugio.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-0e06ae9a",
+  "voce": "F1",
+  "testo": "Questa da noi non la mangia nessuno.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Questa da noi non la mangia nessuno.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-a77af64c",
+  "voce": "F1",
+  "testo": "Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-3a4bed46",
+  "voce": "F1",
+  "testo": "È tutta rovinata. Te la pago poco.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/È tutta rovinata. Te la pago poco.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-fea8ec73",
+  "voce": "F1",
+  "testo": "Ha già preso un po’ d’aria. La faccio in umido.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Ha già preso un po’ d’aria. La faccio in umido.",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-5472e6de",
+  "voce": "F1",
+  "testo": "Un’ora fa valeva di più, lo sai?",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Un’ora fa valeva di più, lo sai?",
+  "pacco": "dialoghi26-banco-0-0"
+ },
+ {
+  "id": "dialoghi26-3e756f1b",
+  "voce": "F1",
+  "testo": "Bella carne. La metto subito al fresco.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Bella carne. La metto subito al fresco.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-58ab1344",
+  "voce": "F1",
+  "testo": "Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-a182b4ef",
+  "voce": "F1",
+  "testo": "Carne di cervo! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Carne di cervo! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-d60c4adb",
+  "voce": "F1",
+  "testo": "Bella. Con la carne di stambecco stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Bella. Con la carne di stambecco stasera faccio festa.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-7f5b0696",
+  "voce": "F1",
+  "testo": "Carne di camoscio! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Carne di camoscio! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-4316a731",
+  "voce": "F1",
+  "testo": "Bella. Con la carne di capriolo stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Bella. Con la carne di capriolo stasera faccio festa.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-da320717",
+  "voce": "F1",
+  "testo": "Carne di marmotta! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Carne di marmotta! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-e3d716d8",
+  "voce": "F1",
+  "testo": "Bella. Con la carne di lepre stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Bella. Con la carne di lepre stasera faccio festa.",
+  "pacco": "dialoghi26-banco-0-1"
+ },
+ {
+  "id": "dialoghi26-ea577f51",
+  "voce": "F1",
+  "testo": "Carne di pernice! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Carne di pernice! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-0-2"
+ },
+ {
+  "id": "dialoghi26-c88b9a3d",
+  "voce": "F1",
+  "testo": "Bella. Con la carne di forcello stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-0",
+  "chiave": "banco-0/Bella. Con la carne di forcello stasera faccio festa.",
+  "pacco": "dialoghi26-banco-0-2"
+ },
+ {
+  "id": "dialoghi26-5aad5fa4",
+  "voce": "M2",
+  "testo": "Questa è andata. Buttala, dai.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Questa è andata. Buttala, dai.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-51cfbf51",
+  "voce": "M2",
+  "testo": "Senti che odore. No, grazie.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Senti che odore. No, grazie.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-bd527a70",
+  "voce": "M2",
+  "testo": "Per oggi sono pieno. Torna domani.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Per oggi sono pieno. Torna domani.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-f3c7600e",
+  "voce": "M2",
+  "testo": "Ho la cella piena, provaci in un altro rifugio.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Ho la cella piena, provaci in un altro rifugio.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-838e5378",
+  "voce": "M2",
+  "testo": "Questa da noi non la mangia nessuno.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Questa da noi non la mangia nessuno.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-9acb1a90",
+  "voce": "M2",
+  "testo": "Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-babbfa59",
+  "voce": "M2",
+  "testo": "È tutta rovinata. Te la pago poco.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/È tutta rovinata. Te la pago poco.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-ff0d45c5",
+  "voce": "M2",
+  "testo": "Ha già preso un po’ d’aria. La faccio in umido.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Ha già preso un po’ d’aria. La faccio in umido.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-d482f1c1",
+  "voce": "M2",
+  "testo": "Un’ora fa valeva di più, lo sai?",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Un’ora fa valeva di più, lo sai?",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-d662ffba",
+  "voce": "M2",
+  "testo": "Bella carne. La metto subito al fresco.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Bella carne. La metto subito al fresco.",
+  "pacco": "dialoghi26-banco-1-0"
+ },
+ {
+  "id": "dialoghi26-2673a305",
+  "voce": "M2",
+  "testo": "Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-25b3ad1e",
+  "voce": "M2",
+  "testo": "Carne di cervo! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Carne di cervo! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-cb99590c",
+  "voce": "M2",
+  "testo": "Bella. Con la carne di stambecco stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Bella. Con la carne di stambecco stasera faccio festa.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-0183b6d7",
+  "voce": "M2",
+  "testo": "Carne di camoscio! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Carne di camoscio! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-61151421",
+  "voce": "M2",
+  "testo": "Bella. Con la carne di capriolo stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Bella. Con la carne di capriolo stasera faccio festa.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-a4eab756",
+  "voce": "M2",
+  "testo": "Carne di marmotta! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Carne di marmotta! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-8a1bead5",
+  "voce": "M2",
+  "testo": "Bella. Con la carne di lepre stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Bella. Con la carne di lepre stasera faccio festa.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-839b835c",
+  "voce": "M2",
+  "testo": "Carne di pernice! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Carne di pernice! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-1-1"
+ },
+ {
+  "id": "dialoghi26-ea88292d",
+  "voce": "M2",
+  "testo": "Bella. Con la carne di forcello stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-1",
+  "chiave": "banco-1/Bella. Con la carne di forcello stasera faccio festa.",
+  "pacco": "dialoghi26-banco-1-2"
+ },
+ {
+  "id": "dialoghi26-01baeeb1",
+  "voce": "F4",
+  "testo": "Questa è andata. Buttala, dai.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Questa è andata. Buttala, dai.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-156e9a49",
+  "voce": "F4",
+  "testo": "Senti che odore. No, grazie.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Senti che odore. No, grazie.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-d9b2018e",
+  "voce": "F4",
+  "testo": "Per oggi sono pieno. Torna domani.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Per oggi sono pieno. Torna domani.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-b95e177a",
+  "voce": "F4",
+  "testo": "Ho la cella piena, provaci in un altro rifugio.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Ho la cella piena, provaci in un altro rifugio.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-ce66531f",
+  "voce": "F4",
+  "testo": "Questa da noi non la mangia nessuno.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Questa da noi non la mangia nessuno.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-dc192ff4",
+  "voce": "F4",
+  "testo": "Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-e0dac539",
+  "voce": "F4",
+  "testo": "È tutta rovinata. Te la pago poco.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/È tutta rovinata. Te la pago poco.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-fde3bf1f",
+  "voce": "F4",
+  "testo": "Ha già preso un po’ d’aria. La faccio in umido.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Ha già preso un po’ d’aria. La faccio in umido.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-8ee3cea1",
+  "voce": "F4",
+  "testo": "Un’ora fa valeva di più, lo sai?",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Un’ora fa valeva di più, lo sai?",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-352b4818",
+  "voce": "F4",
+  "testo": "Bella carne. La metto subito al fresco.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Bella carne. La metto subito al fresco.",
+  "pacco": "dialoghi26-banco-2-0"
+ },
+ {
+  "id": "dialoghi26-a51a73c6",
+  "voce": "F4",
+  "testo": "Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-7291814c",
+  "voce": "F4",
+  "testo": "Carne di cervo! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Carne di cervo! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-ed266d75",
+  "voce": "F4",
+  "testo": "Bella. Con la carne di stambecco stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Bella. Con la carne di stambecco stasera faccio festa.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-82ea6614",
+  "voce": "F4",
+  "testo": "Carne di camoscio! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Carne di camoscio! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-0711c111",
+  "voce": "F4",
+  "testo": "Bella. Con la carne di capriolo stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Bella. Con la carne di capriolo stasera faccio festa.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-27836795",
+  "voce": "F4",
+  "testo": "Carne di marmotta! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Carne di marmotta! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-304eeec2",
+  "voce": "F4",
+  "testo": "Bella. Con la carne di lepre stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Bella. Con la carne di lepre stasera faccio festa.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-39ce874b",
+  "voce": "F4",
+  "testo": "Carne di pernice! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Carne di pernice! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-2-1"
+ },
+ {
+  "id": "dialoghi26-8c8cfc1d",
+  "voce": "F4",
+  "testo": "Bella. Con la carne di forcello stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-2",
+  "chiave": "banco-2/Bella. Con la carne di forcello stasera faccio festa.",
+  "pacco": "dialoghi26-banco-2-2"
+ },
+ {
+  "id": "dialoghi26-37487e42",
+  "voce": "M5",
+  "testo": "Questa è andata. Buttala, dai.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Questa è andata. Buttala, dai.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-290e7941",
+  "voce": "M5",
+  "testo": "Senti che odore. No, grazie.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Senti che odore. No, grazie.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-4cc2d51b",
+  "voce": "M5",
+  "testo": "Per oggi sono pieno. Torna domani.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Per oggi sono pieno. Torna domani.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-36063869",
+  "voce": "M5",
+  "testo": "Ho la cella piena, provaci in un altro rifugio.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Ho la cella piena, provaci in un altro rifugio.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-43eeaefd",
+  "voce": "M5",
+  "testo": "Questa da noi non la mangia nessuno.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Questa da noi non la mangia nessuno.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-e1a8c328",
+  "voce": "M5",
+  "testo": "Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-602ad226",
+  "voce": "M5",
+  "testo": "È tutta rovinata. Te la pago poco.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/È tutta rovinata. Te la pago poco.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-fc4616a9",
+  "voce": "M5",
+  "testo": "Ha già preso un po’ d’aria. La faccio in umido.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Ha già preso un po’ d’aria. La faccio in umido.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-0e13d9be",
+  "voce": "M5",
+  "testo": "Un’ora fa valeva di più, lo sai?",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Un’ora fa valeva di più, lo sai?",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-dd3cd8b9",
+  "voce": "M5",
+  "testo": "Bella carne. La metto subito al fresco.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Bella carne. La metto subito al fresco.",
+  "pacco": "dialoghi26-banco-3-0"
+ },
+ {
+  "id": "dialoghi26-dbc2c387",
+  "voce": "M5",
+  "testo": "Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-f6a098bd",
+  "voce": "M5",
+  "testo": "Carne di cervo! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Carne di cervo! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-f0b37ea2",
+  "voce": "M5",
+  "testo": "Bella. Con la carne di stambecco stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Bella. Con la carne di stambecco stasera faccio festa.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-fc32d655",
+  "voce": "M5",
+  "testo": "Carne di camoscio! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Carne di camoscio! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-25127201",
+  "voce": "M5",
+  "testo": "Bella. Con la carne di capriolo stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Bella. Con la carne di capriolo stasera faccio festa.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-595bd7d4",
+  "voce": "M5",
+  "testo": "Carne di marmotta! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Carne di marmotta! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-598212cf",
+  "voce": "M5",
+  "testo": "Bella. Con la carne di lepre stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Bella. Con la carne di lepre stasera faccio festa.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-50027b46",
+  "voce": "M5",
+  "testo": "Carne di pernice! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Carne di pernice! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-3-1"
+ },
+ {
+  "id": "dialoghi26-ae8f4f0d",
+  "voce": "M5",
+  "testo": "Bella. Con la carne di forcello stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-3",
+  "chiave": "banco-3/Bella. Con la carne di forcello stasera faccio festa.",
+  "pacco": "dialoghi26-banco-3-2"
+ },
+ {
+  "id": "dialoghi26-b7958c9b",
+  "voce": "F2",
+  "testo": "Questa è andata. Buttala, dai.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Questa è andata. Buttala, dai.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-9c2cd079",
+  "voce": "F2",
+  "testo": "Senti che odore. No, grazie.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Senti che odore. No, grazie.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-1072f672",
+  "voce": "F2",
+  "testo": "Per oggi sono pieno. Torna domani.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Per oggi sono pieno. Torna domani.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-2c6cf992",
+  "voce": "F2",
+  "testo": "Ho la cella piena, provaci in un altro rifugio.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Ho la cella piena, provaci in un altro rifugio.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-55b653d1",
+  "voce": "F2",
+  "testo": "Questa da noi non la mangia nessuno.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Questa da noi non la mangia nessuno.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-51bd453c",
+  "voce": "F2",
+  "testo": "Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Ma cosa le hai fatto? Ci esce giusto un ragù.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-5418bbf9",
+  "voce": "F2",
+  "testo": "È tutta rovinata. Te la pago poco.",
+  "lingua": "it",
+  "umore": "seccato",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/È tutta rovinata. Te la pago poco.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-f83e4aab",
+  "voce": "F2",
+  "testo": "Ha già preso un po’ d’aria. La faccio in umido.",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Ha già preso un po’ d’aria. La faccio in umido.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-3a21b061",
+  "voce": "F2",
+  "testo": "Un’ora fa valeva di più, lo sai?",
+  "lingua": "it",
+  "umore": "sornione",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Un’ora fa valeva di più, lo sai?",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-28c9211d",
+  "voce": "F2",
+  "testo": "Bella carne. La metto subito al fresco.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Bella carne. La metto subito al fresco.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-78b8d401",
+  "voce": "F2",
+  "testo": "Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Va bene, la prendo. Da dove viene non te lo chiedo.",
+  "pacco": "dialoghi26-banco-4-0"
+ },
+ {
+  "id": "dialoghi26-dcd5d9e8",
+  "voce": "F2",
+  "testo": "Carne di cervo! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Carne di cervo! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-a0580587",
+  "voce": "F2",
+  "testo": "Bella. Con la carne di stambecco stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Bella. Con la carne di stambecco stasera faccio festa.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-5f48c1d3",
+  "voce": "F2",
+  "testo": "Carne di camoscio! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Carne di camoscio! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-cb186b71",
+  "voce": "F2",
+  "testo": "Bella. Con la carne di capriolo stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Bella. Con la carne di capriolo stasera faccio festa.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-fa21c052",
+  "voce": "F2",
+  "testo": "Carne di marmotta! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Carne di marmotta! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-9f95e0ad",
+  "voce": "F2",
+  "testo": "Bella. Con la carne di lepre stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Bella. Con la carne di lepre stasera faccio festa.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-96158924",
+  "voce": "F2",
+  "testo": "Carne di pernice! È quella che mi chiedono tutti.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Carne di pernice! È quella che mi chiedono tutti.",
+  "pacco": "dialoghi26-banco-4-1"
+ },
+ {
+  "id": "dialoghi26-4085567d",
+  "voce": "F2",
+  "testo": "Bella. Con la carne di forcello stasera faccio festa.",
+  "lingua": "it",
+  "umore": "felice",
+  "personaggio": "banco-4",
+  "chiave": "banco-4/Bella. Con la carne di forcello stasera faccio festa.",
+  "pacco": "dialoghi26-banco-4-1"
  }
 ]

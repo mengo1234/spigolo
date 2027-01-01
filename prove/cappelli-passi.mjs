@@ -12,5 +12,9 @@ for (const tipo of ['colbacco', 'corna']) for (const d of [0, 1, 2]) {
   ok(impronta(a) === impronta(b.G) && a.userData.tipo === b.G.userData.tipo, `${tipo} ${d}: a passi è identico`); if (altra) ok(impronta(altra.cappello(tipo, C, d)) === impronta(a), `${tipo} ${d}: identico all'altra copia`)
   if (!d) ok(b.n > 8 && lungo < b.s / 3, `${tipo}: ${b.n} passi, il più lungo ${lungo.toFixed(1)} ms su ${b.s.toFixed(0)}`)
 }
-const { trameDa } = await import('../src/copricapi.js'); ok(trameDa(74, 62, () => {}, { fondo: [10, 20, 30], cima: [200, 210, 220], macchie: .3 }).map.image.data.length === 74 * 62 * 4, 'la trama con le chiazze si fa')
+const { trameDa, copricapo, copricapoPiano, COPRICAPI } = await import('../src/copricapi.js'); ok(trameDa(74, 62, () => {}, { fondo: [10, 20, 30], cima: [200, 210, 220], macchie: .3 }).map.image.data.length === 74 * 62 * 4, 'la trama con le chiazze si fa')
+// quelli del negozio: a passi e in un colpo escono dallo stesso posto, quindi si confrontano con un'altra copia (CONTRO) e, a turno, fra loro
+const altri = process.env.CONTRO && await import(pathToFileURL(resolve(process.env.CONTRO, 'copricapi.js')))
+for (const id of Object.keys(COPRICAPI)) for (const d of [1, 2, 0]) { const g = copricapoPiano(id, d); g.next(); const intero = copricapo(id, d), T = []; let q; do { const t = performance.now(); q = g.next(); T.push(performance.now() - t) } while (!q.done); ok(q.value === intero && copricapo(id, d) === intero, `${id} ${d}: chiesto intero a metà strada, ce n'è uno solo`)
+  let l = 0; const h = { children: [], userData: {}, add: (o) => h.children.push(o), traverse: (f) => h.children.forEach(f) }; const p = COPRICAPI[id](h, d); let r; do { const t = performance.now(); r = p.next(); l = Math.max(l, performance.now() - t) } while (!r.done); ok(impronta(h) === impronta(intero), `${id} ${d}: a passi identico, ${T.length} passi, il più lungo ${l.toFixed(1)} ms`); if (altri) ok(impronta(altri.copricapo(id, d)) === impronta(intero), `${id} ${d}: identico all'altra copia`) }
 process.exit(no ? 1 : 0)
