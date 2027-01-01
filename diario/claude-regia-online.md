@@ -115,3 +115,4 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - `passo-scarponi.js`, `posa-piedi.js`: con gli scarponi da sci gambe larghe, peso che passa da un lato all'altro, tacco che picchia, passi corti, braccia aperte; corsa pesante e non da velocista. Al passo 1,4 m/s (era 1,55), di corsa 4,7 (era 5). Profilo della suola completato coi punti d'appoggio veri.
 - `scivolata.js` (nuovo): di corsa il comando che abbassa fa scivolare (tenuto: si finisce sdraiati), in aria ci si butta a pancia in giù. Frena secondo neve, ghiaccio e pendio, si ferma contro i muri, lascia il solco. Prova: `prove/scivolata.mjs`.
 - Viste in studio (strisce di fotogrammi), non ancora nel gioco vero. Resta da fare: scavalcare.
+- Verdi: nuvola 53139488740. Partita Mac 53139479282: verde la versione nuova; rossa quella di prima (scheda del Mac virtuale persa a 217 s, causa non accertata).
