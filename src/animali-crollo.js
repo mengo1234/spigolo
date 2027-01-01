@@ -50,6 +50,22 @@ export class Crollo {
     this.lato = lato; this.sotto = corpo.O.anca * k < 0.25 ? 0.16 * corpo.O.anca * k : 0; // le zampe corte di lepri e marmotte affondano, il corpo si corica
     GAMBE.forEach((g, l) => { for (let i = 1; i < 4; i++) da(L0 + l * 3 + i - 1, K[g[i]]) })
     const c = Math.cos(corpo.rotta), s = Math.sin(corpo.rotta), h = corpo.O.anca * k
+    // La spinta trasversale prevale. Se arriva di fronte, il fianco a valle
+    // perde per primo l'appoggio. Le mucche conservano la dinamica del recinto.
+    const S = corpo.O.S
+    this.fauna = !S.campana
+    this.appoggi = 0
+    this.freno = 5.2
+    if (this.fauna) {
+      const d = S.raggio * k, dx = c * d, dz = -s * d
+      const dislivello = suolo(corpo.x - dx, corpo.z - dz) - suolo(corpo.x + dx, corpo.z + dz)
+      const spinta = sx * c - sz * s
+      if (Math.abs(dislivello) > .12 * d && Math.abs(spinta) < Math.abs(dislivello / d)) this.lato = lato = Math.sign(dislivello)
+      // Tempo di caduta proporzionale alla radice dell'altezza dell'anca.
+      // In neve soffice un animale basso affonda in proporzione di più.
+      this.molle *= Math.max(.55, Math.min(1.15, Math.sqrt(h / .8)))
+      this.freno += 4 * Math.min(.5, affonda / h)
+    }
     for (let i = 0; i < N; i++) { const alto = Math.max(0, Math.min(1.3, (x[i * 3 + 1] - corpo.y) / h)); v[i * 3] = vx * (0.55 + 0.45 * alto) + sx * (i < 10 ? 1 : 0.4) + c * lato * 0.9 * alto; v[i * 3 + 1] = sy; v[i * 3 + 2] = vz * (0.55 + 0.45 * alto) + sz * (i < 10 ? 1 : 0.4) - s * lato * 0.9 * alto }
     this.p = new Float32Array(N * 3)
   }
@@ -59,7 +75,9 @@ export class Crollo {
     const { x, v, p, D } = this, k = this.C.k, quanti = this.corna ? N : 23, giri = Math.max(1, Math.min(4, Math.ceil(dt / 0.0084))), h = dt / giri
     for (let g = 0; g < giri; g++) {
       this.t += h; const muscolo = Math.max(0, 1 - this.t / this.molle), molle = Math.min(1, Math.max(0, this.t / this.molle - 0.6))
-      if (this.t > this.molle * 0.5 && this.t < 4.5) { // il petto è una chiglia: non resta seduto sulle zampe, si corica su un fianco
+      // Senza contatto non c'è una leva per rovesciarsi. Il peso passa
+      // dalle zampe al fianco quando cedono i muscoli.
+      if (this.fauna ? this.appoggi && !this.sulFianco && muscolo < .5 : this.t > this.molle * 0.5 && this.t < 4.5) {
         const lx = x[0] - x[3], ly = x[1] - x[4], lz = x[2] - x[5], n = Math.hypot(lx, ly, lz) || 1; let c = ly / n; const verso = Math.abs(c) > 0.2 ? Math.sign(c) : -this.lato, q = Math.min(0.5, Math.max(0, 0.985 - Math.abs(c)) * 3) * (this.sotto ? 38 : 26) * h * verso, sx = lx / n * q * 0.5, sz = lz / n * q * 0.5
         for (const i of [0, 2]) v[i * 3 + 1] += q; for (const i of [1, 3]) v[i * 3 + 1] -= q; for (const l of verso > 0 ? [0, 2] : [1, 3]) v[(L0 + l * 3 + 2) * 3 + 1] -= q * 0.6; for (const i of [4]) { v[i * 3] -= sx * 1.4; v[i * 3 + 2] -= sz * 1.4 } for (const i of [5, 6]) { v[i * 3] += sx; v[i * 3 + 2] += sz }
         for (let l = 0; l < 4; l++) for (let j = 0; j < 3; j++) { const o = (L0 + l * 3 + j) * 3; v[o] += sx * 1.2; v[o + 2] += sz * 1.2 }
@@ -67,6 +85,7 @@ export class Crollo {
       for (let i = 0; i < N * 3; i += 3) { p[i] = x[i]; p[i + 1] = x[i + 1]; p[i + 2] = x[i + 2]; v[i + 1] -= 9.81 * h; const f = Math.exp(-h * 0.5); v[i] *= f; v[i + 1] *= f; v[i + 2] *= f; x[i] += v[i] * h; x[i + 1] += v[i + 1] * h; x[i + 2] += v[i + 2] * h }
       for (let n = 0; n < 7; n++) {
         for (const q of D.leg) {
+          if (this.fauna && q[1] >= quanti) continue // nessuna leva di palchi assenti
           const f = q[5] === 1 ? q[4] * muscolo : q[5] === 2 ? q[4] * molle : q[4]; if (f <= 0) continue
           const a = q[0] * 3, b = q[1] * 3; let dx = x[b] - x[a], dy = x[b + 1] - x[a + 1], dz = x[b + 2] - x[a + 2]; const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-4, min = q[2] * k, max = q[3] * k, e = d < min ? d - min : d > max ? d - max : 0; if (!e) continue
           const wa = q[0] < 7 ? 0.25 : 1, wb = q[1] < 7 ? 0.25 : 1, s = f * e / d / (wa + wb); dx *= s; dy *= s; dz *= s; x[a] += dx * wa; x[a + 1] += dy * wa; x[a + 2] += dz * wa; x[b] -= dx * wb; x[b + 1] -= dy * wb; x[b + 2] -= dz * wb
@@ -74,15 +93,18 @@ export class Crollo {
         for (let i = 0; i < quanti; i++) { const o = i * 3, y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) - (i > 10 ? this.sotto : 0) + D.raggi[i] * k; if (x[o + 1] < y) x[o + 1] = y }
       }
       let mosso = 0
+      this.appoggi = 0
       for (let i = 0; i < N; i++) {
         const o = i * 3; v[o] = (x[o] - p[o]) / h; v[o + 1] = (x[o + 1] - p[o + 1]) / h; v[o + 2] = (x[o + 2] - p[o + 2]) / h; const l = Math.hypot(v[o], v[o + 1], v[o + 2]); if (l > 25) { const q = 25 / l; v[o] *= q; v[o + 1] *= q; v[o + 2] *= q }
         const y = this.suolo(x[o], x[o + 2]) - this.fondo * (i < 11 ? 0.6 : 0.1) - (i > 10 ? this.sotto : 0) + D.raggi[i] * k
         if (i < quanti && x[o + 1] < y + 0.012) { // tocca la neve: striscia, e il pelo frena più di uno sci
-          const f = Math.max(0, 1 - (5.2 * h) / Math.max(0.05, Math.hypot(v[o], v[o + 2]))) * Math.exp(-h * 1.2); v[o] *= f; v[o + 2] *= f; if (v[o + 1] > 0) v[o + 1] *= 0.2
+          if (i < 7 || (i >= L0 && i < 23)) this.appoggi++
+          if (i < 2 && Math.abs(x[1] - x[4]) > .8 * Math.hypot(x[0] - x[3], x[1] - x[4], x[2] - x[5])) this.sulFianco = true
+          const f = Math.max(0, 1 - (this.freno * h) / Math.max(0.05, Math.hypot(v[o], v[o + 2]))) * Math.exp(-h * 1.2); v[o] *= f; v[o + 2] *= f; if (v[o + 1] > 0) v[o + 1] *= 0.2
         }
         if (i < 7) mosso = Math.max(mosso, Math.hypot(v[o], v[o + 1], v[o + 2]))
       }
-      this.quieto = mosso < (this.sotto ? 0.03 : 0.10) ? this.quieto + h : 0
+      this.quieto = (!this.fauna || this.appoggi) && mosso < (this.sotto ? 0.03 : 0.10) ? this.quieto + h : 0
     }
     this.andatura = Math.hypot(v[0], v[2]); if ((this.quieto > 0.9 && this.t > 1.2) || this.t > 14) this.fermo = true
     this.scrivi(); return true
