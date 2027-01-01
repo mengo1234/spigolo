@@ -69,6 +69,7 @@ export class PostoArresto {
 
   /** Un carabiniere va verso (x, z) girando attorno alle cose. Torna vero quando è arrivato. evita: [{x, z, r}] */
   cammina(u, x, z, yaw, dt, evita = [], svelto = 7) {
+    if (u.piede) svelto = Math.min(svelto, 4.4) // cogli scarponi, non sugli sci
     const dx = x - u.x, dz = z - u.z, l = hyp(dx, dz)
     if (l < 0.1 || (u.arrivato && l < 0.35)) { u.arrivato = true; const f = Math.min(1, dt * 6), ax = u.x + dx * f, az = u.z + dz * f; if (!this.I.solido(ax, az) || this.I.solido(u.x, u.z)) { u.x = ax; u.z = az } u.v = 0; u.curva = 0; u.dev = 0; u.yaw += verso(u.yaw, yaw) * Math.min(1, dt * 7); return true }
     u.arrivato = false

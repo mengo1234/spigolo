@@ -11,6 +11,7 @@ import { DIETRO, GUARDIA, PostoArresto, punto } from './arresto-posto.js'
 import { CACCE } from './favori.js'
 import { Elicottero, Motoslitta } from './mezzi.js'
 import { orme } from './orme-mezzi.js'
+import { agenteAPiedi } from './agenti-passo.js'
 import { modello, vampa } from './armi-modelli.js'
 import { dice } from './gente-pista.js'
 import { cadi } from './caduta.js'
@@ -36,6 +37,7 @@ export class Carabinieri {
     this.sede = new PostoArresto({ altezza: this.T.altezza, corpi: () => this.attorno ?? [],
       solido: (x, z) => { const y = (this.arresto?.y ?? this.T.altezza(x, z)), c = mondo.pedone?.calp; return !!((mondo.pedone?.muro ? mondo.pedone.muro(x, z) : mondo.urto(x, z)) || this.cubo(x, z, 1.05) || (c?.pronto && (c.tocca(x, y + 0.75, z, 0.2) || c.tocca(x, y + 1.45, z, 0.2))) || this.mobile(x, z)) },
       tocca: (x, y, z) => { const c = mondo.pedone?.calp; return !!(c?.pronto && c.tocca(x, y, z, 0.18)) || mondo.paesaggio?.sagome?.cima?.(x, z) > y - 0.2 } })
+    this.T.solido = (x, z) => this.sede.pieno(x, z)
     this.caccia = new Caccia(this.T); CACCE.add(this.caccia); this.veri = azione.veri; vivo.su('reato', (e) => this.reato(e))
   }
   get occupato() { return !!this.arresto }
@@ -137,6 +139,7 @@ export class Carabinieri {
   lascia(u) {
     const n = u.f
     if (n) {
+      n.aPiedi?.via()
       if (u.ronda) {
         if (!u.ronda.finita) this.restituisci(u)
         this.az.sangue.pulisci(n.maglie[0])
@@ -166,6 +169,7 @@ export class Carabinieri {
         const a=Math.sin(Math.PI*(u.radioFino-this.caccia.t)/.87)
         T[P.radio]=Math.sqrt(Math.max(0,a));T[v>1.2?P.sci:P.fermo]=1-T[P.radio]
       }
+      else if (u.piede && (u.piede.fase !== 'corre' || v > 1.2)) T[P.sci] = 1 // le gambe e le braccia le fa agenti-passo.js
       else if (v < 1.2) { if (this.caccia.stato === 'insegue' && l < 14) T[P.alt] = 1; else if ((t + n.i * 2.7) % 9 < 3.4) T[P.radio] = 1; else T[P.fermo] = 1 }
       else if (v < 5.2 && (u.pend ?? 0) < 0.06) { n.passo=(n.passo??n.i*2.39)+dt*(4.4+.98*v); const b=.5+.5*Math.sin(n.passo); T[P.spingeA] = b; T[P.spingeB] = 1 - b }
       else { T[P.sinistra] = Math.max(0, c); T[P.destra] = Math.max(0, -c); const uovo = liscio(9, 15, v) * (l > 18 ? 1 : 0.4); T[P.uovo] = r * uovo; if (u.carica > 0 && l < 9) { T[P.uovo] *= 0.3; T[P.miraSci] = 0 } }
@@ -223,13 +227,19 @@ export class Carabinieri {
     if (!C.stelle && !C.unita.length && !C.voci.length) { if (this.abbandonate.length) this.resti(dt, d); this.suona(dt, d); C.passo(dt, this.come(d)); return }
     if (!this.pronti) { C.t += dt; for (const v of C.voci) v.t = Math.max(v.t, C.t + 0.3); return } this.az.gare.tregua = Math.max(this.az.gare.tregua ?? 0, 1) // ricercati non si parte per una gara
     sgombero(this,this.M.paese)
+    if (C.unita.some((u) => u.piede)) this.sede.passo(dt) // la memoria dei muri invecchia anche senza arresto
     C.passo(dt, this.come(d)); this.fatti(S, A); for (const u of this.vestiti ?? []) if (!C.unita.includes(u)) this.lascia(u); this.vestiti = [...C.unita]
     if (this.arresto) return; this.vesteTutti(dt, d); this.resti(dt, d); this.suona(dt, d)
   }
-  vesteTutti(dt, d) { this.lista = this.caccia.unita; for (const u of this.lista) { u.vivo = true; if (u.tipo === 'eli') this.vola(u, dt, d); else { this.veste(u, dt, d); u.raggio = u.tipo === 'moto' ? 0.55 : 0.36; u.alto = u.tipo === 'moto' ? 1.6 : 1.8 } } if (this.eli && !this.lista.some((u) => u.tipo === 'eli')) { this.eli.togli(); this.eli = null } }
+  vesteTutti(dt, d) { this.lista = this.caccia.unita; for (const u of this.lista) { u.vivo = true; if (u.tipo === 'eli') this.vola(u, dt, d); else { agenteAPiedi(u, dt, d, this.M, this.orma_ ??= (x, z, r, v) => this.orma(x, z, r, v), !this.arresto && this.caccia.stato === 'insegue'); this.veste(u, dt, d); u.raggio = u.tipo === 'moto' ? 0.55 : 0.36; u.alto = u.tipo === 'moto' ? 1.6 : 1.8 } } if (this.eli && !this.lista.some((u) => u.tipo === 'eli')) { this.eli.togli(); this.eli = null } }
+  /** Lo scarpone di un carabiniere si posa: l'orma, due granelli, il rumore da vicino. */
+  orma(x, z, r, v) {
+    const d = this.d, fx = this.az.scena?.fxAp, l = d ? Math.hypot(x - d.x, z - d.z) : 99, sx = Math.sin(r), sz = -Math.cos(r); if (!fx || l > 40) return
+    fx.scarponi?.metti(x + sx * 0.02, z + sz * 0.02, sx, sz, 0.9); const y = this.T.altezza(x, z); for (let k = v > 3 ? 4 : 2; k > 0; k--) fx.sp?.lancia(x, y + 0.03, z, sx * v * 0.25 + caso(-0.4, 0.4), caso(0.2, 0.9), sz * v * 0.25 + caso(-0.4, 0.4), 0.014, 0)
+  }
   vola(u, dt, d) { const E = this.eli ??= new Elicottero(this.M.scena, (x, z) => this.T.altezza(x, z), !!u.esercito), c = u.vede ? d : this.caccia.ultimo ?? d; E.passo(dt, u, c, this.az.scena?.fxAp.sp, this.az.scena?.c.position); u.y = E.y - 0.2; u.raggio = 1.5; u.alto = 2.6; if (u.fuma) this.az.granate.fumo?.lancia(0, u.x, E.y + 2.4, u.z, caso(-1, 1), 1, caso(-1, 1), 1.2, 2.2, 0.12, 0.12, 0.13) }
   resti(dt, d) { for (let i = this.abbandonate.length - 1; i >= 0; i--) { const q = this.abbandonate[i], { m, u } = q, rol = this.M.urti?.slitta(q, d, dt) ?? 0; u.v = Math.max(0, u.v - dt * 3.2); const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (this.T.urto(x, z)) u.v = 0; else { u.x = x; u.z = z } m.passo(dt, u, null); m.telaio.rotation.z += rol; if (Math.hypot(u.x - d.x, u.z - d.z) > 110) { m.g.visible = false; m.libera = true; this.abbandonate.splice(i, 1) } } }
-  come(d) { return Object.assign(this.D ??= {}, { x: d.x, z: d.z, v: d.v, rotta: d.rotta, caduta: !!d.caduta, immune: d.immune, basso: d.basso, giro: d.giro, nascosto: this.S?.giro?.salita ? 'su' : this.az.giochi.percorsi.attiva ? 'via' : null, tuta: this.az.vestiti?.() }) }
+  come(d) { return Object.assign(this.D ??= {}, { x: d.x, z: d.z, v: d.v, rotta: d.rotta, caduta: !!d.caduta, immune: d.immune, basso: d.basso, giro: d.giro, nascosto: this.S?.giro?.salita ? 'su' : this.az.giochi.percorsi.attiva ? 'via' : null, tuta: this.az.vestiti?.(), piedi: !!(d.piedi && this.M.pedone?.attivo) }) }
   suona(dt, d) {
     let s = 0, m = 0, e = 0; for (const u of this.caccia.unita) { const l = Math.hypot(u.x - d.x, u.z - d.z), k = 1 / (1 + (l / 26) ** 2); if (u.tipo === 'moto' && !u.terra) { m = Math.max(m, k * (0.35 + u.v / 24)); s = Math.max(s, k) } if (u.tipo === 'eli') e = Math.max(e, 1 / (1 + (l / 70) ** 2)) } if (this.caccia.stelle >= 3 && this.caccia.stato === 'insegue') s = Math.max(s, 0.25)
     const T=this.M.paese?.traffico
@@ -253,6 +263,7 @@ export class Carabinieri {
       else if (e.tipo === 'avviso') { this.suoni.fischietto(); this.parla(e.u, 'Si fermi o sparo!') }
       else if (e.tipo === 'ritrovato') { this.suoni.fischietto(); this.parla(C.vicina(d), 'È lì, sulla pista.') } else if (e.tipo === 'perso') { this.parla(C.vicina(d), uno(['Non si vede più.', 'Contatto perso.', 'Cercate nel bosco.'])); this.suoni.radio() }
       else if (e.tipo === 'scatto') { if (Math.random() < 0.4) this.parla(e.u, uno(['Si fermi!', 'Basta, si fermi.']), 1.4) } else if (e.tipo === 'stanco') this.parla(e.u, uno(['Vai tu, io non ce la faccio.', 'Serve un’altra pattuglia.']))
+      else if (e.tipo === 'scende') { if (Math.random() < 0.7) this.parla(e.u, uno(['Giù gli sci, a piedi!', 'Fermo lì! Ti prendo di corsa.', 'Non scappi, eh!'])) }
       else if (e.tipo === 'cambiato') A.avviso('Tuta nuova: non ti riconoscono', 'bene', 2200)
       else if (e.tipo === 'scappato') { A.avviso('Seminati!', 'bene', 2200); this.suoni.radio() }
       else if (e.tipo === 'placca') { if (cadi(d, 'placcato', Math.random() < 0.5 ? -1 : 1)) { this.suoni.colpito(1); e.u.v *= 0.4 } }
