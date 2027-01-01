@@ -1,23 +1,28 @@
 # Incarichi del 31 dicembre: le cose mai toccate
 
+**Aggiornato il 1° gennaio 2027.** Fabio ha dato il via a tutte le chat.
+
 Fabio ha giocato e dice: tante cose sembrano ancora copioni a tempo, soprattutto quando attorno ci sono altri oggetti. Vuole che non si rilucidino sempre gli stessi pezzi: **altri movimenti, altre scene**.
-Coordina la regia (chat «SPIGOLO | Incarico per Claude Code»). Base per tutti: l'ultimo `main`. Il sito online è `spigolo-aa48d9472b62`.
+Coordina la regia (chat «SPIGOLO | Incarico per Claude Code»). Base per tutti: l'ultimo `main`. Il sito online è `spigolo-29dc0e033629`.
 
 ## Chi fa cosa
 Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve una modifica lì, la si scrive in fondo a questo foglio nel proprio ramo e la fa il padrone.
 
 | Chi | Ramo | Pezzo | File suoi |
 |---|---|---|---|
-| Regia | `main-yrl1j3` | arresto che guarda gli ostacoli, inseguimento, togliersi gli sci di corsa | `carabinieri.js`, `arresto-posto.js`, `inseguimento.js`, `sgancio.js`, `stacco.js`, `attacco.js`, `in-giro.js`, `mira.js`, `armi.js`, `contatti-sci.js`, `contatti-pedone.js` |
+| Regia | `main-yrl1j3` | camminata, corsa e fermata con gli scarponi dopo essersi tolti gli sci, scivolata, tuffo a terra, scavalcare (adesso); arresto, inseguimento, sci di corsa (online) | `carabinieri.js`, `arresto-posto.js`, `inseguimento.js`, `sgancio.js`, `stacco.js`, `attacco.js`, `in-giro.js`, `mira.js`, `armi.js`, `contatti-sci.js`, `contatti-pedone.js`, `fermo-scena.js`, `fretta.js`, `a-piedi.js`, `posa-piedi.js`, `passo-scarponi.js`, `passi-veri.js`, `a-terra.js`, `scivolata.js` |
 | Codex | `codex/movimenti-animali` | animali: fermo, passo, corsa, caduta di ogni specie; come scappano da te e girano attorno alle cose | `animali*.js` |
 | Codex, dopo | `codex/movimenti-discesa` | trick, arrivo di gara, valanga (il corpo travolto e chi scava) | `trick*.js`, `saluto-arrivo.js`, `valanga*.js`, `ricerca-valanga.js` |
 | Gente, capelli e cappelli | `claude/spigolo-bar` | al banco: ordinare, pagare, bere, sedersi e alzarsi; finale. Poi visi e capelli | `bancone.js`, `profili-bar.js`, `finale.js`, `gente-*.js`, `persone*.js`, `corpo-vero.js` |
 | Paese, mezzi e interni | `claude/spigolo-impianti` | seggiovia e cabinovia: salire, barra, scendere, entrare, sedersi, uscire, tu e gli altri | `salita.js`, `ritorno-cabina.js`, `cabine-deposito.js` e i file degli impianti |
 | Tunnel e armi | `claude/spigolo-zaino` | zaino, cambio arma, lancio, raccolta di gettoni e baule, uso del premio | `zaino*.js`, `sacca.js`, `premi.js`, `cubi.js`, `granate*.js`, `arma-in-mano.js` |
-| Krampus | il suo | chiudere e consegnare il villaggio; poi le mosse e le reazioni dei Krampus a chi si avvicina | `krampus*.js` |
+| Krampus | `claude/lucid-hawking-873xss` | mosse e reazioni dei Krampus a chi si avvicina (il villaggio è online) | `krampus*.js` |
 | Voci | `claude/spigolo-voci-arresto` | più battute per carabinieri, passanti e baristi, così non dicono sempre la stessa; solo elenco e audio, l'aggancio lo fa il padrone del file | voci e incisioni |
-| Telefono | `claude/spigolo-cellulare` | fluidità sul telefono | quelli di adesso |
-| Fluidità | `claude/spigolo-festa-lenta` | blocchi di qualche secondo e scatti | quelli di adesso; se il punto lento è nel file di un altro, lo scrive a lui |
+| Telefono | `claude/spigolo-acqua-carponi` | nuoto, acqua gelida e uscita dall'acqua | `nuoto.js`, `sull-acqua.js` |
+| Palle di neve (chat nuova) | `claude/spigolo-palle-di-neve` | raccogliere, pressare, lanciare, chi è colpito, battaglie | `palle-neve.js`, `palle-corpo.js`, `palla-suoni.js` |
+| Tasti (chat nuova) | `claude/spigolo-tasti` | ogni tasto e pulsante col suo gesto, pulsanti sul telefono | `comandi.js`, `comandi.css`, `mani-comandi.js`, `menu.css`, `gesti.js`, `gesti-vivi.js` |
+| Scontri e macerie (chat nuova) | `claude/spigolo-macerie` | tutto si rompe nei suoi pezzi veri e le macerie restano: paletti, reti, cartelli, stazione, poi il resto; scontri fra persone e oggetti | `urti*.js`, `schegge.js`, `frantumi.js`, `crolli.js`, `breccia.js`, `danni.js`, `chiosco-rotto.js`, `rami-rotti.js`, `barriere.js`, `oggetti.js`, `cedimento.js`, `contatti.js` |
+| Fluidità | `claude/spigolo-salire-mezzi` | salire, sedersi, guidare e scendere da auto e mezzi | `guidare.js`, `guida-*.js`, `mezzi*.js` |
 
 ## Che cosa vuol dire «non sembra scriptato»
 1. **Guarda attorno.** Prima di partire il gesto controlla muri, cubi, auto, gente e pendenza, e sceglie posto e verso. Mai attraversare qualcosa.

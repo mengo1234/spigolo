@@ -105,3 +105,13 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Unito il villaggio dei Krampus 2d334370.
 - Verdi: nuvola 53025675032, partita Mac 53025647086, `arresto-gioco` sul Mac (cubo, casa, casa a piedi, al largo). Un giro di `arresto-gioco` su tre si è fermato perché la pagina si è ricaricata: non si è ripetuto e la causa non è accertata; adesso la prova la scrive.
 - Difetti visti: nella fresca chi è fermato affonda fino a mezza gamba e i carabinieri no; accanto ai muri il secondo carabiniere resta a volte sul bordo del quadro; una frase sola per momento (voci in arrivo).
+
+## 31 dicembre, notte: telefono e fluidità (quinto aggiornamento)
+- Uniti `claude/spigolo-festa-lenta` 060aadff (sci piantati uno per volta, la guardia non aspetta la scheda piena) e `claude/spigolo-cellulare` e2943ac0 (stoffe e rilievi dei muri 67 MB più leggeri sulla scheda, muri giusti dopo aver cambiato app).
+- Verdi: nuvola 53041614879, partita Mac 53041613046. Fluidità su telefono e PC veri: non misurata.
+- Ferme in attesa di Fabio: gente, paese, tunnel e armi, Krampus, voci. Codex non ha ancora spinto niente.
+
+## 1° gennaio: camminata con gli scarponi, scivolata, tuffo
+- `passo-scarponi.js`, `posa-piedi.js`: con gli scarponi da sci gambe larghe, peso che passa da un lato all'altro, tacco che picchia, passi corti, braccia aperte; corsa pesante e non da velocista. Al passo 1,4 m/s (era 1,55), di corsa 4,7 (era 5). Profilo della suola completato coi punti d'appoggio veri.
+- `scivolata.js` (nuovo): di corsa il comando che abbassa fa scivolare (tenuto: si finisce sdraiati), in aria ci si butta a pancia in giù. Frena secondo neve, ghiaccio e pendio, si ferma contro i muri, lascia il solco. Prova: `prove/scivolata.mjs`.
+- Viste in studio (strisce di fotogrammi), non ancora nel gioco vero. Resta da fare: scavalcare.
