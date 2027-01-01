@@ -11,7 +11,7 @@ import { ferisci } from './male.js'
 import { dice } from './gente-pista.js'
 import { passa } from './reazione-punti.js'
 import { P as PAURA } from './figure-azione.js'
-import { SS, SD } from './corpo-attivo.js'
+import { SS, SD, MS, MD } from './corpo-attivo.js'
 import { Reazione } from './reazione.js'
 import { ZONA, dove as sullaPelle, tocca } from './punti-corpo.js'
 import { perLivello } from './qualita.js'
@@ -62,6 +62,33 @@ export class ReazioneLotta extends Reazione {
     T[B.sx] += 6 * avanti * peso
     this.recupera()
     return fine
+  }
+
+  terra(dt, A) {
+    // Il corpo cerca già la neve con entrambe le mani. Anticipa con
+    // quella che rischia di toccare per prima, seguendo la spalla.
+    if (this.urto && A?.giu && !A.a && !A.dorme && !this.c.leva && !this.morto && A.come !== 'floscio') {
+      const p = A.p, c = this.c, k = c.k
+      let presa, prima = Infinity
+      for (const i of [0, 1]) {
+        const spalla = i ? SD : SS, mano = i ? MD : MS, j = 3*spalla, m = 3*mano
+        const v = A.velocita(spalla)
+        if (v.y >= -.12 || p[m+1] <= c.terra(p[m], p[m+2]) + k*(A.spesso(mano)+.02)) continue
+        const x = p[j] + Math.max(-.32*k, Math.min(.32*k, v.x*.12))
+        const z = p[j+2] + Math.max(-.32*k, Math.min(.32*k, v.z*.12))
+        const y = c.terra(x,z) + A.spesso(mano)*k
+        const tempo = (p[j+1]-y-.45*k) / -v.y
+        if (tempo > .32 || tempo >= prima || this.casa.muro?.(x,z)) continue
+        prima = tempo
+        presa = { mano, x: x-p[m], y: y-p[m+1], z: z-p[m+2] }
+      }
+      if (presa) {
+        const { mano, x, y, z } = presa
+        const forza = Math.min(1, .5*k/(Math.hypot(x,y,z) || 1)) * 32 * Math.min(.05, dt)
+        A.spinge(mano, x*forza, y*forza, z*forza)
+      }
+    }
+    return super.terra(dt, A)
   }
 
   // Proietta il peso sul segmento tra le due suole. Se il busto esce
