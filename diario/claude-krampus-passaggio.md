@@ -43,5 +43,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Chi era sul filo di un muro poteva attraversare tutta la capanna: ora ne esce (`esci` in krampus-lite.js). Zero passaggi in 100 liti con dadi diversi.
 - Visto in partita (giro 53166524869): bastava passeggiare a 1,1 m/s e nessuno ti colpiva più, restavano 2-3 m indietro finché la lite si spegneva. Frenavano per fermarsi dov'eri. Ora chi ha il turno mira dove sarai (`avanti` in krampus-lite.js) e ti viene dietro anche mentre carica (`affonda` in krampus-mosse.js). A 1,5 m/s ti prendono, a 3,5 scappi: la difficoltà è da sentire giocando.
 - Il forcone da fermo mancava 2 o 3 volte su 5: l'ultimo ordine di cammino girava il corpo altrove. Corretto.
-- Da fare: con altri dadi, in circa 4 liti su 80, in gruppo si mettono in fila invece di circondare.
+- Giro 53168922269: la pala di Perchta vista addosso a Bomba fermo, 5 su 5. Inseguimento a chi cammina e forcone corretto: provati nei conti, non ancora visti in partita.
+- Giro 53170219692: l'inseguimento visto in partita. Bomba cammina a 1,1 m/s nella neve, Vroni gli sta dietro e lo prende 6 volte su 6. Resta qualche vuoto di dieci secondi in cui lo perde e lo ritrova. Rossa solo perché i Krampus caricati erano 7 e non 8.
+- «In fila» misurato su 160 liti: 10% del tempo dove c'è un gruppo, quasi tutto in chi scappa all'indietro sparando. Provato a dare a chi aspetta il varco più libero: non migliorava, buttato. Uno addosso all'altro: 0,1%.
+- Muri, zero passaggi in 480 liti con dadi diversi: chi si ferma mezzo dentro la tavola ne esce anche mentre uno ti parla; davanti a un palo gli girano attorno invece di corrergli contro; i compagni non ti spingono più dentro un muro (`solido`, `esci`, `fondo`, `larghi`). Solo nei conti.
+- Da fare: che cosa fanno se durante la lite entri nel villone. Nei conti si ammassano fuori contro il muro.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
