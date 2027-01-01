@@ -5,7 +5,7 @@ import { LANCIO } from './lancio.js'
 
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), G = 9.81
 /** Ai piedi cosa c'è: quando ci si è caricati, quando la cosa lascia la mano, quando si è tornati fermi. */
-export const ORE = { sci: TIRO, piedi: { carico: 0.1, parte: LANCIO.parte, fine: LANCIO.fine } }
+export const ORE = { sci: TIRO, piedi: { carico: LANCIO.carico, parte: LANCIO.parte, fine: LANCIO.fine } }
 /** Chi muove le braccia da sé aspetta poco; da soli il gesto è più largo e più lento. */
 export const CALMO = 0.94, FRETTA = 1.3
 

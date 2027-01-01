@@ -15,6 +15,13 @@ export function tocca(q, l, dentro, vicino = 0.85) {
 /** Fra quanto e a che distanza di lato (destra positiva) passa un punto fermo, andando con velocità (vx, vz). */
 export function passa(dx, dz, vx, vz) { const v2 = vx * vx + vz * vz; if (v2 < 0.04) return { fra: Math.hypot(dx, dz) < 1 ? 0 : 9, lato: 0 }; const v = Math.sqrt(v2); return { fra: (dx * vx + dz * vz) / v2, lato: (-dx * vz + dz * vx) / v } }
 
+/** Il gettone preso sta prima in mano, per il bordo, poi vola via. da: dov'era, mano: dov'è la mano adesso, t: secondi dalla presa. Torna [x, y, z, grandezza], o null quando la mano lo lascia. */
+export const STRETTO = 0.2, PICCOLO = 0.55
+export function stretto(da, mano, t, raggio = 0.306) {
+  if (!(t < STRETTO)) return null; const k = sfuma(0, 0.09, t), s = 1 + (PICCOLO - 1) * k
+  return [da.x + (mano.x - da.x) * k, da.y + (mano.y - raggio * s * 0.92 - da.y) * k, da.z + (mano.z - da.z) * k, s]
+}
+
 export class PrendiPassando {
   constructor(dado = Math.random) { this.dado = dado; this.t = 0; this.ultimo = 1; this.b = [0, 1].map(() => ({ k: 0, cosa: null, presa: 9, p: V(), c: V(), pronto: false })); this.conca = 0; this.H = [0, 1].map((i) => ({ p: V(), q: new THREE.Quaternion(), polo: V(i ? 0.7 : -0.7, -0.7, 0.2), k: 0, presa: 'tesa' })) }
   /** cose: [{ q, x, y, z, presa }] vicine; occupate: [sinistra, destra] mani che hanno altro da fare; ferma: niente gesti (caduta, trick…); svelto: di fretta. */
@@ -34,10 +41,14 @@ export class PrendiPassando {
     }
     const B = baule && !ferma && baule.t > 0.3 && baule.t < 1.75 && !occupate[0] && !occupate[1]; this.conca = limita(this.conca + (B ? dt / 0.3 : -dt / 0.4), 0, 1)
   }
+  /** Quale mano sta prendendo q (0 sinistra, 1 destra), o null. */
+  quale(q) { const i = this.b.findIndex((b) => b.cosa?.q === q && b.k > 0.5); return i < 0 ? null : i }
+  /** Dov'è quella mano nel mondo. */
+  dove(i, v) { const tu = this.tu, m = tu?.punti?.manine?.[i]; return m ? tu.gruppo.localToWorld(v.copy(m)) : null }
   get attiva() { return this.conca > 0 || this.b.some((b) => b.k > 0) }
   /** Sopra la posa che c'è. Chi tiene già una cosa in quella mano vince. */
   vesti(p, tu) {
-    if (!this.attiva) return; const era = p.tiene; let testa = 0; for (const [i, b] of this.b.entries()) testa += (i ? 1 : -1) * 20 * sfuma(0, 1, b.k) * (b.cosa && !b.cosa.presa ? 1 : 0.4); const c = this.sguardo = (this.sguardo ?? 0) + (testa - (this.sguardo ?? 0)) * 0.2
+    this.tu = tu; if (!this.attiva) return; const era = p.tiene; let testa = 0; for (const [i, b] of this.b.entries()) testa += (i ? 1 : -1) * 20 * sfuma(0, 1, b.k) * (b.cosa && !b.cosa.presa ? 1 : 0.4); const c = this.sguardo = (this.sguardo ?? 0) + (testa - (this.sguardo ?? 0)) * 0.2
     const giu = 9 * sfuma(0, 1, this.conca); p.testaG = (p.testaG ?? 0) + c; p.testaS = (p.testaS ?? 0) - giu; if (p.scalzo) { const prima = p.inPiedi; p.inPiedi = (F) => { prima?.(F); F.te[1] += c; F.te[0] -= giu } }
     p.tiene = (s, ...a) => { const R = era?.(s, ...a) ?? [{ k: 0 }, { k: 0 }]; return [0, 1].map((i) => (R[i]?.k > 0 ? R[i] : this.mano(i, s ?? tu))) }
   }

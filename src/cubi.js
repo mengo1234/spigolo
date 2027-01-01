@@ -129,7 +129,7 @@ export class Cubi {
   bersaglio(d) {
     const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let meglio = null, voto = 1e9
     const prova = (o, x, y, z, vx = 0, vz = 0) => { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); if (l < 2.5 || l > 38) return; const a = Math.abs(Math.atan2(dx * fz - dz * fx, dx * fx + dz * fz)); if (a > 0.5) return; const v = l + a * 45; if (v < voto) { voto = v; meglio = { o, x, y, z, vx, vz, l } } }
-    for (const n of this.gente()) if (n.vivo && n.g?.visible && !(n.giu > 0 && n.giu < 2.6)) { const [vx, vz] = this.corsa(n); prova(n, n.x, (n.y ?? this.altezza(n.x, n.z)) + 1.05, n.z, vx, vz) }
+    for (const n of this.gente()) if (n.vivo && !protetto(n) && n.g?.visible && !(n.giu > 0 && n.giu < 2.6)) { const [vx, vz] = this.corsa(n); prova(n, n.x, (n.y ?? this.altezza(n.x, n.z)) + 1.05, n.z, vx, vz) }
     for (const p of this.sorprese?.pupazzi ?? []) if (!p.rotto) prova(p, p.x, this.altezza(p.x, p.z) + 0.9, p.z)
     return meglio
   }
@@ -241,7 +241,7 @@ export class Cubi {
   }
   /** Che cosa c'è da prendere qui attorno, e quali mani sono libere: il resto lo fa prendi-passando.js. */
   cogli(dt, S) {
-    const d = S.d, E = S.R?.extra, R = this.coglie, W = d.piedi, r = d.corsa ?? d.rotta, vx = W ? W.vx : Math.sin(r) * d.v, vz = W ? W.vz : -Math.cos(r) * d.v, cose = [], vicino = (d.v ?? 0) * 0.55 + 2.5, M = E?.azione, armato = (M?.armi?.kk ?? 0) > 0.05 || !!M?.armi?.ric
+    const d = S.d, E = S.R?.extra, R = this.coglie; if (E?.segnali) E.segnali.coglie = R; const W = d.piedi, r = d.corsa ?? d.rotta, vx = W ? W.vx : Math.sin(r) * d.v, vz = W ? W.vz : -Math.cos(r) * d.v, cose = [], vicino = (d.v ?? 0) * 0.55 + 2.5, M = E?.azione, armato = (M?.armi?.kk ?? 0) > 0.05 || !!M?.armi?.ric
     for (const q of this.lista) if (Math.abs(q.x - d.x) < vicino && Math.abs(q.z - d.z) < vicino && Math.abs((d.y ?? q.y) - q.y) < 1.7) cose.push({ q, x: q.x, y: q.y + 1.06, z: q.z, presa: !!q.rotto })
     if (!((d.uovo ?? 0) > 0.5)) for (const m of E?.segnali?.vicine ?? []) if (m.l < vicino && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < 1.6) cose.push({ q: m, x: m.x, y: m.y, z: m.z, presa: !!m.presa })
     for (const b of R.b) if (b.cosa && !cose.some((c) => c.q === b.cosa.q)) cose.push({ ...b.cosa, presa: !!(b.cosa.q.presa || b.cosa.q.rotto) }) // appena presa esce dall'elenco delle vicine

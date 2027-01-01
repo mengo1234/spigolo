@@ -29,3 +29,11 @@
 - Trovato grazie alle foto: a zaino aperto il braccio non frugava mai, perché `sopravvivi.js` in quel momento non chiama `zaino.passo`. La prova in Node era verde perché lo chiamava lei. Ora `zaino.tempo(dt)` in `sopravvivi.js`, la prova fa come il gioco e quella sui Mac misura la mano.
 - Aperto: con gli sci, nella prova, si cade fra un cubo e l'altro; la causa si vede nel prossimo giro.
 - **Unire con «palle di neve»** (`claude/spigolo-palle-di-neve`, 2fb2d047f): conflitto in `lancio.js` e `lancio-pista.js`. I loro tempi più lenti vanno bene anche per granate e palle. Chi unisce tiene tutti e due: `ritmo(TEMPO, u)` loro, `largo` e `stretto` miei. Attenzione: `pugni.js` chiama `lancia(F, u, forza)` con un numero, qui il terzo valore è `{ largo, stretto }`; il numero va letto come `forza`, se no si perde senza errori. `ORE.piedi.carico` in `lancio-vivo.js` passa da 0,1 a 0,42. Unione provata in una copia: verdi lancio-vivo, lancio-cubi, pugni-mira, palle-battaglia, palle-corpo, corpo-misure, prendi-passando, granate-protetti, protetti-urti, bambini-salvi. Chi arriva secondo su main la fa.
+
+## Dopo i voti di Codex e l'unione con Palle di neve
+- Unito `main-yrl1j3`: i tempi del lancio sono quelli di Palle di neve, con `largo` e `stretto` dello zaino e `forza` dei pugni.
+- Gettone (voto 4): preso, sta due decimi in mano per il bordo, più piccolo, e solo dopo vola su. Prima saltava subito sopra il casco.
+- Zaino aperto in tavola: la mano restava a 57 cm perché il peso di un altro gesto appena finito (`p.appeso`) cancellava quello dello zaino. Riprodotto in Node (64 cm) e corretto in `tavola-riposo.js` (ora 1-8 cm).
+- Cubo con gli sci: nella prova si passava accanto al secondo cubo senza prenderlo e poi si cadeva più a valle. Ora la prova sterza verso il cubo come farebbe chi gioca, e scrive a che distanza e a che altezza ci passa.
+- Tunnel: `prove/tunnel.mjs` riproduce «undefined is not iterable» con una posizione non numerica e controlla che non fermi più il gioco. **Chi manda quella posizione non è ancora trovato**: una spia su `avventura.mjs` qui non ha visto niente, perché quella prova vuole un Chrome che qui manca.
+- Resta: lancio in tavola (voto 5) da rivedere nelle foto nuove coi tempi più lenti.
