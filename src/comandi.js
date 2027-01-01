@@ -327,7 +327,7 @@ export class Comandi {
     const q = puo ? S.trova(v > 0.6 ? Math.atan2(P.vx, -P.vz) : d.rotta, v)?.che ?? null : null; if (q || !puo || this.perso) { this.davanti = q; this.perso = false } else this.perso = true // una lettura a vuoto si perdona
   }
   /** Figura, nome e scritta di un pulsante. */
-  volto(k, f, n, scritta = '') { const B = this.bottoni[k]; B.querySelector('use')?.setAttribute('href', `#i-${f}`); B.ariaLabel = n; const b = B.querySelector('b'); b.dataset.s = scritta; B.classList.toggle('detto', !!scritta) }
+  volto(k, f, n, scritta = '') { const B = this.bottoni[k]; B.querySelector('use')?.setAttribute('href', `#i-${f}`); B.ariaLabel = n; const b = B.querySelector('b'); b.dataset.s = scritta; B.classList.toggle('con-nome', !!scritta) }
   /** I nomi che cambiano col posto: l'ostacolo davanti, o il mezzo che si guida. */
   nomi(dt) {
     this.ostacolo(dt); const g = this.guida, o = g ? null : OSTACOLO[this.davanti], p = !!this.piedi, k = `${g}${o?.[1]}${p}${this.tipo}`; if (k === this.eraNomi) return; this.eraNomi = k; const E = this.el.classList, G = GUIDA[g]

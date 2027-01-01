@@ -4,7 +4,7 @@
 const pagina = new DOMParser().parseFromString(await (await fetch('/index.html')).text(), 'text/html')
 pagina.querySelectorAll('script').forEach((s) => s.remove()); document.head.append(...[...pagina.head.children].filter((e) => e.tagName === 'STYLE' || e.rel === 'stylesheet'))
 document.body.replaceChildren(...pagina.body.childNodes); Object.assign(document.body.dataset, { schermo: 'sci', vivo: '1' })
-await import('/prove/scritte-stili.js'); await import(/* @vite-ignore */ location.origin + '/src/menu.css')
+await import('/prove/scritte-stili.js'); await import(/* @vite-ignore */ location.origin + '/src/menu.css'); await import(/* @vite-ignore */ location.origin + '/src/fumetto.css')
 const { Comandi } = await import('/src/comandi.js'), { vivo } = await import('/src/vivo.js'), { Combo } = await import('/src/trick-tasti.js')
 const $ = (q) => document.querySelector(q), sci = $('#sci'), ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`, metti = (html) => { const t = document.createElement('template'); t.innerHTML = html; const e = t.content.firstElementChild; sci.append(e); return e }
 const fatti = [], stato = { ora: 'gioca' }, C = window.C = new Comandi({ dove: sci, stato: () => stato.ora, che: (k) => fatti.push('che:' + k) })
