@@ -43,23 +43,24 @@ export function prossima(imp, s, fra) {
 export class VersoImpianto {
   /** Via: la classe di salita.js. `ok` è falso se da qui non c'è una strada: allora si sale con la dissolvenza di sempre. */
   constructor(imp, M, d, Via) {
-    const K = imp.corsa; if (!K?.dove || imp.tempo === undefined || !imp.nastro && imp.nome !== 'Blosegg' || imp.tipo === 'cabinovia' || !M?.altezza) return
+    const K = imp.corsa; if (!K?.dove || imp.tempo === undefined || !imp.nastro && imp.nome !== 'Blosegg' && imp.tipo !== 'cabinovia' || !M?.altezza) return
+    const cab = this.cabina = imp.tipo === 'cabinovia'
     const { ux, uz } = imp, [vx, vz] = imp.valle, W = ([l, s]) => [vx + ux * s + uz * l, vz + uz * s - ux * l], dx = d.x - vx, dz = d.z - vz, qui = [dx * uz - dz * ux, dx * ux + dz * uz]
-    this.imp = imp; this.M = M; this.W = W; this.fermo = Math.max(0.5, K.da + 0.35); this.sedile = this.fermo - TOCCA
-    const zV = VARCO[imp.nome] ?? 9.4, n = Math.max(3, Math.min(8, imp.posti)), p = interasse(n); let c = (Math.floor(n / 2) + 0.5 - n / 2) * p; if (c < 0.5) c += p
-    const lV = 2.5 - c, prima = zV ? [lV, -zV - 1.8] : [LATO, this.fermo - 3.4], resto = zV ? [[lV, -zV - 0.6], [lV, -zV + 0.7], [LATO - 0.12, this.fermo - 3], [LATO, this.fermo - 1.2], [LATO, this.fermo]] : [[LATO, this.fermo - 1.2], [LATO, this.fermo]]
-    const dentro = ([l, s]) => Math.abs(l) < 5.4 && s > prima[1] + 0.5 && s < 14
+    this.imp = imp; this.M = M; this.W = W; this.fermo = cab ? -0.35 : Math.max(0.5, K.da + 0.35); this.sedile = this.fermo - (cab ? 0.15 : TOCCA)
+    const zV = cab ? 10.4 : VARCO[imp.nome] ?? 9.4, n = Math.max(3, Math.min(8, imp.posti)), p = interasse(n); let c = (Math.floor(n / 2) + 0.5 - n / 2) * p; if (c < 0.5) c += p
+    const lV = cab ? 6.72 : 2.5 - c, prima = cab ? [lV, -12.7] : zV ? [lV, -zV - 1.8] : [LATO, this.fermo - 3.4], resto = cab ? [[lV, -11.2], [lV, -9.3], [6.1, -7.2], [5.9, -2.6], [5.3, -1.2], [4.6, -0.6], [4.2, this.fermo]] /* corsia di mezzo, fra la colonna e la rete, poi il marciapiede */ : zV ? [[lV, -zV - 0.6], [lV, -zV + 0.7], [LATO - 0.12, this.fermo - 3], [LATO, this.fermo - 1.2], [LATO, this.fermo]] : [[LATO, this.fermo - 1.2], [LATO, this.fermo]]
+    const dentro = ([l, s]) => Math.abs(l) < (cab ? 9 : 5.4) && s > prima[1] + 0.5 && s < 14
     const S = qui[1] > prima[1] && Math.abs(qui[0] - prima[0]) < 0.8 && qui[1] < prima[1] + 1 ? [qui] : strada(M, W, qui, prima, dentro); if (!S) return
     // chi arriva lanciato non gira sul posto: il primo metro e mezzo è ancora dalla sua parte
     const avanti = [S[0][0] + 1.4 * (Math.sin(d.rotta) * uz + Math.cos(d.rotta) * ux), S[0][1] + 1.4 * (Math.sin(d.rotta) * ux - Math.cos(d.rotta) * uz)]
-    const avvio = d.v > 1.5 && S.length > 1 && Math.hypot(S[1][0] - S[0][0], S[1][1] - S[0][1]) > 4 && !M.barriere?.tocca(...W(S[0]), ...W(avanti)) ? [avanti] : []
+    const avvio = !cab && d.v > 1.5 && S.length > 1 && Math.hypot(S[1][0] - S[0][0], S[1][1] - S[0][1]) > 4 && !M.barriere?.tocca(...W(S[0]), ...W(avanti)) ? [avanti] : []
     this.via = new Via([S[0], ...avvio, ...S.slice(1), ...resto].map(W)); if (this.via.L > 46) return
-    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); this.t = 0; this.attesa = 0
+    this.q = 0; this.v = Math.max(1.2, d.v); this.qV = zV ? this.metri(W([lV, -zV])) : 0; this.rot0 = d.rotta; this.linea = Math.atan2(ux, -uz); if (cab) this.linea = Math.atan2(-uz + 0.3 * ux, -ux - 0.3 * uz); // in cabina ci si volta verso la porta this.t = 0; this.attesa = 0
     this.lato = Math.random() < 0.5 ? 1 : -1; this.svelto = 0.9 + 0.2 * Math.random(); this.ok = true; this.scegli()
   }
   metri([x, z]) { let m = 1e9, k = 0; this.via.p.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - z); if (d < m) { m = d; k = i } }); return k * 0.25 }
   /** Il passo che si tiene lì: svelti in piazzale, al passo nel varco, piano sul tappeto, fermi alla riga. */
-  passoA(q) { const L = this.via.L, curva = Math.abs(this.via.a(Math.min(q, L - 0.1)).curva), v = q < this.qV ? Math.min(6, Math.sqrt(3.2 + 3.4 * (this.qV - q))) : 1.75; return Math.min(v, 2.2 / (curva + 0.12), Math.sqrt(0.05 + 2.1 * Math.max(0, L - q))) * this.svelto }
+  passoA(q) { const L = this.via.L, curva = Math.abs(this.via.a(Math.min(q, L - 0.1)).curva), v = this.cabina ? (q < this.qV - 1.5 ? 2.1 : 1.75) : q < this.qV ? Math.min(6, Math.sqrt(3.2 + 3.4 * (this.qV - q))) : 1.75; return Math.min(v, 2.2 / (curva + 0.12), Math.sqrt(0.05 + (this.cabina ? 3 : 2.1) * Math.max(0, L - q))) * this.svelto }
   quanto() { let t = 0; for (let q = this.q; q < this.via.L - 0.15; q += 0.3) t += 0.3 / this.passoA(q); return t }
   scegli(fra = this.quanto() * 0.92) { Object.assign(this, prossima(this.imp, this.sedile, fra)) }
   /** Un passo. 'sali' quando il sedile ti tocca le gambe, 'via' se hai cambiato idea, se no null. `m` sono i tuoi comandi. */
@@ -73,7 +74,7 @@ export class VersoImpianto {
     if (!chiusa && dt < 0.2 && manca > eta + 1.2) imp.va = Math.min(1.45, (imp.va ?? 1) + 0.5 * dt) // la stazione vede che arrivi e dà un po' di passo alla fune
     this.v += limita(this.passoA(this.q) * f - this.v, -5.5 * dt, 2.4 * dt); this.q = Math.min(L, this.q + Math.max(0, this.v) * dt); const fermo = L - this.q < 0.06; if (fermo) { this.v = 0; this.attesa += dt }
     const P = via.a(this.q), k = liscio(0, 1.6, this.q), rot = this.rot0 + gira(P.rot - this.rot0) * k, fine = liscio(L - 1.2, L, this.q), verso = rot + gira(this.linea - rot) * fine, g = this.v * P.curva * k * (1 - fine)
-    d.metti(P.x, P.z, verso); d.v = this.v; d.giro = g; d.spigolo = d.piega = limita(Math.atan(this.v * g / 9.81) * 57.3 * 1.5, -22, 22); d.y = M.altezza(P.x, P.z) + this.gomma(P.x, P.z)
+    d.metti(P.x, P.z, verso); d.v = this.v; d.giro = g; d.spigolo = d.piega = limita(Math.atan(this.v * g / 9.81) * 57.3 * 1.5, -22, 22); d.y = M.altezza(P.x, P.z) + (this.cabina ? this.soletta(P.x, P.z) : this.gomma(P.x, P.z)); this.verso = verso
     this.vicina = Math.max(0, manca); return fermo && imp.tempo >= this.quando ? 'sali' : null
   }
   /** Il tappeto alza gli sci (figuranti.js, pavimento). */
@@ -81,6 +82,8 @@ export class VersoImpianto {
     const N = this.imp.nastro; if (!N) return 0; const s = -((x - this.imp.valle[0]) * this.imp.ux + (z - this.imp.valle[1]) * this.imp.uz), su = Math.max(0.133 * liscio(N.zN + 0.95, N.zN + 0.25, s), 0.064 * liscio(N.zN + 2.6, N.zN + 1.9, s)) * liscio(-0.5, 0.1, s)
     return su ? Math.max(0, N.y + su - this.M.altezza(x, z)) : 0
   }
+  /** Il marciapiede di cemento della cabinovia (imbarco-npc.js, allaPorta). */
+  soletta(x, z) { const { ux, uz, valle: [a, b] } = this.imp, l = (x - a) * uz - (z - b) * ux, s = -((x - a) * ux + (z - b) * uz); return 0.02 + 0.18 * liscio(3.85, 4.15, l) * liscio(5.25, 4.98, l) * liscio(5.85, 5.55, s) }
   /** Alla riga: ci si gira a guardare chi arriva, le ginocchia pronte, e all'ultimo ci si siede incontro al sedile. */
   posa(p) {
     const k = liscio(this.via.L - 2.4, this.via.L - 0.3, this.q), a = k * liscio(6.5, 4, this.vicina) * (1 - liscio(0.55, 0.15, this.vicina)), pronto = k * liscio(1.3, 0.1, this.vicina); if (k <= 0) return p
@@ -89,8 +92,8 @@ export class VersoImpianto {
   /** La camera passa di lato e davanti, dalla parte aperta: la seggiola che arriva da dietro non la attraversa. Cambia posto ogni volta. */
   camera(scena, pos, mira) {
     const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
-    if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [2.5 + largo + l - 0.9, this.fermo + s]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
-    const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
+    if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = this.cabina ? [[6.7, this.fermo + 2.3], [6.9, this.fermo + 1.1], [6.3, this.fermo + 3.1]] : [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [2.5 + largo + l - 0.9, this.fermo + s]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
+    const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([this.cabina ? 3.7 : LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
     pos.x += (x - pos.x) * k; pos.y += (y - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (a - mira.x) * k; mira.z += (b - mira.z) * k; mira.y += (M.altezza(a, b) + 1.1 - mira.y) * k
   }
 }
