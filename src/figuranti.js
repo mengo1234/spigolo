@@ -190,7 +190,7 @@ export class Figuranti {
     const tuo = capo === 'valle' && (i.tuoZ !== undefined || (i.mia && i.mia.s < 20)) // ci sei tu: ti lascia il posto, camminando
     if (arrivi) { if (this.cabine) ax = 8.4, az = -6; else ax = 5.8, az = -5.2 } // arrivi tu: ti lascia passare
     const fine = Math.min(dv, dm) < 22 && this.vesti[1]; this.addetto.geometry = fine || this.vesti[0]
-    if (tuo || this.fuori) this.scosta(W, tuo ? (this.cabine ? [-5.6, -6.6] : [-5.1, 3.6]) : [ax, az + strada], [ax, az + strada], ora, tuo, guarda)
+    if (tuo || this.fuori) this.scosta(W, tuo ? (this.cabine ? [-6.2, -12] : [-5.1, 3.6]) : [ax, az + strada], [ax, az + strada], ora, tuo, guarda)
     else this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, u < .44 ? strada : 6.4 - strada, 1 - k * svolta)
     if (this.cabine) return this.conCabine(W, K, t, capo)
     const io = capo === 'valle' ? this.dentro(W, x, z) : null; let conta = 0; const N = this.posti.length

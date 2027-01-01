@@ -212,7 +212,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   } else if (quadro === 'fianco') { pos = sopra(F(6.9 - e * 0.5, -1.4 + e * 0.4, 6.2 - e * 5.8), 2); mira = F(0, -2.3, 0.3)
   } else if (quadro === 'alto') { pos = sopra(F(9 - e * 2.6, 2.6 + e * 1.4, -7.6 + e * 2.4), 3); mira = F(-0.5, -1.9, 1.6)
   } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più
-    ;({ pos, mira } = inseguitore(scena, S, dt, yaw, posto)); fov = scena.verticale ? 60 : 46; svelta = 14
+    ;({ pos, mira } = inseguitore(scena, S, dt, yaw, K ? tu.gruppo.position : posto)); fov = scena.verticale ? 60 : 46; svelta = 14
   } else { pos = sopra(F(4.6, -1.1, 6.2), 1.6); mira = F(0, -2.6, -1.5) }
   if (S.camera && !S.k) { const k = smooth(0.2, 3.2, S.t), p = tu.gruppo.position; pos.lerpVectors(S.camera[0].clone().add(p), pos.clone(), k); mira.lerpVectors(S.camera[1].clone().add(p), mira.clone(), k); S.vera?.dentroCasa(pos); sopra(pos, 1) } // la stessa camera che ti guardava aspettare ti accompagna
   if (quadro !== 'arrivo') scena.yaw = Math.atan2(i.ux, -i.uz)
@@ -248,19 +248,19 @@ function inseguitore(scena, S, dt, yaw, p) {
   if (scena.salta) scena.yaw = linea; scena.yaw += Math.atan2(Math.sin(voluta - scena.yaw), Math.cos(voluta - scena.yaw)) * (1 - Math.exp(-dt * 3.4))
   const fx = Math.sin(scena.yaw), fz = -Math.cos(scena.yaw), die = scena.verticale ? 5.6 : 4.9, alt = scena.verticale ? 2.3 : 1.9, avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
   scena.pendio = scena.salta || scena.pendio === undefined ? avanti : scena.pendio + (avanti - scena.pendio) * (1 - Math.exp(-dt * 2.2)); const m = limita(scena.pendio, -0.6, 0.35), px = x - fx * die, pz = z - fz * die, q = { pos: V(px, Math.max(suolo - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira: V(x + fx * 5, suolo + 5 * m + (scena.verticale ? 0.75 : 1.05), z + fz * 5) }
-  if (scena.salta) { scena.tGira = 0; scena.giraDa = sgombro(S, M, scena.verticale ? 5.6 : 4.9) } if (S.imp.tipo === 'cabinovia' && !S.via) scena.tGira = 0; gira(scena, dt, q.pos, q.mira, x, z); return q
+  if (scena.salta) { scena.tGira = 0; [scena.giraDa, scena.giraR] = sgombro(S, M, scena.verticale ? 5.6 : 4.9) } if (S.imp.tipo === 'cabinovia' && !S.via) scena.tGira = 0; gira(scena, dt, q.pos, q.mira, x, z); return q
 }
 /** Da che parte gira la camera in cima: si provano i giri possibili lungo tutta l'uscita, e si prende quello in cui pilastri, muri e reti ti coprono meno. */
 function sgombro(S, ap, die) {
-  const K = S.imp.tipo === 'cabinovia', via = uscita(S.imp), B = ap.barriere, da = Math.random(), quali = (K ? [2.1, -2.1, 1.7, -1.7, 2.5] : [2.85, -2.85, 2.5, -2.5, 3.1]).map((a) => a + 0.16 * (Math.random() - 0.5)); let meglio = quali[0], min = 1e9
-  for (const [j, A] of quali.entries()) {
+  const K = S.imp.tipo === 'cabinovia', via = uscita(S.imp), B = ap.barriere, da = Math.random(), quali = (K ? [[2.1, 1], [2.5, 1], [1.7, 1], [2.1, 0.75], [2.5, 0.75], [2.8, 0.85], [1.4, 0.75]] /* dalla parte della porta */ : [[2.85, 1], [-2.85, 1], [2.5, 1], [-2.5, 1], [3.1, 1]]).map(([a, r]) => [a + 0.16 * (Math.random() - 0.5), r]); let meglio = quali[0], min = 1e9
+  for (const [j, [A, R]] of quali.entries()) {
     let yaw = Math.atan2(S.imp.ux, -S.imp.uz), n = 0.3 * ((j & 1) ^ (da < 0.5 ? 1 : 0))
     for (let t = 0; t < 4.2; t += 0.15) {
       const u = Math.max(0, t - (K ? 0 : 0.6)), q = K ? 1.3 + 2.3 * u : 1.7 * u + 1.2 * u * u, P = via.a(Math.min(via.L, q)); yaw += Math.atan2(Math.sin(P.rot - yaw), Math.cos(P.rot - yaw)) * (1 - Math.exp(-0.15 * 3.4))
-      const a = A * (1 - smooth(1.3, 4.6, t)), d = die * (1 - 0.28 * Math.abs(Math.sin(a))), bx = -Math.sin(yaw) * d, bz = Math.cos(yaw) * d, x = P.x + bx * Math.cos(a) - bz * Math.sin(a), z = P.z + bz * Math.cos(a) + bx * Math.sin(a), ex = (z - P.z) / d, ez = -(x - P.x) / d
+      const a = A * (1 - smooth(1.3, 4.6, t)), d = die * (1 - 0.28 * Math.abs(Math.sin(a))) * (1 - (1 - R) * a / A), bx = -Math.sin(yaw) * d, bz = Math.cos(yaw) * d, x = P.x + bx * Math.cos(a) - bz * Math.sin(a), z = P.z + bz * Math.cos(a) + bx * Math.sin(a), ex = (z - P.z) / d, ez = -(x - P.x) / d
       for (const l of [-0.45, 0, 0.45]) { const m = B?.tocca(x + ex * l, z + ez * l, P.x + ex * l * 0.5, P.z + ez * l * 0.5); if (m) n += m.s.maglia ? 0.3 : 1 } if (ap.urto(x, z)) n += 3
     }
-    if (n < min) { min = n; meglio = A }
+    if (n < min) { min = n; meglio = quali[j] }
   }
   return meglio
 }
@@ -268,7 +268,7 @@ function sgombro(S, ap, die) {
 export function gira(scena, dt, pos, mira, x, z) {
   const A = scena.giro?.salita?.verso; if (A) return A.camera(scena, pos, mira)
   if (scena.tGira === undefined) return; if ((scena.tGira += dt) > 4.6 || (scena.salta && scena.tGira > 0.2)) { scena.tGira = undefined; return }
-  const A0 = scena.giraDa ?? 2.85, a = A0 * (1 - smooth(1.3, 4.6, scena.tGira)), w = Math.abs(Math.sin(a)), r = 1 - 0.28 * w, c = Math.cos(a) * r, s = Math.sin(a) * r, dx = pos.x - x, dz = pos.z - z, k = a / A0 // ti guarda in faccia all'inizio, poi dove vai
+  const A0 = scena.giraDa ?? 2.85, a = A0 * (1 - smooth(1.3, 4.6, scena.tGira)), w = Math.abs(Math.sin(a)), r = (1 - 0.28 * w) * (1 - (1 - (scena.giraR ?? 1)) * a / A0), c = Math.cos(a) * r, s = Math.sin(a) * r, dx = pos.x - x, dz = pos.z - z, k = a / A0 // ti guarda in faccia all'inizio, poi dove vai
   pos.x = x + dx * c - dz * s; pos.z = z + dz * c + dx * s; pos.y = Math.max(pos.y - 0.35 * w, scena.ap.altezza(pos.x, pos.z) + 1.2); mira.x += (x - mira.x) * k; mira.z += (z - mira.z) * k
 }
 /** Le vecchie inquadrature della salita intera: fuori davanti, dal sedile, da dietro, l'arrivo. */

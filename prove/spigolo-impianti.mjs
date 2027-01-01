@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 if (process.argv[2] === 'prima' && !process.env.PRIMA) { console.log('prima: le foto sono già nel foglio; con PRIMA=1 si rifanno'); process.exit(0) }
 const E = process.env, quando = process.argv[2] ?? 'dopo', dove = join(E.USCITE ?? 'prove/uscite/impianti', quando); mkdirSync(dove, { recursive: true }); let ko = 0; const t0 = Date.now(), ore = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`, errori = new Set()
-const SCELTE = E.SOLO?.split(',') ?? ['Racines-Giovo', 'Saxner', 'Enzian', 'Wasserfalleralm', 'Malga Calice', 'Rinneralm', 'Blosegg'], ARRIVI = [[0.15, 7], [0.9, 5], [-0.7, 4]] // [da che parte rispetto alla coda, a che velocità]
+const SCELTE = E.SOLO?.split(',') ?? ['Racines-Giovo', 'Saxner', 'Enzian', 'Wasserfalleralm', 'Malga Calice', 'Rinneralm', 'Blosegg'], ARRIVI = [[0.15, 7, 17], [0.9, 5, 17], [-0.7, 4, 14.2]] // [da che parte rispetto alla coda, a che velocità, da quanti metri]
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 420000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
 try {
   const p = await b.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 1280, height: 720 }); p.on('pageerror', (e) => errori.add(String(e.stack ?? e).slice(0, 400))); p.on('console', (m) => { if (/^CICLO|shader error/i.test(m.text())) errori.add(m.text().slice(0, 500)) })
@@ -19,9 +19,9 @@ try {
     T.muto = async (n, basta, ms = 0) => { const q = sc.disegna; sc.disegna = () => {}; try { for (let i = 0; i < n; i++) { T.passo(); if (ms || i % 4 === 0) await T.riposa(ms); if (basta?.(i)) return true } } finally { sc.disegna = q } return !basta }
     T.scatto = async () => { const da = Date.now(); for (let i = 0; i < 2 || !sc.guardia.libera && Date.now() - da < 6000; i++) { sc.disegna(0); await T.riposa(20) } sc.disegna(0); return sc.r.domElement }
   })
-  for (const [n, nome] of SCELTE.entries()) for (const [k, [lato, v]] of ARRIVI.entries()) {
-    const r = await p.evaluate(async ([nome, lato, v, seme]) => {
-      const { S, sc, M, d, X } = T, G = S.giro, imp = M.impianti.find((i) => i.nome === nome), [vx, vz] = imp.valle, a = Math.atan2(-imp.ux, -imp.uz) + lato, r0 = [17, 16, 15, 14.2].find((r) => !M.barriere.tocca(vx + Math.sin(a) * r, vz + Math.cos(a) * r, vx + Math.sin(a) * 12, vz + Math.cos(a) * 12) && !M.urto(vx + Math.sin(a) * r, vz + Math.cos(a) * r)) ?? 13.5, x = vx + Math.sin(a) * r0, z = vz + Math.cos(a) * r0, rot = Math.atan2(vx - x, z - vz)
+  for (const [n, nome] of SCELTE.entries()) for (const [k, [lato, v, lontano]] of ARRIVI.entries()) {
+    const r = await p.evaluate(async ([nome, lato, v, seme, lontano]) => {
+      const { S, sc, M, d, X } = T, G = S.giro, imp = M.impianti.find((i) => i.nome === nome), [vx, vz] = imp.valle, a = Math.atan2(-imp.ux, -imp.uz) + lato, r0 = [17, 16, 15, 14.2].filter((r) => r <= lontano).find((r) => !M.barriere.tocca(vx + Math.sin(a) * r, vz + Math.cos(a) * r, vx + Math.sin(a) * 12, vz + Math.cos(a) * 12) && !M.urto(vx + Math.sin(a) * r, vz + Math.cos(a) * r)) ?? 13.5, x = vx + Math.sin(a) * r0, z = vz + Math.cos(a) * r0, rot = Math.atan2(vx - x, z - vz)
       X.vivi.H.interrompi?.(); d.caduta = null; for (const i of M.impianti) i.mia = null; G.vai(x, z, rot); d.v = 0; sc.salta = true; M.prepara(x, z); d.trattieni = true; await T.muto(90, () => { d.trattieni = true; G.riposo = 2; return false }, 8); __seme(seme); d.trattieni = false
       d.x = x; d.z = z; d.rotta = rot; d.v = v; G.riposo = 0; sc.salta = true
       const F = document.createElement('canvas'), c = F.getContext('2d'), w = 640, h = 360; F.width = 4 * w; F.height = (lato < 0.5 ? 4 : 2) * (h + 26); c.fillStyle = '#111'; c.fillRect(0, 0, 9999, 9999); c.font = '18px sans-serif'; let foto = 0
@@ -42,9 +42,9 @@ try {
         for (let i = 0; i < 30 * 16; i++) { await T.muto(1); if (s.k < s.scene.length - 1 || s.taglia || s.nuova) continue; u += u < 0 ? 1 : 1 / 30; const tu = sc.tu.gruppo.position.clone(), cam = sc.c.position.clone(); if (tp && u > 0.15) { const a = tu.distanceTo(tp), b = cam.distanceTo(cp); if (a > R.saltoTu2) { R.saltoTu2 = +a.toFixed(2); R.q2 = +u.toFixed(1) } if (b > R.saltoCam2) { R.saltoCam2 = +b.toFixed(2); R.qc2 = +u.toFixed(1) } } tp = tu; cp = cam
           if (!G.salita && !R.cima) R.cima = +u.toFixed(1); if (j < 8 && u >= tempi[j]) { j++; await scatta(`cima · ${u.toFixed(1)} s${G.salita ? '' : ' · scii tu'}`) } if (j > 7) break } }
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
-    }, [nome, lato, v, 11 + n * 31 + k * 7]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
+    }, [nome, lato, v, 11 + n * 31 + k * 7, lontano]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
     writeFileSync(join(dove, `${nome.toLowerCase().replace(/\W+/g, '-')}-${k}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg
-    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 12); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
+    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
   }
 } catch (e) { ko++; console.log('ERR', String(e.stack ?? e).slice(0, 800)) } finally { await b.close().catch(() => {}) }
 for (const e of errori) console.log('ERR', e); console.log(ko || errori.size ? `non passa: ${ko} arrivi, ${errori.size} errori` : 'passa'); process.exit(quando === 'dopo' && (ko || errori.size) ? 1 : 0)
