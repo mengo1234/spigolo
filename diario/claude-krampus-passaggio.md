@@ -11,13 +11,18 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - **Re liscio di notte a 25 metri, nello studio col cielo vero.** In partita, da sotto il balcone, non fotografato.
 - **Gigante di paglia:** da dietro non aveva la testa, restavano nell'aria corna e occhi. Ora ha la nuca, vista nello studio e in partita. `public/krampus/lontano.dat` è rifatto: se cambia un pezzo del villaggio, `node prove/krampus-cotto.mjs 0/4 … 3/4` e poi `node strumenti/krampus-lontano.mjs`.
 
+## 1 gennaio 2027: si accorgono di te, e le palle di neve
+- **Reazioni a chi si avvicina** (`krampus-accorge.js` decide, `krampus-vicino.js` ha i gesti, `krampus-attrezzi.js` le cose in mano). Ognuno ha la sua indole; il gesto parte solo se ti vede, non si ripete subito, e chi ti ha già visto tante volte si abitua. Visto in partita (giro 53148375646): 11 Krampus, 9 reazioni diverse contando l'urto, guardano nel 72% dei momenti in cui ti vedono da vicino.
+- **Ostacoli fuori dal villaggio e neve fonda** (`krampus-intorno.js`): girano attorno, salgono sui mucchi bassi, rallentano nella neve fonda. In partita uno parte con un ostacolo in mezzo e arriva; i mucchi solo nei conti.
+- **Palle di neve** (`krampus-palle.js` decide, `krampus-neve-gesti.js` ha i gesti; la palla in volo resta quella di `cubi.js`). Una palla non è una rissa: si scrolla, cerca chi è stato, raccoglie, pigia, tira. Se insisti oltre la sua pazienza diventa lite. Con bambini, allievi o maestri vicini non tira nessuno. In partita, uno in piedi e uno seduto: la rendono e colpiscono Bomba.
+- **Chi chiacchiera al fuoco stava in piedi sopra il ceppo o la balla:** difetto vecchio, `sede()` in `krampus-guida.js` faceva sedere solo chi era in `siede`. Prova: krampus-guida, rossa col codice di prima.
+- Prove: krampus-accorge, krampus-intorno, krampus-palle, e in partita `krampus-avvicina-partita.mjs`.
+- **Non visto in partita:** la palla che fa arrabbiare fino alla lite, i compagni che si uniscono, il rifiuto coi bambini vicini. Solo nei conti.
+
 ## Da fare
 - **Da misurare sul PC (Radeon):** il dialogo coi corpi vicini, il re a ciocche fino a 45 metri con la criniera più fine, il fuoco (15,5 ms contro 13, misura vecchia e sporca).
 - Chi cammina dentro il quadro dopo il taglio non fa cambiare la camera: il posto si sceglie una volta sola.
-- Nella neve fonda i Krampus non rallentano, Bomba sì.
-- Fuori dal villaggio i Krampus non conoscono i mucchi su cui Bomba sale: ci restano piantati dentro (visto in partita vicino a una pista, 211.9, 1251.8).
 - Sui Mac la scheda ogni tanto si perde e il gioco si riapre da solo: due volte in nove giri, sempre nella prova `zero`.
-- Il momento del colpo: controllare che mano e arma tocchino il corpo.
 - Guardie: ramo `claude/spigolo-krampus-guardie` 7e9849e3 da unire e agganciare a `krampus:tenda`. Per ora non si entra nel villone. Cabina, trono e tappeto della scala sono approvati: non toccarli.
 
 ## Regole che contano
@@ -25,3 +30,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Mai contro bambini, scuola sci e maestri: vale `protetto()`. Maschere e nomi inventati, niente immagini o modelli scaricati.
 - Nelle prove mai `giro.passo(…, 0)`.
 - Dire sempre se una cosa è vista in partita, vista nello studio o solo provata coi conti. Foto a Fabio, parole semplici.
+
+## Il momento del colpo (1 gennaio 2027)
+- Prova nuova `prove/krampus-contatto.mjs`: quando la lite dice «preso», mano o arma stanno davvero addosso? Prima, con chi cammina, 0 pugni su 6 toccavano (35-45 cm d'aria). Ora 394 colpi su 395, da fermi e a passeggio, con mani e cinque armi.
+- Cause: lo spintone aspettava di arrivare a 88 cm prima di muoversi, e intanto il colpo contava; si caricava col corpo ancora seduto o girato di fianco; l'affondo era uguale a ogni distanza; con chi cammina si fermava 40 cm prima.
+- Ora: `affonda()` in `krampus-mosse.js` regola il passo su dove sei e su quanto corri; `k.lite.corpo` (krampus-guida.js) dice alle regole dove sta il corpo vero; `tocca` in `krampus-lite.js` è la portata vera di ogni arma. Chi si scosta in tempo non viene preso. A passeggio i Krampus sono più pericolosi di prima.
+- Non misurati: catena, fionda e fucile. Da vedere in partita.
