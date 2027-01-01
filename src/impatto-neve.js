@@ -1,5 +1,6 @@
 // Una palla di neve che arriva addosso a qualcuno: solo conti, niente disegno (prove/palle-corpo.mjs li controlla in Node).
 // Dove tocca davvero, quanto spinge, se chi la prende resta in piedi, si sbilancia o va giù, e da che parte. Come si cade lo sanno già caduta.js e cedimento.js.
+import { ritmo } from './lancio.js'
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), liscio = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 
 /** Una palla da mano ben tirata: chili per metri al secondo. A questa si confrontano tutte. */
@@ -126,23 +127,31 @@ export function sulFotogramma(F, C) {
   return F
 }
 
+/** Si ripara: si rannicchia, gira la spalla verso la palla e incrocia le braccia davanti al viso. k 0..1, lato ±1. */
+export function posaRiparo(X, q, lato = 1, k = 1) {
+  if (q < 0.002) return X; X[1] -= 0.17 * q * k; assi(X); for (let j = 0; j < 3; j++) X[3 + j] += F[j] * 0.3 * q
+  { const a = 0.45 * lato * q, c = Math.cos(a), s = Math.sin(a), x = X[6], z = X[8]; X[6] = x * c + z * s; X[8] = z * c - x * s } assi(X); giraQ(X, 41, X_, 0.45 * q); giraQ(X, 41, S, -0.3 * lato * q)
+  for (const i of [0, 1]) { const l = i ? -1 : 1; porta(X, i, (0.6 + 0.05 * l * lato) * k, -0.05 * l * k, (0.3 + 0.03 * l * lato) * k, q) } return X
+}
+
 // ───────── La gente che ne tira una: la raccoglie da terra (se è ferma), la pigia con due mani e la lancia. I bastoni passano nella sinistra mentre le mani sono vicine.
-export const TIRO = { presa: 0.62, pigia: 1.3, parte: 1.56, fine: 2.25 }
+export const TIRO = { presa: 1, pigia: 2, parte: 2.48, fine: 3.5 }
+const SCRITTI = { presa: 0.62, pigia: 1.3, parte: 1.56, fine: 2.25 }, TEMPO = [[0, 0], [TIRO.presa, 0.62], [TIRO.pigia, 1.3], [2.33, 1.43], [TIRO.parte, 1.56], [TIRO.fine, 2.25]] // secondi veri contro quelli delle strade: ci si carica con calma, la frustata resta svelta
 /** Mano destra durante il lancio: [secondi da pigia, su dal bacino lungo il busto, a sinistra, avanti]. */
 const VIA = [[0, 0.34, -0.03, 0.27], [0.1, 0.6, -0.4, -0.16], [0.17, 0.72, -0.42, -0.2], [0.26, 0.8, -0.2, 0.4], [0.34, 0.46, 0.02, 0.56], [0.48, 0.1, 0.2, 0.4], [0.72, 0.04, 0.1, 0.24]]
 const lungo = (K, u, o) => { let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], h = b[0] - a[0], t = limita((u - a[0]) / h, 0, 1), p = K[i - 1], q = K[i + 2], t2 = t * t, t3 = t2 * t; for (let j = 1; j < 4; j++) { const va = p ? (b[j] - p[j]) / (b[0] - p[0]) : 0, vb = q ? (q[j] - a[j]) / (q[0] - a[0]) : 0; o[j - 1] = (2 * t3 - 3 * t2 + 1) * a[j] + (t3 - 2 * t2 + t) * h * va + (3 * t2 - 2 * t3) * b[j] + (t3 - t2) * h * vb } return o }
 const D = [0, 0, 0]
 /** X: i punti del corpo; t: secondi dall'inizio del gesto; ferma: si china a raccogliere. Scrive in fuori la mano che stringe la palla e quanto è grande (0..1). */
 export function posaTiro(X, t, ferma = true, k = 1, fuori = null) {
-  const T = TIRO, entra = liscio(0, 0.3, t), esce = 1 - liscio(T.pigia + 0.42, T.fine, t), q = entra * esce, giu = ferma ? liscio(0.05, 0.42, t) * (1 - liscio(0.55, 1, t)) : 0, u = t - T.pigia
+  const T = SCRITTI; if (t > 0) t = ritmo(TEMPO, t); const entra = liscio(0, 0.3, t), esce = 1 - liscio(T.pigia + 0.42, T.fine, t), q = entra * esce, giu = ferma ? liscio(0.05, 0.42, t) * (1 - liscio(0.55, 1, t)) : 0, u = t - T.pigia
   const carica = liscio(0, 0.13, u) * (1 - liscio(0.15, 0.27, u)), frusta = liscio(0.15, 0.32, u) * esce
-  X[1] -= 0.2 * giu * k; X[2] -= 0.1 * giu * k; assi(X); for (let j = 0; j < 3; j++) X[3 + j] += F[j] * (0.85 * giu - 0.14 * carica + 0.3 * frusta)
+  X[1] -= 0.4 * giu * k; X[2] -= 0.16 * giu * k; /* giù sulle ginocchia finché le mani arrivano alla neve */ assi(X); for (let j = 0; j < 3; j++) X[3 + j] += F[j] * (1.5 * giu - 0.14 * carica + 0.3 * frusta)
   { const a = -0.75 * carica + 0.5 * frusta, c = Math.cos(a), s = Math.sin(a), x = X[6], z = X[8]; X[6] = x * c + z * s; X[8] = z * c - x * s } assi(X); giraQ(X, 41, S, 0.6 * carica - 0.35 * frusta); if (giu) giraQ(X, 41, X_, 0.5 * giu)
   const stretta = Math.sin(limita((t - T.presa) / (T.pigia - T.presa), 0, 1) * Math.PI * 4) ** 2 * 0.02, alPetto = q * (1 - giu)
-  for (const i of [0, 1]) { const l = i ? -1 : 1; if (giu > 0.002) { for (let j = 0; j < 3; j++) { const m = [X[0] + X_[0] * 0.07 * l + F[0] * 0.5, 0.1, X[2] + X_[2] * 0.07 * l + F[2] * 0.5][j], d = (m - X[9 + i * 3 + j]) * giu; X[9 + i * 3 + j] += d; X[15 + i * 3 + j] += d * 0.5 } } if (u < 0) porta(X, i, 0.34 * k, l * (0.055 - stretta) * k, 0.27 * k, alPetto) }
-  if (u >= 0) { lungo(VIA, u, D); porta(X, 1, D[0] * k, D[1] * k, D[2] * k, q); porta(X, 0, (0.34 + 0.12 * carica - 0.2 * frusta) * k, (0.06 + 0.16 * carica + 0.18 * frusta) * k, (0.27 + 0.2 * carica - 0.16 * frusta) * k, q) }
+  for (const i of [0, 1]) { const l = i ? -1 : 1; if (giu > 0.002) { for (let j = 0; j < 3; j++) { const m = [X[0] + X_[0] * 0.07 * l + F[0] * 0.5, 0.05, X[2] + X_[2] * 0.07 * l + F[2] * 0.5][j], d = (m - X[9 + i * 3 + j]) * giu; X[9 + i * 3 + j] += d; X[15 + i * 3 + j] += d * 0.5 } } if (u < 0) porta(X, i, 0.34 * k, l * (0.055 - stretta) * k, 0.27 * k, alPetto) }
+  if (u >= 0) { lungo(VIA, u, D); porta(X, 1, D[0] * k, D[1] * k, D[2] * k, q); porta(X, 0, (0.34 + 0.12 * carica - 0.2 * frusta) * k, (0.06 + 0.16 * carica + 0.18 * frusta) * k, (0.27 + 0.08 * carica - 0.12 * frusta) * k, q) }
   const passa = liscio(T.presa - 0.2, T.presa + 0.2, t) * (1 - liscio(T.fine - 0.35, T.fine, t)) // i due bastoni nella sinistra
-  if (X[75] > 0.5 && passa > 0) { for (let j = 0; j < 3; j++) { X[62 + j] += (X[59 + j] + X_[j] * -0.03 - X[62 + j]) * passa; X[68 + j] += (X[65 + j] - X[68 + j]) * passa } X[75] *= 1 - passa }
+  if (X[75] > 0.5 && passa > 0) { for (let j = 0; j < 3; j++) { X[62 + j] += (X[9 + j] + (F[j] * 0.06 - X_[j] * 0.03) * k - X[62 + j]) * passa; /* attaccato alla mano, non a dov'era l'altro bastone: restava sospeso in aria */ X[68 + j] += (X[65 + j] - X[68 + j]) * passa } X[75] *= 1 - passa }
   if (fuori) { for (let j = 0; j < 3; j++) fuori[j] = u < 0 ? (X[9 + j] + X[12 + j]) / 2 : X[12 + j] + (F[j] * 0.05 + S[j] * 0.04) * k; fuori[3] = t > T.parte ? 0 : liscio(T.presa - 0.25, T.pigia - 0.2, t) } return X
 }
 /** Con che velocità tirarla perché arrivi: bersaglio b con velocità w, gravità g della palla. */

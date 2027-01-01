@@ -29,3 +29,14 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 - **Il corpo che mancava per un fotogramma, chiuso:** chi va a terra passa alla stoffa «da terra» (`sdraia` in `src/arti-fini.js`) dopo che si era già controllato che la maglia si potesse disegnare. `stendi()` in `src/corpi-pista.js` tiene il materiale di prima finché l'altro non è pronto. Prova: `node prove/corpo-steso.mjs`. Dopo questa correzione non è stato rivisto in partita.
 - Aperto: `src/corpo-vero.js` (carabinieri e altri corpi veri) chiama `sdraia` allo stesso modo e può avere lo stesso difetto; il file non è di questo tema.
 - `prove/ascolta-a-piedi.mjs` è rossa anche su main (velocità 484 contro 190).
+
+## 1° gennaio 2027: il gesto si vede, e la battaglia (ramo `claude/spigolo-palle-di-neve`)
+- Fabio: «troppo veloce, non vedo il braccio muoversi». La palla partiva dopo 0,23 s a piedi e 0,30 sugli sci; ora 0,57 e 0,58. Il rallentamento sta tutto in `ritmo()` di `src/lancio.js`: secondi veri contro i secondi delle strade già scritte. Raccolta da 1,16 a 1,74 s.
+- Chi raccoglie arriva alla neve (prima chiudeva le mani alle ginocchia) e i bastoncini restano nella sinistra (uno galleggiava).
+- `src/palle-corpo.js`: tronchi, muri e persone fermano la palla; si tira uno alla volta; chi ti vede schiva o si ripara; non si tira se in mezzo c'è un ostacolo o un bambino vicino alla linea; chi sta accanto può unirsi, al massimo in tre.
+- `tronco()` di `armi.js` non vede niente nel primo mezzo metro: si parte da 70 cm più indietro.
+- Prove: `node prove/palle-battaglia.mjs` (veloce), `prove/spigolo-palle-gesto.mjs` e `prove/spigolo-palle-battaglia.mjs` (gioco vero).
+- Consegna del 1° gennaio: giro Mac 53143172691 verde. Visti in foto: gesto a piedi e sugli sci, albero, battaglia. **Non visti nel gioco:** muro, lancio corto e lungo, lancio a chi si muove, raccolta svelta sotto tiro (quest'ultima senza prova).
+- La prima consegna (c8c35823) è stata ritirata: chi schivava senza un `posto` suo finiva con una posizione che non è un numero (`panico.js`, `calmato`), spariva, e tirargli bloccava il gioco in `ostacolo()`. Chiuso con `radica()` e con una protezione; la prova lunga in `palle-battaglia.mjs` fallisce senza.
+- Ora chi gioca resta finché tiri. Simulazione: 62 palle loro contro 120 mie. Gioco vero (giro Mac 53146967882): 2 contro 9, nessuno perso.
+- Unione con `claude/spigolo-zaino`: si toccano `lancio.js` e `lancio-pista.js`; il terzo argomento di `lancia()` deve accettare sia il numero (forza) sia l'oggetto. Le istruzioni sono in `diario/claude-zaino.md` del loro ramo.
