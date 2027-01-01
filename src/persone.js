@@ -1,5 +1,6 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
+import { inAnticipo, piuUrgente, tetto, LONTANO } from './turno-cucito.js'
 import { accogli, invita, tornaAlPosto } from './saluto-arrivo.js'
 import { rientroTavola } from './posate-rientro.js'
 import * as Prossimo from './prossimita.js'
@@ -17,9 +18,10 @@ import * as THREE from 'three'
 import { calzaLana } from './figure-forme.js'
 import * as K from './persone-corpo.js'
 import { cuciFuori } from './sarto-fuori.js'
+import { cambiaInsieme, siDisegna } from './guardia.js'
 import { soloChiSiVede } from './folla-corta.js'
 import { Posa, manda, spegni } from './persone-ossa.js'
-import { vesti, tinteggia, dado } from './persone-guardaroba.js'
+import { vesti, tinteggia, dado, scoperta } from './persone-guardaroba.js'
 import { fotoRicordo } from './foto-ricordo.js'
 import { adesso, pensa, rifinisci, strada, passetti } from './intenzioni.js'
 import './sci-grappa.js'
@@ -39,6 +41,8 @@ import { NATURA } from './natura.js'
 import { vivo } from './vivo.js'
 import { materiaGente } from './attrezzi-gente.js'
 
+/** g.fasce: [d0, d1, d2] più corte per un gruppo che si vede poco, come chi sta dietro i vetri di un'auto (gente-ferma.js). */
+const OVUNQUE = [1e9, 1e9, 1e9]
 /**
  * Quanto dettaglio, per livello: un solo aspetto per tutti, cambia la finezza. Tutti i numeri stanno qui.
  *   vicini, medi       quante persone col corpo intero (volto, dita, pieghe) e col corpo medio
@@ -58,6 +62,7 @@ export const QUALITA = {
 /** Il livello scelto dal gioco (src/qualita.js, se c'è), altrimenti quello che la macchina sembra reggere. */
 import { qualita as SCELTA } from './qualita.js'
 import { fascia, ombraCorta, VISTA } from './ordine-triangoli.js'
+import { passoVisi, propone } from './visi-vicini.js'
 import { genteNelCampo, pallaDelGruppo, pallaDi } from './gente-campo.js'
 import * as Urto from './scontro-festa.js'
 import * as Piedi from './panico-piedi.js'
@@ -92,7 +97,7 @@ const QUI = { x: 0, z: 0, g: 0 }, POSTO = {}
 const SCHEDA = Object.fromEntries('tavolo libere apre sul vetro x0 y0 z0 dx dz giu davanti quota centro panca fasePasto ora punto fase catena vicini alto bevi tiene obiettivo vicino mani saluto meta primo h su asse u tieneSci'.split(' ').map((k) => [k, undefined]))
 export class Persona {
   constructor(gruppo, d, seme) {
-    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
+    this.gruppo = gruppo; this.d = d; this.seme = seme; this.spec = d.mestiere ? d.mestiere(seme) : preparaGiubbotto(vesti(d.tipo, seme, d), seme, d); this.riga = -1; this.liv = 3; this.prima = 3; this.mix = 1; this.maglie = [null, null]; this.resto = Math.random() * .1; this.dist = 1e9; this.davanti = true
     this.corpo = new Corpo(new Posa(this.spec.forma, this.spec.scala * (d.scala ?? 1)), seme, d.energia ?? .35 + .6 * ((seme * 7919 % 97) / 97)); const c = this.corpo; c.x = d.x; c.y = d.y ?? 0; c.z = d.z; c.giro = d.giro ?? 0; c.suolo = (x, z) => gruppo.suolo(x, z, this)
     calza(c, this.spec, gruppo)
     this.corpo.posa.brina = !this.spec.nudo && ['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(d.tipo) && seme % 3 === 0 ? .30 + .35 * ((seme * 13 % 11) / 11) : 0; this.m = { b: 0, coro: false, hey: false, fa: d.fa2, bicchiere: -1, ...SCHEDA, ...d.m }; this.m.libere ??= !d.recita && this.m.bicchiere < 0 && !(d.cose ?? []).some(([l]) => l !== 'T'); this.rif = { id: contaId++, x: 0, y: 0, z: 0, r: .32, alto: 1.7, bambino: this.spec.bambino, stato: 'festa', rifugio: gruppo.nome }
@@ -133,13 +138,28 @@ export class Gruppo {
 /** Quanto è largo e profondo il busto rispetto a quello del modello, per gli zaini. */
 export function misuraSchiena(f) { const o = K.scheletro(f), i = K.INDICE.Spine2 * 3, r = K.RIPOSO[K.INDICE.Spine2], q = [.15, 1.32, r[2]], z = [0, 1.30, -.12]; K.deforma(q, f); K.deforma(z, f); return [q[0] / .15, (z[2] - o[i + 2]) / (-.12 - r[2])] }
 const LANA_VERA = /^(berretto|mascherina|fascia|colbacco|tirolese|corna)\d/ // i berretti seguono il cranio di chi li porta: src/figure-forme.js
-export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); return [q[1] - o[K.INDICE.Head * 3 + 1], Math.max(.965, r[0] / .085)] }
+export function misuraCapo(f) { const o = K.scheletro(f), q = [0, 1.702, .018], r = [.085, 1.70, .018]; K.deforma(q, f); K.deforma(r, f); const k = Math.max(.965, r[0] / .085); if (f.donna && f.tratti?.ricetta?.di === 'donne') q[1] += .004 /* teste vere: la misura segue le sopracciglia, che sono più lontane dalla cima; senza questi millimetri lo chignon esce dalla fascia */; return [q[1] - o[K.INDICE.Head * 3 + 1], k] }
 /** Mascherina alzata sul berretto e occhiali da sole: li ha chi viene dalle piste, non tutti. Coppie [tipo, dove]. */
 function orpelliDi(p) {
   const { d, spec, seme } = p, L = [], ha = (n) => spec.capi.some((c) => c.n === n); if (d.recita || spec.bambino || spec.casco || spec.cappello === 'fascia' && seme % 2 || (d.cose ?? []).some((c) => c[1] === 'cuffie') || ha('marmotta') || d.fa === 'dorme' || d.fa === 'male') return L
   if (spec.cappello === 'berretto' && /^berretto[0-79]$/.test(spec.lana) && seme % 4 === 0) L.push(['mascherina' + spec.lana.slice(8), 'T']); else if (seme % 5 === 1) L.push(['sole' + (seme >> 1) % 4, 'T'])
   if (['sciatore', 'sciatrice', 'maestro', 'montanaro'].includes(spec.tipo) && ['sta', 'parla', 'fuma', 'cammina'].includes(d.fa) && !ha('cappuccio') && seme % 5 < 2) L.push(['zaino' + (seme >> 1) % 4, 'Z'])
   return L
+}
+/** Una cosa che copriva i capelli e adesso non è più in testa. */
+const COPRE = /^(casco|berretto|colbacco|tirolese|corna|fascia)/, copreVia = (q) => q.via && q.lato === 'T' && COPRE.test(q.tipo)
+/** Il corpo di p si disegna in questo quadro? Quello del suo livello, o quello da cui sta passando. Visibile non basta: la scheda può non averlo pronto. */
+export function corpoSiDisegna(p, chiede = siDisegna) {
+  for (const l of p.mix < 1 ? [p.liv, p.prima] : [p.liv]) { const o = l < 2 ? p.maglie[l] : p.gruppo.maglia[l]; if (o && (l > 1 || o.visible) && chiede(o)) return true } // i corpi comuni (2 e 3) li accende il gruppo più tardi nello stesso quadro
+  return false
+}
+/** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
+ *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
+export const TARDI = 8; export function cappelloTardi(p, dt, arriva, cuce) {
+  const T = p.cose.filter((q) => q.lato === 'T' && !q.via && COPRE.test(q.tipo))
+  if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > TARDI) p.senza = 1 }
+  else if (p.senza === 1) { if (T.every((q) => arriva(q.h))) p.senza = 2 } else if (!cuce(p)) p.senza = p.tarda = 0
+  return p.senza === 1
 }
 /** Il berretto che ha: sotto la mascherina è quello schiacciato. */
 const lanaDi = (p) => p.spec.lana + (orpelliDi(p).some(([t]) => t.startsWith('mascherina')) ? 'm' : '')
@@ -174,9 +194,10 @@ export class Persone {
   leggera() { K.passaA({ RIPIEGO: '' }) }
   /** Prima il ripiego, che è pronto presto; poi il programma vero, che ha già dentro le ferite: da quando il rumore sta in tabella ci mette meno di quanto ci metteva quello senza, e prepararli tutti e due teneva occupato il compilatore per niente. Si prepara su un materiale gemello, e solo quando è pronto prende il posto dell'altro: nessuno sparisce e nessuno aspetta. */
   async intera(prepara) {
-    const m = this.mat.m, q = { CON_FERITE: '' }; if ('CON_FERITE' in m.defines) return
-    const g = new THREE.MeshStandardMaterial().copy(m), o = new THREE.Mesh(this.provino[0].geometry, g), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; o.receiveShadow = true
-    this.gemella?.dispose(); this.gemella = g; await prepara([o]); if (this.tolta) return; K.passaA(q); (this.stadi ??= []).push(performance.now()) // quando arriva il programma vero: lo legge prove/spigolo-capelli-ripiego.mjs
+    const q = { CON_FERITE: '' }; if ('CON_FERITE' in this.mat.m.defines) return
+    const gemella = (m) => { const g = new THREE.MeshStandardMaterial().copy(m), d = { ...m.defines }; delete d.RIPIEGO; delete d.CON_FERITE; g.defines = { ...d, ...q }; g.onBeforeCompile = m.onBeforeCompile; g.customProgramCacheKey = m.customProgramCacheKey; return g }
+    const o = new THREE.Mesh(this.provino[0].geometry, gemella(this.mat.m)); o.receiveShadow = true; this.gemelle = [o.material]; await prepara([o]); if (this.tolta) return
+    const L = await cambiaInsieme(K.stoffe, gemella, () => { K.passaA(q); (this.stadi ??= []).push(performance.now()) } /* quando arriva il programma vero: lo legge prove/spigolo-capelli-ripiego.mjs */, () => this.tolta); if (L) this.gemelle.push(...L)
   }
   /** Anche sci e bastoncini della gente: stesso motivo di provino (persone-corpo.js). */
   async provaSci() {
@@ -185,7 +206,7 @@ export class Persone {
   }
   qualita(q) {
     this.livello = typeof q === 'string' ? q : this.livello ?? 'alta'; const Q = Object.assign(this.Q, QUALITA[this.livello] ?? QUALITA.alta, typeof q === 'object' ? q : null)
-    K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0
+    K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0 && !g.senzaOmbra
   }
   gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
   /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
@@ -215,24 +236,32 @@ export class Persone {
     const O = this.ordine; for (let i = 1; i < O.length; i++) { const p = O[i]; let j = i - 1; while (j >= 0 && O[j].dist > p.dist) { O[j + 1] = O[j]; j-- } O[j + 1] = p }
     let n0 = 0, n1 = 0; this.conti.fill(0)
     for (const p of O) {
-      const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Q.d0 * k && n0 < Q.vicini ? 0 : p.dist < Q.d1 * k1 && n1 < Q.medi ? 1 : p.dist < Q.d2 * k2 ? 2 : 3
+      const k = p.liv <= 0 ? 1.12 : 1, k1 = p.liv <= 1 ? 1.08 : 1, k2 = p.liv <= 2 ? 1.05 : 1, F = p.fasce ?? p.gruppo.fasce ?? OVUNQUE; let vuole = p.rif.stato === 'via' ? 4 : p.dist < Math.min(Q.d0, F[0]) * k && n0 < Q.vicini ? 0 : p.dist < Math.min(Q.d1, F[1]) * k1 && n1 < Q.medi ? 1 : p.dist < Math.min(Q.d2, F[2]) * k2 ? 2 : 3
       if (!p.davanti && vuole < 2) vuole = p.maglie[vuole] ? vuole : 2; if (vuole === 0) n0++; else if (vuole === 1) n1++
+      if (p.liv < 2 && p.cose.length) { const via = (p.tarda || p.senza || p.cose.some((q) => q.h?.v?.tarda)) && cappelloTardi(p, dt, this.arriva, this.cuce) || p.cose.some(copreVia); if (via !== !!p.spec.coperta) this.scopre(p, via) }
       if (vuole < 2 && !p.maglie[vuole]) { if (!p.maglie[1]) this.chiedi(p, 1); if (vuole === 0) this.chiedi(p, 0); vuole = vuole === 0 && p.maglie[1] ? 1 : p.maglie[vuole] ? vuole : p.liv < 2 && p.maglie[p.liv] ? p.liv : 2 }
       if (vuole !== p.liv && p.mix >= 1) { p.nuovo = vuole < 2; p.prima = p.liv; p.liv = vuole; p.mix = 0 }
       if (p.mix < 1) p.mix = Math.min(1, p.mix + (this.fretta ? 1 : dt / .28)); if (p.liv < 4) this.conti[p.liv]++
-      this.muovi(p, dt, b, coro, hey)
+      this.muovi(p, dt, b, coro, hey); if (p.cose.length) this.colCorpo(p)
+      if (p.liv < 2 && (p.maglie[0] ?? p.maglie[1]) && p.dist < 24 && p.davanti && !p.corpo.posa.guasti && p.rif.stato !== 'giu') { const q = p.primoPiano ??= { chi: p, spec: p.spec, posa: p.corpo.posa, riga: 0, maglia: null, dist: 0 }; q.riga = p.riga; q.maglia = p.maglie[p.liv] ?? p.maglie[1 - p.liv]; q.maglie = p.maglie; q.qui = (p.mix >= 1 || p.prima < 2) && !(p.tarda > 0 && !p.senza); q.spec = p.spec; q.dist = p.dist; propone(q) } // il viso da vicino: src/visi-vicini.js
     }
-    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
+    if (!this.vera) passoVisi(dt, this.livello) // una volta per quadro: la gente vista dai vetri del rifugio (stubn-viva.js) si propone e basta, le sue proposte contano al quadro dopo. Chiamarla anche da lì buttava via ogni volta le teste di chi sta fuori
+    for (const g of this.gruppi) if (g.pronto) { let a = false, c = false; for (const p of g.gente) { const s = p.mix < 1; if (p.liv === 2 || s && p.prima === 2) a = true; if (p.liv === 3 || s && p.prima === 3) c = true } g.scene?.dopo?.(g, dt); g.maglia[2].visible = a; g.maglia[2].castShadow = Q.ombre > 0 && !g.senzaOmbra && g.visto < Math.max(60, Q.ombre * 1.6); g.maglia[3].visible = c; if (a) soloChiSiVede(g.maglia[2].geometry, g.gente, 2); if (c) soloChiSiVede(g.maglia[3].geometry, g.gente, 3) }
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
-  chiedi(p, l) { for (const q of this.coda) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null }) }
+  arriva = (h) => this.cose.siDisegna(h); cuce = (p) => this.fetta?.p === p || this.coda.some((q) => q.p === p && q.rifai)
+  chiedi(p, l, rifai = false) { for (const q of this.coda) if (q.p === p && q.l === l) { q.rifai ||= rifai; return } this.coda.push({ p, l, g: null, rifai }) }
+  /** Il cappello è volato (o è tornato in testa): sotto ci sono i capelli, non il cranio dipinto. Si ricuce chi è vicino; finché non è pronto resta com'era. */
+  scopre(p, via) { p.spec = via ? scoperta(p.spec) : p.spec.coperta; const q = p.spec.num.find(([s]) => s === K.POSTO.viso + 1); if (q) K.numeri(p.riga, q[0], q[1], q[2], q[3], via ? 0 : q[4]); for (const l of [0, 1]) if (p.maglie[l]) this.chiedi(p, l, true) }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
     // Il corpo medio si cuce in pochi quadri, quello intero in tanti: prima si dà il medio a chi è lì intorno. Prima ognuno aspettava il suo intero con la figura da lontano addosso, e in piazza restava così anche a quindici metri.
-    const turno = (q) => q.p.dist * (q.l ? 1 : 2.5), t0 = performance.now(); let q = this.fetta; if (!q && this.coda.length) { let m = 0; for (let i = 1; i < this.coda.length; i++) if (turno(this.coda[i]) < turno(this.coda[m])) m = i; q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > this.Q.d1 * 1.4 || q.p.maglie[q.l] || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; break } }
-    if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0) for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = (l ? this.Q.medi * 1.6 : this.Q.vicini * 1.8) | 0; for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
+    // in auto e con gli sci si comincia da lontano da chi si sta per incontrare: un corpo intero costa mezzo secondo
+    if (this.Q.vicini >= 7) for (const g of this.gruppi) if (g.pronto && g.inOrdine) for (const [p, l] of inAnticipo(g, this.t, this.ordine, this.coda, this.fetta, this.Q)) if (l || (p.fasce ?? g.fasce ?? OVUNQUE)[0] > 0) this.chiedi(p, l)
+    const t0 = performance.now(); let nato = null, q = this.fetta; if (!q && this.coda.length) { const m = piuUrgente(this.coda, this.t); q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > (q.p.diPassaggio < Infinity ? LONTANO : this.Q.d1 * 1.4) || q.p.maglie[q.l] && !q.rifai || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true) }
+    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0 && !q.p.gruppo.senzaOmbra; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ const era = q.p.maglie[q.l]; if (era) { o.visible = era.visible; q.p.gruppo.G.remove(era); era.geometry.dispose() } q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; nato = q.p; break } }
+    if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0 || nato) /* anche appena ne nasce uno: fra un controllo e l'altro il tetto si passava anche di una ventina */ for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = tetto(this.Q, l); for (const presto of [false, true]) /* chi si sta per incontrare è l'ultimo a perdere il suo */ for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p !== nato && (p.diPassaggio < Infinity) === presto && p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
     const { corpo: c, rif } = p, D = K.datiOssa, o = p.riga * K.RIGA + LIV
@@ -300,8 +329,17 @@ export class Persone {
     const voce = st === 'festa' && labbra(rif)
     if (voce) c.T[B.bocca] = .74 * voce.apertura
     if (p.d.assente && st === 'festa') strada(p, this.t, h) // il paese e i sentieri: src/intenzioni.js
+    if (st === 'festa' && p.cose.length && !c.siede) this.maniVuote(p)
     c.mente?.ultima.set(c.T); if (st !== 'festa') c.calmo = false
     c.quadro(h, -1)
+  }
+  /** Niente posa senza oggetto: la mano di chi porta una cosa che la scheda grafica non sa ancora disegnare resta lungo il fianco. */
+  maniVuote(p) {
+    if (!this.cose.siVede) return; const c = p.corpo
+    for (const q of p.cose) {
+      if (q.via || q.persa || q.vista_ || q.tipo === 'scio' || q.tipo === 'coperta' || q.tipo === 'palla' || q.lato === 'T' || q.lato === 'Z' || q.lato === 'X' && !q.h?.visto /* non lo sta usando */) continue; if (this.cose.siVede(q.h)) { q.vista_ = true; continue }
+      for (const i of q.lato === 'X' ? [0, 1] : [q.lato === 'R' ? 1 : 0]) { const s = i ? -1 : 1; c.mano(i, s * .262, .905, .06); c.gomito(i, s * .35, -.25, -1); c.palmo(i, s * .04, -1, .22, -s, 0, -.15); c.dita(i, .32, .25) }
+    }
   }
   /** La vita normale: la sua attività, chi arriva da salutare, la strada da fare. */
   vive(p, dt) {
@@ -384,7 +422,7 @@ export class Persone {
   }
   /** Fuori scena: i bambini tornano per ultimi, gli altri quando è tutto finito. */
   torna(p, dt) { if (p.d.assente?.(p, dt)) return; p.tf += dt; const g = p.gruppo; if (p.dentro) return this.riparo.esce(p, dt); if (g.calma > 46 + p.seme % 9 && !this.mondo.mobili?.manca(p)) p.aCasa() }
-  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.m.lato = null; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
+  butta(rif, { vx = 0, vy = 0, vz = 0, come = 'sparo', forza = 1 } = {}) { if (!rif || rif.bambino || rif.alVolante || rif.stato === 'giu' || rif.stato === 'via') return false; for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) { const a = -g.angolo, k = Math.cos(a), s = Math.sin(a); this.crolla(p, (vx * k + vz * s) * forza, vy * forza, (-vx * s + vz * k) * forza, come); if (g.calma > 5) { const w = g.G.matrixWorld.elements; if (come === 'scontro' || come === 'palla') this.spavento(rif.x, rif.z, 3.4, come); else this.spavento(w[12], w[14], 40, come) } /* una spinta spaventa chi è lì accanto, uno sparo tutta la terrazza */ for (const q of g.gente) if (q !== p && q.rif.stato !== 'giu' && !q.rif.bambino && !q.amico && Math.hypot(q.corpo.x - p.corpo.x, q.corpo.z - p.corpo.z) < 7) { q.allarme = null; q.reaz = 'aiuta'; q.rif.stato = 'paura'; q.amico = p; q.m.lato = null; q.tf = 0; q.poi = 99; q.da = g.da ?? { x: 0, y: 1, z: 0 }; q.corpo.siede = 0; break } return true } return false }
   crolla(p, vx, vy, vz, come) {
     const c = p.corpo; let v = Math.hypot(vx, vz); if (v < .4) { const a = c.giro + PI; vx = Math.sin(a) * .8; vz = Math.cos(a) * .8; v = .8 } const max = come === 'botto' ? 7 : 4.2; if (v > max) { vx *= max / v; vz *= max / v; v = max }
     const U = come === 'scontro' ? Urto.conti(p, vx, vz) : null; if (U && !U.giu) return Urto.traballa(this, p, vx, vz, U)
@@ -415,12 +453,12 @@ export class Persone {
   }
   aggiornaRif(p) { const { corpo: c, rif, gruppo: g } = p; this.nelMondo(g, c); rif.x = V.x; rif.y = V.y; rif.z = V.z; rif.alto = (rif.stato === 'giu' ? .5 : c.siede ? 1.32 : c.T[B.ginocchia] > .3 ? 1.1 : 1.76) * c.k; rif.r = rif.stato === 'giu' ? .6 : .32 }
   mira(ox, oy, oz, dx, dy, dz, lontano = 200) {
-    let t0 = lontano, chi = null; for (const g of this.gruppi) { if (!g.pronto) continue; for (const p of g.gente) { const r = p.rif; if (r.bambino || r.stato === 'via') continue; const ax = ox - r.x, az = oz - r.z, a = dx * dx + dz * dz, bb = ax * dx + az * dz, cc = ax * ax + az * az - r.r * r.r, di = bb * bb - a * cc; if (di < 0 || a < 1e-6) continue; const t = (-bb - Math.sqrt(di)) / a; if (t < 0 || t > t0) continue; const y = oy + dy * t; if (y < r.y || y > r.y + r.alto) continue; t0 = t; chi = r } }
+    let t0 = lontano, chi = null; for (const g of this.gruppi) { if (!g.pronto) continue; for (const p of g.gente) { const r = p.rif; if (r.bambino || r.alVolante || r.stato === 'via') continue; const ax = ox - r.x, az = oz - r.z, a = dx * dx + dz * dz, bb = ax * dx + az * dz, cc = ax * ax + az * az - r.r * r.r, di = bb * bb - a * cc; if (di < 0 || a < 1e-6) continue; const t = (-bb - Math.sqrt(di)) / a; if (t < 0 || t > t0) continue; const y = oy + dy * t; if (y < r.y || y > r.y + r.alto) continue; t0 = t; chi = r } }
     if (!chi) return null; COLPO.rif = chi; COLPO.t = t0; COLPO.x = ox + dx * t0; COLPO.y = oy + dy * t0; COLPO.z = oz + dz * t0; return COLPO
   }
   /** La persona di un riferimento. */
   di(rif) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) if (p.rif === rif) return p; return null }
-  vicine(x, z, r, lista = []) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (!q.bambino && q.stato !== 'via' && Math.hypot(q.x - x, q.z - z) < r) lista.push(q) } return lista }
+  vicine(x, z, r, lista = []) { for (const g of this.gruppi) if (g.pronto) for (const p of g.gente) { const q = p.rif; if (!q.bambino && !q.alVolante && q.stato !== 'via' && Math.hypot(q.x - x, q.z - z) < r) lista.push(q) } return lista }
 
   // ───────── Quello che hanno in mano
   /** Il sistema della mano nel gruppo: x dita, y pollice, z palmo; origine nella presa, `fuori` metri dal palmo. */
@@ -429,11 +467,16 @@ export class Persone {
     ruo(d[0], d[1], d[2], VA); const dn = d[0] * n[0] + d[1] * n[1] + d[2] * n[2], nx = n[0] - d[0] * dn, ny = n[1] - d[1] * dn, nz = n[2] - d[2] * dn, l = Math.hypot(nx, ny, nz) || 1; ruo(nx / l, ny / l, nz / l, VB); const yx = (VB.y * VA.z - VB.z * VA.y) * s, yy = (VB.z * VA.x - VB.x * VA.z) * s, yz = (VB.x * VA.y - VB.y * VA.x) * s, e = m.elements
     P.punto(HERO, i, 0, 0, 0); e[0] = VA.x * k; e[1] = VA.y * k; e[2] = VA.z * k; e[3] = 0; e[4] = yx * k; e[5] = yy * k; e[6] = yz * k; e[7] = 0; e[8] = VB.x * k; e[9] = VB.y * k; e[10] = VB.z * k; e[11] = 0; e[12] = HERO.x + (VA.x * lungo + VB.x * fuori) * k; e[13] = HERO.y + (VA.y * lungo + VB.y * fuori) * k; e[14] = HERO.z + (VA.z * lungo + VB.z * fuori) * k; e[15] = 1; return m
   }
+  /** Cappello, zaino e cose in mano si vedono solo col corpo: se no restano sospesi in aria. A ogni quadro, perché posaCose per chi è lontano gira di rado. Gli sci no: stanno anche in rastrelliera e sull'autobus. */
+  colCorpo(p) {
+    const nudo = !corpoSiDisegna(p, this.chiede); if (nudo === !!p.nudo) return; p.nudo = nudo
+    if (nudo) { for (const q of p.cose) if (!q.via && q.lato !== 'X') this.cose.nascondi(q.h) } else if (p.liv < 4) this.posaCose(p, 0)
+  }
   posaCose(p, dt) {
     const g = p.gruppo, c = p.corpo, via = p.dist > this.Q.cose || p.rif.stato !== 'festa' && p.lasciate !== false; p.vista = !via; const testa = p.dist > this.Q.cose * 2.6; for (const q of p.cose) {   // il casco resta in testa anche a chi scappa
-      if (q.via) continue
+      if (q.via || p.nudo && q.lato !== 'X') continue
       if (q.lato === 'X') { if (via) this.cose.nascondi(q.h); else if (q.tipo === 'coperta') posaCoperta(this, p, q.h); else if (q.tipo === 'scio') posaSci(this,p,q.h); continue }
-      if ((q.lato === 'T' || q.lato === 'Z' ? testa : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
+      if ((q.lato === 'T' || q.lato === 'Z' ? testa || q.lato === 'T' && p.senza && p.liv < 2 : via) || q.tipo === 'palla' && !c.palla) { if (q.tipo === 'palla' && q.era && !via) this.lancia(p, q); q.era = false; this.cose.nascondi(q.h); continue } q.era = true
       if (q.lato === 'Z') { const P = c.posa, i = K.INDICE.Spine2, e = M.elements, [kx, kz] = p.schiena ??= misuraSchiena(p.spec.forma); P.punto(HERO, i, 0, 0, 0); P.punto(VA, i, 1, 0, 0); P.punto(VB, i, 0, 1, 0); P.punto(V, i, 0, 0, 1)
         e[0] = (VA.x - HERO.x) * kx; e[1] = (VA.y - HERO.y) * kx; e[2] = (VA.z - HERO.z) * kx; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (V.x - HERO.x) * kz; e[9] = (V.y - HERO.y) * kz; e[10] = (V.z - HERO.z) * kz; e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 }
       else if (q.lato === 'T') { if (q.h.v.calza && q.h.di !== p) this.cose.calza(q.h, p, p.capo ??= misuraCapo(p.spec.forma)); const P = c.posa, i = K.INDICE.Head, e = M.elements, [su, k] = p.capo ??= misuraCapo(p.spec.forma), h = q.tipo === 'cuffie' ? q.dopo ?? .09 : su; P.punto(HERO, i, 0, h, .01 * k); P.punto(VA, i, k, h, .01 * k); P.punto(VB, i, 0, k + h, .01 * k); e[0] = VA.x - HERO.x; e[1] = VA.y - HERO.y; e[2] = VA.z - HERO.z; e[4] = VB.x - HERO.x; e[5] = VB.y - HERO.y; e[6] = VB.z - HERO.z; e[8] = (e[1] * e[6] - e[2] * e[5]) / (k * c.k); e[9] = (e[2] * e[4] - e[0] * e[6]) / (k * c.k); e[10] = (e[0] * e[5] - e[1] * e[4]) / (k * c.k); if (LANA_VERA.test(q.tipo)) { const t = p.calzata ??= calzaLana(p.spec.forma, K, su), kx = t.x / k, ky = t.y / k, kz = t.z / k, d = t.dz / k; HERO.x += e[8] * d; HERO.y += e[9] * d; HERO.z += e[10] * d; for (let a = 0; a < 3; a++) { e[a] *= kx; e[4 + a] *= ky; e[8 + a] *= kz } } if (p.cop?.su > .15 && q.tipo.startsWith('berretto')) { const s = 1 - .10 * Math.min(1, (p.cop.su - .15) / .5); e[4] *= s; e[5] *= s; e[6] *= s } /* sotto il cappuccio cima e pompon si schiacciano: sottoCappuccio in persone-cose.js */ e[3] = e[7] = e[11] = 0; e[12] = HERO.x; e[13] = HERO.y; e[14] = HERO.z; e[15] = 1 } else this.presa(p, q.lato, M, FUORI[q.tipo] ?? .03, LUNGO[q.tipo] ?? .088)
@@ -455,7 +498,7 @@ export class Persone {
     if (this.lanciNeve.lascia(this, q.h, a, V.y)) return
     // Se tutte le istanze sono occupate resta lo spruzzo originale.
     p.corpo.posa.punto(VA, 'R_Hand', 0, 0, 0); this.nelMondo(g, VA); this.schizzi.butta(V.x, V.y, V.z, Math.sin(a) * 6, 2.6, Math.cos(a) * 6, '#f6f9fd', .045, V.y - 1.0, 2) }
-  togli() { this.tolta = true; for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemella?.dispose(); this.mat.d.dispose() }
+  togli() { this.tolta = true; for (const f of this.via) f(); for (const g of this.gruppi) if (g.pronto) g.spegni(); this.gruppi.length = 0; this.sfuse.via(); this.cose.togli(); this.schizzi.togli(); this.fumo.togli(); this.mat.m.dispose(); this.gemelle?.forEach((g) => g.dispose()); this.mat.d.dispose() }
 }
 const FUORI = { boccale: .052, bombardino: .042, grappino: .032, vino: .022, magnum: .055, slitta: .03, forchetta: .022, coltello: .022, telefono: .024, vassoio: .030, sigaretta: .004, palla: .050, cucchiaio: .022 }, LUNGO = { forchetta: .150, coltello: .150, cucchiaio: .150, telefono: .092, vassoio: .10, sigaretta: .150, vino: .10, magnum: .09, slitta: .10, grappino: .11 }
 

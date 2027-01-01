@@ -6,6 +6,7 @@ import { reggiSci } from './presa-sci.js'
 import { SUOLA_SCI } from './scarponi.js'
 import { inTavolaAPiedi } from './tavola-scena.js'
 import { traverso } from './vita.js'
+import { ritmo, SVELTO } from './fretta.js'
 
 export const TOGLI = 1.35, METTI = 1.15
 const sfuma = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -24,6 +25,7 @@ export class Stacco {
     return { su, via, s, avanti: 0.09 * via + GRATTA.corsa * s, punta: su * (0.075 + 0.03 * s) }
   }
   passo(dt, d) {
+    if (this.fretta) { this.svelto = ritmo(this.svelto ?? (this.fretta() ? SVELTO : 1), this.fretta(), dt); dt *= this.svelto } // di corsa, se c'è motivo: fretta.js
     this.t += dt; d.spigolo *= Math.exp(-dt * 9); d.derapata = 0; d.sbando = 0; d.spazza = 0
     const x0 = d.x, z0 = d.z, M = d.mondo; d.v = d.v > 0.05 ? Math.max(0, d.v - Math.max(9, d.v * 4.5) * dt) : 0
     const x = x0 + Math.sin(d.rotta) * d.v * dt, z = z0 - Math.cos(d.rotta) * d.v * dt; if (M.urto(x, z)) d.v = 0; else { d.x = x; d.z = z } M.barriere?.ferma(d, x0, z0, dt)
@@ -31,7 +33,7 @@ export class Stacco {
     if (d.v > 0.6) return false
     if (this.verso < 0) for (const i of [1, 0]) { const [a, b] = this.passi[i], q = this.soste?.[i] ?? (a + b) / 2, g = this.gratta ??= [0, 0]; if (this.u <= q && this.u > (this.soste ? q - 0.08 : a) && g[i] < GRATTA.dura && (g[i] > 0 || (this.suole?.[i] ?? 0) > GRATTA.da)) { g[i] = Math.min(GRATTA.dura, g[i] + dt); return false } }
     if (this.verso < 0 && this.sosta?.(dt)) return false // sulla tavola: il tacco battuto e la pedana pulita con la mano (sgancio.js)
-    const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt / this.dura))
+    const prima = this.u; this.u = Math.min(1, Math.max(0, this.u + this.verso * dt * (this.ritmo?.(dt) ?? 1) / this.dura))
     for (const [i, [a, b]] of this.passi.entries()) { const q = this.verso > 0 ? a + 0.02 : a + 0.05; if ((prima - q) * (this.u - q) < 0) this.colpi.push(i) }
     return this.verso > 0 ? this.u >= 1 : this.u <= 0
   }

@@ -103,7 +103,8 @@ export class SciLasciati {
       if (p.sveglio) { mosso = true; const N = (p.n ??= { v: 0, giro: 0, affondo: 0 }); N.x = p.x; N.z = p.z; neveSotto(N, this.M, this.M.piste.vicina(p.x, p.z, (p.via ??= {})), dt, LEGGERO); p.passo(dt, N); if (p.tocco) { this.tonfo?.(p.x, p.z, p.tocco); p.tocco = 0 } else if (p.alto <= 0 && Math.hypot(p.vx, p.vz) > 1.2) this.striscia?.(p) } else p.passo(dt)
     }
     if (mosso || this.mosso) this.segna(); this.mosso = mosso; for (const b of this.bande) b.passo(dt, c, quieto)
-    if ((this.t -= dt) > 0) return; this.t = 0.4; this.segna(); for (const q of this.altri) if (q.dritto) { const si = Math.hypot(q.x - c.x, q.z - c.z) < MIE.piantati; if (si && !q.g) this.corpo(q); if (q.g) q.g.visible = si }
+    if ((this.t -= dt) > 0) return; this.t = 0.4; this.segna(); let vesti = null, qui = 1e9; for (const q of this.altri) if (q.dritto) { const l = Math.hypot(q.x - c.x, q.z - c.z), si = l < MIE.piantati; if (si && !q.g && l < qui) { qui = l; vesti = q } if (q.g) q.g.visible = si }
+    if (vesti) { this.corpo(vesti); this.t = 0.05 } // uno per volta, il più vicino per primo: un modello nuovo costa fino a mezzo decimo di secondo, e arrivando a una festa si facevano tutti insieme
   }
 
   // ───────── La cartina

@@ -14,6 +14,7 @@ export const POSTI = {
   doppietta: { porta: [0, .059, -.071], da: [0, .118, .015], asse: [0, -.565, -.825], tiene: 'munizione' },
   pistola: { asse: [0, 1, -.19], leva: [0, .06, .026], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'carrello' },
   biathlon: { asse: [0, 1, 0], leva: [.043, .062, .014], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
+  cecchino: { asse: [0, 1, 0], leva: [.053, .0225, .038], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
   mitraglietta: { asse: [0, 1, -.06], leva: [-.034, .061, -.06], pezzoLeva: 'otturatore', tiene: 'caricatore', presaLeva: 'pomello' },
   neve: { porta: [0, .225, .075], da: [0, .35, .05], asse: [0, 1, 0], leva: [0, .272, -.07], pezzoLeva: 'tamburo', tiene: 'munizione', presaLeva: 'pomello', presa: 'pallaNeve' },
   vernice: { asse: [0, 1, 0], tiene: 'serbatoio', scende: .09 },
@@ -24,6 +25,7 @@ const PRESE_COSE = { munizione: 'cartuccia', caricatore: 'caricatore', serbatoio
 export const SORREGGE = {
   pistola: { presa: 'bottiglia', p: [-.004, -.1, .006], asse: [0, 1, -.2], gira: 0 },
   mitraglietta: { presa: 'caricatore', p: [0, -.075, -.114], asse: [0, 1, -.06], gira: .25 }, // il caricatore fa da impugnatura davanti: mano bassa, lontana dalla bocca della canna e dal viso
+  neve: { presa: 'caricatore', p: [0, -.047, -.25], asse: [0, 1, 0], gira: -1.2 }, // un pugno chiuso sul pomello di gomma, non il palmo aperto sotto il tubo
   vernice: { presa: 'caricatore', p: [0, -.04, -.292], asse: [0, 1, 0], gira: .3 },
 }
 const Ms = new THREE.Matrix4()
@@ -89,11 +91,11 @@ export class ArmaInMano {
     if (nome === 'avanti') return { avanti: true }
     if (nome === 'pugno') return { pugno: true }
     const cosa = presaDi(P), lungo = (a) => new THREE.Quaternion().setFromUnitVectors(GIU, v3(a).normalize()), nel = (p, q, presa) => ({ M: new THREE.Matrix4().compose(v3(p).applyQuaternion(g.quaternion).add(g.position), g.quaternion.clone().multiply(q), UNO), presa })
-    if (nome === 'tasca') return { M: new THREE.Matrix4().compose(C.petto.clone().addScaledVector(C.assS, -.19).addScaledVector(C.su, -.36).addScaledVector(C.fronte, .19 + C.corpo.onda.z * .2), new THREE.Quaternion().setFromUnitVectors(GIU, C.fronte.clone().multiplyScalar(.8).addScaledVector(C.su, .6).normalize()), UNO), presa: cosa }
+    if (nome === 'tasca') return { M: new THREE.Matrix4().compose(C.petto.clone().addScaledVector(C.assS, -.19 - .23 * (C.corpo.steso ?? 0)).addScaledVector(C.su, -.36 + .60 * (C.corpo.steso ?? 0)).addScaledVector(C.fronte, (.19 + C.corpo.onda.z * .2) * (1 - (C.corpo.steso ?? 0))) /* da sdraiati la tasca è sotto la pancia: il caricatore pronto sta di fianco alla spalla */, new THREE.Quaternion().setFromUnitVectors(GIU, C.fronte.clone().multiplyScalar(.8).addScaledVector(C.su, .6).normalize()), UNO), presa: cosa }
     if (nome === 'dentro') return nel(this.stretta(U).dentro, lungo(P.asse), cosa)
     if (nome === 'da') return nel(this.stretta(U).da, lungo(P.asse), cosa)
     const k = nome === 'leva1' ? 1 : 0, o = U.pezzi[P.pezzoLeva], L = v3(P.leva).sub(o.userData.casa); muovi(g, P.pezzoLeva, k); L.applyQuaternion(o.quaternion).add(o.position) // la leva sta dove la porta il pezzo
-    return P.presaLeva === 'canna' ? { avanti: true, sposta: L.sub(v3(P.leva)) } : nel(L.toArray(), P.presaLeva === 'carrello' ? lungo([0, 0, -1]) : lungo(this.id === 'caccia' ? [1, -.5, 0] : [1, 0, 0]), P.presaLeva)
+    return P.presaLeva === 'canna' ? { avanti: true, sposta: L.sub(v3(P.leva)) } : nel(L.toArray(), P.presaLeva === 'carrello' ? lungo([0, 0, -1]) : lungo(this.id === 'caccia' || this.id === 'cecchino' ? [1, -.5, 0] : [1, 0, 0]), P.presaLeva)
   }
   /** Scrive in T le due mani. C: { petto, assS, su, fronte, id }; avanti(sposta) dà la mano sull'astina, pugno() quella sull'impugnatura. */
   mani(T, tu, g, C, avanti, pugno) {

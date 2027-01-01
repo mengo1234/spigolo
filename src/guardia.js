@@ -1,7 +1,7 @@
 // Niente blocchi mentre si scia. Un oggetto col materiale nuovo costringerebbe la scheda grafica a fermare tutto finché il suo programma
 // non è pronto (misurato: da 0,3 a 7 secondi). Qui invece quell'oggetto salta qualche fotogramma, si prepara in disparte, e poi compare.
 // Vale da sola per tutto quello che entra nella scena: chi aggiunge oggetti non deve fare niente.
-import { Camera } from 'three'
+import { BufferAttribute, BufferGeometry, Camera, Mesh, WebGLRenderTarget } from 'three'
 /** Chi vede le luci mentre si prepara: tutte, come quando si gioca. */
 const LUCI = new Camera()
 const specie = (o) => { const g = o.geometry, a = g?.attributes ?? {}, m = g?.morphAttributes; return (o.isInstancedMesh ? 1 : 0) | (o.instanceColor ? 2 : 0) | (o.isSkinnedMesh ? 4 : 0) | (o.receiveShadow ? 8 : 0) | (a.color ? (a.color.itemSize === 4 ? 32 : 16) : 0) | (a.uv ? 64 : 0) | (a.uv1 ? 128 : 0) | (a.normal ? 256 : 0) | (a.tangent ? 512 : 0) | (o.isBatchedMesh ? 1024 : 0) | (o.isPoints ? 2048 : 0) | ((m?.position?.length ?? 0) << 12) }
@@ -11,8 +11,49 @@ let una = null
 export function disegnabile(g) {
   if (g.userData.disegnabile || !una?.accesa || !una.camera) return true; let si = true; g.traverse((o) => { if (o.material && !Array.isArray(o.material) && !una.solito(o, o.material, una.dove) && !una.vede(o.material, o, una.camera, una.dove)) si = false }); return (g.userData.disegnabile = si)
 }
+/** Questa maglia si disegna adesso? disegnabile() si ricorda il primo sì; ma chi era pronto può cambiare programma o vestito, e per qualche quadro la guardia lo salta. Chi sta addosso a un corpo (cappello, zaino) lo chiede a ogni quadro. */
+export function siDisegna(o) {
+  if (!una?.accesa || !una.camera) return true; const u = o.userData ?? {}, m = o.material
+  if ((u.veste || u.corpi) && !una.insieme(u, o, una.camera, una.dove)) return false
+  return una.pronto(o, una.camera, una.dove) || !!una.mio && una.ultimo.get(o) === m && una.forma.get(o) === o.geometry && !!una.prima.get(m)?.una // l'ultimo caso: tiene() lo disegna ancora com'era
+}
 /** Un'immagine qualunque, non lo schermo né quella che fa da schermo (src/finitura.js): lì three.js vuole altri programmi. */
 const altrove = (dove) => !!dove && !dove.isXRRenderTarget
+// Che cosa di un materiale cambia il programma, secondo three.js (getParameters in WebGLPrograms.js). prove/guardia-chiave.mjs rilegge three.js e dice se qui manca qualcosa.
+const TRAME = ['map', 'matcap', 'envMap', 'aoMap', 'lightMap', 'bumpMap', 'normalMap', 'displacementMap', 'emissiveMap', 'metalnessMap', 'roughnessMap', 'anisotropyMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'diffuseRoughnessMap', 'iridescenceMap', 'iridescenceThicknessMap', 'sheenColorMap', 'sheenRoughnessMap', 'specularMap', 'specularColorMap', 'specularIntensityMap', 'transmissionMap', 'thicknessMap', 'gradientMap', 'alphaMap']
+const ACCESI = ['anisotropy', 'clearcoat', 'diffuseRoughness', 'dispersion', 'retroreflectivity', 'iridescence', 'sheen', 'transmission', 'alphaTest'] // conta solo se sono sopra lo zero
+const VALORI = ['type', 'name', 'glslVersion', 'precision', 'alphaToCoverage', 'transparent', 'blending', 'alphaHash', 'combine', 'normalMapType', 'vertexColors', 'fog', 'wireframe', 'flatShading', 'sizeAttenuation', 'dithering', 'premultipliedAlpha', 'depthPacking', 'index0AttributeName', 'toneMapped', 'isRawShaderMaterial']
+const testi = new Map(), numero = (t) => { let n = testi.get(t); if (n === undefined) testi.set(t, (n = testi.size)); return n }
+/** Il programma che un materiale chiede, in una riga. Il nome da solo non bastava: la gente svelta e quella intera si chiamano tutte e due «persone», e l'intera passava per pronta dove nessuno l'aveva preparata. */
+export function chiaveDi(m) {
+  const K = [m.customProgramCacheKey()]; for (const n of VALORI) K.push(m[n] ?? ''); for (const n of ACCESI) K.push(m[n] > 0 ? 1 : 0)
+  for (const n of TRAME) { const t = m[n]; K.push(t ? `${t.channel}${t.isVideoTexture ? 'v' + t.colorSpace : ''}${n === 'normalMap' ? t.format : n === 'envMap' ? t.mapping : ''}` : '') }
+  // il lato: three.js lo gira da solo, a ogni disegno, nelle ombre e nei trasparenti a due passate. Lì prepara già tutti e due i versi
+  if (!(m.isMeshDepthMaterial || m.isMeshDistanceMaterial || m.transparent && !m.forceSinglePass)) K.push('l' + m.side)
+  if (m.vertexShader) K.push(numero(m.vertexShader), numero(m.fragmentShader)); for (const n in m.defines) K.push(n, m.defines[n]); if (m.extensions) K.push(!!m.extensions.clipCullDistance, !!m.extensions.multiDraw)
+  return K.join()
+}
+/** Un oggetto da niente che chiede lo stesso programma di o: così ci si ricorda come è stato disegnato un materiale senza tenere in memoria la gente andata via. */
+const sagoma = (o) => { if (o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || !o.isMesh || o.geometry.morphAttributes.position) return o; const g = new BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) g.setAttribute(n, new BufferAttribute(new Float32Array(a.itemSize), a.itemSize)); const q = new Mesh(g); q.receiveShadow = o.receiveShadow; return q }
+/**
+ * Materiali che cambiano programma mentre si vedono (la gente: dallo svelto all'intero). Prima si prepara il programma nuovo, su una gemella per materiale e per tutti i modi in cui è stato disegnato fin qui (specie di maglia, scena, schermo o immagine);
+ * solo quando ci sono tutti si chiama passa(). Preparandone uno solo, gli altri nascevano a metà disegno e la pagina restava ferma finché non erano pronti (misurato: 125 s). Se la scheda si perde si ricomincia. Se dopo il primo giro completo continuano ad arrivare modi nuovi, passati `tetto` millisecondi si passa con quelli pronti: gli altri li prepara la guardia, saltando qualche quadro, senza fermare nessuno.
+ * @param materiali () => quelli vivi adesso; @param gemella (m) => una copia col programma nuovo; @returns le gemelle: vanno tenute finché servono i loro programmi. null se smetti() ha detto basta.
+ */
+export async function cambiaInsieme(materiali, gemella, passa, smetti = () => false, tetto = 20000) {
+  let primo = null; const G = una, F = new Map(), butta = () => { for (const q of F.values()) q.g.dispose(); F.clear() }, dorme = (ms) => new Promise((si) => setTimeout(si, ms)); if (!G) { passa(); return [] }
+  for (let scheda = G.stati; ;) {
+    if (smetti()) { butta(); return null }
+    if (G.persa) { await dorme(250); continue }
+    if (scheda !== G.stati) { butta(); scheda = G.stati; primo = null }
+    const passaCon = (L) => { passa(); for (const [m, k] of L) G.stato(m).set(k, 2); return [...F.values()].map((f) => f.g) }; if (primo && !primo.da && primo.P.every((p) => p.isReady())) primo.da = performance.now(); if (primo?.da && performance.now() - primo.da > tetto) return passaCon(primo.L)
+    const manca = []; for (const m of materiali()) for (const [k, q] of G.stati.get(m)?.usi ?? []) if (!F.get(m)?.fatti.has(k)) manca.push([m, k, q])
+    if (manca.length) { for (const [m, k, q] of manca) await G.quando(() => { let f = F.get(m); if (!f) F.set(m, (f = { g: gemella(m), fatti: new Map() })); f.fatti.set(k, G.cuoci(f.g, q) ? q.k : -1) }); continue }
+    const P = [...new Set([...F.values()].flatMap((f) => [...G.r.properties.get(f.g).programs?.values() ?? []]))], L = [...F].flatMap(([m, f]) => [...f.fatti.values()].map((k) => [m, k])); primo ??= { P, L, da: 0 }; if (P.some((p) => !p.isReady())) { await dorme(60); continue }
+    const p = P.find((p) => !G.finiti.has(p)); if (p) { await G.quando(() => { p.getUniforms(); p.getAttributes(); G.finiti.add(p) }); continue }
+    return passaCon(L)
+  }
+}
 const FUORI = 1 << 30, LATO = 28, NUOVI = 5
 export class Guardia {
   constructor(r) {
@@ -20,7 +61,9 @@ export class Guardia {
     const disegna = r.renderBufferDirect; una = this
     r.renderBufferDirect = (camera, scena, geometria, materiale, oggetto, gruppo) => {
       // le fotografie per gli specchi (src/fabbrica.js) si fanno con quello che è già pronto: il resto va in fila e c'è alla prossima
-      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return }
+      if (camera?.userData?.occhio && this.camera && scena) { const dove = r.getRenderTarget(); if (!this.solito(oggetto, materiale, dove) && !this.vede(materiale, oggetto, camera, dove)) return
+        const f = camera.userData.foto; if (f?.prova) { // le prove in piccolo prima della fotografia: solo chi non ci è mai entrato, pochi per volta. Il primo disegno di un programma su un'immagine nuova la scheda lo prepara lì per lì
+          const k = specie(oggetto); let v = f.visti.get(materiale); if (!v) f.visti.set(materiale, (v = new Set())); if (v.has(k) || f.nuovi >= f.tetto) return; f.nuovi++; v.add(k) } }
       if (this.viva) {
         if (scena === null) { // ombre: prima deve essere pronto l'oggetto, poi il materiale che disegna la sua ombra
           const suo = oggetto.material; if (suo && !Array.isArray(suo) && this.ultimo.get(oggetto) !== suo && !this.vede(suo, oggetto, this.camera ?? camera, this.dove) && !(this.ultimo.has(oggetto) && this.miei(oggetto))) return
@@ -40,6 +83,10 @@ export class Guardia {
     this.saltati = this.mancano = this.nuovi = 0
     this.ripresa = true
   }
+  /** Manca ancora qualcosa di chi gioca, o il materiale m (la neve)? Il resto può comparire dopo, questi no. */
+  manca(m) { return [this.fila, this.corso].some((L) => L.some((q) => q.m === m || q.o.material === m || this.miei(q.o))) }
+  /** Il sipario ha finito il suo conto: resta giù ancora un po' se manca chi conta, ma mai oltre 45 s di quadri disegnati (a scheda nascosta il tempo non passa). Poi si gioca lo stesso. */
+  trattiene(m, ms) { this.chiuso = (this.chiuso ?? 0) + Math.min(Math.max(ms, 0), 10000); return this.chiuso < 45000 && this.manca(m) }
   get libera() { return !this.persa && !this.fila.length && !this.corso.length && !(this.piano && this.saltati) }
   /**
    * Sull'iPhone, dietro al sipario: un programma pronto costa ancora molto al primo disegno, e tutti insieme tenevano ferma la scheda per decine di secondi, finché il telefono non la staccava.
@@ -61,15 +108,21 @@ export class Guardia {
   solito(o, m, dove) { const via = altrove(dove), u = (via ? this.fuori : this.ultimo).get(o), s = this.stati.get(m); return u === m && this.forma.get(o) === o.geometry && s?.versione === m.version && this.giri[+via].get(o) === s.giro } // giro: quante volte il materiale ha cambiato programma. Senza, chi era stato ritoccato saltava un quadro solo e al secondo si disegnava col programma ancora in cottura, fermando tutto
   stato(m) {
     let s = this.stati.get(m); if (!s) this.stati.set(m, (s = Object.assign(new Map(), { versione: m.version, chiave: null, giro: 0 })))
-    if (s.versione !== m.version || s.chiave === null) { const k = m.customProgramCacheKey(); if (s.chiave !== null && s.chiave !== k) { const P = this.r.properties.get(m); if (this.mio && P.currentProgram?.isReady()) this.prima.set(m, { chiave: s.chiave, versione: s.versione, P: { ...P }, una: [...s].filter(([k, v]) => v === 2 && k < 1 << LATO && k >= 0).length === 1 }); s.clear(); s.giro++ } s.chiave = k; s.versione = m.version } // toccato dopo: se cambia proprio il programma si ricomincia, se no va bene quello di prima
+    if (s.versione !== m.version || s.chiave === null) { const k = chiaveDi(m); if (s.chiave !== null && s.chiave !== k) { const P = this.r.properties.get(m); if (this.mio && P.currentProgram?.isReady()) this.prima.set(m, { nome: s.nome, defines: s.defines, versione: s.versione, P: { ...P }, una: [...s].filter(([k, v]) => v === 2 && k < 1 << LATO && k >= 0).length === 1 }); s.clear(); s.giro++ } s.chiave = k; s.nome = m.customProgramCacheKey(); s.defines = m.defines && { ...m.defines }; s.versione = m.version } // toccato dopo: se cambia proprio il programma si ricomincia, se no va bene quello di prima
     return s
   }
   vede(m, o, camera, dove, ombra = false) {
     const S = this.stato(m), k = specie(o) | (altrove(dove) && !ombra ? FUORI : 0) | (ombra ? m.side << LATO : 0); let s = S.get(k) // le ombre usano lo stesso materiale per tutti, girato ogni volta in un altro modo
+    if (!ombra && m.userData?.stadi && this.ora) { const U = (S.usi ??= new Map()), q = k + ' ' + this.ora.id; if (!U.has(q)) U.set(q, { k, o: sagoma(o), camera, scena: this.ora, via: altrove(dove) }) } // cambierà programma tutto insieme: vedi cambiaInsieme
     if (s === 2 && !ombra && this.immagini(m, this.r.properties.get(m)).length) s = 0 // il programma c'è, ma le sue immagini sono arrivate dopo
     if (s === 2) { if (!ombra) { const via = altrove(dove); (via ? this.fuori : this.ultimo).set(o, m); this.giri[+via].set(o, S.giro); this.forma.set(o, o.geometry) } return true }
     if (!s) { S.set(k, 1); const u = o.userData ?? {}, q = { m, k, o, camera, scena: this.ora, dove: ombra || altrove(dove) ? dove : null, lato: ombra ? m.side : null }; q.primo = !!(u.veste || u.corpi || u.mani); if (q.primo) this.fila.unshift(q); else this.fila.push(q) /* chi serve al banco passa davanti: in coda a boschi e rocce il servizio finiva senza nessuno */ }
     return false
+  }
+  /** Fa partire il programma di m per un oggetto già visto disegnare, senza aspettarlo. Su qualunque immagine il programma è lo stesso: ne basta una piccola. */
+  cuoci(m, q) {
+    const r = this.r, prima = r.getRenderTarget(), finto = Object.create(q.o, { material: { value: m } })
+    try { r.setRenderTarget(q.via ? (this.piccola ??= new WebGLRenderTarget(4, 4)) : null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera.layers.isEnabled(0) ? q.camera : LUCI, q.scena); return true } catch (e) { console.warn('[guardia]', e); return false } finally { r.setRenderTarget(prima) }
   }
   /** È di chi gioca (`mio`: il suo gruppo)? */
   miei(o) { for (let q = o; q; q = q.parent) if (q === this.mio) return true; return false }
@@ -85,8 +138,8 @@ export class Guardia {
     const disegna = (g, q) => { const nuova = o.geometry; o.geometry = g; try { chiama(g, q) } finally { o.geometry = nuova } }
     if (this.stati.get(m0)?.get(specie(Object.create(o, { geometry: { value: g0 } }))) === 2 && m0.version === this.stati.get(m0).versione) { disegna(g0, m0); return true }
     if (!V?.P.currentProgram) return false
-    const nuovo = { ...P }, versione = m0.version, suo = Object.getOwnPropertyDescriptor(m0, 'customProgramCacheKey'); Object.assign(P, V.P); m0.version = V.versione; m0.customProgramCacheKey = () => V.chiave
-    try { disegna(g0, m0); V.P = { ...P } } finally { Object.assign(P, nuovo); m0.version = versione; if (suo) Object.defineProperty(m0, 'customProgramCacheKey', suo); else delete m0.customProgramCacheKey }
+    const nuovo = { ...P }, versione = m0.version, defines = m0.defines, suo = Object.getOwnPropertyDescriptor(m0, 'customProgramCacheKey'); Object.assign(P, V.P); m0.version = V.versione; m0.customProgramCacheKey = () => V.nome; if (V.defines) m0.defines = V.defines
+    try { disegna(g0, m0); V.P = { ...P } } finally { Object.assign(P, nuovo); m0.version = versione; if (V.defines) m0.defines = defines; if (suo) Object.defineProperty(m0, 'customProgramCacheKey', suo); else delete m0.customProgramCacheKey }
     return true
   }
   /** Chi ha già preparato i programmi per conto suo lo dice qui. */
@@ -105,15 +158,15 @@ export class Guardia {
       // le ombre three.js le disegna senza scena, quindi senza foschia: preparate con la foschia erano un altro programma, e quello vero si compilava lo stesso al primo disegno, fermando tutto
       try { if (q.lato !== null) { q.m.side = q.lato; if (foschia) q.scena.fog = null } r.setRenderTarget(q.dove ?? null); r.compile({ traverse: (f) => f(finto), traverseVisible() {} }, q.camera.layers.isEnabled(0) ? q.camera : LUCI, q.scena); q.primo ? this.corso.unshift(q) : this.corso.push(q) } catch (e) { console.warn('[guardia]', e); this.stato(q.m).set(q.k, 2) } finally { q.m.side = lato; if (foschia) q.scena.fog = foschia; r.setRenderTarget(prima) }
     }
-    if ((this.corso.length || this.dopo.length) && !this.segno) { const g = r.getContext(); this.segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); this.attesa = 0 }
+    if ((this.corso.length || this.dopo.length) && !this.segno) { const g = r.getContext(); this.segno = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); this.attesa = 0; this.segnato = performance.now() }
   }
   /** Prima di ogni fotogramma si finisce quello che è pronto. Leggere le variabili di un programma e mandare un'immagine fa aspettare che la scheda abbia smaltito tutto quello che ha in coda:
-   *  subito dopo un disegno è un fotogramma intero. Qui la coda è vuota, e se non lo è ancora (il segno lasciato dopo il disegno non è passato) si riprova al prossimo, quattro volte al massimo. */
+   *  subito dopo un disegno è un fotogramma intero. Qui la coda è vuota, e se non lo è ancora (il segno lasciato dopo il disegno non è passato) si riprova al prossimo: quattro volte, e comunque per un secondo e mezzo. Dopo quattro quadri lunghi la coda era ancora piena, e si aspettava lì. */
   finisci(quanti = 1) {
     if (this.persa) return
     this.saltati = this.mancano; this.mancano = this.nuovi = 0; this.quadro = performance.now(); if (!this.corso.length && !this.dopo.length) return
     this.svelti()
-    const r = this.r; if (this.segno) { const g = r.getContext(); if (quanti === 1 && this.attesa++ < 4 && g.getSyncParameter(this.segno, g.SYNC_STATUS) !== g.SIGNALED) return; g.deleteSync(this.segno); this.segno = null }
+    const r = this.r; if (this.segno) { const g = r.getContext(); if (quanti === 1 && (this.attesa++ < 4 || performance.now() - this.segnato < 1500) && g.getSyncParameter(this.segno, g.SYNC_STATUS) !== g.SIGNALED) return; g.deleteSync(this.segno); this.segno = null }
     if (this.dopo.length && (this.tocca = !this.tocca || !this.corso.length)) { for (let n = 0; n < quanti && this.dopo.length; n++) this.dopo.shift()(); if (quanti === 1) return } // una volta per uno
     // Il primo programma pronto si finisce adesso: le sue variabili e le sue immagini, senza tenerle per il primo disegno.
     let fatti = 0
@@ -144,8 +197,8 @@ export class Guardia {
   quando(f) {
     if (this.persa) return Promise.resolve()
     if (!this.accesa || performance.now() - this.quadro > 250) { f(); return Promise.resolve() }
-    const scheda = this.stati
-    return new Promise((si) => { let fatto = false; const g = () => { if (fatto) return; fatto = true; clearTimeout(t); try { if (!this.persa && this.stati === scheda) f() } finally { si() } }, t = setTimeout(g, 500); this.dopo.push(g) })
+    const scheda = this.stati, nato = performance.now()
+    return new Promise((si) => { let fatto = false; const tardi = () => { if (performance.now() - this.quadro > 400 || performance.now() - nato > 4000) g(); else t = setTimeout(tardi, 500) } /* finché si disegna ci pensa finisci(), a coda vuota */; let t; const g = () => { if (fatto) return; fatto = true; clearTimeout(t); try { if (!this.persa && this.stati === scheda) f() } finally { si() } }; t = setTimeout(tardi, 500); this.dopo.push(g) })
   }
   immagini(m, P) {
     const L = new Set(); for (const t of [...Object.values(m), ...Object.values(P.uniforms ?? {}).map((u) => u?.value)]) if (t?.isTexture && !t.isRenderTargetTexture && t.image && t.image.complete !== false && !this.provate.has(t) && !this.r.properties.get(t).__webglTexture) L.add(t)

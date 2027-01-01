@@ -22,10 +22,25 @@ export const ANDATURE = {
   agguato: { fasi: [0.21, 0.71, 0, 0.5], porta: 0.72, su: 0.003, onde: 2, becca: 0.003, schiena: 0.006, alza: 0.11 }, // il lupo che si avvicina: tre zampe sempre a terra, schiena ferma
   trotto: { fasi: [0.5, 0, 0, 0.5], porta: 0.44, su: 0.034, onde: 2, becca: 0.006, schiena: 0.015, alza: 0.24 },
   galoppo: { fasi: [0.46, 0.60, 0, 0.13], porta: 0.27, su: 0.06, onde: 1, becca: 0.10, schiena: 0.20, alza: 0.34 },
+  carica: { fasi: [0.44, 0.60, 0, 0.15], porta: 0.34, su: 0.045, onde: 1, becca: 0.05, schiena: 0.10, alza: 0.22 }, // la mucca: galoppo pesante, falcate corte, zampe basse
   balzi: { fasi: [0.44, 0.50, 0, 0.05], porta: 0.22, su: 0.22, onde: 1, becca: 0.15, schiena: 0.17, alza: 0.52 }, // capriolo e camoscio: tutte insieme, e si vola
   lepre: { fasi: [0.52, 0.64, 0, 0.02], porta: 0.24, su: 0.20, onde: 1, becca: 0.20, schiena: 0.55, alza: 0.55 },
 }
 const NOMI = Object.keys(ANDATURE)
+
+// Lo stambecco solleva bene lo zoccolo e tiene il busto stabile, la volpe
+// sfiora il terreno. Il lupo conserva le pose del branco, la mucca la carica.
+const APPOGGI = new Map([
+  [SPECIE.cervo,     { alza: 1.08, peso: 1.06, traverso: .46 }],
+  [SPECIE.capriolo,  { alza: 1.05, peso: .78, traverso: .44 }],
+  [SPECIE.camoscio,  { alza: 1.14, peso: .71, traverso: .59 }],
+  [SPECIE.stambecco, { alza: 1.18, peso: .87, traverso: .56 }],
+  [SPECIE.lepre,     { alza: 1, peso: .55, traverso: .49 }],
+  [SPECIE.volpe,     { alza: .84, peso: .63, traverso: .42 }],
+  [SPECIE.marmotta,  { alza: .91, peso: 1.22, traverso: .52 }],
+  [SPECIE.lupo,      { alza: .89, peso: .65, traverso: .48 }],
+  [SPECIE.cane,      { alza: .96, peso: 1.12, traverso: .39 }],
+])
 
 /** Le misure di una specie, ricavate una volta sola dalle articolazioni del modello. */
 export class Ossatura {
@@ -65,11 +80,12 @@ const mix = (a, b, k) => a + (b - a) * k
 export class Corpo {
   /** suolo(x, z) → quota della neve; affonda(x, z) → quanto ci sprofonda la zampa. */
   constructor(ossatura, scala = 1) {
+    this.appoggio = APPOGGI.get(ossatura.S)
     this.O = ossatura; this.k = scala; this.R = new Float32Array(N_OSSA * 9); this.P = new Float32Array(N_OSSA * 3); this.muso = new Float32Array(3); this.L = new Float32Array(9)
-    this.fase = Math.random(); this.t = Math.random() * 50; this.respiro = this.strizza = 0; this.piedi = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, x0: 0, y0: 0, z0: 0, su: false, u: 0, fase: 0, tocca: false, alto: 0 }))
+    this.fase = Math.random(); this.t = Math.random() * 50; this.respiro = this.strizza = 0; this.piedi = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, z: 0, x0: 0, y0: 0, z0: 0, su: false, u: 0, inizio: 0, fase: 0, tocca: false, alto: 0 }))
     this.a = { ...ANDATURE.passo, fasi: [...ANDATURE.passo.fasi] }; this.y = 0; this.beccheggio = 0; this.rollio = 0; this.bruca = 0; this.brucaA = 0; this.gYaw = 0; this.gSu = 0; this.piegaS = 0; this.peso = [1, 1, 1, 1]; this.zoppa = -1
     this.inclina = this.spinta = this.fuga = 0
-    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0; this.ringhio = 0; this.agguato = 0 // ringhio: labbro su e orecchie indietro; agguato: basso, testa in linea con la schiena, scapole che sporgono
+    this.orecchie = [0, 0]; this.scodinzola = 0; this.bocca = 0; this.accucciato = 0; this.siede = 0; this.corna = 1; this.collo = 1; this.volo = 0; this.acqua = 0; this.salta = true; this.ansima = 0; this.coda = 0; this.ulula = 0; this.ringhio = 0; this.agguato = 0; this.rumina = 0; this.pende = [0, 0]; this.steso = false /* la mucca: mascella che rumina a testa alta, campana che dondola */ // ringhio: labbro su e orecchie indietro; agguato: basso, testa in linea con la schiena, scapole che sporgono
   }
   posa(x, z, rotta) { this.salta = true; this.x = x; this.z = z; this.rotta = rotta }
 
@@ -80,7 +96,7 @@ export class Corpo {
     a.porta = Math.min(a.porta, aTerra(v / Math.sqrt(9.81 * O.anca * k)) + 0.03)
     if (a.onde !== A.onde) a.onde = A.onde
     for (let i = 0; i < 4; i++) { let d = A.fasi[i] - a.fasi[i]; d -= Math.round(d); a.fasi[i] += d * q }
-    const h = O.anca * k, vr = v / Math.sqrt(9.81 * h), lambda = Math.max(0.5 * h, (S.falcata ?? 1) * h * falcata(vr) * (a.onde === 1 ? 1.12 : 1)), T = Math.max(0.16, lambda / Math.max(v, 0.12)), fermo = v < 0.06
+    const h = O.anca * k, vr = v / Math.sqrt(9.81 * h), lambda = Math.max(0.5 * h, (S.falcata ?? 1) * h * falcata(vr) * (a.onde === 1 ? 1.12 : 1)), T = Math.max(0.16, lambda / Math.max(Math.abs(v), 0.12)), fermo = Math.abs(v) < 0.06 /* v negativa: cammina all'indietro */
     // Al galoppo la falcata è molto più lunga della zampa. La parte in
     // appoggio non può superarne la portata, neanche a velocità di fuga.
     const libero = S !== SPECIE.lupo, rapido = libero ? liscio(.86, 1.55, vr) : 0, veloce = liscio(1.05, 2.2, vr)
@@ -98,6 +114,9 @@ export class Corpo {
     }
     const moto = this.moto = (this.moto ?? 0) + ((fermo ? 0 : 1) - (this.moto ?? 0)) * Math.min(1, dt * 6)
     if (!fermo) this.fase = (this.fase + dt / T) % 1
+    const stile = this.appoggio
+    const arresto = stile && fermo && !this.fermo
+    this.fermo = fermo
     let toccate = 0, sostegno = 0
     for (let i = 0; i < 4; i++) {
       const p = this.piedi[i], G = O.gambe[i], stretto = G.x * k * (S.corsa === 'lepre' ? (i > 1 ? 1.35 : 0.6) : 1 - 0.45 * liscio(1.2, 4, v)), lz = G.z * k, vx = sn * v, vz = cs * v
@@ -144,12 +163,28 @@ export class Corpo {
           const ax = mix(ex, p.x, rapido), az = mix(ez, p.z, rapido)
           const quota = mix(p.y0, suolo(ax, az) - affonda(ax, az), mix(s, 1, rapido))
           p.u = u
-          const arco = Math.sin(Math.PI * Math.pow(u, 0.8)); p.alto = a.alza * h * arco * (zoppica ? 1.5 : 1) * (i > 1 && a.onde === 1 ? 0.55 : 1) * limita(0.55 + v * 0.25, 0, 1.15)
+          const arco = Math.sin(Math.PI * Math.pow(u, 0.8)); p.alto = a.alza * (stile?.alza ?? 1) * h * arco * (zoppica ? 1.5 : 1) * (i > 1 && a.onde === 1 ? 0.55 : 1) * limita(0.55 + v * 0.25, 0, 1.15)
           p.y = quota + p.alto + affonda(p.x, p.z) * arco * 0.8
         }
       } else { // fermo: si aggiusta una zampa per volta
         const d = Math.hypot(p.x - nx, p.z - nz)
-        if (p.su) { p.u = Math.min(1, p.u + dt / 0.34); const s = p.u * p.u * (3 - 2 * p.u), ey = suolo(nx, nz) - affonda(nx, nz); p.x = mix(p.x0, nx, s); p.z = mix(p.z0, nz, s); p.alto = Math.sin(Math.PI * p.u) * 0.07 * h; p.y = mix(p.y0, ey, s) + p.alto; if (p.u >= 1) { p.su = false; p.alto = 0; p.tocca = true; toccate |= 1 << i } } else if (d > 0.14 * h && !this.piedi.some((q) => q.su)) { p.su = true; p.u = 0; p.x0 = p.x; p.y0 = p.y; p.z0 = p.z }
+        if (p.su) {
+          // Frenata a metà falcata: scendi dalla posa corrente, senza tornare
+          // al vecchio punto di stacco né ricominciare a piegare il carpo.
+          if (arresto) {
+            p.x0 = p.x; p.y0 = p.y; p.z0 = p.z; p.inizio = p.u
+          }
+          p.u = Math.min(1, p.u + dt / (stile ? limita(.32 * Math.sqrt(h), .14, .34) : .34))
+          const inizio = stile ? p.inizio : 0
+          const u = p.u === 1 ? 1 : (p.u - inizio) / (1 - inizio)
+          const s = u * u * (3 - 2 * u), ey = suolo(nx, nz) - affonda(nx, nz)
+          p.x = mix(p.x0, nx, s); p.z = mix(p.z0, nz, s)
+          p.alto = Math.sin(Math.PI * u) * .07 * h * (1 - inizio)
+          p.y = mix(p.y0, ey, s) + p.alto
+          if (p.u >= 1) { p.su = false; p.alto = 0; p.tocca = true; toccate |= 1 << i }
+        } else if (d > .14 * h && !this.piedi.some((q) => q.su)) {
+          p.su = true; p.u = p.inizio = 0; p.x0 = p.x; p.y0 = p.y; p.z0 = p.z
+        }
       }
     }
     // il corpo sta sopra le zampe: pendenza lungo e di traverso, più il dondolio dell'andatura
@@ -157,8 +192,8 @@ export class Corpo {
     const ya = suolo(xa, za) - affonda(xa, za), yp = suolo(xp, zp) - affonda(xp, zp), pend = Math.atan2(ya - yp, O.passo * k), lati = Math.atan2(suolo(x + lx, z + lz) - suolo(x - lx, z - lz), 0.44 * k)
     // In discesa il ritardo verticale non deve superare la portata
     // delle zampe corte: risposta in base a quante altezze si coprono.
-    const m = this.salta ? 1 : 1 - Math.exp(-dt * 11), quota = (ya + yp) / 2
-    this.y += (quota - this.y) * (this.salta ? 1 : 1 - Math.exp(-dt * (9 + v * (1.5 + 2.4 * rapido / h)))); this.beccheggio += (pend * 0.86 - this.beccheggio) * m; this.rollio += (lati * 0.35 - this.rollio) * m
+    const m = this.salta ? 1 : 1 - Math.exp(-dt * (11 + (stile ? Math.min(18, Math.abs(v) / h) : 0))), quota = (ya + yp) / 2
+    this.y += (quota - this.y) * (this.salta ? 1 : 1 - Math.exp(-dt * (9 + v * (1.5 + 2.4 * rapido / h)))); this.beccheggio += (pend * 0.86 - this.beccheggio) * m; this.rollio += (lati * (stile?.traverso ?? .35) - this.rollio) * m
     const w = this.fase * Math.PI * 2, fuga = libero ? this.fuga : a.onde === 1 ? 1 : 0
     const balzo = -Math.cos(w + .75), forza = limita(v / 2.2, .35, 1) * moto
     this.volo = fuga * Math.max(0, balzo) * a.su
@@ -169,7 +204,7 @@ export class Corpo {
     const su = h * mix(onda, -.085, carico) * forza - 0.03 * h * zop - this.accucciato * h * 0.30 - this.agguato * h * 0.20
     const p2 = a.becca * mix(Math.sin(2 * w), Math.sin(w + .35), fuga) * forza + (this.zoppa >= 0 ? (this.zoppa < 2 ? -0.05 : 0.05) * zop : 0)
     // da fermo il peso passa piano da una zampa all'altra; al passo il bacino e le spalle vanno sopra la zampa che porta
-    const calma = (1 - moto) * (1 - this.accucciato), pesa = calma * (0.62 * Math.sin(this.t * 0.31) + 0.38 * Math.sin(this.t * 0.73 + 1.3)), lente = (1 - fuga) * moto * (1 - 0.55 * liscio(1.4, 3.6, v)), sposta = h * (.22 * this.inclina + 0.034 * pesa + 0.022 * Math.sin(w + 0.5) * lente)
+    const calma = (1 - moto) * (1 - this.accucciato), pesa = calma * (stile?.peso ?? 1) * (0.62 * Math.sin(this.t * 0.31) + 0.38 * Math.sin(this.t * 0.73 + 1.3)), lente = (1 - fuga) * moto * (1 - 0.55 * liscio(1.4, 3.6, v)), sposta = h * (.22 * this.inclina + 0.034 * pesa + 0.022 * Math.sin(w + 0.5) * lente)
     this.serpe = 0.055 * Math.sin(w - 0.4) * lente
     this.scheletro(x + cs * sposta, this.y + su - h * 0.010 * Math.abs(pesa), z - sn * sposta, rotta, this.beccheggio + p2 + this.spinta, this.rollio - this.inclina + 0.030 * Math.sin(w) * lente + 0.030 * pesa, a.schiena * Math.sin(w - 0.55) * forza * fuga, dt)
     this.salta = false; return toccate
@@ -199,11 +234,11 @@ export class Corpo {
     osso(5, gy * 0.36, -giu * (B > 0.02 ? mix(1.0, S.brucaTesta ?? 0.55, B) : 1.0) - becca * 0.3 * (1 - B) + arco * 0.2 - gs * 0.55 - U * 0.75 + onda * -1.2 + sied * (S.siede ?? 0.5) * 0.95 * (1 - U), gy * 0.10 * (1 - B) + this.inclina * .65)
     // La mandibola del lupo è scolpita aperta. Accompagna tutto l'ululato,
     // anche se il branco è fermo e non c'è ancora l'ordine di mordere.
-    const mastica = liscio(.28, .75, B) * (.05 + .05 * Math.sin(t * 9))
+    const mastica = liscio(.28, .75, B) * (.05 + .05 * Math.sin(t * 9)) + this.rumina * (.055 + .055 * Math.sin(t * 7.4))
     const apertura = Math.min(1, this.bocca + this.ansima * (.38 + .14 * Math.sin(this.respiro - .42)))
     const gola = U * (.92 + .06 * Math.sin(t * 7.3) + .02 * Math.sin(t * 19))
     const mascella = S.chiudi ? S.chiudi + .195 * Math.max(apertura, gola) : -.12 * this.bocca
-    osso(6, mastica * .26, mascella + mastica, 0)
+    osso(6, mastica * .26 + this.rumina * .13 * Math.sin(t * 7.4 + 1.2), mascella + mastica, 0)
     // Battito più rapido in chiusura, intervallo irregolare. Le orecchie si
     // orientano sempre verso il bersaglio, lo scatto muscolare si esaurisce
     // con gradualità anziché passare da fermo a quattordici gradi in un quadro.
@@ -247,7 +282,15 @@ export class Corpo {
     if (G.ant) f = f * (1 + tirata * 2) + (p.su ? 1.45 * vola : 0) * (O.S.piegaCarpo ?? 1) + Math.max(0, -tirata - 0.12) * 1.2
     else f = f * (1 - tirata * 1.15) 
     f = G.ant ? limita(f, -0.02, 2.3) : limita(f, G.piega < 0 ? -2.4 : 0.1, G.piega < 0 ? -0.1 : 2.4)
-    let bc = Math.sqrt(b * b + c * c + 2 * b * c * Math.cos(f)); const Dm = (a + bc) * 0.998, Dn = Math.abs(a - bc) * 1.02 + 1e-3; if (D > Dm) { const q = Dm / D; ex *= q; ey *= q; ez *= q; D = Dm } else if (D < Dn) { const q = Dn / D; ex *= q; ey *= q; ez *= q; D = Dn }
+    // Se il piede è piantato, apri prima il garretto o il carpo. Accorciare
+    // direttamente il vettore fino al piede faceva scivolare la zampa visibile
+    // anche se la sua impronta non si muoveva.
+    let bc = Math.sqrt(b * b + c * c + 2 * b * c * Math.cos(f))
+    if (this.appoggio && !p.su && D > (a + bc) * .998) {
+      bc = Math.min(b + c, D / .998 - a)
+      f = Math.sign(f) * Math.acos(limita((bc * bc - b * b - c * c) / (2 * b * c), -1, 1))
+    }
+    const Dm = (a + bc) * 0.998, Dn = Math.abs(a - bc) * 1.02 + 1e-3; if (D > Dm) { const q = Dm / D; ex *= q; ey *= q; ez *= q; D = Dm } else if (D < Dn) { const q = Dn / D; ex *= q; ey *= q; ez *= q; D = Dn }
     // terna del piano della zampa: e1 verso il piede, e2 in avanti, e3 di lato
     const x1 = ex / D, y1 = ey / D, z1 = ez / D; let x2 = sn, y2 = 0, z2 = cs, q = x2 * x1 + z2 * z1; x2 -= x1 * q; y2 -= y1 * q; z2 -= z1 * q; q = 1 / (Math.hypot(x2, y2, z2) || 1); x2 *= q; y2 *= q; z2 *= q
     // davanti il gomito sta indietro, dietro il ginocchio sta avanti
@@ -269,6 +312,19 @@ export class Corpo {
   }
   attacca(i, q) { const { R, P, k } = this, r = this.O.r, p = q * 9, dx = (r[i * 3] - r[q * 3]) * k, dy = (r[i * 3 + 1] - r[q * 3 + 1]) * k, dz = (r[i * 3 + 2] - r[q * 3 + 2]) * k; P[i * 3] = P[q * 3] + R[p] * dx + R[p + 3] * dy + R[p + 6] * dz; P[i * 3 + 1] = P[q * 3 + 1] + R[p + 1] * dx + R[p + 4] * dy + R[p + 7] * dz; P[i * 3 + 2] = P[q * 3 + 2] + R[p + 2] * dx + R[p + 5] * dy + R[p + 8] * dz }
 
+  /** La campana pende dal punto più basso della cinghia, che segue la pelle del collo (`campanaPesi`: gli stessi pesi). Si scosta dal collo dove questo
+   *  le starebbe contro, dondola con `pende` (avanti, di lato) e, quando la bestia è a terra, si corica sulla neve. */
+  campana(out, da, ox, oy, oz) {
+    const { R, P, k } = this, r = this.O.r, { campana: c, campanaPesi: Q, campanaFuori: f } = this.O.S, w = da + 372; let px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0
+    for (const [i, p] of Q) { const o = i * 9, q = i * 3, x = (c[0] - r[q]) * k, y = (c[1] - r[q + 1]) * k, z = (c[2] - r[q + 2]) * k; px += p * (P[q] + R[o] * x + R[o + 3] * y + R[o + 6] * z); py += p * (P[q + 1] + R[o + 1] * x + R[o + 4] * y + R[o + 7] * z); pz += p * (P[q + 2] + R[o + 2] * x + R[o + 5] * y + R[o + 8] * z); nx += p * (R[o + 3] * f[0] + R[o + 6] * f[1]); ny += p * (R[o + 4] * f[0] + R[o + 7] * f[1]); nz += p * (R[o + 5] * f[0] + R[o + 8] * f[1]) }
+    const sn = Math.sin(this.rotta), cs = Math.cos(this.rotta), a = this.pende[0], l = this.pende[1]; let dx = -sn * a + cs * l, dy = -1, dz = -cs * a - sn * l // giù, e dove la porta il dondolio
+    const m = Math.hypot(nx, nz); if (m > 0.02) { const s = Math.max(0, 0.42 * m - (dx * nx + dz * nz) / m) / m; dx += nx * s; dz += nz * s } // via dalla gola
+    if (this.steso) { const su = limita((py - (this.terra ?? this.y) - 0.055 * k) / (0.20 * k), 0, 1), o = Math.sqrt(1 - su * su) / (m || 1); dx = nx * o; dy = -su; dz = nz * o }
+    let n = 1 / Math.hypot(dx, dy, dz); dx *= n; dy *= n; dz *= n; let fx = sn, fz = cs, fy = 0; n = fx * dx + fz * dz; fx -= n * dx; fy -= n * dy; fz -= n * dz; n = 1 / (Math.hypot(fx, fy, fz) || 1); fx *= n; fy *= n; fz *= n
+    B9[0] = -(dy * fz - dz * fy); B9[1] = -(dz * fx - dx * fz); B9[2] = -(dx * fy - dy * fx); B9[3] = -dx; B9[4] = -dy; B9[5] = -dz; B9[6] = fx; B9[7] = fy; B9[8] = fz
+    for (let j = 0; j < 3; j++) { const m0 = B9[j] * k, m1 = B9[3 + j] * k, m2 = B9[6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? px - ox : j === 1 ? py - oy : pz - oz) - m0 * c[0] - m1 * c[1] - m2 * c[2] }
+  }
+
   /** Scrive le 32 matrici (3×4, per righe) nella tabella che legge la scheda grafica, a partire da (ox, oy, oz). */
   scrivi(out, da, ox, oy, oz) {
     const { R, P, k } = this, r = this.O.r
@@ -276,6 +332,7 @@ export class Corpo {
       const o = i * 9, q = i * 3, w = da + i * 12, a = r[q], b = r[q + 1], c = r[q + 2], X = P[q] - ox, Y = P[q + 1] - oy, Z = P[q + 2] - oz
       for (let j = 0; j < 3; j++) { const m0 = R[o + j] * k, m1 = R[o + 3 + j] * k, m2 = R[o + 6 + j] * k; out[w + j * 4] = m0; out[w + j * 4 + 1] = m1; out[w + j * 4 + 2] = m2; out[w + j * 4 + 3] = (j === 0 ? X : j === 1 ? Y : Z) - m0 * a - m1 * b - m2 * c }
     }
+    if (this.O.S.campana) return this.campana(out, da, ox, oy, oz)
     const M = this.O.asse; if (!M) return // il labbro di sopra: segue la testa, a riposo copre i denti, nel ringhio si arriccia in su e indietro
     const g = this.ringhio, su = -0.011 + g * (0.0195 + 0.0018 * Math.sin(this.t * 41)), av = -0.006 * g, ly = su * M[2] + av * M[0], lz = su * M[3] + av * M[1], w = da + 372, v = da + 60
     for (let j = 0; j < 12; j++) out[w + j] = out[v + j]

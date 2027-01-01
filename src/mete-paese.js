@@ -28,8 +28,33 @@ export function prossima(G, p) {
   if (M.funivia) offre('chi sale', 'funivia', { curioso: .7 }, () => [va('funivia', { largo: 1.4 }), { k: 'sta', t: fra(8, 20), a: M.scala, fa: due ? 'parla' : undefined }], .7)
   if (due) for (const n of ['angolo', 'parco', 'vista0']) offre('due chiacchiere ' + n, n, { compagnia: 1, stanco: .3 }, () => [va(n, { largo: 3 }), { k: 'sta', t: fra(25, 60), fa: 'parla' }], 1.2)
   else { // qualcuno fermo, con cui scambiare due parole: si va da lui, non in un punto
-    let chi = null, d0 = 45; for (const q of G.gruppo.gente) if (q !== p && q.rif.stato === 'festa' && q.d.capo === undefined && !q.m.storia && !q.rif.bambino && q.m.piano?.[q.m.n]?.k === 'sta' && (q.m.piano[q.m.n].t ?? 0) - q.m.f > 14 && !q.m.ospite) { const d = Math.hypot(q.corpo.x - c.x, q.corpo.z - c.z); if (d > 3 && d < d0) { d0 = d; chi = q } }
-    if (chi) L.push({ nome: 'un amico', dove: 'amico', toglie: { compagnia: 1 }, metri: d0 * 1.3, passi: () => { chi.m.ospite = p; return [va('amico', { chi }), { k: 'sta', t: fra(10, 22), con: chi, fa: 'parla' }] } })
+    let chi = null, d0 = 45, insieme = 0
+    for (const q of G.gruppo.gente) {
+      if (q === p || q.rif.stato !== 'festa' || q.d.capo !== undefined || q.m.storia ||
+          q.rif.bambino || q.allarme || q.m.ospite || q.m.v > .15) continue
+      const pausa = q.m.piano?.[q.m.n]
+      if (pausa?.k !== 'sta' || pausa.con) continue
+      const d = Math.hypot(q.corpo.x-c.x, q.corpo.z-c.z)
+      const resta = pausa.t - q.m.f, passo = Math.max(.4, p.d.passo * .85)
+      if (!(d > 3 && d < d0 && resta > d / passo + 4)) continue
+      // Usa la stessa strada che farà davvero. Una casa fra due amici
+      // può rendere troppo lungo il giro anche se si vedono da vicino.
+      const via = G.strada2({ d: p.d, m: {} }, {a:'amico',chi:q}, x, z)
+      if (!via?.length) continue
+      let lunghezza = 0
+      for (let i=1; i<via.length; i++) {
+        const a = via[i-1], b = via[i]
+        if (!Number.isFinite(G.P.dritto(a,b))) { lunghezza = Infinity; break }
+        lunghezza += Math.hypot(b[0]-a[0], b[1]-a[1])
+      }
+      const tempo = resta - lunghezza / passo
+      if (tempo < 4 || lunghezza >= d0) continue
+      chi = q; d0 = lunghezza; insieme = tempo
+    }
+    if (chi) L.push({ nome: 'un amico', dove: 'amico', toglie: { compagnia: 1 }, metri: d0, passi: () => {
+      chi.m.ospite = p
+      return [va('amico', { chi }), { k: 'sta', t: Math.min(insieme, fra(10,22)), con: chi, fa: 'parla' }]
+    } })
   }
   // andarsene: col pulmino, con la macchina o a piedi; quando si è fatto quello che c'era da fare, o viene sera
   const giro = Math.min(1, B.fatti.length / 5), casa = .35 + .8 * giro + 1.6 * B.A.sera

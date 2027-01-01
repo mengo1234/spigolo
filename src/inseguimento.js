@@ -1,5 +1,6 @@
 import {squadra,passaggioLibero} from './squadra-pista.js'
 import { VISTA } from './vista-fumo.js'
+import { aPiedi, rientra, PIEDE } from './agenti-piede.js'
 // La testa dell'inseguimento: quanto ti cercano, dove ti hanno visto, chi va dove. Senza grafica: gira uguale nel gioco e nelle prove (prove/armi.mjs).
 // Regole: si può sempre scappare (bosco, vie segrete, seggiovia, tempo, tuta nuova) e non ci si blocca mai: presi, si riparte da valle.
 const limita = (x, a, b) => Math.min(b, Math.max(a, x)), verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -36,7 +37,7 @@ export class Caccia {
   /** Da qui ti vede? Il bosco e i dossi coprono. */
   vista(u, d) {
     if (u.cieca > this.t) return false // un'accecante: src/abbaglio.js
-    const R = u.tipo === 'eli' ? 170 : 85, l = Math.hypot(d.x - u.x, d.z - u.z); if (l > R || d.nascosto === 'su') return false; if (d.nascosto && l > 22) return false
+    const R = u.tipo === 'eli' ? 170 : 85 - 24 * Math.min(1, d.basso ?? 0) - 26 * Math.max(0, (d.basso ?? 0) - 1) /* chi sta basso si vede da meno lontano */, l = Math.hypot(d.x - u.x, d.z - u.z); if (l > R || d.nascosto === 'su') return false; if (d.nascosto && l > 22) return false
     const T = this.T, sotto = T.coperto(d.x, d.z); if (l > 2.5 && VISTA.copre?.(u.x, T.altezza(u.x, u.z) + (u.tipo === 'eli' ? 25 : 1.7), u.z, d.x, T.altezza(d.x, d.z) + 1.2, d.z)) return false; if (u.tipo === 'eli') return sotto < 0.35 && !d.nascosto
     if (l < 6) return true; if (sotto > 0.4 && l > 34) return false; const y0 = T.altezza(u.x, u.z) + 1.7, y1 = T.altezza(d.x, d.z) + 1.2, n = Math.ceil(l / 7); let fitto = 0
     for (let k = 1; k < n; k++) { const q = k / n, x = u.x + (d.x - u.x) * q, z = u.z + (d.z - u.z) * q; if (T.altezza(x, z) > y0 + (y1 - y0) * q) return false; fitto += T.coperto(x, z) * l / n; if (fitto > 7) return false }
@@ -62,7 +63,7 @@ export class Caccia {
     }
     this.organico(dt, d, L); squadra(this); for (const u of this.unita) if (u.via) this.vaVia(u, dt, d); else this.muovi(u, dt, d, L); this.unita = this.unita.filter((u) => !u.finito)
     // presi: qualcuno accanto a te abbastanza a lungo. Da fermo o a terra è un attimo, in corsa basta scartare.
-    let acc = 0; for (const u of this.unita) if (!u.terra && !u.via && !u.varco && u.tipo !== 'eli') { const l = Math.hypot(u.x - d.x, u.z - d.z); if (l < PRESA && !d.nascosto) acc = Math.max(acc, d.caduta ? 0.42 : d.v < 1.2 ? 2.4 : Math.abs((u.v ?? 0) - d.v) < 5 ? 0.8 : 0.25) }
+    let acc = 0; for (const u of this.unita) if (!u.terra && !u.via && !u.varco && u.tipo !== 'eli') { const l = Math.hypot(u.x - d.x, u.z - d.z); if (u.piede) { if (l < PIEDE.presa && u.piede.fase === 'corre' && !d.nascosto) acc = Math.max(acc, d.caduta || d.v < 1.2 ? 2.4 : 1.3) /* a piedi ti prende per una spalla */ } else if (l < PRESA && !d.nascosto) acc = Math.max(acc, d.caduta ? 0.42 : d.v < 1.2 ? 2.4 : Math.abs((u.v ?? 0) - d.v) < 5 ? 0.8 : 0.25) }
     this.presa = limita(this.presa + (acc ? acc * (1 - 0.6 * limita(this.T.coperto(d.x, d.z), 0, 1)) * dt / QUANTO_PRESA : -dt * 0.7), 0, 1); if (this.presa >= 1) this.arresta('preso')
   }
   arresta(come) { if (this.stato === 'arresto' || !this.stelle) return false; this.stato = 'arresto'; this.presa = 1; this.manda('arresto', { come, stelle: this.stelle }); return true }
@@ -98,6 +99,7 @@ export class Caccia {
     if (u.tipo === 'eli') { // gira largo attorno a dove sei, o dove ti ha visto
       const c = this.visto || u.vede ? d : this.ultimo, a = u.t * 0.22 + u.fase, R = u.vede ? 26 : 34 + this.raggio * 0.4, px = c.x + Math.sin(a) * R, pz = c.z + Math.cos(a) * R, dx = px - u.x, dz = pz - u.z, q = Math.hypot(dx, dz) || 1, vv = Math.min(34, q * 0.8); u.vx = (u.vx ?? 0) + (dx / q * vv - (u.vx ?? 0)) * Math.min(1, dt * 0.9); u.vz = (u.vz ?? 0) + (dz / q * vv - (u.vz ?? 0)) * Math.min(1, dt * 0.9); u.x += u.vx * dt; u.z += u.vz * dt; u.v = Math.hypot(u.vx, u.vz); u.yaw += verso(u.yaw, Math.atan2(c.x - u.x, c.z - u.z)) * Math.min(1, dt * 1.6); return
     }
+    if (aPiedi(this, u, dt, d, L)) return // ha lasciato gli sci: src/agenti-piede.js
     // il traguardo: te, un punto davanti a te, o un pezzo della zona da battere
     let px, pz, spinta = false; const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta)
     if (this.stato === 'insegue') {
@@ -135,5 +137,5 @@ export class Caccia {
     if (!u.senzaPistola && !u.varco && L.spara && u.vede && l > 7 && l < 48 && passaggioLibero(this,u,d)) { if (u.mira > 0) { u.mira -= dt; if (u.mira <= 0) { u.sparo = 2.6 + this.caso() * 2.8 - 0.25 * this.stelle; const p = limita(0.2 - l * 0.003 - d.v * 0.004 - Math.abs(d.giro ?? 0) * 0.1, 0.03, 0.17); this.manda('spara', { u, preso: !d.caduta && this.caso() < p }) } } else if ((u.sparo = (u.sparo ?? 2 + this.caso() * 2) - dt) <= 0 && this.t - (this.tiro ?? -9) > 1.1) { this.tiro = this.t; u.mira = 0.95; if (this.avvisato < 2) { this.avvisato = 2; this.manda('avviso', { u }) } } } else u.mira = 0
   }
   /** Chiusa la faccenda si allontanano da soli. */
-  vaVia(u, dt, d) { u.t += dt; if (u.terra) { if (Math.hypot(u.x - d.x, u.z - d.z) > 80) u.finito = true; return } const a = u.tipo === 'eli' ? u.yaw : Math.atan2(u.x - d.x, u.z - d.z); u.yaw += verso(u.yaw, a) * Math.min(1, dt); u.v += ((u.tipo === 'eli' ? 26 : 8) - u.v) * Math.min(1, dt * 0.6); u.curva = 0; u.vede = false; u.mira = 0; u.carica = 0; const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (u.tipo === 'eli' || !this.T.urto(x, z)) { u.x = x; u.z = z } else u.yaw += dt * 2; if (Math.hypot(u.x - d.x, u.z - d.z) > (u.tipo === 'eli' ? 300 : 95)) u.finito = true }
+  vaVia(u, dt, d) { u.t += dt; if (u.piede && !u.terra) { rientra(this, u, dt, d); return } if (u.terra) { if (Math.hypot(u.x - d.x, u.z - d.z) > 80) u.finito = true; return } const a = u.tipo === 'eli' ? u.yaw : Math.atan2(u.x - d.x, u.z - d.z); u.yaw += verso(u.yaw, a) * Math.min(1, dt); u.v += ((u.tipo === 'eli' ? 26 : 8) - u.v) * Math.min(1, dt * 0.6); u.curva = 0; u.vede = false; u.mira = 0; u.carica = 0; const x = u.x + Math.sin(u.yaw) * u.v * dt, z = u.z + Math.cos(u.yaw) * u.v * dt; if (u.tipo === 'eli' || !this.T.urto(x, z)) { u.x = x; u.z = z } else u.yaw += dt * 2; if (Math.hypot(u.x - d.x, u.z - d.z) > (u.tipo === 'eli' ? 300 : 95)) u.finito = true }
 }

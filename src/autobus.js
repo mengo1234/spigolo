@@ -92,6 +92,8 @@ function scritta(testo, w, h, { fondo = null, colore = '#ffb52e', punti = false,
 }
 const caso = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n) }, tra = (L, n) => L[Math.floor(n * L.length)]
 
+/** Quanto danno le plafoniere adesso: lo stesso numero per le pareti, i sedili e chi è a bordo. */
+export const plafoniere = () => Math.max(0.35, LUCE.uGiorno?.value?.w ?? 0)
 export class AutobusVero {
   constructor(g, modello) {
     this.g = g; this.modello = modello; this.radice = null; this.pronte = false
@@ -103,10 +105,13 @@ export class AutobusVero {
     const u = { uAcceso: { value: new THREE.Vector4(0, 0, 0, 0) }, uFrena: { value: 0 } }, R = new THREE.Group(), m = materia(u), v = cristallo(); R.name = 'autobus-vero'
     // da vicino il pezzo intero, da lontano quello con pochi triangoli: li cambia la distanza dalla camera
     const due = (nome, tinte, ombra, mat) => { const fai = (n) => { const o = new THREE.Mesh(forma(E, n, false, tinte), mat); o.name = n; o.castShadow = ombra; o.receiveShadow = true; return o }; if (!E.pezzi[nome + '_lontano']) return fai(nome); const L = new THREE.LOD(); L.name = nome; L.addLevel(fai(nome), 0); L.addLevel(fai(nome + '_lontano'), nome === 'corpo' ? 45 : 30, 0.06); return L }
+    // prima la sola profondità di scocca e interni, un pelo più in là: ogni punto si colora una volta sola invece di quattro o cinque. L'immagine è la stessa, a bordo costa metà
+    const cieco = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); cieco.userData.insieme = [0, 0]
+    const prima = (o) => { const vicino = o.isLOD ? o.levels[0].object : o, q = new THREE.Mesh(vicino.geometry, cieco); q.name = vicino.name + '-fondo'; q.renderOrder = -9; q.userData.senzaPiede = true; vicino.add(q); return o }
     const md = materia(u, true), pezzo = (nome, padre, tinte, ombra = true, mat = m) => { const o = due(nome, tinte, ombra, mat); padre.add(o); const gv = forma(E, nome, true); if (gv) { const w = new THREE.Mesh(gv, v); w.name = nome + '-vetro'; w.renderOrder = 2; w.receiveShadow = true; padre.add(w) } return o }
-    pezzo('corpo', R); await respiro(); pezzo('dentro', R, {}, false, md); await respiro(); R.add(cartelli(u)); await respiro()
-    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); pezzo('anta' + i, p); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
-    this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
+    prima(pezzo('corpo', R)); await respiro(); prima(pezzo('dentro', R, {}, false, md)); await respiro(); R.add(cartelli(u)); await respiro()
+    this.ante = [0, 1, 2, 3].map((i) => { const p = new THREE.Group(), [x, y, z] = E.pezzi['anta' + i].dove; p.position.set(x, y, z); p.name = 'perno-anta' + i; R.add(p); prima(pezzo('anta' + i, p)); return { p, s: i % 2 ? -1 : 1, x, z, l: PORTE[i >> 1].l } })
+    this.ruote = this.modello.assi.flatMap(([y, z], a) => [1, -1].map((s) => { const p = new THREE.Group(), q = new THREE.Group(); p.position.set(s * (a ? 1.055 : 1.035), y, z); p.userData.ruota = true; if (s < 0) q.rotation.y = Math.PI; const o = due(a ? 'ruota_dietro' : 'ruota_davanti', {}, true, m); q.add(o); p.add(q); R.add(p); return { p, o, s, davanti: !a } }))
     await respiro()
     // sci e bastoncini nella gerla
     this.sci = Array.from({ length: 9 }, (_, i) => { const G = new THREE.Group(), x = -0.84 + i * 0.21, col = tra(['#b2291f', '#1f5c9c', '#d9a62c', '#2f6b45', '#d9d7cf', '#59376b'], caso(i, 7)), l = 1.62 + 0.16 * caso(i, 9), sag = [], N = 22; for (let k = 0; k <= N; k++) { const t = k / N, w = 0.034 + 0.018 * (2 * t - 1) ** 2, chiude = Math.min(1, Math.sqrt(Math.max(0, (1 - t) * 9))); sag.push([w * chiude, t * l, 0.10 * Math.max(0, (t - 0.86) / 0.14) ** 2]) }
@@ -133,6 +138,6 @@ export class AutobusVero {
     for (const { p, s, x, z, l } of this.ante) { const a = 1.52 * k; p.rotation.y = -s * a; p.position.x = x - Math.max(0, l * Math.sin(a) + x + 0.95); p.position.z = z - s * 0.05 * liscio(0, 0.5, k) }
     for (const { p, o, s, davanti } of this.ruote) { o.rotation.x = c.giro * s; if (davanti) p.rotation.y = c.sterzo }
     this.sci.forEach((o, i) => (o.visible = i < sci))
-    const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), Math.max(0.35, buio), lampo); U.uFrena.value = c.frena ? 1 : 0
+    const lampo = k > 0 && (this.t * 1.5) % 1 < 0.5 ? 1 : 0; U.uAcceso.value.set(buio, Math.max(0.25, buio), plafoniere(), lampo); U.uFrena.value = c.frena ? 1 : 0
   }
 }

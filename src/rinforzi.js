@@ -9,23 +9,67 @@ const livree = {
   furgone: { k:5, banda:true, tinta:0x142c58, nome:'CARABINIERI' },
   camion: { k:6, tinta:0x49553b, nome:'ESERCITO' }
 }
+// A 7 m/s servono circa 10 m per frenare. Controlliamo anche la coda
+// del mezzo e il margine davanti, seguendo la curva della corsia.
+function ingressoLibero(T,c,p) {
+  const vicini=[]
+  for (const [x,z,r=1.7] of T.gente??[]) {
+    if (Math.hypot(x-p.x,z-p.z)<24+r) vicini.push({x,z,r:r+.65})
+  }
+  for (const f of T.ferme??[]) {
+    if (Math.hypot(f.x-p.x,f.z-p.z)<28) vicini.push({x:f.x,z:f.z,r:4.5})
+  }
+  for (const a of T.auto) {
+    const dx=p.x-a.x, dz=p.z-a.z, d=Math.hypot(dx,dz)
+    if (d<18 || (dx*a.fx+dz*a.fz>0 && d<9+a.v*3.2 && Math.abs(dx*a.fz-dz*a.fx)<3)) return false
+    if (d<30) vicini.push({x:a.x,z:a.z,r:(a.mezza??2.5)+2})
+  }
+  if (!vicini.length) return true
+  for (let s=0;s<=c.s+16;s+=1) {
+    const q=T.su(c,s)
+    if (vicini.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<o.r)) return false
+  }
+  return true
+}
+
 export function invia(T, macchine, tipo, meta, x, z) {
   const b = T.presso(meta.x,meta.z,true)
   if (!b || b.d>115) return
   const strada = T.tratti[b.t].P
+  let scelta, minimo=Infinity
   for (const lato of tipo==='furgone' ? [-1,1] : [1,-1]) {
+    // Il traffico ferma i rinforzi a 12 m dall'allarme. Lasciare
+    // l'attraversamento libero e distribuire i mezzi sui due accessi.
+    const arrivo=T.corsia(b.t,b.k-12*lato,lato)
+    let coda=0
+    for (const [u,v,r=1.7,strisce] of T.gente??[]) {
+      if (Math.hypot(arrivo.x-u,arrivo.z-v)<r+4) coda+=strisce ? 30 : 12
+    }
+    for (const a of T.auto) {
+      if (a.servizio && a.i===b.t && a.verso===lato) coda+=24
+      else if (Math.hypot(a.x-arrivo.x,a.z-arrivo.z)<8) coda+=6
+    }
+    for (const f of T.ferme??[]) if (Math.hypot(f.x-arrivo.x,f.z-arrivo.z)<7) coda+=20
     for (const metri of [135,180,102,220]) {
       const k = b.k-lato*metri
       if (k<10 || k>=strada.length-10) continue
-      const p = T.corsia(b.t,k,lato)
-      if (Math.hypot(p.x-x,p.z-z)<80 || T.auto.some(a=>Math.hypot(p.x-a.x,p.z-a.z)<18)) continue
-      const c = { servizio:tipo, i:b.t,k:k-8*lato,verso:lato,F:[],s:8,v:7,giro:0,sterzo:0,seme:40+T.n++,
-        posa:macchine.nuova(17+T.n,livree[tipo]),brio:1.21,fermo:0 }
-      T.punto(c,T.corsia(c.i,c.k,lato)); T.allunga(c); T.metti(c,0)
-      T.auto.push(c)
-      return c
+      // Fra due spazi liberi preferire quello dietro alla pattuglia.
+      const costo=coda+Math.abs(metri-135)*.15+(metri<135 ? 3 : 0)
+      if (costo>=minimo) continue
+      const c = { servizio:tipo, i:b.t,k:k-8*lato,verso:lato,F:[],s:8,v:7,giro:0,sterzo:0,brio:1.21,fermo:0 }
+      T.punto(c,T.corsia(c.i,c.k,lato)); T.allunga(c)
+      if (c.F.at(-1).s<c.s+16) continue
+      const p=T.su(c,c.s)
+      if (Math.hypot(p.x-x,p.z-z)<84 || !ingressoLibero(T,c,p)) continue
+      scelta=c; minimo=costo
     }
   }
+  if (!scelta) return
+  scelta.seme=40+T.n++
+  scelta.posa=macchine.nuova(17+T.n,livree[tipo])
+  T.metti(scelta,0)
+  T.auto.push(scelta)
+  return scelta
 }
 
 const forme = new Map()

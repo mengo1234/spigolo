@@ -1,3 +1,4 @@
+import { Ostacoli } from './animali-ostacoli.js'
 import { passaggio, attraversa } from './passaggio-fauna.js'
 import { radure } from './radure.js'
 // Gli animali di Racines: chi vive dove, cosa fa quando non c'è nessuno, come si accorge di te e come scappa, cosa succede a chi viene
@@ -14,6 +15,7 @@ import { Crollo } from './animali-crollo.js'
 import { FeriteAnimali } from './animali-ferite.js'
 import { Voci } from './animali-voci.js'
 import { Branco } from './animali-branco.js'
+import { Mucche } from './krampus-mucche.js'
 import { inPiazza } from './lago-ghiaccio.js'
 import { Spruzzi, GRANELLO, NUVOLA } from './spruzzi.js'
 
@@ -34,7 +36,7 @@ export class Animali {
     this.disegno = new Disegno(mondo.scena); this.ferite = new FeriteAnimali(mondo.scena); this.tracce = new Tracce(mondo.scena, sole, this.suolo); this.ombre = new Ombre(mondo.scena, this.suolo); this.sp = new Spruzzi(mondo.scena, sole, 320); { const m = this.sp.m.material; m.uniforms.uLuce = this.luceNeve = { value: 1 }; m.fragmentShader = m.fragmentShader.replace('uniform sampler2D mappa;', 'uniform sampler2D mappa; uniform float uLuce;').replace('vec4(c,a)', 'vec4(c*uLuce,a)') } this.sole0 = mondo.sole?.intensity || 1; // la neve alzata dalle zampe si spegne col sole: di notte non fa puntini bianchi
     this.voci = new Voci(); this.sp.m.userData.senzaPiede = true
     this.boccone = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.12, 4, 10), new THREE.MeshStandardMaterial({ color: 0x7a2f1c, roughness: 0.45 })); this.boccone.visible = false; this.boccone.userData.senzaPiede = true; mondo.scena.add(this.boccone)
-    this.semina(); PALCO.animali = this
+    this.semina(); PALCO.animali = this; this.mucche = new Mucche(mondo, this)
     this.pronto = this.scarica(base)
     this.ascolti = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 330, 'sparo')), vivo.su('paura', (e) => e.da !== this && this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => e.chi === 'animale' && !this.mondo.uccelli?.colpito(e) && this.colpito(e))] // i suoi li fa cadere uccelli.js
   }
@@ -42,7 +44,7 @@ export class Animali {
     for (const n of ['capriolo', 'cervo', 'camoscio', 'gracchio', 'lupo', 'lepre', 'volpe', 'stambecco', 'aquila', 'cane', 'marmotta']) try { this.disegno.aggiungi(await scaricaAnimale(n, base), SPECIE[n]) } catch (e) { console.warn('animale', n, e.message) }
     return this
   }
-  togli() { for (const f of this.ascolti) f(); if (PALCO.animali === this) PALCO.animali = null }
+  togli() { for (const f of this.ascolti) f(); this.mucche.libera(); if (PALCO.animali === this) PALCO.animali = null }
 
   // ───────── Dove vivono
   margine(x, z) { return this.mondo.piste.vicina(x, z, P).margine }
@@ -135,7 +137,7 @@ export class Animali {
   allerta(b) { if (b.stato === 'pascola' || b.stato === 'cammina') { b.stato = 'allerta'; b.t = 0; b.dura = 3 + 3 * Math.random(); b.vuole = 0 } }
   fuggi(b, mx, mz) {
     if (!b.vivo || b.branco || b.stato === 'attore') return
-    b.mx = mx; b.mz = mz; if (b.stato !== 'fugge') { b.stato = 'fugge'; b.t = 0; b.presto = 0; b.dura = 4 + 4 * Math.random(); if (b.g) b.g.verso = Math.atan2(b.x - mx, b.z - mz) }
+    b.mx = mx; b.mz = mz; if (b.stato !== 'fugge') { b.stato = 'fugge'; b.t = 0; b.presto = 0; b.liberoPer = 0; if (b.g) b.g.verso = Math.atan2(b.x - mx, b.z - mz) }
   }
   lato(x, z) { const m = this.me; return limita(Math.sin(Math.atan2(x - m.x, -(z - m.z)) - m.rotta), -1, 1) }
 
@@ -143,7 +145,9 @@ export class Animali {
   passo(S, dt, A) {
     const d = S.d, m = this.me; m.x = d.x; m.y = d.y ?? this.suolo(d.x, d.z); m.z = d.z; m.v = d.v; m.rotta = d.rotta; m.direzione = d.moto ?? d.corsa ?? d.rotta; this.voci.s = A.suono; this.voci.muto = false; this.sangue = A.sangue ? A.sangue() : true
     const G = S.R?.extra?.gare; this.quieto = !!(S.demo || S.passi || G?.attiva || G?.griglia)
-    passaggio(this,S)
+    this.cubiFauna = S.R?.extra?.giochi?.cubi?.lista
+    this.sciatoriFauna = S.gente?.lista
+    passaggio(this,S); this.tu = d
     this.mosso = true; this.muovi(dt); if (this.toccato && !this.quieto) this.scontro(this.toccato, d, A); this.toccato = null
   }
   muovi(dt) {
@@ -155,7 +159,7 @@ export class Animali {
     for (let i = this.vivi.length - 1; i >= 0; i--) { const b = this.vivi[i]; if (b.stato !== 'attore' && !b.branco?.guidato) this.uno(b, dt) }
     for (const b of this.uccelli) this.vola(b, dt)
     for (const q of this.branchi) if (!q.guidato) q.passo(dt)
-    this.ferite.passo(dt, this.suolo); this.lupiInGiro(dt); this.sp.aggiorna(dt, this.occhio)
+    this.mucche?.passo(dt, this.tu); this.ferite.passo(dt, this.suolo); this.lupiInGiro(dt); this.sp.aggiorna(dt, this.occhio)
   }
   /** Fuori pista a lungo, o quando fa buio, un branco ti segue da lontano: non attacca, ti accompagna. */
   lupiInGiro(dt) {
@@ -209,10 +213,11 @@ export class Animali {
     else if (b.stato === 'allerta') { b.vuole = 0; if (D < vede) b.t = Math.min(b.t, b.dura - 1.5); if (b.t > b.dura) { b.stato = b.nome === 'lepre' ? 'siede' : 'pascola'; b.t = 0 } }
     else if (b.stato === 'siede') { b.vuole = 0 }
     else if (b.stato === 'fugge') {
-      const da = Math.hypot(b.x - b.mx, b.z - b.mz); if (D < fugge * 1.6) { b.mx = m.x; b.mz = m.z }
+      if (D < fugge * 1.6) { b.mx = m.x; b.mz = m.z }
+      const da = Math.hypot(b.x - b.mx, b.z - b.mz)
       const spinta = b.zoppa ? 0.42 : 1, lontano = Math.max(95, S.fugge * 2.6); b.vuole = S.corre * spinta * (da > lontano * 0.7 ? 0.55 : 1) * (0.93 + 0.14 * (b.base / 6.283))
       if (b.presto <= 0) { b.presto = 0.22 + 0.12 * Math.random(); this.scegli(b, b.mx, b.mz) }
-      if (b.t > b.dura && da > lontano && D > lontano * 0.8) { b.stato = 'allerta'; b.t = 0; b.dura = 5 + 5 * Math.random(); if (g && !g.casa && this.sgombro(b.x, b.z, 10)) { g.x += (b.x - g.x) * 0.6; g.z += (b.z - g.z) * 0.6 } }
+      if (da > lontano && D > lontano * 0.8 && !b.scossa) { b.stato = 'allerta'; b.t = 0; b.dura = 5 + 5 * Math.random(); if (g && !g.casa && this.sgombro(b.x, b.z, 10)) { g.x += (b.x - g.x) * 0.6; g.z += (b.z - g.z) * 0.6 } }
     }
   }
   grida(b) { const D = b.D, l = this.lato(b.x, b.z), n = b.nome; if (n === 'camoscio' || n === 'stambecco') this.voci.fischio(D, l, n === 'camoscio' ? 1 : 0.8); else if (n === 'marmotta') this.voci.fischio(D, l, 1.3); else if (n === 'capriolo') this.voci.sbuffo(D, l, 1); else if (n === 'cervo') this.voci.sbuffo(D, l, 0.65) }
@@ -229,6 +234,11 @@ export class Animali {
       }
       if (M.urto(b.x + s * 3.2, b.z + c * 3.2)) p += 1.3
       if (M.barriere?.tocca(b.x,b.z,b.x+s*7,b.z+c*7)) p += 15
+      // Lascia spazio al compagno che sta già passando da questa parte.
+      for (const q of b.g?.lista ?? []) if (q !== b && q.vivo && !q.nascosto) {
+        const x = q.x - b.x, z = q.z - b.z, avanti = x*s + z*c
+        if (avanti > 0 && avanti < 6 && Math.abs(x*c-z*s) < 2*S.raggio + .35) p += 1.5
+      }
       if (p < meglio) { meglio = p; scelta = a }
     }
     b.verso = scelta; if (b.g) b.g.verso = b.g.verso + giro(scelta - (b.g.verso ?? scelta)) * 0.25
@@ -238,8 +248,18 @@ export class Animali {
   marmotta(b, dt, D, vede) {
     const g = b.g; if (b.nascosto) { if (b.t > 22 && D > vede * 1.1) { b.nascosto = false; b.stato = b === g.lista[0] ? 'siede' : 'pascola'; b.t = 0; b.C.salta = true } return true }
     if (D < vede && b.stato !== 'tana' && g.lista[0] === b && !(g.allarme > this.t)) { g.allarme = this.t + 5; this.grida(b) }
-    if ((D < b.S.fugge || b.scossa > 0 || b.stato === 'fugge') && b.stato !== 'tana') { for (const q of g.lista) if (q.vivo && q.stato !== 'tana') { q.stato = 'tana'; q.t = 0; q.scossa = 0 } }
-    if (b.stato === 'tana') { const ex = g.x - b.x, ez = g.z - b.z, l = Math.hypot(ex, ez); b.verso = Math.atan2(ex, ez); b.vuole = b.S.corre * (l < 1 ? 0.5 : 1) * (b.zoppa ? 0.5 : 1); if (l < 0.35 || b.t > 12) { b.nascosto = true; b.t = 0; b.v = 0 } return true }
+    if (b.stato !== 'tana' && (D < b.S.fugge || b.stato === 'fugge' || b.scossa > 0)) {
+      if (b.scossa > 0 && D > 3) { b.vuole = 0; return true }
+      b.stato = 'tana'; b.t = 0; b.scossa = 0
+      for (const q of g.lista) if (q.vivo && q.stato !== 'tana' && !q.scossa) q.scossa = q.ritardo
+    }
+    if (b.stato === 'tana') {
+      const ex = g.x - b.x, ez = g.z - b.z, l = Math.hypot(ex, ez)
+      b.verso = Math.atan2(ex, ez)
+      b.vuole = Math.min(b.S.corre * (b.zoppa ? .5 : 1), Math.sqrt(14*l))
+      if (l < .35) { b.nascosto = true; b.t = 0; b.v = b.vuole = 0 }
+      return true
+    }
     return false
   }
   /** La volpe dei rifugi: aspetta che non guardi nessuno, arriva bassa fino ai tavoli, prende e scappa. */
@@ -254,7 +274,7 @@ export class Animali {
     return false
   }
   cane(b, dt, D) {
-    const g = b.g, m = this.me, casa = Math.hypot(b.x - g.x, b.z - g.z), C = b.C; if (b.stato === 'fugge') { b.vuole = b.S.corre; b.verso = Math.atan2(b.x - b.mx, b.z - b.mz); if (b.t > 4) { b.stato = 'torna'; b.t = 0 } return }
+    const g = b.g, m = this.me, casa = Math.hypot(b.x - g.x, b.z - g.z), C = b.C; if (b.stato === 'fugge') { b.vuole = b.S.corre; b.verso = Math.atan2(b.x - b.mx, b.z - b.mz); if (Math.hypot(b.x - b.mx, b.z - b.mz) > 22 + b.ritardo * 10 && D > 9) { b.stato = 'torna'; b.t = 0 } return }
     if (b.scossa > 0) return
     if (D < 26 && !(b.zitto > this.t) && !this.quieto) { b.zitto = this.t + 9 + 8 * Math.random(); this.voci.abbaio(D, this.lato(b.x, b.z)); C.bocca = 0.8 }
     const vuole = D < 22 && m.v < 4 && casa < 24 ? 'saluta' : D < 30 ? 'guarda' : casa > 1.5 ? 'torna' : 'siede'
@@ -266,21 +286,23 @@ export class Animali {
   // ───────── Il movimento
   cammina(b, dt) {
     const S = b.S, M = this.mondo, su = b.v > 0.3 ? limita(Math.tan(b.C.beccheggio ?? 0), -0.8, 1) : 0, freno = 1 - Math.max(0, su) * (S.cerca === 'su' ? 0.25 : 0.55) - b.fondo * 0.9, meta = b.vuole * Math.max(0.3, freno)
-    b.v += limita(meta - b.v, -9 * dt, (b.stato === 'fugge' || b.passaggio || b.branco ? 11 : 2.5) * dt); if (b.v < 0.03 && !b.vuole) b.v = 0
-    const scarto = giro(b.verso - b.rotta), rapido = b.v > 3 ? Math.max(1.3, 4.4 - b.v * 0.22) : b.v > 0.2 ? 2.6 : b.vuole > 0 || b.girati ? 1.8 : 0; b.rx += (limita(scarto * 5, -rapido, rapido) - b.rx) * Math.min(1, dt * 9); b.rotta = giro(b.rotta + b.rx * dt)
+    const fuga = b.stato === 'fugge' || b.stato === 'tana' || b.passaggio || b.branco?.modo === 'via'
+    const ostacoli = fuga && (this.ostacoli ??= new Ostacoli())
+    if (fuga) ostacoli.guarda(this, b)
+    const verso = fuga && b.vuole ? ostacoli.direzione() : b.verso
+    const scarto = giro(verso - b.rotta)
+    const velocita = fuga ? meta * Math.max(0, Math.cos(scarto)) : meta
+    b.v += limita(velocita - b.v, -9 * dt, (fuga || b.branco ? 11 : 2.5) * dt); if (b.v < 0.03 && !b.vuole) b.v = 0
+    const rapido = b.v > 3 ? Math.max(1.3, 4.4 - b.v * 0.22) : b.v > 0.2 ? 2.6 : b.vuole > 0 || b.girati ? 1.8 : 0; b.rx += (limita(scarto * 5, -rapido, rapido) - b.rx) * Math.min(1, dt * 9); b.rotta = giro(b.rotta + b.rx * dt)
     if (b.v > 0) {
       let x = b.x + Math.sin(b.rotta) * b.v * dt, z = b.z + Math.cos(b.rotta) * b.v * dt
-      if (b.D < 170) { const o = M.urto(x, z); if (o) { const ex = x - o[0], ez = z - o[1], l = Math.hypot(ex, ez) || 1, r = Math.max(1.22, l); if (l < 1.22 || b.v > 0) { x = o[0] + ex / l * r + (ez / l) * 0.02; z = o[1] + ez / l * r - (ex / l) * 0.02; const sotto = -(Math.sin(b.rotta) * ex + Math.cos(b.rotta) * ez) / l; if (sotto > 0.2) { b.verso = Math.atan2(ex, ez) + (Math.sin(b.rotta) * ez - Math.cos(b.rotta) * ex > 0 ? 1.1 : -1.1); b.v *= 1 - Math.min(0.5, 3 * dt); if (b.stato === 'fugge') b.presto = Math.max(b.presto, 0.12); else if (b.stato === 'cammina') b.t = 99 } } } }
-      if (!b.branco && (b.passaggio || b.stato === 'fugge')) {
-        const rete = M.barriere?.tocca(b.x,b.z,x,z)
-        if (rete) {
-          x=b.x; z=b.z; b.v=0
-          if (b.passaggio) { b.passaggio=null; this.fuggi(b,this.me.x,this.me.z) }
-          b.verso=Math.atan2(rete.nx,rete.nz)+Math.sign(Math.sin(b.rotta)*rete.nz-Math.cos(b.rotta)*rete.nx)*1.12
-          b.presto=.8
-        }
-      }
-      if (!b.passaggio && b.stato !== 'fugge' && !b.branco && b.nome !== 'cane' && b.stato !== 'ruba' && M.piste.vicina(x, z, P).margine > -3.5) { b.t = 99; b.vuole = 0; b.v = 0; x = b.x; z = b.z } // tranquillo, in pista non ci va
+      if (fuga) {
+        if (ostacoli.chiuso(b.rotta, b.v * dt, .35)) {
+          x = b.x; z = b.z; b.v = 0; b.liberoPer = 0
+          if (b.passaggio) { b.passaggio = null; this.fuggi(b, this.me.x, this.me.z) }
+        } else if (b.liberoPer > 0) b.liberoPer -= b.v * dt
+      } else if (b.D < 170) { const o = M.urto(x, z); if (o) { const ex = x - o[0], ez = z - o[1], l = Math.hypot(ex, ez) || 1, r = Math.max(1.22, l); if (l < 1.22 || b.v > 0) { x = o[0] + ex / l * r + (ez / l) * 0.02; z = o[1] + ez / l * r - (ex / l) * 0.02; const sotto = -(Math.sin(b.rotta) * ex + Math.cos(b.rotta) * ez) / l; if (sotto > 0.2) { b.verso = Math.atan2(ex, ez) + (Math.sin(b.rotta) * ez - Math.cos(b.rotta) * ex > 0 ? 1.1 : -1.1); b.v *= 1 - Math.min(0.5, 3 * dt); if (b.stato === 'cammina') b.t = 99 } } } }
+      if (!fuga && !b.branco && b.nome !== 'cane' && b.stato !== 'ruba' && M.piste.vicina(x, z, P).margine > -3.5) { b.t = 99; b.vuole = 0; b.v = 0; x = b.x; z = b.z } // tranquillo, in pista non ci va
       b.x = x; b.z = z
     }
     if ((b.attesa -= dt) < 0) { b.attesa = 0.35 + 0.2 * Math.random(); this.cercaFondo(b) }
@@ -316,7 +338,24 @@ export class Animali {
     const C = b.C, vista = (b.passaggio && b.passaggio.eta < b.passaggio.attesa) || b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)
     const yaw = vista ? limita(q, -1.25, 1.25) : b.stato === 'fugge' ? 0.10 * Math.sin(this.t * 1.7 + b.base) : 0.5 * Math.sin(this.t * 0.35 + b.base) * (b.stato === 'pascola' ? 0.5 : 1), alto = limita(Math.atan2(this.me.y + 1.2 - (b.y + C.O.anca * b.k * 1.4), D), -0.5, 0.32)
     C.gYaw += (yaw - C.gYaw) * e; C.gSu += ((vista ? b.branco ? Math.min(alto, 0.12) - 0.42 : alto + 0.12 : b.stato === 'ruba' ? -0.3 : 0) - C.gSu) * e; b.girati = (vista && Math.abs(q) > 1.15 && b.stato !== 'siede') ; if (b.girati && !b.vuole && !b.branco) b.verso = b.rotta + limita(q, -1.2, 1.2)
-    const su = b.stato === 'pascola' && !(b.t % 7 > 5.4) || b.stato === 'ruba' && b.ruba > 0 ? 1 : 0; C.bruca += (su - C.bruca) * Math.min(1, dt * 2.2)
+    let su = b.stato === 'ruba' && b.ruba > 0 ? 1 : 0
+    if (b.stato === 'pascola' && !vista && !b.scossa && !b.vuole && b.v < .12) {
+      // Prima di abbassare il collo controlla lo spazio fino al muso.
+      const h = C.O.anca * b.k, a = b.rotta + C.gYaw
+      const d = Math.hypot(C.O.muso[0], C.O.muso[2]) * b.k + .35 * h
+      const x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d
+      if (this.strada(b.x, b.z, x, z) && Math.abs(this.suolo(x,z) - b.y) < .85 * h) {
+        const attenzione = liscio(.65, 1.15, D / Math.max(1, b.S.vede))
+        su = attenzione * (.88 + .12 * Math.sin(C.t * (1 + b.ritardo) + b.base))
+      }
+    }
+    const meta = b.testaGiu ?? su
+    C.bruca += (meta - C.bruca) * (1 - Math.exp(-dt * (vista || b.scossa ? 9 : 3)))
+    // Correzione continua dalla posa precedente, anche sulla neve inclinata.
+    if (C.bruca > .6 && !C.salta && meta > .6) {
+      const [x,y,z] = C.muso, h = C.O.anca * b.k
+      C.brucaA = limita(C.brucaA + dt * 2 * ((y - this.suolo(x,z)) / h - .045), -.28, .22)
+    } else C.brucaA *= Math.exp(-dt * 4)
     for (let i = 0; i < 2; i++) { const v = vista ? limita(q * (i ? -1 : 1) * 0.4, -0.5, 0.8) : Math.sin(this.t * (0.5 + 0.13 * i) + b.base * (i + 1)) > 0.6 ? 0.9 : 0; C.orecchie[i] += (v - C.orecchie[i]) * Math.min(1, dt * 7) }
     const sied = (b.stato === 'siede' || b.stato === 'guarda' && b.t > 1.2) && b.v < 0.1 ? 1 : 0; C.siede += (sied - C.siede) * Math.min(1, dt * 3.2); C.ansima = b.affanno * (b.v < 2 ? 1 : 0.4); if (C.bocca > 0 && !b.branco) C.bocca = Math.max(0, C.bocca - dt * 1.6)
     if (b.nome === 'capriolo' || b.nome === 'cervo' || b.nome === 'lepre') C.coda += ((b.stato === 'fugge' ? 0.9 : 0) - C.coda) * e
@@ -328,12 +367,38 @@ export class Animali {
   vola(b, dt) {
     const m = this.me, C = b.C, g = b.g, aq = b.nome === 'aquila', D = b.D = Math.hypot(b.x - m.x, b.z - m.z); b.t += dt
     if (!b.vivo) { // cade: le ali non reggono più
-      if (b.giuInTerra) return; b.vy -= 9.81 * dt; const f = Math.exp(-dt * 0.7); b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * 0.35); b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const h = this.suolo(b.x, b.z) + b.X.O.alto * b.k * 0.42
-      C.rollio += dt * 5.5; C.becca = -0.7; C.batte = 0; C.aperte = 0.85; C.diedro = 0.7; if (b.y <= h) { b.y = h; b.giuInTerra = true; C.rollio = 2.7; C.becca = 0.05; C.diedro = 0.25; C.aperte = 0.6; for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, (0.055 + 0.13 * (b.ferite?.quanto ?? 0.5)) * Math.sqrt(b.S.raggio / 0.16) * (0.85 + 0.35 * Math.random()), Math.random() * 6.283, 0.62 + 0.3 * (b.ferite?.quanto ?? 0.5)) }
+      if (b.giuInTerra) return
+      const k = 1 - Math.exp(-dt * (aq ? 6 : 10))
+      if (b.appoggiato) {
+        // La spalla continua a scendere dopo il primo contatto. L'ala
+        // a valle si richiude senza cambiare fianco al passaggio di ±π.
+        const r = giro(b.fianco - C.rollio)
+        C.rollio += r * k; C.becca += (b.pendenza - C.becca) * k
+        C.aperte += (.46 - C.aperte) * k; C.diedro += (.25 - C.diedro) * k
+        C.batte *= 1-k
+        b.giuInTerra = Math.abs(r) < .015 && Math.abs(C.becca-b.pendenza) < .015 && Math.abs(C.aperte-.46) < .015
+        C.aggiorna(dt)
+        return
+      }
+      b.vy -= 9.81 * dt
+      const f = Math.exp(-dt * (aq ? .55 : .85))
+      b.vx *= f; b.vz *= f; b.vy *= Math.exp(-dt * .35)
+      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt
+      const h = this.suolo(b.x,b.z) + b.X.O.alto * b.k * .42
+      b.latoCaduta ??= Math.sign(C.rollio) || b.senso || 1
+      C.rollio += dt * b.latoCaduta * (aq ? 2.8 : 5.2)
+      C.becca += (Math.atan2(b.vy, Math.max(3,Math.hypot(b.vx,b.vz))) - C.becca) * k
+      C.batte *= 1-k; C.aperte += (.85-C.aperte)*k; C.diedro += (.7-C.diedro)*k
+      if (b.y <= h) {
+        b.y = h; b.appoggiato = true
+        const d = b.S.raggio*b.k, x = Math.sin(b.rotta)*d, z = Math.cos(b.rotta)*d
+        b.pendenza = Math.atan2(this.suolo(b.x+x,b.z+z) - this.suolo(b.x-x,b.z-z), 2*d)
+        b.fianco = b.latoCaduta * 2.7 + Math.atan2(this.suolo(b.x+z,b.z-x) - this.suolo(b.x-z,b.z+x),2*d)
+        for (let i = 0; i < 14; i++) this.sp.lancia(b.x, h, b.z, (Math.random() - 0.5) * 3, 1 + Math.random() * 2, (Math.random() - 0.5) * 3, 0.05, GRANELLO, h); if (this.sangue) this.tracce.metti(I.pozza, b.x, b.z, (0.055 + 0.13 * (b.ferite?.quanto ?? 0.5)) * Math.sqrt(b.S.raggio / 0.16) * (0.85 + 0.35 * Math.random()), Math.random() * 6.283, 0.62 + 0.3 * (b.ferite?.quanto ?? 0.5)) }
       C.x = b.x; C.y = b.y; C.z = b.z; C.aggiorna(dt); return
     }
-    if (!aq) { // i gracchi beccano fra i tavoli e si alzano tutti insieme
-      if (D < b.S.fugge && m.v > 0.5 && !(g.vola > 0)) { g.vola = 14 + 12 * Math.random(); this.voci.gracchio(D, this.lato(b.x, b.z)) } if (g.lista[0] === b) g.vola = Math.max(0, (g.vola ?? 0) - dt)
+    if (!aq) { // i gracchi si avvisano fra i tavoli
+      if (D < b.S.fugge && m.v > 0.5 && !(g.vola > 0)) { g.vola = 14 + 12 * Math.random(); this.voci.gracchio(D, this.lato(b.x, b.z)) } if (g.lista.find(q => q.vivo) === b) g.vola = Math.max(0, (g.vola ?? 0) - dt)
       if (!b.inAria && g.vola > 0 && (b.scossa = (b.scossa || b.ritardo) - dt) <= 0.01) { b.inAria = true; b.scossa = 0; b.vy = 2.5; b.vx = Math.sin(b.rotta) * 2; b.vz = Math.cos(b.rotta) * 2; b.lx = b.x; b.lz = b.z }
       if (Math.random() < dt * 0.05 && D < 90) this.voci.gracchio(D, this.lato(b.x, b.z))
     }
@@ -341,16 +406,36 @@ export class Animali {
       b.vuole = 0; if (b.t > b.dura) { b.t = 0; b.dura = 0.8 + 3 * Math.random(); b.verso = Math.random() * 6.283; b.salti = Math.random() < 0.5 ? 0.3 : 0 }
       if (b.salti > 0) { b.salti -= dt; const x = b.x + Math.sin(b.rotta) * 1.1 * dt, z = b.z + Math.cos(b.rotta) * 1.1 * dt; if (Math.hypot(x - g.x, z - g.z) < 8 && this.margine(x, z) < -2 && !this.mondo.urto(x, z)) { b.x = x; b.z = z; if (b.salti <= 0 && D < 40) this.tracce.metti(I.uccello, x, z, 0.022, b.rotta, 0.05) } }
       b.rotta += giro(b.verso - b.rotta) * Math.min(1, dt * 6); b.y = this.suolo(b.x, b.z) + b.X.O.alto * b.k + (b.salti > 0 ? Math.sin(b.salti / 0.3 * Math.PI) * 0.05 : 0); const giu = Math.sin(this.t * 2.1 + b.base) > 0.35
-      C.aperte = 0; C.batte = 0; C.zampe = 1; C.rollio = 0; C.becca += ((giu ? -0.75 - 0.25 * Math.sin(this.t * 13) : 0.12) - C.becca) * Math.min(1, dt * 9); C.gYaw = giu ? 0 : 0.7 * Math.sin(this.t * 1.3 + b.base); C.gSu = 0; b.v = 0
+      C.aperte = Math.max(0, C.aperte - dt * 4); C.batte *= Math.exp(-dt * 10); C.zampe = 1; C.rollio *= Math.exp(-dt * 9); C.coda *= Math.exp(-dt * 6); C.becca += ((giu ? -0.75 - 0.25 * Math.sin(this.t * 13) : 0.12) - C.becca) * Math.min(1, dt * 9); C.gYaw = giu ? 0 : 0.7 * Math.sin(this.t * 1.3 + b.base); C.gSu = 0; b.v = 0
     } else {
-      b.fase += b.senso * dt * (aq ? 0.2 : 0.55); const base = this.suolo(g.x, g.z), rientra = !aq && !(g.vola > 0), r = b.r * (1 + 0.25 * Math.sin(b.fase * 0.37 + b.base)); let tx = g.x + Math.cos(b.fase) * r, tz = g.z + Math.sin(b.fase) * r, ty = base + b.q + (aq ? 14 : 3) * Math.sin(b.fase * 0.61 + b.base)
-      if (rientra) { tx = b.lx ?? g.x; tz = b.lz ?? g.z; ty = this.suolo(tx, tz) + b.X.O.alto * b.k }
+      b.fase += b.senso * dt * (aq ? 0.2 : 0.55); const base = this.suolo(g.x, g.z), torna = !aq && !(g.vola > 0), r = b.r * (1 + 0.25 * Math.sin(b.fase * 0.37 + b.base)); let tx = g.x + Math.cos(b.fase) * r, tz = g.z + Math.sin(b.fase) * r, ty = base + b.q + (aq ? 14 : 3) * Math.sin(b.fase * 0.61 + b.base)
+      let rientra = torna
+      if (rientra) {
+        const x = b.lx ?? g.x, z = b.lz ?? g.z
+        // Se il posto è occupato, resta in circuito e ritenta al prossimo giro.
+        if (Math.hypot(m.x-x, m.z-z) > b.S.fugge && !this.mondo.urto(x,z)) {
+          tx = x; tz = z; ty = this.suolo(tx, tz) + b.X.O.alto * b.k
+        } else rientra = false
+      }
       const ex = tx - b.x, ey = ty - b.y, ez = tz - b.z, l = Math.hypot(ex, ey, ez) || 1, vel = aq ? 13 : rientra ? Math.min(7, 0.8 + l * 0.9) : 8, q = Math.min(1, dt * (aq ? 0.8 : rientra ? 3 : 1.7)), r0 = b.rotta
       b.vx += (ex / l * vel - b.vx) * q; b.vy += (limita(ey / l * vel, -4, 3.5) - b.vy) * q; b.vz += (ez / l * vel - b.vz) * q; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; const pav = this.suolo(b.x, b.z) + b.X.O.alto * b.k; if (b.y < pav) b.y = pav
       const vo = Math.hypot(b.vx, b.vz); if (vo > 0.3) b.rotta = Math.atan2(b.vx, b.vz); const gir = giro(b.rotta - r0) / Math.max(dt, 1e-3), atterra = rientra && l < 3.5; b.v = vo
       C.rollio += (limita(-gir * vo / 9.81 * 1.0, -0.8, 0.8) - C.rollio) * Math.min(1, dt * 3); C.becca += (limita(b.vy / Math.max(3, vo) * 0.8, -0.5, 0.5) + (atterra ? 0.6 : 0) - C.becca) * Math.min(1, dt * 4)
-      const batte = aq ? (Math.sin(this.t * 0.23 + b.base) > 0.86 || b.vy > 1.5 ? 0.8 : 0) : atterra ? 1 : b.vy > 0.4 || Math.sin(this.t * 0.8 + b.base) > 0.1 ? 0.9 : 0.05; C.batte += (batte - C.batte) * Math.min(1, dt * 3); C.aperte = Math.min(1, C.aperte + dt * 5); C.zampe += ((atterra ? 1 : 0) - C.zampe) * Math.min(1, dt * 5); C.coda = atterra ? 0.5 : 0; C.diedro = aq ? 0.14 : 0.10; C.indietro = aq ? 0.05 : limita(-b.vy * 0.12, 0, 0.6); C.gYaw = aq ? 0.35 * Math.sin(this.t * 0.4) : 0; C.gSu = aq ? -0.35 : 0
-      if (rientra && l < 0.25) { b.inAria = false; b.x = tx; b.z = tz; b.t = 0; C.aperte = 0 }
+      // Il battito segue salita e perdita di velocità. In virata lo
+      // sguardo anticipa il corpo, mentre la coda si apre per frenare.
+      const salita = liscio(.15, 2.8, b.vy), lento = 1 - liscio(.35, .9, vo / vel)
+      const batte = atterra ? 1 : aq ? .8 * Math.max(salita, lento) : .08 + .85 * Math.max(salita, lento, liscio(0, .7, Math.abs(C.rollio)))
+      const k = 1 - Math.exp(-dt * (aq ? 3 : 6))
+      C.batte += (batte - C.batte) * k
+      C.aperte = Math.min(1, C.aperte + dt * 5)
+      C.zampe += ((atterra ? 1 : 0) - C.zampe) * k
+      C.coda += ((atterra ? .75 : .3 * Math.abs(C.rollio)) - C.coda) * k
+      C.diedro = aq ? .14 : .10; C.indietro = aq ? .05 : limita(-b.vy * .12, 0, .6)
+      C.gYaw += (limita(gir * .4, -.48, .48) - C.gYaw) * k
+      C.gSu += ((aq ? -.35 : 0) - C.gSu) * k
+      if (rientra && Math.hypot(tx-b.x,tz-b.z) < .12 && b.y-pav < .08 && b.vy <= 0) {
+        b.inAria = false; b.y = pav; b.t = 0; b.verso = b.rotta
+      }
       if (aq && D < 400 && Math.random() < dt * 0.02) this.voci.aquila(Math.hypot(D, b.y - m.y), this.lato(b.x, b.z))
     }
     C.x = b.x; C.y = b.y; C.z = b.z; C.rotta = b.rotta; C.aggiorna(dt)
@@ -365,7 +450,7 @@ export class Animali {
       if (!b.vivo || b.nascosto || b.nome === 'cane' || b.stato === 'attore' && !b.visto) continue
       const ex = b.x - x, ez = b.z - z, ey = b.y + 0.5 - y, l = ex * dx + ey * dy + ez * dz; if (l < -3 || l > T + 3 || ex * ex + ey * ey + ez * ez - l * l > 9) continue // fuori dal cono, si passa oltre
       const C = b.C, q = C.P, h = C.O.anca * b.k
-      prova(b, q[0], q[1] - 0.10 * h, q[2], q[6], q[7] - 0.10 * h, q[8], 0.25 * h, 'corpo'); prova(b, q[9], q[10], q[11], q[15], q[16], q[17], 0.12 * h, 'collo'); prova(b, q[15], q[16], q[17], C.muso[0], C.muso[1], C.muso[2], 0.085 * h, 'testa')
+      prova(b, q[0], q[1] - 0.10 * h, q[2], q[6], q[7] - 0.10 * h, q[8], (b.S.tozza ?? 0.25) * h, 'corpo'); prova(b, q[9], q[10], q[11], q[15], q[16], q[17], 0.12 * h, 'collo'); prova(b, q[15], q[16], q[17], C.muso[0], C.muso[1], C.muso[2], 0.085 * h, 'testa')
       for (let i = 0; i < 4; i++) { const G = C.O.gambe[i].ossa; for (let j = 0; j < 3; j++) prova(b, q[G[j] * 3], q[G[j] * 3 + 1], q[G[j] * 3 + 2], q[G[j + 1] * 3], q[G[j + 1] * 3 + 1], q[G[j + 1] * 3 + 2], (j ? 0.035 : 0.09) * h, 'zampa') }
     }
     for (const b of this.uccelli) if (b.vivo) { const s = Math.sin(b.rotta) * b.S.raggio * 0.6, c = Math.cos(b.rotta) * b.S.raggio * 0.6; prova(b, b.x - s, b.y, b.z - c, b.x + s, b.y, b.z + c, b.S.raggio * 0.35, 'ala') }

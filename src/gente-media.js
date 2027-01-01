@@ -8,7 +8,9 @@ import { Posa } from './persone-ossa.js'
 import { GIACCHE } from './giacche-pista.js'
 import { LUCE_STOFFA } from './luce-stoffa.js'
 import { sera } from './lanterne.js'
+import { LEGGE_STOFFA } from './stoffe-strette.js'
 import { fineDissolvenza, passaStato } from './cambio-presa.js'
+import { leggi, punti } from './tele-lette.js'
 
 /** Chi non sta nella lista della pista ma usa le stesse figure: la fila, le seggiole (gente-impianti.js). Ognuno è una scheda come quelle di gente-pista.js. */
 export const ALTRI = new Set()
@@ -111,7 +113,7 @@ function pezziCorpo(g, spec, P) {
 }
 /** Un oggetto rigido (casco, occhiali, zaino, sci) legato a un osso: colore del materiale, dei vertici e del disegno, cotto sui vertici. in_: da spazio dell'oggetto a spazio di riposo dell'osso. */
 function pezzoRigido(g, m, in_, osso, tipo, lente = null) {
-  const a = g.attributes, n = a.position.count, z = vuoto(n, 0), base = m.color ?? C3.set(1, 1, 1), br = base.r, bg = base.g, bb = base.b, tela = !lente && a.uv && !(m.vertexColors && m.map && !a.strato) ? pixel(m.map) : null; M3.getNormalMatrix(in_)
+  const a = g.attributes, n = a.position.count, z = vuoto(n, 0), base = m.color ?? C3.set(1, 1, 1), br = base.r, bg = base.g, bb = base.b, tela = !lente && a.uv && !(m.vertexColors && m.map && !a.strato) ? punti(m.map) : null; M3.getNormalMatrix(in_)
   for (let i = 0; i < n; i++) {
     V3.fromBufferAttribute(a.position, i).applyMatrix4(in_).toArray(z.pos, i * 3); N3.fromBufferAttribute(a.normal, i).applyMatrix3(M3).normalize().toArray(z.nor, i * 3); let r = br, gr = bg, b = bb
     if (m.vertexColors && a.color) { r *= a.color.getX(i); gr *= a.color.getY(i); b *= a.color.getZ(i) }
@@ -126,8 +128,7 @@ function pezzoRigido(g, m, in_, osso, tipo, lente = null) {
 function conOssa(z, g) { const { verso } = scheletro(), O = g.attributes.ossaZ.array, W = g.attributes.pesiZ.array; for (let i = 0; i < z.n; i++) { const c = i * 4, p = {}; for (let k = 0; k < 4; k++) if (W[c + k]) { const o = verso[O[c + k]]; p[o] = (p[o] ?? 0) + W[c + k] } const L = Object.entries(p).sort((a, b) => b[1] - a[1]).slice(0, 3); let t = 0; for (const [, u] of L) t += u; for (let k = 0; k < 3; k++) { z.oss[c + k] = L[k] ? +L[k][0] : 0; z.pes[c + k] = L[k] ? Math.round(L[k][1] / t * 255) : 0 } } return z }
 /** Un velo di neve su quello che guarda in alto: il corpo vero porta la neve su sci e tavola (neve-attrezzi-gente.js), e senza questa nel passaggio cambiavano colore. */
 function imbianca(z) { for (let i = 0; i < z.n; i++) { const q = .62 * liscio(.25, .8, z.nor[i * 3 + 1]); for (const [c, v] of [[0, 222], [1, 230], [2, 240]]) z.tin[i * 4 + c] += (v - z.tin[i * 4 + c]) * q } return z }
-const C4 = new THREE.Color(), TELE = new WeakMap()
-function pixel(t) { const im = t?.image; if (!im?.getContext) return null; let q = TELE.get(im); if (!q || q.v !== t.version) { q = { v: t.version, w: im.width, h: im.height, d: im.getContext('2d').getImageData(0, 0, im.width, im.height).data }; TELE.set(im, q) } return q }
+const C4 = new THREE.Color()
 function unisci(L) { const z = vuoto(L.reduce((s, q) => s + q.n, 0), L.reduce((s, q) => s + q.idx.length, 0)); let v = 0, k = 0; for (const q of L) { for (const [n, c] of [['pos', 3], ['nor', 3], ['uv', 2], ['tin', 4], ['oss', 4], ['pes', 4]]) z[n].set(q[n], v * c); for (const i of q.idx) z.idx[k++] = i + v; v += q.n } return z }
 
 // ───── Il disegno
@@ -144,6 +145,7 @@ const DOVE = /* glsl */`
 const FRAG = /* glsl */`
 varying vec4 vTinta; varying vec2 vUvp; varying vec3 vRest; flat varying float vTipo; flat varying float vRiga; flat varying float vCop;
 uniform highp sampler2D mediaT; uniform mediump sampler2DArray rilievo; uniform mediump sampler2DArray pelli; uniform float seraLume;
+${LEGGE_STOFFA}
 float gStoffa, gRuvido, gOcc, gVello, gAlt; vec3 gLente;
 float caso(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float onde(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(caso(i), caso(i + vec2(1, 0)), f.x), mix(caso(i + vec2(0, 1)), caso(i + vec2(1, 1)), f.x), f.y); }
@@ -159,13 +161,13 @@ const COLORE = /* glsl */`
   float pmm = length(fwidth(vRest)) * 600.;
   if (tipo == 1) { vec4 a = suo(4), b = suo(5), c = suo(6); gRuvido = .8; col = a.rgb; giaccaNeve(col, a.rgb, b.rgb, c.rgb, int(floor(a.w + .5)), b.w > .5, false, max(pmm, 12.), 0., .5, .5, 0.); }
   else if (tipo == 2) { vec4 a = suo(7); float bo; int mo = int(floor(a.w + .5)); if (mo >= 0 && mo < 7) col = taglioCalzone(col, a.rgb, mo, max(.0004, pmm * .0006), bo); float pw = max(fwidth(vRest.y), .001); col = mix(col, vec3(.03, .034, .043), .8 * smoothstep(.262 + pw, .262 - pw, vRest.y)); gStoffa = 1.; gRuvido = .84; gVello = .25; }
-  else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 2.9, 3.6); col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
+  else if (tipo == 3) { vec3 pe = texture(pelli, vec3(vUvp, suo(6).w), -.5).rgb; pe = mix(vec3(.500, .223, .134), pe, smoothstep(.004, .075, vRest.y - 1.479)); col = pe * col * vec3(1.85, 3.85, 6.1) /* PELLE_K di pelle-nuda.js */; col = mix(col, vec3(dot(col, vec3(.3, .55, .15))), .16); gRuvido = .55; }
   else if (tipo == 4) gRuvido = .36;
   else if (tipo == 5) { float v = fract(vUvp.y * 16.), a = fract(vUvp.x * 32.); if (v > .62 + .36 * caso(vec2(floor(a * 7.), floor(vUvp.x * 32.)))) discard; col = max(col, vec3(.013, .0105, .009)) * (.74 + .42 * v + .22 * sin(a * 25.)); gRuvido = .5; }
   else if (tipo == 6) { gLente = col; col = vec3(.01); gRuvido = .2; }
   else if (tipo == 7) gRuvido = .4;
   else if (tipo == 8) { gStoffa = 1.; gVello = .25; }
-  if (gStoffa > 0. && strato < 6) { gNorm = texture(rilievo, vec3(vUvp, float(strato)), -.6).xyz; float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
+  if (gStoffa > 0. && strato < 6) { gNorm = stoffa_(vUvp, strato, -.6); float o = clamp(1. - (1. - gNorm.z) * 1.35, 0., 1.); gOcc = tipo == 8 ? 1. : mix(1., o, .75); }
   if (gStoffa > 0.) col = telaVera(col);
   gOcc *= tin.a; col *= mix(1., gOcc, .5); diffuseColor.rgb = col;
 `
@@ -226,14 +228,15 @@ export class GenteMedia {
     const f = Z.cuci([{ ...spec, riga: 0 }], 1); let r, t0 = performance.now(); while (!(r = f.next()).done) if (r.value?.then) { await r.value; t0 = performance.now() } else if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() }
     let g = r.value; Z.cavallo(g); await respiro(); g = Z.colletto(g, spec.forma, 1); await respiro(); const corpo = pezziCorpo(g, spec, P); await respiro()
     // lo zaino è quello del corpo vero, cucito su questa stessa giacca (zaino-gente.js): spallacci e cinture seguono spalle e braccia anche da lontano
-    let zaino = null; if (C.zaino) { const f = Z.zaino(P, C, 1, { g, forma: spec.forma, riga: 0, largo: Z.misuraSchiena(spec.forma)[0], sopra: Z.SOPRA + (C.piuma ? .004 : 0) }); let r; t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() } const { geometria: G, materiale } = r.value; zaino = riduci(conOssa(pezzoRigido(G, materiale, new THREE.Matrix4(), 3, TIPO.liscio), G), QUANTI.zaino); Z.buttaZaino(G); await respiro() } g.dispose()
+    let zaino = null; if (C.zaino) { const f = Z.zaino(P, C, 1, { g, forma: spec.forma, riga: 0, largo: Z.misuraSchiena(spec.forma)[0], sopra: Z.SOPRA + (C.piuma ? .004 : 0) }); let r; t0 = performance.now(); while (!(r = f.next()).done) if (performance.now() - t0 > 3) { await respiro(); t0 = performance.now() } const { geometria: G, materiale } = r.value; await leggi(materiale.map); zaino = riduci(conOssa(pezzoRigido(G, materiale, new THREE.Matrix4(), 3, TIPO.liscio), G), QUANTI.zaino); Z.buttaZaino(G); await respiro() } g.dispose()
     const parti = [riduci(corpo.stoffe, QUANTI.corpo)]; await respiro(); if (corpo.cappuccio) parti.push(riduci(corpo.cappuccio, QUANTI.cappuccio)); if (corpo.capelli) { parti.push(riduci(corpo.capelli, QUANTI.capelli)); await respiro() }
     // testa e zaino seguono un osso solo: si portano nel suo riposo, così non serve un osso in più
     const posa = new PosaCorta(spec.forma, spec.scala), I = K.INDICE, capo = Z.misuraCapo(spec.forma), riposo = (osso) => new THREE.Vector3().fromArray(posa.r, I[osso] * 3), inv = 1 / spec.scala
-    { const I_testa = riposo('Head').toArray(), T = Z.testa(P, C, 2, spec, capo), s = capo[1] * spec.scala; T.scale.setScalar(s); Z.lana?.(T, C, spec, capo); T.quaternion.set(0, 1, 0, 0); T.position.set(0, (capo[0] + .004) * spec.scala, (.01 * capo[1] - .004) * spec.scala); T.updateMatrixWorld(true); const base = new THREE.Matrix4().compose(riposo('Head'), new THREE.Quaternion(), new THREE.Vector3(inv, inv, inv)), L = { guscio: [], sotto: [], lente: [] }, lente = Z.lente(P, C)
+    { const I_testa = riposo('Head').toArray(), T = Z.testa(P, C, 2, spec, capo), s = capo[1] * spec.scala; T.scale.setScalar(s); Z.lana?.(T, C, spec, capo); T.quaternion.set(0, 1, 0, 0); T.position.set(0, (capo[0] + .004) * spec.scala, (.01 * capo[1] - .004) * spec.scala); T.updateMatrixWorld(true); const base = new THREE.Matrix4().compose(riposo('Head'), new THREE.Quaternion(), new THREE.Vector3(inv, inv, inv)), L = { guscio: [], sotto: [], lente: [] }, lente = Z.lente(P, C), trame = []
+      T.traverse((o) => { if (o.isMesh) trame.push(o.material.map) }); await leggi(...trame) // le tele di casco e berretto si rileggono altrove: qui fermavano il gioco per secondi
       T.traverse((o) => { if (!o.isMesh || o.visible === false) return; const v = !!o.geometry.attributes.orlo, im = base.clone().multiply(o.matrixWorld); L[v ? 'lente' : o.material.isMeshPhysicalMaterial ? 'guscio' : 'sotto'].push(pezzoRigido(o.geometry, o.material, im, 5, v ? TIPO.lente : o.material.isMeshPhysicalMaterial ? TIPO.lucido : TIPO.liscio, v ? lente : null)) }); for (const k in L) if (L[k].length) { const u = unisci(L[k]); if (k === 'sotto') { const asse = I_testa[2]; let alto = -9; for (let i = 0; i < u.n; i++) alto = Math.max(alto, u.pos[i * 3 + 1]); for (let i = 0; i < u.n; i++) { const q = .006 * liscio(.05, .09, alto - u.pos[i * 3 + 1]) * liscio(.02, .07, u.pos[i * 3 + 2] - asse); for (let c = 0; c < 3; c++) u.pos[i * 3 + c] -= u.nor[i * 3 + c] * q } } /* l'imbottitura rientra dal bordo: a 60 metri, larga un punto, faceva una fascia scura in fronte. Solo davanti: dietro c'è l'elastico della maschera, che deve restare fuori */ parti.push(riduci(u, QUANTI[k], PRECISI)) } Z.buttaTesta(T); await respiro() }
     if (zaino) parti.push(zaino)
-    { const A = Z.attrezzi(n.i, C), uno = new THREE.Matrix4(), mat = Z.materiaGente(); await mat.userData.pronta; const due = (g, tipo, da, q) => { const u = riduci(pezzoRigido(g, mat, uno, da, tipo), q); if (tipo === TIPO.lucido) imbianca(u); const v = { ...u, oss: u.oss.slice() }; for (let i = 0; i < v.n; i++) v.oss[i * 4] = da + 1; parti.push(u, v) } // si riduce uno e si copia: insieme, nello stesso posto, si confondevano
+    { const A = Z.attrezzi(n.i, C), uno = new THREE.Matrix4(), mat = Z.materiaGente(); await mat.userData.pronta; await leggi(mat.map); const due = (g, tipo, da, q) => { const u = riduci(pezzoRigido(g, mat, uno, da, tipo), q); if (tipo === TIPO.lucido) imbianca(u); const v = { ...u, oss: u.oss.slice() }; for (let i = 0; i < v.n; i++) v.oss[i * 4] = da + 1; parti.push(u, v) } // si riduce uno e si copia: insieme, nello stesso posto, si confondevano
       if (C.tavola) parti.push(imbianca(riduci(pezzoRigido(A.assi[1], mat, uno, FERRI, TIPO.lucido), QUANTI.tavola))); else { due(A.assi[1], TIPO.lucido, FERRI, QUANTI.sci); due(A.aste[1], TIPO.asta, FERRI + 2, QUANTI.asta) } await respiro() }
     if (this.chiusa || !this.libere.length) return null; const o = { n, C, k, spec, media: true, riga: this.libere.pop(), P: posa, X: new Float32Array(83), g: n.corpo, maglie: [null, null], ferri: [], teste: [], mix: 0, pari: 0, chiama: false, L: 1, capo, cav: [new THREE.Vector3(), new THREE.Vector3()], qp: [new THREE.Quaternion(), new THREE.Quaternion()], da: null, prima: new Float32Array(NUMERI), poi: new Float32Array(NUMERI), quando: -1, dura: 0, liv: 1, cop: 0, vista: 0 }
     if (C.tavola) o.tavola = coppia(); else { o.sci = coppia(); o.aste = coppia() }; o.da = null; o.pezzi = this.riponi(o.riga, parti); const D = this.D, b = (o.riga * LARGA + MONDO + 4) * 4; D.set(corpo.dati, b); this.di.set(n, o); n.media = o; return o

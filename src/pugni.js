@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { protetto } from './armi.js'
 import { PallaInMano, RAGGIO } from './palle-neve.js'
-import { liscio } from './posa-piedi.js'
+import { liscio, misto } from './posa-piedi.js'
 import { RACCOLTA, Raccolta, raccoglie } from './raccolta.js'
 import { LANCIO, lancia } from './lancio.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
@@ -41,6 +41,10 @@ export class Pugni {
     if (!m) return false; const k = Math.max(0, m.l - 0.95); P.porta = { x: d.x + Math.sin(m.a) * k, z: d.z - Math.cos(m.a) * k, rotta: m.a, fine: () => { this.arrivo = null; this.colpo(false, m.a) } }; this.arrivo = { porta: P.porta, v: m.v, t: 0 }; return true
   }
   colpo(finto = false, da) {
+    // Se il prossimo pugno parte durante il rientro, conserva la posa visibile delle due braccia.
+    const F = this.P.F
+    this.raccordo = F && this.u < this.C.M.fine && this.C.mano !== 2 && this.C.che !== 'calcio'
+      ? [F.m[0], F.m[1], F.g[0], F.g[1], F.fr, F.su, F.te].map(v => v.slice()) : null
     const P = this.P, d = P.d, m = this.vicino(2.3, 1.1, da) ?? this.stesso(), corsa = d.v > 3.2, v = finto || !m || m.tipo === 'vietato' || m.tipo === 'krampus' ? null : this.lotta.prendi(m.tipo, m.o, this.az), C = this.C = this.serie.prossimo(this.t, { corsa, aggrappato: v?.R.fase === 'aggrappa', lontano: m?.l ?? 0, terra: v?.basso(), voglio: scelta(P.alza, this.difesa.leve.x) }); this.u = 0; this.dato = false; this.coda = 0; this.fermo = 0; this.mano = C.mano; this.chi = m; this.chi && (this.chi.v = v); this.corsa = corsa; this.preso = null; this.finto = finto
     P.mira = m ? Math.atan2(m.x - d.x, d.z - m.z) : P.scena?.libera ? P.yaw : d.rotta; this.ferma = 1.5; P.suoni?.('fendente'); const a = P.mira, l = m ? m.l : 0, lungo = finto ? 0 : m ? limita(l - C.M.gap * C.piccolo, -0.16, 1.5) : 0.22; this.meta = { x: d.x + Math.sin(a) * lungo, z: d.z - Math.cos(a) * lungo }; this.ritmo = 1 / (1 + 0.5 * Math.max(0, lungo - 0.45)); this.affondo = P.volo ? null : { avanti: 0, t: 0, T: C.M.arriva * 0.96, lungo: Math.abs(lungo), fine: { x: this.meta.x, z: this.meta.z, rotta: a }, ritmo: this.ritmo }
     if (v && !v.morto) this.mira(v); if (v) this.lotta.chi = v; if (v) v.R.avvisa(C.che === 'gancio' ? (C.mano ? 1 : -1) : C.mano ? 1 : -1)
@@ -59,8 +63,8 @@ export class Pugni {
     return v.toccato(m(-0.34, DA), m(0.09, FINO), C.che === 'calcio' || C.mano === 2 ? 0.06 : 0.035)
   }
   raccogli() { this.palla ??= new PallaInMano(); this.scavo ??= new Raccolta(this.P); this.scavo.via(); this.neve = 0; this.ho = true; this.palla.g.visible = false; this.nata = false; this.suolo = undefined }
-  lancio() { this.tira = 0; this.partita = false; this.ferma = 0.9; const m = this.mirato(); this.verso = m; this.P.mira = m ? Math.atan2(m.x - this.P.d.x, this.P.d.z - m.z) : this.P.yaw
-    const P = this.P, d = P.d, a = P.mira; if (!P.volo && d.v < 1.6) { this.meta = { x: d.x + Math.sin(a) * LANCIO.lungo * 0.72, z: d.z - Math.cos(a) * LANCIO.lungo * 0.72 }; this.affondo = { avanti: 0, t: 0, T: LANCIO.passo, lungo: LANCIO.lungo, fine: { ...this.meta, rotta: a }, ritmo: 1 }; this.slancio = true } else this.slancio = false } // da fermi si fa il passo; di corsa si tira al volo
+  lancio() { this.tira = 0; this.partita = false; this.ferma = 0.9; const m = this.mirato(); this.verso = m; this.forza = m ? liscio(5, 18, m.l) : 1; this.P.mira = m ? Math.atan2(m.x - this.P.d.x, this.P.d.z - m.z) : this.P.yaw
+    const P = this.P, d = P.d, a = P.mira; if (!P.volo && d.v < 1.6) { this.meta = { x: d.x + Math.sin(a) * LANCIO.lungo * 0.72 * (0.5 + 0.5 * this.forza), z: d.z - Math.cos(a) * LANCIO.lungo * 0.72 * (0.5 + 0.5 * this.forza) }; this.affondo = { avanti: 0, t: 0, T: LANCIO.passo, lungo: LANCIO.lungo * (0.5 + 0.5 * this.forza), fine: { ...this.meta, rotta: a }, ritmo: 1 }; this.slancio = true } else this.slancio = false } // da fermi si fa il passo; di corsa si tira al volo
 
   /** Con chi si sta già litigando: se è a un braccio ci si gira da soli, dovunque sia andato. */
   stesso() { const v = this.lotta.chi, d = this.P.d; if (!v || v.morto || v.R.morto || ['scappa', 'scusa'].includes(v.R.fase)) return null; const q = v.punto('pancia', {}); return Math.hypot(q.x - d.x, q.z - d.z) < 1.9 ? this.vicino(2.3, 0.5, Math.atan2(q.x - d.x, d.z - q.z)) : null }
@@ -80,13 +84,13 @@ export class Pugni {
     const y = m ? m.y + this.alKrampusAlto(m) : P.ora.quota + (C.dove === 'testa' ? 1.55 : C.dove === 'petto' ? 1.3 : 1.05), corsa = this.corsa, s = C.mano === 1 ? 1 : -1, g = C.che === 'gancio', vx = g ? fx * 0.42 - s * Math.cos(d.rotta) * 0.9 : fx, vz = g ? fz * 0.42 - s * Math.sin(d.rotta) * 0.9 : fz, n = Math.hypot(vx, vz), ux = vx / n, uz = vz / n, fermo = C.M.tieni * (corsa ? 1.4 : 1)
     const q = this.krampus(x, z, 0.8), dietro = Number.isFinite(q?.giro) && ux * Math.sin(q.giro) + uz * Math.cos(q.giro) > 0.35, lato = dietro ? -s : s // giro: dove guarda lui; alla testa il punto preciso lo sceglie la reazione
     const botta = { che: C.che, dove: C.basso ? 'ginocchio' : C.dove === 'testa' ? 'testa' : dietro ? 'schiena' : C.che === 'corpo' ? (lato < 0 ? 'fegato' : 'plesso') : C.dove, lato, x: ux, z: uz, da: { x: x - ux * 0.34, y, z: z - uz * 0.34 }, a: { x: x + ux * 0.3, y, z: z + uz * 0.3 }, mano: C.mano, corsa, forza: 1, fermo }, e = { x, z, r: m ? 0.6 : 0.75, danno: 13, arma: 'mani', botta }; if (m) e.id = m.o; vivo.manda('krampus:colpisci', e); if (!e.esito) return false; this.difesa.calda = 6
-    const para = e.esito === 'para', T = this.lotta, k = C.che === 'jab' ? 0.55 : corsa ? 1 : 0.85; this.fermo = fermo; this.ultimo = { giu: false, chi: m?.o ?? 'krampus', krampus: e.esito, punto: botta.dove }; if (para) T.suoni('muro', k); else { T.suoni(C.dove, k); T.suoni('stoffa', 0.6) }
+    const para = e.esito === 'para', T = this.lotta, k = C.che === 'jab' ? 0.55 : corsa ? 1 : 0.85; this.fermo = fermo; this.ultimo = { giu: false, chi: m?.o ?? 'krampus', krampus: e.esito, punto: botta.dove }; if (para) T.suoni('muro', k); else { T.suoni(botta.dove, k); T.suoni('stoffa', 0.6) }
     T.trema(C.che === 'jab' ? 0.35 : 0.7, C.che === 'jab' ? 60 : 110); T.scossa({ che: C.che, x: fx, z: fz, latoCam: g ? -s : 0 }); P.vx *= 0.15; P.vz *= 0.15; const sp = P.scena?.fxAp?.sp; if (sp) for (let i = 0; i < 7; i++) sp.lancia(x, y + tra(-0.06, 0.06), z, ux * tra(0.3, 1.8) + tra(-0.5, 0.5), tra(0.1, 1.2), uz * tra(0.3, 1.8) + tra(-0.5, 0.5), i % 4 ? 0.008 : 0.04, i % 4 ? GRANELLO : NUVOLA, y - 1.6); return true
   }
   alKrampusAlto(m) { return this.C.basso ? 0.5 : this.C.dove === 'testa' ? Math.min(1.65, m.alto * 0.88) : this.C.dove === 'petto' ? Math.min(1.35, m.alto * 0.74) : Math.min(1.1, m.alto * 0.6) }
   /** Il bersaglio della palla: il più vicino a dove guardi. */
   mirato() {
-    const d = this.P.d, a0 = this.P.yaw; let m = null, voto = 0.17; const prova = (o, x, y, z) => { const l = Math.hypot(x - d.x, z - d.z), a = Math.abs(giro(Math.atan2(x - d.x, d.z - z) - a0)); if (l < 30 && l > 1 && a < voto) { voto = a; m = { o, x, y, z, l } } }
+    const d = this.P.d, a0 = this.P.yaw; let m = null, voto = 0.17; const prova = (o, x, y, z) => { const l = Math.hypot(x - d.x, z - d.z), a = Math.abs(giro(Math.atan2(x - d.x, d.z - z) - a0)); if (l < 30 && l > 1 && a < voto) { voto = a; m = { o, x, y, z, l, y0: o?.y } } }
     for (const q of this.az?.armi.bersagli(this.S, this.az.carabinieri?.lista) ?? []) if (!q.vietato) prova(q.o, q.x, q.y + q.alto * 0.72, q.z); this.L.length = 0; for (const q of this.P.M.persone?.vicine?.(d.x, d.z, 30, this.L) ?? []) if (!protetto(q)) prova(q, q.x, q.y + (q.alto ?? 1.7) * 0.72, q.z); const k = this.krampus(d.x, d.z, 30); if (k && !this.piccoli(k.x, k.z)) prova(k.id, k.x, k.y + k.alto * 0.72, k.z); return m
   }
 
@@ -95,7 +99,7 @@ export class Pugni {
   passo(S, dt, az) {
     this.S = S; this.az = az; this.t += dt; const P = this.P, d = P.d; this.lotta.passo(S, dt); this.difesa.passo(dt); if (!P.attivo) { if (this.ho || this.occupate) this.azzera(); return }
     if (d.caduta) { this.azzera(); return } if (this.lotta.tu.attivo && !this.lotta.tu.finito) { this.u = 9; this.affondo = null; this.coda = 0; this.chi = null; if (this.ho) this.via() } if (P.frena > 0) { P.frena -= dt; P.vx *= 0.8; P.vz *= 0.8 } if (this.ho && !this.libere) this.via()
-    this.accosta(dt); const M = this.C.M, era = this.u; if (this.fermo > 0) { this.fermo -= dt; this.u += dt * 0.05 } else this.u += dt * (this.u < M.arriva ? this.ritmo ?? 1 : 1); this.neve += dt; this.tira += dt; if (this.coda > 0) { this.coda -= dt; if (this.u > this.libera) { this.coda = 0; if (!this.raggiungi()) this.colpo() } }
+    this.accosta(dt); const M = this.C.M, era = this.u; if (this.fermo > 0) { this.fermo -= dt; this.u += dt * 0.05 } else this.u += dt * (this.u < M.arriva ? this.ritmo ?? 1 : 1); { const fretta = this.neve < DURA && this.S.R?.extra?.giochi?.cubi?.corpo?.sottoTiro ? 1.35 : 1; this.neve += dt * fretta; this.svelto = fretta } this.tira += dt; if (this.coda > 0) { this.coda -= dt; if (this.u > this.libera) { this.coda = 0; if (!this.raggiungi()) this.colpo() } }
     { const v = this.lotta.chi, q = v && !v.morto && v.R.fase === 'cede' && !(this.u < this.C.M.fine) && P.quiete > 0.05 ? v.punto('pancia', this.qui ??= {}) : null; if (q) { const dx = d.x - q.x, dz = d.z - q.z, l = Math.hypot(dx, dz) || 1, k = limita((1.15 - l) * 3.2, 0, 1.3); if (k > 0.05) { P.legato = Math.max(P.legato ?? 0, 0.05); P.vx += (dx / l * k - P.vx) * Math.min(1, dt * 9); P.vz += (dz / l * k - P.vz) * Math.min(1, dt * 9) } } } // gli si fa spazio: nessuno resta coi piedi sopra chi cade
     if (this.u < this.C.M.fine) this.spingiti(dt)
     if (era < M.arriva && this.u >= M.arriva && !this.dato && this.C.M === M) { this.dato = true; if (!this.finto) this.arriva() }
@@ -103,7 +107,7 @@ export class Pugni {
     if (this.slancio && this.tira < LANCIO.parte + 0.2) { P.legato = Math.max(P.legato ?? 0, 0.05); const x = this.meta.x - d.x, z = this.meta.z - d.z, l = Math.hypot(x, z), k = Math.min(3.4, l / Math.max(dt, (LANCIO.parte - this.tira) * 0.8)) / (l || 1); if (this.tira < LANCIO.parte) { P.vx = x * k; P.vz = z * k } else { P.vx *= 0.6; P.vz *= 0.6 } }
     if (this.tira >= LANCIO.parte && !this.partita && this.ho && this.tira < 1) { this.partita = true; this.parte() }
     const mira = !!az?.armi.miraOra || !!az?.granate.premuto; if (mira) { if (az.armi.svelta) az.armi.dx = az.granate.dx = limita(giro(P.yaw - d.rotta) / 0.98, -1, 1); else P.yaw += (az.armi.dx ?? 0) * 1.5 * dt; P.mira = P.yaw } else if (!this.occupate) { this.ferma = Math.max(0, (this.ferma ?? 0) - dt); if (!this.ferma || d.v > 1.2) P.mira = null }
-    P.spalla = (P.spalla ?? 0) + ((this.chi && this.u < 1.6 ? 1 : 0) - (P.spalla ?? 0)) * (1 - Math.exp(-dt * 7)); P.guardia += ((this.u < this.C.M.fine || (this.ferma > 0 && this.dato) || this.lotta.turno || this.difesa.su || this.difesa.via ? 1 : 0) - P.guardia) * (1 - Math.exp(-dt * (this.u < this.C.M.fine ? 26 : 7))); this.palla?.passo(dt)
+    P.spalla = (P.spalla ?? 0) + ((this.chi && this.u < 1.6 ? 1 : 0) - (P.spalla ?? 0)) * (1 - Math.exp(-dt * 7)); P.guardia += ((this.u < this.C.M.fine || (this.ferma > 0 && this.dato) || this.lotta.turno || this.difesa.su || this.difesa.via ? 1 : 0) - P.guardia) * (1 - Math.exp(-dt * (this.u < this.C.M.fine ? 26 : 7))); this.palla?.passo(dt * (this.svelto ?? 1))
   }
 
   /** Il corpo va col colpo: ci si ferma alla distanza giusta, non un passo oltre. */
@@ -117,7 +121,7 @@ export class Pugni {
     const P = this.P, d = P.d, C = this.C, era = this.chi, m = era?.v && !era.v.morto ? era : this.vicino(1.45, 1), a = d.rotta, fx = Math.sin(a), fz = -Math.cos(a), az = this.az; if (!m || m.tipo === 'krampus') { this.alKrampus(m); return } if (m.tipo === 'vietato') { d.scossa = 0; return } if (m.v && Math.hypot(m.x - d.x, m.z - d.z) > 1.55) return
     const sp = P.scena?.fxAp.sp, corsa = this.corsa; if (m.v) { // ha un corpo: il colpo lo sente lì
       const v = m.v, s = C.mano === 1 ? 1 : -1, g = C.che === 'gancio', x = g ? fx * 0.42 - s * Math.cos(a) * 0.9 : fx, z = g ? fz * 0.42 - s * Math.sin(a) * 0.9 : fz, l = Math.hypot(x, z), w = v.verso(x / l, z / l), c = v.c, lato = -Math.sign(w[0] * Math.cos(c.giro) - w[1] * Math.sin(c.giro)) || 1, k = this.toccato(v), punto = k?.punto ?? C.punto ?? C.dove, zona = ZONA[punto] ?? C.dove, arti = zona === 'braccio' || zona === 'gamba', q = k ?? this.cercato(v, {}), T = this.lotta, ferma = C.M.tieni * (corsa ? 1.4 : 1); this.fermo = ferma; const giu = v.R.prende({ che: C.che, dove: punto, parte: k?.lato || (C.punto ? C.lato : 0), x: w[0], z: w[1], lato, corsa, forza: 1, fermo: ferma }); this.ultimo = { giu, chi: m.o, v, tocco: k, mira: C.punto ?? C.dove, punto }; const fine = T.pesta(v, C, w, { x: x / l, z: z / l }, zona); if (C.mano !== 2 && C.che !== 'calcio' && zona === 'testa' && (v.botte?.viso ?? 0) > 1.4) polsino(az, P.scena?.tu, C.mano, this.sporche ??= new Set())
-      T.suoni(arti ? 'petto' : zona, (C.che === 'jab' ? 0.55 : corsa ? 1 : 0.85) * (arti ? 0.6 : 1), v); T.suoni('stoffa', 0.6, v); if (C.che !== 'jab') T.suoni('verso', giu ? 1 : 0.65, v); T.trema(C.che === 'jab' ? 0.35 : giu ? 0.95 : 0.7, C.che === 'jab' ? 60 : giu ? 170 : 110); T.scossa({ che: C.che, x: fx, z: fz, latoCam: g ? -s : 0 }); P.vx *= 0.15; P.vz *= 0.15
+      T.suoni(punto, (C.che === 'jab' ? 0.55 : corsa ? 1 : 0.85) * (arti ? 0.75 : 1), v); T.suoni('stoffa', 0.6, v); if (C.che !== 'jab') T.suoni('verso', giu ? 1 : 0.65, v); T.trema(C.che === 'jab' ? 0.35 : giu ? 0.95 : 0.7, C.che === 'jab' ? 60 : giu ? 170 : 110); T.scossa({ che: C.che, x: fx, z: fz, latoCam: g ? -s : 0 }); P.vx *= 0.15; P.vz *= 0.15
       if (sp) for (let i = 0; i < 7; i++) sp.lancia(q.x - fx * 0.03, q.y + tra(-0.06, 0.06), q.z - fz * 0.03, x * tra(0.3, 1.8) + tra(-0.5, 0.5), tra(0.1, 1.2), z * tra(0.3, 1.8) + tra(-0.5, 0.5), i % 4 ? 0.008 : 0.04, i % 4 ? GRANELLO : NUVOLA, q.y - 1.6)
       const serio = fine ? 3 : m.tipo === 'carabiniere' || v.basso() ? 2 : 1; if (fine) m.sentito = false; vivo.manda('reato', { tipo: fine ? 'ferito' : 'rissa', x: m.x, z: m.z, gravita: serio, chi: m.tipo }); if (!m.sentito) { m.sentito = true; vivo.manda('paura', { x: m.x, z: m.z, r: fine ? 24 : 5, perche: 'rissa' }) } vivo.manda('colpito', { chi: m.tipo === 'festa' ? 'gente' : m.tipo, rif: m.o, x: q.x, y: q.y, z: q.z, vx: x * 2, vy: 0.2, vz: z * 2, come: 'pugno', forza: 0.5, giu }); return
     }
@@ -132,19 +136,34 @@ export class Pugni {
   barcolla(n, fx, fz) { const p = this.az.panico; if (n.servizio) return; p.comincia(n, 'accuccia', { scontro: true, dura: 1.6, pianta: true, alto: 1.4, spinto: [fx * 2.4, fz * 2.4], da: this.t }) }
   spinge(n, dt) { const a = n.azione, s = a?.spinto; if (!s) return; const k = Math.exp(-dt * 6); if (Math.hypot(...s) < 0.06) { a.spinto = null; return } const x = n.x + s[0] * dt, z = n.z + s[1] * dt; if (!this.P.M.urto(x, z)) this.S.gente.posa(n, x, z, n.yaw, n.tavola ? 0.065 : 0.035); s[0] *= k; s[1] *= k; n.corpo.rotation.x = -0.24 * Math.min(1, Math.hypot(...s) / 2) }
 
+  /** Dov'è adesso chi si era mirato, e dove sarà quando la palla gli arriva: da quando si è caricato il braccio ha avuto mezzo secondo per spostarsi. */
+  segui(m) {
+    const o = m?.o; if (!o || !Number.isFinite(o.x) || !Number.isFinite(o.z)) return m; const d = this.P.d, x0 = o.x, z0 = o.z, y = m.y + (Number.isFinite(o.y) && Number.isFinite(m.y0) ? o.y - m.y0 : 0), C = this.S?.R?.extra?.giochi?.cubi, [vx, vz] = C && o.q && o.vivo ? C.corsa(o) : [0, 0], v = 11.5 + 7.5 * (this.forza ?? 1)
+    let t = 0, x = x0, z = z0; for (let k = 0; k < 4; k++) { t = Math.hypot(x - d.x, z - d.z) / v; x = x0 + vx * t; z = z0 + vz * t } const M = this.P.M, salita = (vx || vz) && M?.altezza ? M.altezza(x, z) - M.altezza(x0, z0) : 0; return { ...m, x, z, y: y + salita }
+  }
   /** La palla parte dalla mano: arco giusto per chi hai davanti, o dritta dove guardi. */
   parte() {
-    const P = this.P, d = P.d, m = this.verso, o = this.dove?.clone() ?? V(d.x, P.y + 1.8, d.z), a = m ? Math.atan2(m.x - o.x, o.z - m.z) : P.yaw, forte = 17; let su = 3.2 + 9 * limita(P.alza, -0.4, 0.5), v = forte
+    const P = this.P, d = P.d, m = this.segui(this.verso), o = this.dove?.clone() ?? V(d.x, P.y + 1.8, d.z), a = m ? Math.atan2(m.x - o.x, o.z - m.z) : P.yaw, forte = m ? 11.5 + 7.5 * this.forza : 17; let su = 3.2 + 9 * limita(P.alza, -0.4, 0.5), v = forte
     if (m) { const l = Math.hypot(m.x - o.x, m.z - o.z), T = Math.max(0.05, l / v); su = (m.y - o.y) / T + 4.905 * T } this.via(); this.az.crea(); this.az.granate.palla({ x: o.x, y: o.y, z: o.z, vx: Math.sin(a) * v, vy: su, vz: -Math.cos(a) * v }); this.tirate = (this.tirate ?? 0) + 1; P.suoni?.('fendente'); this.lotta.trema(0.28, 60); vivo.manda('lancio', { x: d.x, z: d.z, che: 'palla' })
   }
 
   // ───────── Sul corpo
   sopra(F, p, dt) {
-    const P = this.P; this.velocita = P.d.v; if (this.neve < DURA) { this.st = this.nata ? this.palla.stretta : 0; const { giu } = raccoglie(F, this.neve, this.st, { suolo: this.suolo ??= this.scavo.suolo(), fondo: this.scavo.fondo, lato: this.scavo.lato }); p.mani = giu > 0.5 ? ['neve', 'neve'] : ['sciolta', 'pallaNeve'] } else if (this.ho || this.tira < LANCIO.fine) { lancia(F, this.tira < LANCIO.fine ? this.tira : -1); p.mani = ['sciolta', this.ho ? 'pallaNeve' : this.tira < 0.42 ? 'tesa' : 'sciolta'] }
+    const P = this.P; this.velocita = P.d.v; if (this.neve < DURA) { this.st = this.nata ? this.palla.stretta : 0; const { giu } = raccoglie(F, this.neve, this.st, { suolo: this.suolo ??= this.scavo.suolo(), fondo: this.scavo.fondo, lato: this.scavo.lato }); p.mani = giu > 0.5 ? ['neve', 'neve'] : ['sciolta', 'pallaNeve'] } else if (this.ho || this.tira < LANCIO.fine) { lancia(F, this.tira < LANCIO.fine ? this.tira : -1, this.forza); p.mani = ['sciolta', this.ho ? 'pallaNeve' : this.tira < 0.42 ? 'tesa' : 'sciolta'] }
     if (P.guardia > 0.02 && !this.ho) p.mani = this.u < this.C.M.fine && this.C.mano === 2 ? ['tesa', 'tesa'] : ['pugno', 'pugno']
     this.difesa.sopra(F)
     if (P.guardia > 0.3 && p.mani[0] === 'pugno') p.pugno = [0, 1].map((i) => this.nocche(i))
-    if (this.u < this.C.M.fine) tira(F, this.C, this.u, this.bersaglio(), this.chi?.v ? (this.C.punto ? 0 : 0.12) : 0.2)
+    if (this.u < this.C.M.fine) {
+      const T = this.bersaglio(), C = this.C
+      // A vuoto non c'è lo spessore di un bersaglio da sottrarre alla corsa del polso.
+      const vuoto = !this.chi && C.mano !== 2 && C.che !== 'calcio'
+      tira(F, C, this.u, T, vuoto ? 0 : this.chi?.v ? (C.punto ? 0 : 0.12) : 0.2)
+      if (this.raccordo && C.mano !== 2 && C.che !== 'calcio') {
+        const peso = 1 - liscio(0, C.M.arriva * 0.4, this.u)
+        if (peso > 0) [F.m[0], F.m[1], F.g[0], F.g[1], F.fr, F.su, F.te].forEach((v, i) => misto(v, this.raccordo[i], peso))
+        else this.raccordo = null
+      }
+    }
     this.lotta.tu.quota = P.ora.quota; this.lotta.tu.disegna(F)
   }
   /** Come gira il pugno della mano i: in guardia e nel gancio il pollice sta in su, nel diretto ruota mentre va e arriva col palmo in giù. */

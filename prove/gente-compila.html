@@ -5,6 +5,8 @@ import '../src/luce.js'
 import { metti } from '../src/qualita.js'
 import { secondaLuce } from '../src/ombre-lontane.js'
 import * as K from '../src/persone-corpo.js'
+import { occhiali } from '../src/caschi.js'
+import { sostanza } from '../src/sostanze.js'
 import '../src/persone.js' // le ferite si agganciano da sole al programma della gente
 const VICINI = import.meta.glob('../src/visi-vicini.js') // le teste vere: dove non ci sono ancora si salta
 window.compila = async (livello) => {
@@ -17,12 +19,16 @@ window.compila = async (livello) => {
   /** Disegna davvero, corpo e ombra: three.js prepara i due programmi come in partita. */
   const prova = async (nome, o, aspetta) => {
     const t = performance.now(), prima = guai.length; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.visible = true; s.add(o); sole.shadow.needsUpdate = true; r.render(s, c); s.remove(o)
-    const nuovi = r.info.programs.filter((q) => !visti.has(q)); for (const q of nuovi) { visti.add(q); const lega = g.getProgramParameter(q.program, g.LINK_STATUS), [n, L, punti] = lega ? conta(q.program) : [0, '', 0]; esiti.push({ nome: nome + (/depth/i.test(q.type ?? '') || q.name === 'MeshDepthMaterial' ? ' · ombra' : ''), lega, n, L, punti, errore: guai.slice(prima).join(' || ') }) }
+    const nuovi = r.info.programs.filter((q) => !visti.has(q)); for (const q of nuovi) { visti.add(q); const lega = g.getProgramParameter(q.program, g.LINK_STATUS), [n, L, punti] = lega ? conta(q.program) : [0, '', 0]; esiti.push({ nome: nome + (/depth/i.test(q.type ?? '') || q.name === 'MeshDepthMaterial' ? ' · ombra' : ''), lega, n, L, punti, sorgenti: window.TIENI && g.getAttachedShaders(q.program).map((x) => [g.getShaderParameter(x, g.SHADER_TYPE), g.getShaderSource(x)]), errore: guai.slice(prima).join(' || ') }) }
     if (nuovi.length < aspetta) esiti.push({ nome, lega: false, n: 0, L: '', errore: `aspettavo ${aspetta} programmi nuovi, ne vedo ${nuovi.length}` }); console.log('[tempo]', nome, Math.round(performance.now() - t), 'ms')
   }
   const M = K.materiale(), geo = K.provino(), corpo = () => { const o = new THREE.Mesh(geo, M.m); o.customDepthMaterial = M.d; return o }
   K.passaA({ RIPIEGO: '' }); await prova('svelto', corpo(), 2); K.passaA({}); await prova('vero', corpo(), 1); K.passaA({ CON_FERITE: '' }); await prova('con ferite', corpo(), 1)
-  for (const f of Object.values(VICINI)) { const V = await f(); V.caricaVisi(512); for (let k = 0; k < 600 && !V.teste().length; k++) { V.passoVisi(.05, livello, 50); await new Promise((q) => setTimeout(q, 50)) } const T = V.teste()[0]; if (T) await prova('testa da vicino', T.o, 1); else esiti.push({ nome: 'testa da vicino', lega: false, n: 0, L: '', errore: 'non arriva' }) }
+  for (const f of Object.values(VICINI)) { const V = await f(); V.caricaVisi(512); for (let k = 0; k < 600 && !V.teste().length; k++) { V.passoVisi(.05, livello, 50); await new Promise((q) => setTimeout(q, 50)) } const T = V.teste()[0]; if (T) { await prova('testa da vicino', T.o, 1); const n = s.fog; s.fog = null; await prova('testa da vicino, senza nebbia', T.o, 1); s.fog = n } else esiti.push({ nome: 'testa da vicino', lega: false, n: 0, L: '', errore: 'non arriva' }) }
+  { const V = await import('../src/chioma-vicina.js').catch(() => null); if (V?.preparaChiome) { await V.preparaChiome(); await prova('chioma da vicino', V.ChiomaVicina.provino().o, 1) } }
+  { // le cose di pista e le fasce a tre tinte (sostanze.js): il programma semplice, quello delle serie e quello dei mezzi con la neve addosso
+    const fascia = occhiali('sfera', {}, 0).children[0].geometry, serie = new THREE.InstancedMesh(fascia.clone(), sostanza({ serie: true }), 1); serie.setMatrixAt(0, new THREE.Matrix4()); for (const n of ['tintaI', 'stampaI', 'pianoI', 'dannoI']) serie.geometry.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(4), 4))
+    await prova('fasce e cose di pista', new THREE.Mesh(fascia, sostanza()), 1); await prova('cose di pista in serie', serie, 1); await prova('mezzi con la neve addosso', new THREE.Mesh(fascia, sostanza({ addosso: new THREE.Vector4(.5, 1, -1, 1) })), 1) }
   // la prova della prova: un programma rotto di proposito deve risultare rotto
   console.log('[rotta]'); let accorta = false; { const R = new THREE.MeshStandardMaterial().copy(M.m); R.defines = { ...M.m.defines }; R.onBeforeCompile = (q, k) => { M.m.onBeforeCompile(q, k); q.fragmentShader = q.fragmentShader.replace('void main() {', 'void main() { float rotta_ = nonDichiarata;') }; R.customProgramCacheKey = () => 'rotta'; const n = guai.length, o = new THREE.Mesh(geo, R); o.frustumCulled = false; s.add(o); r.render(s, c); accorta = guai.length > n }
   return { esiti, accorta, posti: g.getParameter(g.MAX_TEXTURE_IMAGE_UNITS), scheda: g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER) }

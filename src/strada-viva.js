@@ -4,7 +4,7 @@ import { AZIONI, B, liscio } from './movimenti.js'
 import { braccio, caso, onda } from './mestieri.js'
 
 const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lim = (x, a, b) => Math.min(b, Math.max(a, x))
-export const FILA = { passo: 1.15, coppia: 0.86, posti: 13, trattiene: 26 } // metri fra chi non si conosce, fra chi è insieme · quanto lungo il marciapiede · secondi che il pulmino aspetta la fila
+export const FILA = { passo: 1.15, coppia: 1.13, posti: 13, trattiene: 26 } // metri fra chi non si conosce, fra chi è insieme · quanto lungo il marciapiede · secondi che il pulmino aspetta la fila
 
 // ───────── La fila del pulmino
 /** I posti lungo il marciapiede, dalla porta del pulmino indietro: accanto al bordo interno, così davanti si passa. s: metri dalla porta → [x, z]. */
@@ -27,7 +27,15 @@ export class FilaBus {
   /** Il posto di chi arriva adesso. null: la fila è piena, ci si mette dove capita. */
   coda() { this.pulisce(); const V = this.via, s = V ? this.metri(null) : 0; return V && s < V.lunga - FILA.coppia ? V.a(s) : null }
   /** Il posto di chi accompagna: subito dietro il suo. */
-  accanto(q) { const V = this.via; if (!V || q.m.piano?.[q.m.n]?.k !== 'bus' || !this.lista.includes(q)) return null; return V.a(Math.min(this.metri(q) + FILA.coppia, V.lunga)) }
+  accanto(q) {
+    const V = this.via
+    if (!V || q.m.piano?.[q.m.n]?.k !== 'bus' || !this.lista.includes(q)) return null
+    // Chi segue si ferma fino a 30 cm prima del punto indicato.
+    // Se il primo è rimasto indietro, misura da dove si trova davvero.
+    const s = this.metri(q), [x,z] = V.a(s), t = V.indietro
+    const scarto = (q.corpo.x + this.G.ox - x)*Math.sin(t) + (q.corpo.z + this.G.oz - z)*Math.cos(t)
+    return V.a(s + FILA.coppia + lim(scarto, 0, .3))
+  }
   /** Il passo «bus». Torna falso se qui non c'è un marciapiede: allora fa gente-paese.js. */
   aspetta(p, dt) {
     const V = this.via; if (!V) return false; const G = this.G, c = p.corpo, m = p.m, b = G.pulmino(), x = c.x + G.ox, z = c.z + G.oz; if (!this.lista.includes(p)) this.pulisce(), this.lista.push(p), m.via = null; else if (this.lista[0] === p) this.pulisce()
@@ -36,8 +44,8 @@ export class FilaBus {
       const ora = p.gruppo.capo.t; if (this.quando === undefined || ora - this.ultima > 6) this.quando = ora; this.ultima = ora; b.trattieni = ora - this.quando < FILA.trattiene; if (!m.sale_) { m.sale_ = true; m.via = null } const q = G.portiera(b, -1); if (!m.via) { m.via = [[x, z], q]; m.k = 0 } if (G.passo(p, m.via, dt)) { m.sale_ = false; if (this.lista.length < 2) b.trattieni = false; this.lista.shift(); G.avanti(p) } return true
     }
     m.sale_ = false; const s = this.metri(p), q = s < V.lunga ? V.a(s) : null, d = q ? Math.hypot(q[0] - x, q[1] - z) : 0
-    if (q && (d > (m.fila_ ? 0.32 : 0.16)) && !(m.ferma_ > 0)) { m.fila_ = false; if (!m.via || Math.hypot(m.via[1][0] - q[0], m.via[1][1] - q[1]) > 0.3) { m.via = [[x, z], q]; m.k = 1 } if (G.passo(p, m.via, dt, p.d.passo * 0.75)) { m.fila_ = true; m.ferma_ = 4 } return true }
-    m.fila_ = true; m.ferma_ = Math.max(0, (m.ferma_ ?? 0) - dt); m.via = null; c.vx = c.vz = 0; m.v = 0
+    if (q && d > (m.fila_ ? 0.32 : 0.16)) { m.fila_ = false; if (!m.via || Math.hypot(m.via[1][0] - q[0], m.via[1][1] - q[1]) > 0.3) { m.via = [[x, z], q]; m.k = 1 } if (G.passo(p, m.via, dt, p.d.passo * 0.75)) { m.fila_ = true } return true }
+    m.fila_ = true; m.via = null; c.vx = c.vz = 0; m.v = 0
     const con = this.compagno(p), dietro = this.lista[this.lista.indexOf(p) - 1], vicino = con ?? (dietro && !this.compagno(dietro) && Math.hypot(dietro.corpo.x - c.x, dietro.corpo.z - c.z) < 1.35 ? dietro : null)
     attende(p, dt, { verso: V.verso + 0.5 * (caso(p.seme) - 0.5), strada: V.indietro, con: vicino, stretto: !!con }); if (m.f > 150) { m.fila_ = false; G.avanti(p) } return true
   }
@@ -55,6 +63,11 @@ export function attende(p, dt, { verso = null, strada = null, con = null, strett
     const L = A.che ? [['', 1]] : [['strada', strada === null ? 0 : 1.2], ['ora', p.rif.bambino ? 0 : 0.9], ['conserte', sci ? 0 : 0.9], ['tasche', sci ? 0 : 0.9], ['soffia', sci ? 0 : 0.6], ['parla', con ? (stretto ? 3.4 : 0.8) : 0]]; let r = dado() * L.reduce((a, q) => a + q[1], 0); for (const [n, w] of L) { A.che = n; if ((r -= w) <= 0) break }
     A.da = t; A.a = t + (A.che === '' ? 1.5 + 6 * dado() : A.che === 'ora' ? 2.7 : A.che === 'strada' ? 2.4 + 2 * dado() : A.che === 'soffia' ? 3.4 : A.che === 'parla' ? 6 + 9 * dado() : 7 + 9 * dado()); A.con = A.che === 'parla' ? con : null
     if (A.con) { const o = (A.con.m.att ??= { n: A.con.seme % 97, k: 0 }); o.che = 'parla'; o.con = p; o.da = t; o.a = A.a + 0.6 }
+  }
+  // Si smette di parlare quando il vicino si allontana o sale sul bus.
+  if (A.con && (A.con.rif.stato !== 'festa' || A.con.allarme ||
+      Math.hypot(A.con.corpo.x-c.x, A.con.corpo.z-c.z) > 2.2)) {
+    A.con = null; A.che = ''; A.da = t; A.a = t + .5 + caso(p.seme)
   }
   const f = t - A.da, k = onda(0, 0.5, A.a - A.da - 0.5, A.a - A.da, f), T = c.T, o = A.con?.rif.stato === 'festa' ? A.con.corpo : null; c.vx = c.vz = 0
   const giro = o ? Math.atan2(o.x - c.x, o.z - c.z) : verso; if (giro !== null) { let g = gira(giro - c.giro); if (o) g = Math.sign(g) * Math.max(0, Math.abs(g) - 0.35); c.giro += g * Math.min(1, dt * 2.2) } // con chi ha accanto si apre il fianco, non si mette di faccia sull'attenti
@@ -79,7 +92,17 @@ export const LARGO = 0.9, DA = 5.4 // metri fra due busti che si incrociano · d
 export function devia(N, ex, ez, dx, dz, v, ox, oz, passa) {
   const av = ex * dx + ez * dz, fi = ex * dz - ez * dx, chiude = v - (ox * dx + oz * dz); if (av < -0.35 || av > DA + 1 || chiude < 0.15) { N.lato = 0; N.stretto = 0; return 0 }
   if (av > DA) return 0; const tempo = Math.min(4, Math.max(0, av) / chiude), poi = fi + (ox * dz - oz * dx) * tempo
-  if (!N.lato) { if (Math.abs(poi) > LARGO) { N.stretto = 0; return 0 } N.lato = Math.abs(poi) < 0.14 ? -1 : -Math.sign(poi); if (!passa(N.lato) && passa(-N.lato)) N.lato = -N.lato; N.chiuso = !passa(N.lato) }
+  if (!N.lato) {
+    if (Math.abs(poi) > LARGO) { N.stretto = 0; return 0 }
+    N.lato = Math.abs(poi) < .14 ? -1 : -Math.sign(poi)
+    N.cambiato = false
+  }
+  // Il marciapiede può finire durante la manovra. Una sola inversione,
+  // finché c'è spazio per cambiare lato senza tagliare davanti all'altro.
+  N.chiuso = !passa(N.lato)
+  if (N.chiuso && !N.cambiato && av > 1.15 && passa(-N.lato)) {
+    N.lato *= -1; N.cambiato = true; N.chiuso = false
+  }
   const manca = LARGO - (poi * -N.lato); N.stretto = lim((manca + 0.25) / 0.6, 0, 1) * (N.chiuso ? 1 : 1 - liscio(1.3, 2.4, av)) * (1 - liscio(2.2, 3.2, av)); if (manca <= 0 || av < 0) return 0
   if (N.chiuso) return 0 // fra due muri non ci si sposta: ci si mette di taglio
   return N.lato * lim(manca / Math.max(0.45, (av - 0.3) * v / chiude), 0, 0.85) // i metri che faccio io prima di incrociarlo
@@ -96,5 +119,7 @@ export function mezzoPasso(M, N, ex, ez, vx, vz, ox, oz, dt, passa) {
   } else M.lato = 0
   const k = Math.min(1, dt * 7); M.x = (M.x ?? 0) + (ux - (M.x ?? 0)) * k; M.z = (M.z ?? 0) + (uz - (M.z ?? 0)) * k; if (Math.abs(M.x) + Math.abs(M.z) < 0.004) M.x = M.z = 0; return M
 }
-/** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. */
-export function spalla(p, N, dt) { const m = p.m, c = p.corpo; m.taglio_ = (m.taglio_ ?? 0) + ((N.stretto ?? 0) * -(N.lato || 0) - (m.taglio_ ?? 0)) * Math.min(1, dt * 5); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }
+/** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. (ex, ez): dov'è chi passa; resta di taglio finché non l'ha passato, prima tornava dritto proprio mentre ci si affiancava. */
+export function spalla(p, N, dt, ex = 9, ez = 9) {
+  const m = p.m, c = p.corpo, s = Math.sin(c.giro), h = Math.cos(c.giro), lato = ex * h - ez * s, av = ex * s + ez * h, l = Math.hypot(ex, ez); let vuole = (N.stretto ?? 0) * -(N.lato || 0)
+  if (l < 1.45 && av > -0.55 && Math.abs(lato) > 0.15) vuole = Math.sign(lato) * Math.max(vuole * Math.sign(lato), 1 - liscio(0.95, 1.45, l)); m.taglio_ = (m.taglio_ ?? 0) + (vuole - (m.taglio_ ?? 0)) * Math.min(1, dt * 7); const k = m.taglio_; if (Math.abs(k) < 0.02) return; c.T[B.sy] += 40 * k; c.T[B.ty] -= 26 * k; c.T[B.sz] += 3 * k }

@@ -32,7 +32,7 @@ import { avanza, caso, fermo, istante, momento, tecnica, vaga } from './tecnica.
 import { indole } from './persona.js'
 import { bisogni, eAncora, inPosa, linea, panorama, siFerma } from './voglie.js'
 import { parlata } from './parlata.js'
-import { fumetto, gemello } from './fumetto.js' // disegno e posto sullo schermo
+import { fumetto, scrivi, tono } from './fumetto.js' // disegno e posto sullo schermo
 
 const liscio = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 const verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a))
@@ -80,13 +80,11 @@ let ultime = [] // le cadute appena viste: la prossima sarà un'altra
 const QUANTE_FERMO = Object.keys(FERMO).length, VOGLIO = new Array(QUANTE_FERMO).fill(0)
 
 export { fumetto }
-const FUMETTI = new Map() // le frasi sono poche: una texture per frase, per sempre
-/** Un fumetto sopra la testa di n, per `secondi`, se può parlare adesso (parlata.js). peso: 4 carabinieri · 3 ce l'ha con te · 2 aiuta, risponde · 1 chiacchiera. */
+/** Una frase sopra la testa di n, per `secondi`, se può parlare adesso (parlata.js). peso: 4 carabinieri · 3 ce l'ha con te · 2 aiuta, risponde · 1 chiacchiera. */
 export function dice(n, testo, secondi = 3, alto = 2.35, peso = 2, motivo = '') {
   if (!testo || !parlata.chiede(n, testo, secondi, peso, motivo)) return false
-  let f = FUMETTI.get(testo); if (!f) FUMETTI.set(testo, (f = fumetto(testo)))
-  if (!n.fum) { n.fum = gemello(f); n.g.add(n.fum) }
-  n.fum.material = f.material; n.fum.position.y = alto; n.fum.userData.bocca = Math.max(0.42, alto - 1.65); n.fum.visible = true; n.parla = secondi
+  if (!n.fum) { n.fum = fumetto(); n.fum.userData.di = n; n.g.add(n.fum) }
+  scrivi(n.fum, testo, { nome: n.noto, tono: tono(n, peso), peso }); n.fum.position.y = alto; n.fum.userData.bocca = Math.max(0.42, alto - 1.65); n.fum.visible = true; n.parla = secondi
   vivo.manda('fumetto', { n, testo }); return true
 }
 presta(dice)
@@ -276,6 +274,7 @@ export class AltriSciatori {
 
   /** Appoggiato al terreno, girato di `yaw`: sci sulla neve anche di traverso al pendio. */
   posa(n, x, z, yaw, su = 0.035) {
+    if (n.aPiedi) return n.aPiedi.posa(n, x, z, yaw) // un carabiniere che ha lasciato gli sci: src/agenti-passo.js
     const y = this.altezza(x, z)
     n.g.position.set(x, y + su, z) // un filo sopra: la neve disegnata è a quadretti e coprirebbe gli sci
     NORMALE.set(this.altezza(x - 0.8, z) - this.altezza(x + 0.8, z), 1.6, this.altezza(x, z - 0.8) - this.altezza(x, z + 0.8)).normalize()

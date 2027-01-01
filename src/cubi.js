@@ -7,7 +7,7 @@ import { formaGhiaccio, formaPacco, formaScheggia, materialeGhiaccio } from './p
 import { sostanza } from './sostanze.js'
 import { Banco } from './banco.js'
 import { modello as modelloCibo, riempi } from './cibi.js'
-import { fumetto } from './gente-pista.js'
+import { dice } from './gente-pista.js'
 import { parlata } from './parlata.js'
 import { Gesti } from './gesti.js'
 import { posata } from './pedane.js'
@@ -123,7 +123,7 @@ export class Cubi {
   bersaglio(d) {
     const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta); let meglio = null, voto = 1e9
     const prova = (o, x, y, z, vx = 0, vz = 0) => { const dx = x - d.x, dz = z - d.z, l = Math.hypot(dx, dz); if (l < 2.5 || l > 38) return; const a = Math.abs(Math.atan2(dx * fz - dz * fx, dx * fx + dz * fz)); if (a > 0.5) return; const v = l + a * 45; if (v < voto) { voto = v; meglio = { o, x, y, z, vx, vz, l } } }
-    for (const n of this.gente()) if (n.vivo && n.g?.visible && !(n.giu > 0 && n.giu < 2.6)) { const [vx, vz] = this.corsa(n); prova(n, n.x, (n.y ?? this.altezza(n.x, n.z)) + 1.05, n.z, vx, vz) }
+    for (const n of this.gente()) if (n.vivo && !protetto(n) && n.g?.visible && !(n.giu > 0 && n.giu < 2.6)) { const [vx, vz] = this.corsa(n); prova(n, n.x, (n.y ?? this.altezza(n.x, n.z)) + 1.05, n.z, vx, vz) }
     for (const p of this.sorprese?.pupazzi ?? []) if (!p.rotto) prova(p, p.x, this.altezza(p.x, p.z) + 0.9, p.z)
     return meglio
   }
@@ -159,7 +159,7 @@ export class Cubi {
   /** Quello che dice chi resta in piedi. */
   dico(n, G) {
     const nuove = SPLAT.filter((t) => !parlata.detta(t, true)), testo = nuove[Math.random() * nuove.length | 0]
-    if (testo && !n.bimbo && parlata.chiede(n, testo, 3.4, 3, 'una palla di neve addosso')) { if (n.fum) n.g.remove(n.fum); n.fum = fumetto(testo); n.fum.position.y = 2.35; n.g.add(n.fum); n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
+    if (testo && !n.bimbo && dice(n, testo, 3.4, 2.35, 3, 'una palla di neve addosso')) { n.fumFino = this.t + 3.6; this.parlano ??= new Set(); this.parlano.add(n); if (G) G.detto = testo }
   }
 
   /** S: la sessione; A.mano(i): dov'è il guanto. Restituisce gli eventi. */

@@ -18,10 +18,12 @@ import { contattiPedone } from './contatti-pedone.js'
 import { Calpestio } from './calpestio.js'
 import { Nuoto } from './nuoto.js'
 import { disteso } from './sci-lasciati.js'
+import { Postura } from './a-terra.js'
+import { Scavalca } from './scavalca.js'
 
 const tra2 = (a, b, k) => a + (b - a) * k, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), g = 9.81, giro = (a) => Math.atan2(Math.sin(a), Math.cos(a)), tra = (a, b) => a + (b - a) * Math.random()
 const DRITTO = { altezza: () => 0, n: V(0, 1, 0), normale: () => DRITTO.n }, A = V(), CENTRO = V()
-export const PASSO = { piano: 1.55, svelto: 3.1, corsa: 5, salto: 2.95, slancio: 0.75 } // slancio: quanto salta di più chi prende la rincorsa
+export const PASSO = { piano: 1.4, svelto: 3.1, corsa: 4.7, salto: 2.95, slancio: 0.75 } // slancio: quanto salta di più chi prende la rincorsa
 const MIE = { granelli: 9, orme: 1 }
 perLivello(MIE, { leggera: { granelli: 3, orme: 0 }, media: { granelli: 6 }, ultra: { granelli: 14 } })
 const STIVALE = { v: 99, resta: 0.75 } // nella fresca lo scarpone va giù dritto: niente galleggiamento
@@ -41,10 +43,10 @@ export class Pedone {
   constructor(mondo, giroDi) {
     this.M = mondo; this.G = giroDi; this.d = giroDi.d; this.attivo = false; this.dentro = false; this.passi = new Passi(); this.F = fotogramma(); this.marcia = new Marcia(); this.offerte = []; this.ora = {}
     Object.assign(this, { vx: 0, vz: 0, vy: 0, volo: 0, yaw: 0, alza: 0, quiete: 9, t: 0, gira: 0, spinta: 0, w: 0, manca: 0, prima: 0, guardia: 0, botta: 0, corpoY: null })
-    this.calp = new Calpestio(mondo); this.corto = 0; this.suolo = ''
+    this.calp = new Calpestio(mondo); this.scavalca = new Scavalca(this); this.corto = 0; this.suolo = ''
     this.neve = (x, z) => this.terreno(x, z, this.d.y); // sopra uno sci lasciato si sta un po' più alti
     this.appoggi = (x, z) => { const P = this.passi.p, i = Math.hypot(P[0].x - x, P[0].z - z) < Math.hypot(P[1].x - x, P[1].z - z) ? 0 : 1; return P[i].base ?? this.neve(x, z) } // sul duro ogni scarpone sta in piano sul suo gradino
-    this.disteso = disteso; mondo.pedone = this
+    this.postura = new Postura(mondo, this.d); this.disteso = disteso; mondo.pedone = this
   }
   /** La quota su cui si cammina, da y in su di un gradino: la neve, o i pavimenti veri degli edifici (calpestio.js). */
   terreno(x, z, y, sale) {
@@ -92,25 +94,27 @@ export class Pedone {
     if (this.nuoto) return this.nuoto.passo(m, dt) // src/nuoto.js
     if (this.modo) return this.modo.passo(m, dt) // coi pattini (pattini.js), al tiro del birillo (birilli-ghiaccio.js)
     this.pugni?.difesa.leva(m.passo); const d = this.d, M = this.M; dt = Math.min(dt, 0.05); if (M.lago?.vale && !this.volo && !this.porta && M.lago.aperta(d.x, d.z) && M.lago.tuffa(d, { v: d.v, da: d.caduta ? 'caduta' : 'piedi', giu: this.botta * 5 })) return this.nuoto.passo(m, dt)
+    this.postura.passo(dt, !!m?.passo?.salto); if (this.postura.q > .3 && m?.passo) m.passo = { ...m.passo, salto: false } // da chini il salto rimette in piedi: src/postura.js
     this.t += dt; d.immune = Math.max(d.immune ?? 0, 0.6); d.derapata = d.sbando = d.giro = d.piega = d.spazza = 0; d.spigolo = 0; d.corsa = undefined; d.raccolto = 0; d.aria = 0
     M.paesaggio?.sagome?.prepara(d.x, d.z)
     const p = M.piste.vicina(d.x, d.z, d.dove); neveSotto(d, M, p, dt, STIVALE); const gelido = M.lago?.gelo.attivo ? M.lago.gelo.lento : 1; let x0 = d.x, z0 = d.z
     this.attesa -= dt; const pronti = this.calp.pronto; this.calp.passo(d.x, d.z, d.y ?? M.altezza(d.x, d.z), this.vx, this.vz); if (pronti && !this.calp.pronto && this.suolo) this.attesa = 1.5; this.festa(d); const terra = this.neve(d.x, d.z), duro = (this.suolo = this.volo ? '' : this.duro); if (duro) { d.fresca = d.affondo = 0; d.gelo = duro === 'ghiaccio' ? 0.6 : 0 } else if (M.paese?.asfalto?.has(Math.floor(d.x / 4) * 8192 + Math.floor(d.z / 4))) d.fresca = d.affondo = 0; this.sulLegno = !!duro; const fr = d.fresca
     const N = !this.volo && !d.caduta && this.calp.pronto && d.y != null ? this.calp.nastro(d.x, d.z, d.y) : null; if (N && Math.abs(N.y - terra) < 0.03) { const a = N.vx * dt, b = N.vz * dt; d.x += a; d.z += b; x0 += a; z0 += b; for (const f of this.passi.p) { f.x += a; f.z += b } this.nastro = N.su ? 1 : -1 } else { if (this.nastro && N === null) { this.vx += (this.eraN?.[0] ?? 0) * 0.8; this.vz += (this.eraN?.[1] ?? 0) * 0.8 } this.nastro = 0 } this.eraN = this.nastro ? [N.vx, N.vz] : null // la scala mobile porta anche chi sta fermo
-    if (d.caduta) { aTerra(d, dt); if (!d.caduta) { d.v = 0; this.vx = this.vz = 0; this.passi.metti(this.stato()) } else { this.vx = Math.sin(d.rotta) * d.v; this.vz = -Math.cos(d.rotta) * d.v } d.x += this.vx * dt; d.z += this.vz * dt; this.urta(x0, z0, dt); d.s = -d.z; d.y = this.neve(d.x, d.z); this.volo = this.vy = 0; return null }
+    if (d.caduta) { this.scavalca.via = null; aTerra(d, dt); if (!d.caduta) { d.v = 0; this.vx = this.vz = 0; this.passi.metti(this.stato()) } else { this.vx = Math.sin(d.rotta) * d.v; this.vz = -Math.cos(d.rotta) * d.v } d.x += this.vx * dt; d.z += this.vz * dt; this.urta(x0, z0, dt); d.s = -d.z; d.y = this.neve(d.x, d.z); this.volo = this.vy = 0; return null }
+    if (this.scavalca.via) return this.scavalca.passo(dt)
     const P = this.porta, L = d.trattieni || d.scena || this.legato > 0 ? null : m?.passo ?? (m?.leva ? null : this.marcia.leggi(m, dt)); d.trattieni = false; this.legato = Math.max(0, (this.legato ?? 0) - dt)
     let lx = L?.x ?? 0, ly = L?.y ?? 0, quanto = Math.min(1, Math.hypot(lx, ly)), verso = this.yaw + Math.atan2(lx, ly), tetto = 0
     if (L?.gira) this.yaw += L.gira * 1.9 * dt
     if (quanto > 0.02) tetto = L.corri ? PASSO.corsa * Math.max(0.6, quanto) : quanto < 0.72 ? PASSO.piano * quanto / 0.72 : PASSO.piano + (PASSO.svelto - PASSO.piano) * (quanto - 0.72) / 0.28
     if (P) { // il gioco ti porta a un punto preciso (gli sci da rimettere): si va lì e ci si gira giusti
-      const l = Math.hypot(P.x - d.x, P.z - d.z); P.t = (P.t ?? 0) + dt; if (l > 0.06 && l < (P.l ?? 1e9) - 0.05) { P.l = l; P.t = 0 } verso = Math.atan2(P.x - d.x, d.z - P.z); tetto = l > 0.05 ? Math.min(PASSO.piano, l * 3.4 + 0.15) : 0; quanto = tetto ? 1 : 0
+      const l = Math.hypot(P.x - d.x, P.z - d.z); P.t = (P.t ?? 0) + dt; if (l > 0.06 && l < (P.l ?? 1e9) - 0.05) { P.l = l; P.t = 0 } verso = Math.atan2(P.x - d.x, d.z - P.z); tetto = l > 0.05 ? Math.min((P.svelto ?? this.svelto?.()) ? PASSO.corsa * 0.8 : PASSO.piano, l * 3.4 + 0.15) : 0; quanto = tetto ? 1 : 0
       if (l < 0.35) d.rotta += giro(P.rotta - d.rotta) * Math.min(1, dt * 8); if ((l < 0.06 && Math.abs(giro(P.rotta - d.rotta)) < 0.12) || P.t > 3.5) { // 3,5 s senza avvicinarsi: è bloccato. Chi arranca nella fresca invece ci arriva coi suoi piedi
          d.x = P.x; d.z = P.z; d.rotta = P.rotta; this.vx = this.vz = d.v = 0; this.porta = null; P.fine(); return null }
     }
     // la neve e il pendio: in salita si rallenta, nella fresca si arranca, sul duro ripido lo scarpone non tiene
     const gx = duro ? 0 : (this.neve(d.x + 0.7, d.z) - this.neve(d.x - 0.7, d.z)) / 1.4, gz = duro ? 0 : (this.neve(d.x, d.z + 0.7) - this.neve(d.x, d.z - 0.7)) / 1.4, G = Math.hypot(gx, gz), su = duro ? limita(this.neve(d.x + Math.sin(verso) * 0.45, d.z - Math.cos(verso) * 0.45) - this.neve(d.x - Math.sin(verso) * 0.45, d.z + Math.cos(verso) * 0.45), -0.7, 0.7) : gx * Math.sin(verso) - gz * Math.cos(verso); this.salita = su
     this.fiatone(dt, !!L?.corri && quanto > 0.02, su, fr)
-    tetto *= (1 - 0.6 * fr * Math.min(1, (d.affondo ?? 0) / 0.35 + 0.3)) * (duro ? limita(1 - Math.abs(su) * 0.75, 0.5, 1) : limita(1 - su * 1.25, 0.35, 1.12)) * (1 - 0.35 * (this.fiacco ?? 0)); if (this.scoppiato) tetto = Math.min(tetto, PASSO.piano * (1 - 0.3 * fr)); if (this.carico > 0) tetto *= 0.8; tetto *= gelido
+    tetto *= (1 - 0.6 * fr * Math.min(1, (d.affondo ?? 0) / 0.35 + 0.3)) * (duro ? limita(1 - Math.abs(su) * 0.75, 0.5, 1) : limita(1 - su * 1.25, 0.35, 1.12)) * (1 - 0.35 * (this.fiacco ?? 0)); if (this.scoppiato) tetto = Math.min(tetto, PASSO.piano * (1 - 0.3 * fr)); if (this.carico > 0) tetto *= 0.8; tetto *= gelido; if (!P) tetto = this.postura.tetto(tetto)
     const presa = (this.volo ? 0.7 : (9.5 - 3 * fr) * (1 - 0.74 * d.gelo) * limita(1.25 - G * 0.9, 0.4, 1)), k = 1 - Math.exp(-dt * presa), ax = this.vx, az = this.vz, v0 = Math.hypot(ax, az), corpo = !P && this.mira == null
     // si cammina dove guarda il bacino: chi cambia strada prima frena, si gira sui piedi e poi riparte; più va forte, più larga è la curva
     if (corpo) {
@@ -123,6 +127,7 @@ export class Pedone {
     this.vx += qx * c; this.vz += qz * c
     if (!this.volo) { const tiene = duro || M.lago?.argine(d.x, d.z) ? 9 : 0.62 + 0.5 * fr - 0.46 * d.gelo - 0.08 * liscio(3, 5, d.v), slitta = Math.max(0, G - tiene) * g * dt; if (G > 0.01 && !P) { this.vx -= gx / G * slitta; this.vz -= gz / G * slitta } this.slitta = limita(slitta / dt / 2 + d.gelo * Math.hypot(tx - this.vx, tz - this.vz) * 0.2, 0, 1) }
     if (!P) M.nevicata?.bufera?.piede(this, dt)
+    this.postura.slancio.muovi(this, L, dt, (r) => duro ? (this.neve(d.x + Math.sin(r) * .4, d.z - Math.cos(r) * .4) - this.neve(d.x - Math.sin(r) * .4, d.z + Math.cos(r) * .4)) / .8 : gx * Math.sin(r) - gz * Math.cos(r)) // scivolata in corsa: src/scivolata.js
     let v = Math.hypot(this.vx, this.vz); if (!tetto && v < 0.05) { this.vx = this.vz = v = 0 }
     // da che parte guarda il corpo: dove va; se mira o tira pugni, dove guardi tu
     if (!corpo) { const guarda = this.mira ?? (v > 0.25 && !(P && Math.hypot(P.x - d.x, P.z - d.z) < 0.35) ? verso : null), prima = d.rotta; if (guarda !== null) d.rotta += giro(guarda - d.rotta) * (1 - Math.exp(-dt * (this.mira != null ? 16 : 8))); this.w = limita(giro(d.rotta - prima) / dt, -7, 7); this.manca = guarda === null ? 0 : giro(guarda - d.rotta) }
@@ -133,15 +138,15 @@ export class Pedone {
     // su e giù: il saltino, e i gradini della neve
     d.y ??= terra; const h = this.terreno(d.x, d.z, d.y, this.volo ? 0.3 : undefined)
     this.voglia = L?.salto ? 0.16 : Math.max(0, (this.voglia ?? 0) - dt) // premuto un attimo prima di toccare terra vale lo stesso
-    if (this.voglia && !this.volo && !this.carico && !P) { this.voglia = 0; this.carico = 1e-4 }
+    if (this.voglia && !this.volo && !this.carico && !P) { if (this.scavalca.prova(v)) { this.voglia = this.cerca_ = 0; return null } if (this.scavalca.bordo && v > .6 && (this.cerca_ = (this.cerca_ ?? 0) + dt) < .13) this.voglia = Math.max(this.voglia, .05) /* c'è un bordo lì davanti: un attimo, e il posto giusto per la mano si trova al passo dopo */; else { this.voglia = this.cerca_ = 0; this.carico = 1e-4 } } // davanti a un ostacolo basso non si salta: lo si scavalca
     if (this.carico && !this.volo) { // prima si piegano le ginocchia, poi si stacca: chi corre salta più lungo e più alto, nella fresca o senza fiato molto meno
       if ((this.carico += dt) > 0.075) { const r = liscio(1.5, 4.6, v); this.carico = 0; this.vy = (PASSO.salto + PASSO.slancio * r) * (1 - 0.34 * fr) * (1 - 0.3 * (this.fiacco ?? 0)); this.volo = 1e-4; this.slancio = r; this.saltati = (this.saltati ?? 0) + 1 + fr; this.corto = Math.min(1, this.corto + 0.05 + 0.08 * fr); this.suoni?.('salto', 0.5); for (const i of [0, 1]) this.posato(i, this.passi.p[i], 1.5 + 2 * fr) }
     }
-    if (this.volo) { this.volo += dt; this.vy -= g * dt; d.y += this.vy * dt; if (d.y <= h && this.vy < 0) { const c = -this.vy; d.y = h; this.volo = this.vy = 0; this.suolo = this.duro; if (c > 7.6 - 0.8 * !!this.duro + 2.4 * fr) { d.immune = 0; d.cade ??= true; d.v = Math.max(v, 1); if (cadi(d, 'atterraggio', undefined, Math.min(1, (c - 6) / 7))) return null } /* da troppo in alto le gambe non bastano */ this.botta = Math.min(1, c / 6); this.passi.metti(this.stato()); for (const i of [0, 1]) this.posato(i, this.passi.p[i], c) } }
+    if (this.volo) { this.volo += dt; this.vy -= g * dt; d.y += this.vy * dt; if (d.y <= h && this.vy < 0) { const c = -this.vy; d.y = h; this.volo = this.vy = 0; this.suolo = this.duro; if (c > 7.6 - 0.8 * !!this.duro + 2.4 * fr) { d.immune = 0; d.cade ??= true; d.v = Math.max(v, 1); if (cadi(d, 'atterraggio', undefined, Math.min(1, (c - 6) / 7))) return null } /* da troppo in alto le gambe non bastano */ this.botta = Math.min(1, c / 6); this.postura.slancio.atterra(this); this.passi.metti(this.stato()); for (const i of [0, 1]) this.posato(i, this.passi.p[i], c) } }
     else if (d.y - h > 0.45) { this.volo = 1e-4; this.vy = 0; this.slancio = 0 } else d.y = h
     this.ultimo = Object.assign(this.ultimo ?? {}, { x: d.x, z: d.z, y: d.y })
     this.botta = Math.max(0, this.botta - dt * 3.4); d.v = v; d.max = Math.max(d.max ?? 0, v); d.s = -d.z; d.ripido = Math.atan(G) * 57.3
-    if (!this.volo) avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)
+    if (this.postura.slancio.via) this.passi.metti(this.stato()); else if (!this.volo) avanzaScarponi(this, dt, this.stato(), (i, f, q) => this.posato(i, f, q), cadenza, aTerraPer)
     if (!this.volo) this.sposta(dt)
     this.guida(dt, L); return null
   }
@@ -192,6 +197,7 @@ export class Pedone {
   sposta(dt) { const F = this.M.persone?.sfuse; if (!F?.tutte.length) return; this.era ??= [{}, {}]; for (const i of [0, 1]) { const f = this.passi.p[i], e = this.era[i]; if (!f.giu && f.su < 0.11 && e.x !== undefined) F.piede(f.x, this.neve(f.x, f.z) + f.su, f.z, Math.PI - f.r, (f.x - e.x) / dt, (f.z - e.z) / dt, false); e.x = f.x; e.z = f.z } }
   /** Un piede che si posa: l'orma, lo sbuffo, lo scricchiolio. */
   posato(i, f, v) {
+    if (this.postura.q > 1.2) return // da sdraiati non si fanno orme: la traccia è della pancia
     const d = this.d, S = this.scena, fx = S?.fxAp; this.toccati = (this.toccati ?? 0) + 1; this.suoni?.('passo', limita(0.3 + v * 0.13, 0, 1), d); { const P = this.M.persone; P?.sfuse?.piede(f.x, this.neve(f.x, f.z), f.z, Math.PI - f.r, this.vx, this.vz, true) } if (!fx) return
     const legno = this.M.nevicata?.legno?.piede(d, i, f, v), y = legno ? this.neve(f.x, f.z) : fx.impronta?.nuda(f.x, f.z) ?? this.neve(f.x, f.z), sx = Math.sin(f.r), sz = -Math.cos(f.r), giu = 0.012 + 0.014 * Math.min(1, v / 4) + (d.affondo ?? 0), duro = d.gelo ?? 0
     if (!legno && !this.suolo) this.scena.tu?.attrezzi?.nevi?.passoNeve(i, 1 - 0.75 * duro, this.M.nevicata?.umida ?? 0) // si pigia sotto la suola: neve-attrezzi.js
@@ -225,17 +231,17 @@ export class Pedone {
     o.suola = T ? 0.13 : undefined; o.y = this.corpoY; o.quota = this.volo ? y : Math.min(h0, this.corpoY); o.t = this.t; o.gira = this.gira; o.spinta = this.spinta; o.china = Math.max(this.botta * 0.62, (this.carico ?? 0) / 0.075 * 0.34, 0.12 * liscio(0.5, 1, this.corto)); /* le ginocchia: prima di staccare, all'atterraggio, e col fiato corto */ o.testaS = this.alza * 22; o.prima = this.prima; { const cerca = limita(Math.abs(this.prima) * 4, 0, 1), occhi = this.mira != null ? 0 : limita(giro(this.yaw - d.rotta) * 40, -55, 55) * (1 - liscio(1, 3, o.v)) * (scena.libera ? 1 : 0); o.testaG = occhi + (this.prima * 130 - occhi) * cerca }
     andatura(F, this.passi, o, this.sottoPiede ?? this.neve)
     passoScarponi(F, this, o, aTerraPer(o.v))
-    if (this.volo) { const s = o.suola ?? 0.074; F.p[0] = [-0.11, s, 0.055]; F.p[1] = [0.11, s, 0.055]; F.a[1] = 0.97; inAria(F, { volo: this.volo, vy: this.vy, slancio: this.slancio }) }
+    if (this.volo) { const s = o.suola ?? 0.074; F.p[0] = [-0.11, s, 0.055]; F.p[1] = [0.11, s, 0.055]; F.a[1] = 0.97; inAria(F, { volo: this.volo, vy: this.vy, slancio: this.slancio }); this.scavalca.posa(F) }
     const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, tempo: scena.t, vento: 0, braccia: BRACCIA, sparisce: [1, 1], mani: ['sciolta', 'sciolta'], scalzo: 1 }; { const R = this.raccordo; if (R) { const w = 1 - dolce(0, 0.4, R.t += dt); if (w <= 0 || d.caduta || this.volo) this.raccordo = null; else for (const k of ['m', 'g', 'p', 'gi', 'sc']) for (const i of [0, 1]) misto(F[k][i], R.F[k][i], w) } /* appena usciti dall'acqua */ const G = M.lago?.gelo; if (G?.tremore > 0.02 && !d.caduta) G.trema(F, 1 - liscio(0.2, 1.4, o.v), !this.pugni && !this.fuso && !this.raccordo, dt) } this.sopra?.(F, p, dt)
     F.fusi = null; if (this.fuso) this.riparte(F, tu, o, dt)
     d.vesti?.(p); d.posaCubi?.(p); if (d.caduta || this.volo) scena.gesto?.via(); scena.gesto?.posa(p, F); p.sparisce = [1, 1]; if (p.mani) p.mani = p.mani.map((q) => (q === 'bastone' && !this.pugni ? 'sciolta' : q ?? 'sciolta'))
-    F.libere = !!p.tiene; if (!d.caduta) p.inPiedi?.(F) /* chi mira o ricarica gira busto e testa: src/armi.js */; let q = p; const mangia = scena.d === d && (d.avantiPetto = null, d.ritocca)
+    F.libere = !!p.tiene; if (!d.caduta) { p.inPiedi?.(F) /* chi mira o ricarica gira busto e testa: src/armi.js */; this.postura.posa(F, { v: o.v, mira: p.tieneForte ?? 0, alza: p.alzaTesta ?? 0 }); this.postura.slancio.posa(F, dt, p.tieneForte ?? 0) } let q = p; const mangia = scena.d === d && (d.avantiPetto = null, d.ritocca)
     if (d.caduta) { q = posaCaduta(p, d.caduta); if (q.caduto) { q.caduto.sganci = [1, 1]; q.caduto.cadute = [0, 0]; q.caduto.nascosta = true } }
     else if (this.semplice?.()) { // si mangia, o ci sono le manette: comandano le braccia di chi le muove
       const w = liscio(0.05, 1, o.v); q = { ...p, base: 0.62, piega: 9 + 8 * w, bustoAvanti: Math.min(16, p.bustoAvanti ?? 9), passi: F.p.map((f) => -f[2] + F.a[2]), alzaS: Math.max(0, F.p[0][1] - (o.suola ?? 0.074)), alzaD: Math.max(0, F.p[1][1] - (o.suola ?? 0.074)), caduto: null }; if (mangia) q = d.ritocca(q, dt) ?? q
     } else { if (mangia) d.ritocca({ ...p, caduto: F }, dt); q.caduto = F }
     tu.applica(q); scena.gesto?.segui(tu); if (T) { const c = this.sotto ??= { aperti: [1, 1], centro: V(0, -9, 0), q: new THREE.Quaternion(), z: [-0.27, 0.27], gira: [0, 0] }; T.segui(c) }
-    tu.colloca(d.x, d.z, d.caduta ? M : DRITTO, d.rotta, (d.caduta ? y : o.quota) - (d.affondo ?? 0)); tu.gruppo.updateMatrixWorld(true); this.dopo?.(tu, dt)
+    tu.colloca(d.x, d.z, d.caduta ? M : this.postura.suolo(DRITTO), d.rotta, (d.caduta ? y : o.quota) - (d.affondo ?? 0) * (1 - .8 * this.postura.steso)); tu.gruppo.updateMatrixWorld(true); this.postura.lascia(tu, scena.fxAp, dt); this.postura.slancio.neve(this, scena.fxAp, dt); this.dopo?.(tu, dt)
     const fx = scena.fxAp; fx.trAp?.azzera?.(); if (d.caduta) fx.strisci?.(d); fx.solchi?.azzera?.(); fx.tr?.azzera?.(); fx.zolle.aggiorna(dt, d.fresca ?? 0); fx.impronta?.aggiorna(); fx.sp.scorre?.(); fx.scrolla?.(dt, d, tu); this.inquadra(scena, dt)
   }
   /** Sci e bastoni si vedono solo quando ci sono. */
@@ -243,7 +249,7 @@ export class Pedone {
 
   inquadra(scena, dt) {
     const d = this.d, M = this.M, alto = scena.verticale, corre = liscio(2.5, 5, d.v), giuCaduta = d.caduta ? 0.45 : 0, D = (alto ? 3.9 : 3.7) + 0.5 * corre, lato = (alto ? 0.2 : 0.46) * (1 - 0.4 * corre) + (alto ? 0.3 : 0.55) * (this.spalla ?? 0), a = this.yaw, e = limita(-0.16 + this.alza, -0.95, 0.62), fx = Math.sin(a), fz = -Math.cos(a), y = (this.corpoY ?? this.y) - (d.affondo ?? 0) * 0.8
-    this.cy = this.cy == null || scena.salta ? y : this.cy + (y - this.cy) * (1 - Math.exp(-dt * 7)); CENTRO.set(d.x - fz * lato, this.cy + 1.36 - giuCaduta, d.z + fx * lato)
+    this.cy = this.cy == null || scena.salta ? y : this.cy + (y - this.cy) * (1 - Math.exp(-dt * 7)); CENTRO.set(d.x - fz * lato, this.cy + 1.36 - giuCaduta - .34 * this.postura.chino - .42 * this.postura.steso, d.z + fx * lato)
     let l = D; const ce = Math.cos(e), se = Math.sin(e); for (let q = 0.5; q <= D; q += 0.35) { const x = CENTRO.x - fx * ce * q, z = CENTRO.z - fz * ce * q; if (this.calp.pronto ? this.calp.tocca(x, CENTRO.y - se * q, z) || M.paesaggio?.sagome?.cima(x, z) > CENTRO.y - se * q - 0.2 : this.muro(x, z) && CENTRO.y - se * q < M.altezza(x, z) + 3.5) { l = Math.max(1.5, q - 0.3); break } } this.dist = this.dist == null || scena.salta || l < this.dist ? l : this.dist + (l - this.dist) * (1 - Math.exp(-dt * 3)) // un muro alle spalle: la camera si avvicina
     const pos = V(CENTRO.x - fx * ce * this.dist, CENTRO.y - se * this.dist + 0.35 * liscio(0, 1.8, D - this.dist), CENTRO.z - fz * ce * this.dist), suolo = this.terreno(pos.x, pos.z, pos.y, 0.2) + 0.35; if (pos.y < suolo) pos.y = suolo
     const mira = V(CENTRO.x + fx * ce * 4, CENTRO.y + se * 4, CENTRO.z + fz * ce * 4); scena.yaw = a; scena.allarga(dt, d.v * 1.6); d.regia?.(pos, mira); this.regia?.(pos, mira, dt); scena.fissa = !!d.ripresa?.(pos, mira); scena.inquadra(pos, mira, dt, this.quiete < 0.2 ? 60 : 3 + 13 * liscio(0.2, 1.4, this.sceso = (this.sceso ?? 9) + dt), 0); const giu = scena.molleggia(dt); scena.scuoti(d, giu)

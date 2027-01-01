@@ -52,3 +52,13 @@ Memoria 35,5 MB sulla scheda, fissa, più altrettanti in memoria normale. Le pos
 **In paese la gente sta al livello 2 a 15-25 metri** non per la distanza, che in Ultra arriva a 60 metri, ma perché i corpi si cuciono uno alla volta e la coda è lunga. Da misurare quanto dura sul PC.
 
 **Al massimo 16 immagini per programma.** Il programma della gente è vicino al limite: con due immagini in più non si collega e la gente sparisce, senza errori nella pagina. Una prova che non legge gli errori della scheda esce verde lo stesso.
+
+## 30 dicembre 2026, dopo il programma unico della gente
+- **Sangue nello svelto**: lo porta già su main fluido-45 (rumore in tabella, un solo programma vero con le ferite). La mia versione (`claude/spigolo-gente-sangue-svelto`) costava +0,69 s di preparazione su Windows (3,11 → 3,80) e resta fuori.
+- **Festa in paese** (`claude/spigolo-gente-paese-coda`, non su main): chi si cuce in anticipo non supera i tetti di sempre, e chi si sta per incontrare è l'ultimo a perdere il corpo. In Alta, in Node: passando in auto i corpi medi scendono da 36 a 25 (tetto 25). Girata improvvisa e ritorno: niente buttato né rifatto. Prova: `prove/turno-cucito.mjs`. Tempi sul PC ancora da misurare.
+- **Primo disegno** (`claude/spigolo-primo-disegno`, non su main): sul Mac i tre casi passano; `programmi-attesi` rossa con 23 programmi, confronto con main in corso.
+- **Coda a quattro** (`claude/spigolo-coda-quattro`, 5aec21ee9): il sarto lavora quattro corpi insieme. In Node 60 corpi medi, mentre la pista chiede i suoi, passano da circa 40 a 6-16 s. Attesa della prova sul Mac.
+- **Sipario che aspetta i corpi** (`claude/spigolo-sipario-corpi`): sul Mac aggiunge 0 ms e non cambia nessuna foto. Consigliato di non portarlo.
+- **Cappelli, scarponi e copricapi del negozio a passi** (`claude/spigolo-gente-cappelli-passi`, 59125b4a4, non su main): va unito alla consegna, da solo gli manca 50f260e83.
+- **Fasce delle maschere** (`claude/spigolo-fasce-poche`, 97f45c4fe): prima ogni combinazione di colori era una stampa nuova, 649 con 200 persone; ora sono 9 stampe in tre tinte e i colori arrivano dai vertici. Stesso aspetto nello studio delle teste, programmi collegati su Windows. Sette incastri della testa in `prove/caschi.mjs` erano già rossi prima.
+- **Auto a passi** (`claude/spigolo-auto-passi`): maglie, trama della pelle, stampati e targhe si preparano a fette mentre si gioca. In Node 285 ms divisi in 220 passi, il più lungo 10 ms; numeri identici a prima, pezzo per pezzo.

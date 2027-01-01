@@ -90,7 +90,7 @@ function mattoni(r) {
 // ───────── Leggere una maglia e scriverne una nuova
 /** Le facce che toccano una scatola (coordinate dell'edificio), lette dai numeri nudi: le maglie hanno centomila triangoli e quasi tutti sono altrove. f(i): posto della faccia nell'indice. */
 function vicine(g, x0, y0, z0, x1, y1, z1, f) {
-  const P = g.attributes.position, A = P.isInterleavedBufferAttribute ? P.data.array : P.array, s = P.isInterleavedBufferAttribute ? P.data.stride : 3, o = P.offset ?? 0, I = g.index.array, n = I.length
+  const P = g.attributes.position, A = P.isInterleavedBufferAttribute ? P.data.array : P.array, s = P.isInterleavedBufferAttribute ? P.data.stride : 3, o = P.offset ?? 0, I = g.index.array, n = g.userData.vero ?? I.length // `vero`: le case dei Krampus tengono in coda le loro copie leggere, che qui non contano
   if (P.normalized || (!(A instanceof Float32Array))) { for (let i = 0; i < n; i += 3) if (I[i] !== I[i + 1]) f(i); return }
   for (let i = 0; i < n; i += 3) {
     const p = I[i], q = I[i + 1]; if (p === q) continue; const a = p * s + o, b = q * s + o, c = I[i + 2] * s + o, ax = A[a], bx = A[b], cx = A[c]; if ((ax > x1 && bx > x1 && cx > x1) || (ax < x0 && bx < x0 && cx < x0)) continue
@@ -158,9 +158,9 @@ export class Brecce {
   /** Apre un foro. s: la superficie; centro: nelle coordinate dell'edificio; r: raggio; spinta(P): la velocità di un pezzo che parte da lì (mondo). */
   apri(E, s, centro, r, spinta, opz) { this.finisciUno(); this.fretta = true; const g = this.apre(E, s, centro, r, spinta, opz); let q = g.next(); while (!q.done) q = g.next(); this.fretta = false; return q.value }
   /** Lo stesso, a passi: si taglia e si preparano i pezzi un poco per fotogramma, e solo alla fine il buco si vede, tutto insieme. */
-  *apre(E, s, centro, r, spinta, { arso = 0, fuoco = null, celle = null, giu = null } = {}) { // arso: quanto sono anneriti i pezzi; fuoco: il punto dello scoppio (mondo), chi gli stava vicino è più nero
+  *apre(E, s, centro, r, spinta, { arso = 0, fuoco = null, celle = null, giu = null, solo = null } = {}) { // arso: quanto sono anneriti i pezzi; fuoco: il punto dello scoppio (mondo), chi gli stava vicino è più nero
     const D = tipoDi(s.strato === 'vetro' ? 'vetro' : '', s.strato), n = s.n, t = (D.assi && s.u ? s.u.clone() : new THREE.Vector3(Math.abs(n.y) > 0.9 ? 1 : 0, Math.abs(n.y) > 0.9 ? 0 : 1, 0)); t.addScaledVector(n, -t.dot(n)).normalize(); if (Math.abs(n.y) < 0.5 && D.assi && Math.abs(t.y) > 0.12 && Math.abs(t.y) < 0.99) { t.set(0, 1, 0); if (Math.abs(s.u.y) < 0.71) t.cross(n); t.addScaledVector(n, -t.dot(n)).normalize() } // una catasta o un'asse di sbieco: il foro resta dritto
-     const b = n.clone().cross(t), F = { c: centro.clone(), t, b, n, r, fondo: giu ?? Math.max(0.16, D.spesso * 1.5), su: 0.16, intero: !!celle,  arso, fuoco: fuoco && fuoco.clone().applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()), volati: [], attesa: [] }
+     const b = n.clone().cross(t), F = { c: centro.clone(), t, b, n, r, fondo: giu ?? Math.max(0.16, D.spesso * 1.5), su: 0.16, intero: !!celle, solo, arso, fuoco: fuoco && fuoco.clone().applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()), volati: [], attesa: [] }
     if (D.assi && !celle) { const k = F.c.dot(b); F.c.addScaledVector(b, Math.round(k / ASSE) * ASSE - k) } // le file combaciano con quelle disegnate
     F.celle = celle ?? (D.assi ? assi(r, D.lungo) : D.mattoni ? mattoni(r) : blocchi(r, Math.max(D.grana, r / 4.2)));
     if (D === TIPI.vetro) { const L = this.lastre(E, F, (o) => o.userData.tipo === 'vetro' || natura(o, 0) === 'vetro'); F.celle = F.celle.filter((c) => c.poly.every(([u, v]) => L.some((q) => inCella(q, u, v, 0.004))) || Math.random() < 0.42) } // vicino al telaio restano le punte
@@ -181,7 +181,7 @@ export class Brecce {
   }
   /** Toglie da una maglia quello che sta nel foro; il resto dei triangoli tagliati finisce in una maglia accanto. pezzi: per cella, le facce tolte per maglia. */
   taglia(Z, F, o, pezzi) {
-    F.fatte.add(o); const g = o.geometry, S = g.boundingSphere ?? (g.computeBoundingSphere(), g.boundingSphere); if (S.center.distanceTo(F.c) > S.radius + F.R) return false
+    F.fatte.add(o); if (F.solo && !F.solo(o)) return false; const g = o.geometry, S = g.boundingSphere ?? (g.computeBoundingSphere(), g.boundingSphere); if (S.center.distanceTo(F.c) > S.radius + F.R) return false
     const I = g.index.array, L = lettore(g, F), a = [0, 0, 0], b = [0, 0, 0], c = [0, 0, 0], R = F.R, giu = -F.fondo, su = F.su, resto = new Penna(L.K), tolti = [], P0 = g.attributes.position, S1 = g.attributes.strato ?? null, S0 = F.D.assi || F.intero || F.D === TIPI.vetro ? g.attributes.strato : null, mobili = (F.mobili ??= this.mobili(Z.E, F.c, R))
     const mx = Math.abs(F.t.x) * R + Math.abs(F.b.x) * R + Math.abs(F.n.x) * F.fondo, my = Math.abs(F.t.y) * R + Math.abs(F.b.y) * R + Math.abs(F.n.y) * F.fondo, mz = Math.abs(F.t.z) * R + Math.abs(F.b.z) * R + Math.abs(F.n.z) * F.fondo
     vicine(g, F.c.x - mx, F.c.y - my, F.c.z - mz, F.c.x + mx, F.c.y + my, F.c.z + mz, (i) => {
@@ -405,6 +405,13 @@ export class Brecce {
       const D = tipoDi('', s.strato), r = Math.min(largo, Math.sqrt(energia / (D.tiene * Math.PI))); if (r < 0.35 || this.quante(E) >= MISURE.brecce * 2) return 0; const nm = s.n.clone().transformDirection(E.R.matrixWorld), vel = Math.min(9, 1.5 + Math.sqrt(energia) / 160)
       this.apri(E, s, s.p, r, () => [ux * vel * tra(0.5, 1.1) + nm.x * tra(0, 1.4), tra(0.4, 2.6), uz * vel * tra(0.5, 1.1) + nm.z * tra(0, 1.4)]); this.rumore(D, x, y, z, 0.8); return D.tiene * Math.PI * r * r
     } return 0
+  }
+  /** Un corpo contro una parete: il muro tiene, ma il vetro che trova all'altezza di spalle e testa va in cocci. Torna vero se ce n'era uno. Si taglia a passi, dal fotogramma dopo. */
+  urtaVetro(x, y, z, ux, uz, energia) {
+    if (energia < 900 || this.lavori.length > 3) return false; const v = new THREE.Vector3(ux, 0, uz); for (const E of this.vicini(x, z, 1.6)) {
+      const c = new THREE.Vector3(x, y + 1.45, z).addScaledVector(v, -0.3).applyMatrix4(E.inv.copy(E.R.matrixWorld).invert()), s = this.superfici(E, c, 1.25).find((q) => q.strato === 'vetro' && Math.abs(q.n.y) < 0.5); if (!s) continue
+      const r = limita(Math.sqrt(energia / (TIPI.vetro.tiene * 30)), 0.3, 0.75), vel = Math.min(7, Math.sqrt(energia) / 16); this.lavori.push({ E, g: () => this.apre(E, s, s.p.clone(), r, () => [ux * vel * tra(0.3, 1) + tra(-0.6, 0.6), tra(0.1, 1.4), uz * vel * tra(0.3, 1) + tra(-0.6, 0.6)], { solo: (o) => o.userData.tipo === 'vetro' || natura(o, 0) === 'vetro' }) }); this.rumore(TIPI.vetro, x, y + 1.2, z, 0.6); return true
+    } return false
   }
   rumore(D, x, y, z, forza) { const U = this.M.urti; U?.suona(D.suono, limita(0.55 + forza * 0.4, 0, 1), x, z, true); if (D.di === 'coccio' || D.di === 'neve') U?.sbuffo(x, y, z, 0, 0, 16, 1.4) }
   /** Si passa di qui? Chi scia, cammina o guida attraversa il muro solo dov'è aperto. */

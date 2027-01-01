@@ -1,0 +1,27 @@
+# Krampus: a che punto siamo (31 dicembre 2026, per chi continua online)
+
+**Ramo consegnato:** `claude/lucid-hawking-873xss`, partito da `claude/spigolo-krampus-neve` con dentro main 9fd5c85d4 e `claude/spigolo-krampus-camera`. Su main spinge solo la regia.
+
+## Fatto e visto
+Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dopo` rifà tutto (`prove/spigolo-krampus-online.mjs`: re, dialogo, lite, zero).
+- **Camera del dialogo, in partita:** 13 tagli, due discorsi, nessun Krampus copre l'inquadratura. Chi parla con Bomba può stare di spalla fino al 45% del quadro: scelta mia, le foto sono buone.
+- **Chi traduce resta lì, in partita:** prima Murl se ne andava a metà discorso passando dentro Bomba.
+- **Neve fresca, parata, schivata, lite con più Krampus, in partita:** Bomba e il Krampus affondano uguale (38 e 39 cm), restano le conche; un colpo alla volta anche in due o tre.
+- **«undefined is not iterable»: escluso.** Mai visto in partita, neanche col tempo zero. La causa possibile (un posto senza numero) è protetta, provata coi conti.
+- **Re liscio di notte a 25 metri, nello studio col cielo vero.** In partita, da sotto il balcone, non fotografato.
+- **Gigante di paglia:** da dietro non aveva la testa, restavano nell'aria corna e occhi. Ora ha la nuca, vista nello studio e in partita. `public/krampus/lontano.dat` è rifatto: se cambia un pezzo del villaggio, `node prove/krampus-cotto.mjs 0/4 … 3/4` e poi `node strumenti/krampus-lontano.mjs`.
+
+## Da fare
+- **Da misurare sul PC (Radeon):** il dialogo coi corpi vicini, il re a ciocche fino a 45 metri con la criniera più fine, il fuoco (15,5 ms contro 13, misura vecchia e sporca).
+- Chi cammina dentro il quadro dopo il taglio non fa cambiare la camera: il posto si sceglie una volta sola.
+- Nella neve fonda i Krampus non rallentano, Bomba sì.
+- Fuori dal villaggio i Krampus non conoscono i mucchi su cui Bomba sale: ci restano piantati dentro (visto in partita vicino a una pista, 211.9, 1251.8).
+- Sui Mac la scheda ogni tanto si perde e il gioco si riapre da solo: due volte in nove giri, sempre nella prova `zero`.
+- Il momento del colpo: controllare che mano e arma tocchino il corpo.
+- Guardie: ramo `claude/spigolo-krampus-guardie` 7e9849e3 da unire e agganciare a `krampus:tenda`. Per ora non si entra nel villone. Cabina, trono e tappeto della scala sono approvati: non toccarli.
+
+## Regole che contano
+- I testi dei Krampus e della storia sono fermi: una riga cambiata va detta prima ad audio, perché ogni battuta ha la sua voce incisa. Ploff non parla.
+- Mai contro bambini, scuola sci e maestri: vale `protetto()`. Maschere e nomi inventati, niente immagini o modelli scaricati.
+- Nelle prove mai `giro.passo(…, 0)`.
+- Dire sempre se una cosa è vista in partita, vista nello studio o solo provata coi conti. Foto a Fabio, parole semplici.

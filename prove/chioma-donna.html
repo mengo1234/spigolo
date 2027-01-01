@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf8><base href="../"><canvas id=c></canvas>
+<script type=module>
+// Una donna della gente con la chioma da vicino e, accanto, Thea a testa scoperta: stessa luce, stessa macchina. Si usa con: node prove/chioma-donna.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import * as K from '/src/persone-corpo.js'
+import { Posa } from '/src/persone-ossa.js'
+import { vesti, tinteggia } from '/src/persone-guardaroba.js'
+import { faccia } from '/src/facce-gente.js'
+import { CHIOME } from '/src/capelli.js'
+import * as VV from '/src/visi-vicini.js'
+import { caricaForme, cuciViso } from '/src/visi-cuce.js'
+import { ChiomaVicina } from '/src/chioma-vicina.js'
+import { TestaNuova } from '/src/testa-nuova.js'
+VV.PROVA.subito = true
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = .76; r.setPixelRatio(1)
+const A = { r, scena: new THREE.Scene() }; luceStudio(A); A.scena.fog = new THREE.FogExp2(0xffffff, 0) /* come nel gioco: senza nebbia lo shader del viso non compila */; const s = A.scena, c = new THREE.PerspectiveCamera(30, 1, .05, 200), forte = A.sole.intensity
+Object.assign(A.sole.shadow.camera, { left: -.6, right: .6, top: .6, bottom: -.6 }); A.sole.shadow.normalBias = .004; A.sole.shadow.camera.updateProjectionMatrix(); A.sole.target.position.set(0, 1.5, 0); A.sole.target.updateMatrixWorld(); A.sole.position.copy(SOLE).multiplyScalar(80).add(A.sole.target.position)
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0xe8edf2, roughness: .95 })); neve.rotation.x = -Math.PI / 2; neve.receiveShadow = true; s.add(neve)
+const tempo = (n) => console.log('[tempo] ' + n + ' ' + Math.round(performance.now())); tempo('codice'); await K.carica(); tempo('corpi'); await K.caricaTrame(); tempo('trame'); K.passaA({ RIPIEGO: '' }) /* i vestiti col programma svelto: quello intero si compila in più di due minuti, e qui si guardano i capelli */; const mat = K.materiale(), F = await caricaForme(), fino = (g) => { let q; do q = g.next(); while (!q.done); return q.value }; let g = null
+const via = () => { VV.passoVisi(1, 'ultra'); VV.passoVisi(1, 'ultra'); if (!g) return; for (const o of g.tutti) s.remove(o); g.o.geometry.dispose(); g.chioma?.via(); g = null }
+const corpo = (spec, capi) => { const geo = K.cuci([{ ...spec, capi, riga: 0 }], 0), o = new THREE.Mesh(geo, mat.m); o.customDepthMaterial = mat.d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.add(o); return o }
+const metti = async ({ tipo, seme, taglio, tinte, thea, cucita, poca }) => { via()
+  const spec = vesti(tipo, seme, { cappello: true }), posa = new Posa(spec.forma, spec.scala), V = { bocca: 0, sorriso: .1, occhi: 0, stupore: 0, broncio: 0 }; tinteggia(spec, 0); faccia(V, '', 1); const scrivi = () => { posa.azzera(); posa.viso(V); posa.avanti(); posa.scrivi(0); K.comune.ossaT.value.needsUpdate = true }; scrivi(); const mira = new THREE.Vector3(); posa.punto(mira, K.INDICE.Head, 0, .02, .02)
+  const testaSua = (k) => k.disegno === K.DISEGNO.testa, vestiti = spec.capi.filter((k) => !testaSua(k) && k.posto !== K.POSTO.capelli)
+  if (thea) { const o = corpo(spec, vestiti), t = await TestaNuova.nasce('ragazza'); t.livello(0); t.segui(posa, K); s.add(t.gruppo); for (const m of t.maglie) m.castShadow = !/cornea|occhio|ciglia/.test(m.name); g = { o, tutti: [o, t.gruppo], mira, posa }; return { chi: 'Thea' } }
+  const o = corpo(spec, [...(cucita && !taglio ? spec.capi : [...spec.capi.filter((k) => !CHIOME.includes(k.n)), ...(cucita ? [{ ...spec.pettine, n: taglio }] : [])])]), capo = spec.capi.find(testaSua), viso = fino(cuciViso(F, { ricetta: spec.forma.tratti.ricetta, testa: spec.forma.maestra ? 'maestro' : 'tu', forma: spec.forma, capo: { n: capo.n, lana: capo.lana, taglia: capo.taglia } })), nudo = K.cuci([{ ...spec, capi: vestiti, riga: 0 }], 0)
+  const t0 = performance.now(), chioma = cucita ? null : await ChiomaVicina.nasce({ spec, riga: 0, testa: viso.pos.subarray(0, 12532 * 3), vestito: nudo.attributes.position.array, taglio, seme: (spec.pettine?.seme ?? 0) % 6 /* come in partita */, poca, ...(tinte ? { tinte } : {}) }); nudo.dispose(); if (chioma) o.add(chioma.o); g = { o, chioma, tutti: [o], mira, posa }
+  tempo('chioma'); const t1 = performance.now(); await VV.caricaVisi(); const t2 = performance.now(), io = { chi: g, spec, posa, riga: 0, maglia: o, dist: 1 }; for (let i = 0; i < 400 && !VV.teste().some((t) => t.chi === g && t.sua); i++) { if (i % 100 === 0) tempo('viso ' + i); VV.propone(io); VV.passoVisi(.05, 'ultra', 50); if (i % 40 === 39) r.render(s, c); await new Promise((k) => setTimeout(k)) } scrivi(); tempo('viso pronto')
+  return { chi: tipo + ' ' + seme, anni: spec.eta | 0, ciocche: chioma?.ciocche, triangoli: chioma?.triangoli, ms: [t1 - t0, t2 - t1, performance.now() - t2].map(Math.round), viso: VV.teste().some((t) => t.chi === g && t.sua) } }
+/** righe: [scritta, chi, 'sole' | 'ombra' | 'dietro']; una colonna per angolo. */
+window.foglio = async (righe, { angoli = [0, 42, 90, 180], lato = [420, 520], dist = 1.15, fov = 30, giu = .07, alto = 0, ombraA = null } = {}) => {
+  const [L, H] = lato, T = document.createElement('canvas'), q = T.getContext('2d'), dati = []; const giro = [...angoli.map((a) => [a, 0]), ...(ombraA === null ? [] : [[ombraA, 1]])]; T.width = L * giro.length; T.height = H * righe.length; r.setSize(L, H, false); c.aspect = L / H; c.fov = fov; c.updateProjectionMatrix(); let prima = null
+  for (const [j, [scritta, chi, luce]] of righe.entries()) { const k = JSON.stringify(chi); if (k !== prima) { dati.push(await metti(chi)); prima = k } A.sole.intensity = luce === 'ombra' ? 0 : forte; A.sole.position.copy(SOLE).multiplyScalar(80); if (luce === 'dietro') { A.sole.position.x *= -1; A.sole.position.z *= -1 } A.sole.position.add(A.sole.target.position)
+    for (const [i, [a, buia]] of giro.entries()) { if (buia) A.sole.intensity = 0; const b = a * Math.PI / 180, m = g.mira; c.position.set(m.x + Math.sin(b) * dist, m.y + .02 - giu + alto, m.z + Math.cos(b) * dist); c.lookAt(m.x, m.y - giu, m.z); r.render(s, c); q.drawImage(r.domElement, i * L, j * H); if (!i) tempo('foto ' + j) } q.font = '16px sans-serif'; q.fillStyle = '#fff'; q.fillText(scritta, 8, j * H + 20) }
+  return { u: T.toDataURL('image/jpeg', .93), dati } }
+window.pronto = true
+</script>

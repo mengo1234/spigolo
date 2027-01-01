@@ -18,6 +18,7 @@ import { GRANELLO, NUVOLA } from './spruzzi.js'
 import { Pestaggio } from './pestaggio.js'
 import { Testa, TestaMia } from './testa-nuda.js'
 import { vivo } from './vivo.js'
+import { preparaBotte, suonaBotta } from './botte-suoni.js'
 
 /** Quanti alla volta hanno i muscoli, e quanta neve si alza quando uno cade. */
 const MIE = { insieme: 4, sbuffi: 16, morti: 3 }
@@ -142,7 +143,7 @@ export class Tu extends Colpito {
     const P = this.L.P, d = P.d, c = this.c, R = this.R; if (!P.attivo || d.caduta || this.occupato || P.volo) return 0; this.chi = chi; { const D = this.L.difesa, k = D?.riceve(e, chi); if (k != null) { this.ultimo = { difesa: D.esito, che: e.che }; return k } } const nome = e.dove === 'pancia' || e.dove === 'petto' ? e.dove : 'testa', vista = !this.attivo && e.da && { ...this.punto(nome) } // la testa che l'altro ha visto e mirato: quella disegnata
     if (!this.attivo) { if (I.Pelvis === undefined) return 0; this.attivo = true; this.x0 = d.x; this.z0 = d.z; this.y0 = P.neve(d.x, d.z); c.x = c.z = 0; c.y = c.suolo(0, 0); c.giro = PI - d.rotta; c.nuovo = true; c.cade = c.leva = null; R.A = null; R.giu = R.lev = false; R.cede = null; R.vx = P.vx; R.vz = P.vz; R.barcolla = 0; R.va('sta'); c.riposo(); c.vx = c.vz = 0; c.quadro(1 / 60, -1); this.eredita(P.passi); this.k = 0 }
     if (vista) { const q = this.punto(nome); for (const a of ['x', 'y', 'z']) { const s = q[a] - vista[a]; e.da[a] += s; e.a[a] += s } } // il corpo coi muscoli parte qualche centimetro più in là di quello disegnato: le nocche lo seguono
-    const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, k = e.da ? this.toccato(e.da, e.a, 0.04) : null, punto = k?.punto ?? e.dove, zona = ZONA[punto] ?? e.dove, testa = zona === 'testa', giu = R.prende({ ...e, dove: punto, parte: k?.lato || 0, lato, fermo: 0.05 }); this.ultimo = { punto, tocco: k, che: e.che }; if (testa) this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: testa ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: testa && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(testa ? 'testa' : zona === 'pancia' ? 'pancia' : 'petto', e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
+    const lato = Math.sign(Math.sin(gira(Math.atan2(-e.x, -e.z) - c.giro))) || 1, k = e.da ? this.toccato(e.da, e.a, 0.04) : null, punto = k?.punto ?? e.dove, zona = ZONA[punto] ?? e.dove, testa = zona === 'testa', giu = R.prende({ ...e, dove: punto, parte: k?.lato || 0, lato, fermo: 0.05 }); this.ultimo = { punto, tocco: k, che: e.che }; if (testa) this.L.testaMia.colpo(e.che, e.x, e.z); this.presa = 0; if (R.vita < 0.9) this.tregua = 5; ferisci(d, { dove: testa ? 'viso' : 'busto', quanto: e.che === 'jab' ? 0.14 : 0.24, lato: -lato, sangue: testa && e.che !== 'jab' && R.vita < 0.75 }); this.L.scossa(e, 1); this.L.suoni(punto, e.che === 'jab' ? 0.6 : 0.95, this); this.L.suoni('verso', giu ? 1 : 0.6, this); vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.4, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu }); this.L.trema(giu ? 1 : 0.7, giu ? 260 : 140); return 0.06
   }
   /** I piedi restano dove li aveva il passo: quello a terra regge, quello in aria finisce la sua discesa. Poi i passi per non cadere li sceglie il corpo, uno alla volta. */
   eredita(W) {
@@ -178,7 +179,7 @@ export class Lotta {
   get scena() { return this.P.M.scena } get scena3() { return this.P.scena }
   /** Prende in mano una persona già sulla mira. Torna null se da lontano non ha ancora un corpo: allora vale la caduta di sempre. */
   prendi(tipo, q, az) {
-    if (!q || protetto(q) || q.bimbo || q.bambino) return null; const L = this.vivi.filter((v) => !v.R.morto && !v.grave), G = this.gente = az?.S?.gente ?? this.S?.gente; this.az = az; const n = tipo === 'carabiniere' ? q.f : q; if (n?.lotta && !n.lotta.morto) return n.lotta
+    if (!q || protetto(q) || q.bimbo || q.bambino) return null; preparaBotte(this.S?.suono ?? az?.S?.suono); const L = this.vivi.filter((v) => !v.R.morto && !v.grave), G = this.gente = az?.S?.gente ?? this.S?.gente; this.az = az; const n = tipo === 'carabiniere' ? q.f : q; if (n?.lotta && !n.lotta.morto) return n.lotta
     if (tipo === 'festa') { const K = this.P.M.persone, p = K?.di(q); if (!p) return null; if (p.lotta && !p.lotta.morto) return p.lotta; if (q.stato === 'giu' || q.stato === 'via' || p.liv > 2) return null; this.aggancia(K); if (L.length >= MIE.insieme) return null; const v = new AlRifugio(this, p, K); this.vivi.push(v); return v }
     if (tipo !== 'gente' && tipo !== 'carabiniere' || !n || !G || L.length >= MIE.insieme) return null; this.agganciaPista(G, az); const C = G.corpi; let o = null
     if (tipo === 'carabiniere') { if (q.terra || q.tipo !== 'sci' || !(o = n.ossuto) || o.mix < 0.9) return null } else { if (n.azione && !n.azione.terra) { const p = C.pronti.get(n); if (!p || !disegnabile(p.g)) return null; if (n.ossuto) az.veri.lascia(n); n.azione = null; if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); if (!n.corpoVero) { n.corpoVero = p; p.mix = 1; p.esce = false; C.usati++; n.corpo.add(p.g); C.anima(n, p, 1, 0) } } else if (n.azione) return null; o = n.corpoVero; if (!o || o.esce) return null; o.mix = 1; C.anima(n, o, 1, 0) }
@@ -201,11 +202,74 @@ export class Lotta {
   }
   /** La camera sente il colpo: un cenno nel verso del pugno, che torna da solo. */
   scossa(e, tuo = 0) { const k = tuo ? 1.15 : { jab: 0.35, diretto: 0.75, gancio: 0.85, corpo: 0.6, spinta: 0.5, calcio: 0.65 }[e.che] ?? 0.5; this.spintaV.x += (e.x + (e.latoCam ?? 0) * -e.z) * k * 0.9; this.spintaV.z += (e.z + (e.latoCam ?? 0) * e.x) * k * 0.9; this.spintaV.y -= (e.giu ? 1.2 : 0.3) * k }
-  /** Durante la lite la camera si sposta di fianco: si vedono tutti e due, le mani e dove arrivano. Se la giri tu, ti lascia fare. */
+  /** Tratto libero dal petto fino alla camera. Anche il punto finale
+   * conta, specie se ci si sta spostando di lato accanto a uno spigolo. */
+  vistaLibera(centro, occhio) {
+    const P = this.P, M = P.M, D = centro.distanceTo(occhio)
+    const n = Math.ceil(D / .18)
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, x = centro.x + (occhio.x - centro.x) * t, z = centro.z + (occhio.z - centro.z) * t
+      const y = centro.y + (occhio.y - centro.y) * t
+      if (P.calp?.pronto
+        ? P.calp.tocca(x, y, z) || M.paesaggio?.sagome?.cima(x, z) > y - .2
+        : P.muro?.(x, z) && y < M.altezza(x, z) + 3.5) return Math.max(0, t * D - .24)
+    }
+    return D
+  }
+  /** La spalla che parte detta il lato anche a vuoto. Durante la serie
+   * tieni il lato scelto finché il muro non toglie la visuale. */
   regia(pos, mira, dt = 1 / 60) {
-    const P = this.P, d = P.d, v = this.chi && !this.chi.morto ? this.chi : null, q = v?.punto('pancia', this.q ??= {}), l = q ? Math.hypot(q.x - d.x, q.z - d.z) : 9, si = q && l < 3.4 && v.R.fase !== 'scappa' && v.R.fase !== 'vattene' ? Math.min(1, 0.25 + 0.75 * P.quiete) : 0; this.lato = (this.lato ?? 0) + (si - (this.lato ?? 0)) * (1 - Math.exp(-dt * (si ? 3.6 : 1.8))); if (q) { const e = 1 - Math.exp(-dt * 7), M = this.mezzo; if (this.lato < 0.02 || !M) this.mezzo = { x: (q.x + d.x) / 2, z: (q.z + d.z) / 2 }; else { M.x += ((q.x + d.x) / 2 - M.x) * e; M.z += ((q.z + d.z) / 2 - M.z) * e } }
-    const k = this.lato * this.lato * (3 - 2 * this.lato); if (k > 0.003 && this.mezzo) { const alto = P.scena.verticale, g = P.yaw - (alto ? 0.72 : 0.85) * k, D = (alto ? 4.1 : 3.3) + 0.5 * Math.max(0, l - 1), y = (P.corpoY ?? P.d.y), X = this.mezzo.x - Math.sin(g) * D, Z = this.mezzo.z + Math.cos(g) * D, Y = Math.max(y + 1.62 - 0.5 * D * Math.sin(P.alza ?? 0), P.M.altezza(X, Z) + 0.7); a.set(X, Y, Z); pos.lerp(a, k); a.set(this.mezzo.x, y + 1.08, this.mezzo.z); mira.lerp(a, k) }
-    pos.addScaledVector(this.spinta, 0.7); mira.add(this.spinta); if (this.bassa > 0.01) { mira.y -= 0.45 * this.bassa; pos.y -= 0.22 * this.bassa }
+    const P = this.P, d = P.d, pugni = P.pugni, C = pugni?.C
+    const tiro = C && pugni.u < C.M.fine && !d.caduta && !this.tu.giu
+    const v = tiro ? pugni.chi?.v : this.chi
+    const q = v && !v.morto && v.R.fase !== 'scappa' && v.R.fase !== 'vattene' ? v.punto('pancia', this.q ??= {}) : null
+    const l = q ? Math.hypot(q.x - d.x, q.z - d.z) : Infinity, vicino = l < 3.4
+    const si = tiro || vicino ? Math.min(1, (P.quiete ?? 1) * 2.5) : 0
+    const prima = this.lato ?? 0
+    const ritmo = tiro ? 3.6 / Math.max(.15, C.M.arriva ?? .22) : si ? 4 : 4.8
+    this.lato = prima + (si - prima) * (1 - Math.exp(-dt * ritmo))
+    const k = this.lato * this.lato * (3 - 2 * this.lato)
+    const y = P.corpoY ?? d.y ?? 0
+    const centro = (this.centroCam ??= V()).set(d.x, y + 1.26, d.z)
+    if (k > .003) {
+      const alto = P.scena.verticale, yaw = P.yaw, g = alto ? .92 : 1.28
+      const D = (alto ? 4.1 : 3.25) + (vicino ? .5 * Math.max(0, l - 1) : 0)
+      const x = vicino ? (q.x + d.x) / 2 : d.x + .46 * Math.sin(d.rotta)
+      const z = vicino ? (q.z + d.z) / 2 : d.z - .46 * Math.cos(d.rotta)
+      const mezzo = this.mezzo ??= V()
+      a.set(x, y + 1.13, z)
+      if (prima < .04 || mezzo.distanceToSquared(a) > 16) mezzo.copy(a)
+      else mezzo.lerp(a, 1 - Math.exp(-dt * 10))
+      const metti = lato => {
+        const r = yaw - lato * g, X = mezzo.x - Math.sin(r) * D, Z = mezzo.z + Math.cos(r) * D
+        return a.set(X, Math.max(y + 1.62 - .5 * D * Math.sin(P.alza ?? 0), P.M.altezza(X, Z) + .7), Z)
+      }
+      const inizio = prima < .04 || !this.fianco
+      let lato = inizio ? (tiro && C.mano === 0 ? -1 : 1) : this.fianco
+      const libero = this.vistaLibera(centro, metti(lato))
+      if (libero < D - .15 && this.vistaLibera(centro, metti(-lato)) > libero + (inizio ? .1 : .65)) lato *= -1
+      this.fianco = lato
+      this.orbita = inizio ? lato : this.orbita + (lato - this.orbita) * (1 - Math.exp(-dt * 7))
+      pos.lerp(metti(this.orbita), k)
+      mira.lerp(mezzo, k)
+    }
+    pos.addScaledVector(this.spinta, .7); mira.add(this.spinta)
+    if (this.bassa > .01) { mira.y -= .45 * this.bassa; pos.y -= .22 * this.bassa }
+    // Controlla la posizione già miscelata, compresa la scossa al contatto.
+    if (k > .003 || this.spinta.lengthSq() > .000001 || this.bassa > .01) {
+      const D = centro.distanceTo(pos), libero = this.vistaLibera(centro, pos)
+      const prima = this.limiteCam ?? D
+      this.limiteCam = Math.min(libero, prima + (D - prima) * (1 - Math.exp(-dt * 7)))
+      if (this.limiteCam < D) pos.lerp(centro, 1 - this.limiteCam / D)
+      // Scena.inquadra interpola dalla posizione precedente. Se quel tratto
+      // taglia l'angolo del muro, riparti sullo stesso raggio già verificato.
+      const precedente = P.scena?.pos
+      if (precedente?.isVector3 && !P.scena.salta && precedente.distanceToSquared(pos) > .01) {
+        const tratto = precedente.distanceTo(pos)
+        const disponibile = this.vistaLibera(pos, precedente)
+        if (disponibile < tratto) precedente.lerp(pos, 1 - disponibile / tratto)
+      }
+    } else this.limiteCam = null
   }
   trema(f, ms) { this.comandi?.trema?.(f, ms) }
   /** Cade: la neve si alza dove arriva il peso, e si sente. */
@@ -214,10 +278,8 @@ export class Lotta {
     for (let i = 0; i < MIE.sbuffi; i++) { const a = tra(0, 6.28), r = tra(0.1, 0.45); sp.lancia(q.x + Math.cos(a) * r, y + 0.04, q.z + Math.sin(a) * r, Math.cos(a) * tra(0.4, 1.9) * (0.5 + k), tra(0.3, 1.5) * (0.5 + k), Math.sin(a) * tra(0.4, 1.9) * (0.5 + k), i % 4 ? tra(0.01, 0.026) : tra(0.1, 0.2), i % 4 ? GRANELLO : NUVOLA, y - 0.04, 0.7) } this.P.scena?.fxAp?.impronta?.premi?.(q.x - 0.25, y + 0.05, q.z, q.x + 0.25, y + 0.05, q.z, 0.24, 0.05 * k + 0.02, 0.05 * k + 0.035); this.P.scena?.fxAp?.impronta?.aggiorna?.()
   }
   suoni(che, k = 1, v) {
-    const s = this.S?.suono; if (!s?.c) return; const q = v === this.tu || !v ? { x: this.P.d.x, z: this.P.d.z } : v.punto('petto', {}), l = Math.hypot(q.x - this.P.d.x, q.z - this.P.d.z); k /= 1 + l / 7; const r = 0.92 + 0.16 * Math.random(), so = (b, ...a) => s.soffio(b, ...a)
-    if (che === 'testa') { so(s.buf, 'bandpass', 1750 * r, 0.5 * k, 0.035); so(s.buf, 'lowpass', 620 * r, 0.55 * k, 0.075); s.nota(168 * r, 0.05, 0.2 * k); s.nota(66 * r, 0.13, 0.34 * k) } // guanto su osso: secco e corto, col peso sotto
-    else if (che === 'pancia') { so(s.buf, 'lowpass', 330 * r, 0.8 * k, 0.13); s.nota(82 * r, 0.13, 0.3 * k); s.nota(51, 0.18, 0.3 * k) } else if (che === 'petto') { so(s.buf, 'lowpass', 520 * r, 0.6 * k, 0.1); s.nota(74 * r, 0.14, 0.32 * k) }
-    else if (che === 'stoffa') { so(s.buf, 'bandpass', 950 * r, 0.16 * k, 0.12); so(s.buf, 'lowpass', 400, 0.3 * k, 0.09) } else if (che === 'fendente') so(s.buf, 'bandpass', (700 + 500 * k) * r, 0.13 * k, 0.12)
+    const s = this.S?.suono; if (!s?.c) return; const q = v === this.tu || !v ? { x: this.P.d.x, z: this.P.d.z } : v.punto('petto', {}), l = Math.hypot(q.x - this.P.d.x, q.z - this.P.d.z); if (suonaBotta(s, che, k, l, v === this.tu ? !this.testaMia.fuori[0] : !!v?.o && !v.o.nuda && !v.o.C?.berretto)) return; k /= 1 + l / 7; const r = 0.92 + 0.16 * Math.random(), so = (b, ...a) => s.soffio(b, ...a)
+    if (che === 'stoffa') { so(s.buf, 'bandpass', 950 * r, 0.16 * k, 0.12); so(s.buf, 'lowpass', 400, 0.3 * k, 0.09) } else if (che === 'fendente') so(s.buf, 'bandpass', (700 + 500 * k) * r, 0.13 * k, 0.12)
     else if (che === 'verso') { const f = (v?.o?.C?.donna ? 230 : 128) * r; s.nota(f, 0.1, 0.10 * k); s.nota(f * 0.8, 0.13, 0.09 * k, 0.05); so(s.buf, 'bandpass', f * 5.2, 0.22 * k, 0.14); so(s.buf, 'bandpass', f * 9, 0.1 * k, 0.11) } // l'aria che esce
     else if (che === 'rantolo') { const f = v?.o?.C?.donna ? 1500 : 1050; so(s.buf, 'bandpass', f * r, 0.13 * k, 0.75); s.nota((v?.o?.C?.donna ? 190 : 104) * r, 0.5, 0.05 * k, 0.08); so(s.buf, 'lowpass', 500, 0.16 * k, 0.9) } // l'ultima aria
     else if (che === 'fiato') so(s.buf, 'bandpass', 1300 * r, 0.07 * k, 0.2); else if (che === 'attacco') { s.nota(1450 * r, 0.02, 0.09 * k); so(s.buf, 'highpass', 2600, 0.2 * k, 0.03); so(s.buf, 'bandpass', 900, 0.2 * k, 0.05) }

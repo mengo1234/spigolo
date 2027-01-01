@@ -18,6 +18,10 @@ Pugni e palle di neve di chi gioca passano dalla porta `krampus:colpisci` (`alKr
 
 Il pugno va dove guardi (`scelta` in `src/difesa.js`): in alto la testa, in basso il corpo, ai piedi un calcio alla gamba; la levetta di lato sceglie il gancio da quella mano. Guardando dritto varia da solo. Visto in partita sul Mac, coi tasti del pad. Prove: `difesa`, `difesa-comandi` (i comandi veri a confronto con main).
 
-Guardia, parata e schivata sono accese, solo in una lite: «mira» senza arma alza la guardia, il salto con la guardia su schiva. Contro la guardia chi mena sta 17 cm più indietro e il pugno si ferma sulle braccia (prima, in foto, le teste si toccavano). Guardia vista in partita prima di questa correzione; parata e schivata provate solo a calcolo: nella partita la prova teneva l'altro bloccato e non tirava mai.
+Guardia, parata e schivata sono accese, solo in una lite: «mira» senza arma alza la guardia, il salto con la guardia su schiva. Contro la guardia chi mena sta 17 cm più indietro e il pugno si ferma sulle braccia (prima, in foto, le teste si toccavano). Viste in partita sul Mac (d63c067c): sei parate su sei, sei parate all'ultimo su sei, la schivata esce di 73 cm.
 
-Nella partita del 30 dicembre `pugni.mjs` ha un giro senza corpo e un piede che scivola di 5 cm in un fotogramma, al limite della prova. Da capire. Quella prova guarda dritto e senza levetta, dove i colpi si scelgono come prima.
+Il piede che scivolava (5 e 9 cm in due giri sul Mac): nell'affondo il piede già a terra seguiva l'altro che cadeva. Ora resta dove si è posato (`piedi` in `src/colpi.js`, prova `piedi-affondo`). Resta da capire perché dal 30 dicembre al primo giro di `pugni.mjs` non c'è nessuno davanti; gli altri giri vanno.
+
+## I suoni delle botte
+
+`src/botte-suoni.js`: ogni punto toccato ha la sua voce. Osso (mandibola, tempia e nuca senza casco, ginocchio, stinco), naso, casco (tempia e nuca se ce l'ha ancora in testa), pancia (plesso, fegato, gola), giacca (petto, spalla, schiena, fianco, coscia), braccia (guardia, braccio, mano). Sintesi nostra, quattro versioni l'una, mai la stessa due volte di fila; più forte è più chiaro, da lontano resta il tonfo. Si passa sempre da `lotta.suoni(punto, forza, chi)`. Prova: `botte-suoni` (`SCRIVI=cartella` li salva per ascoltarli). Misurati a calcolo, non ancora ascoltati in partita.
