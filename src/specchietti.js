@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { LUCE } from './luce.js'
 import { specchioDiMezzo } from './interni-veri.js'
 
-export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000 }
+export const RIPRESA = { w: 640, h: 192, campo: 34, ogni: 4, lontano: 6000, campioni: null /* null = quanti ne ha la foto della scena; un numero solo nelle prove */, nuovi: 4 /* disegni mai fatti qui dentro, al massimo per quadro */, punto: 0.7 /* più piccolo di così, nella ripresa, non si vede: non si disegna */ }
 const Q = new THREE.Quaternion(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), M3 = new THREE.Matrix4()
 const VERT = 'attribute float curvo; varying vec3 vP, vN; varying float vC; varying vec4 vE; uniform mat4 uCasa; void main(){ vP=position; vN=normal; vC=curvo; vE=uCasa*vec4(cameraPosition,1.); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }'
 const FRAG = /* glsl */`uniform sampler2D tDietro; uniform vec4 uLunotto, uCampo; uniform float uPronto, uFianco; varying vec3 vP, vN; varying float vC; varying vec4 vE;
@@ -39,22 +39,33 @@ function mira(g, e, lunotto) {
   for (const [k, L] of gruppi) { const c = new THREE.Vector3(); for (const i of L) c.add(A.fromBufferAttribute(P, i)); c.divideScalar(L.length); B.copy(c).sub(A.fromArray(e)).normalize(); if (k === 0 && lunotto) C.fromArray(lunotto).sub(c).normalize(); else C.set(k * 0.16, -0.07, -1).normalize(); N.copy(C).sub(B).normalize(); const bombato = k ? 0.6 : 0; for (const i of L) { A.fromBufferAttribute(P, i).sub(c); A.addScaledVector(N, -A.dot(N)).multiplyScalar(bombato).add(N).normalize(); O.setXYZ(i, A.x, A.y, A.z) } }
 }
 let bersaglio = null, occhio = null
+const VEDE = new THREE.Frustum(), FATTI = new Set() // i modi di disegnare già pronti sulla scheda per questa ripresa
+/** Che cosa la scheda deve avere pronto per disegnare questa cosa: due cose con lo stesso nome la seconda volta non costano niente. */
+export const modo = (r, o, m) => { const p = r.properties.get(m).currentProgram; return p ? [p.id, m.side, m.blending, +m.transparent, +m.depthWrite, +m.colorWrite, +!!o.isInstancedMesh, Object.keys(o.geometry.attributes).length].join() : m.uuid }
+/** Quanto è grande in punti dentro la ripresa; Infinity se non si sa. */
+export const inPunti = (o, camera, alto) => { if (o.isInstancedMesh || o.isBatchedMesh || o.isSkinnedMesh || o.frustumCulled === false) return Infinity; const g = o.geometry, s = g?.boundingSphere; if (!s) return Infinity; const R = s.radius * o.matrixWorld.getMaxScaleOnAxis(), d = A.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(B.setFromMatrixPosition(camera.matrixWorld)); return d > R ? R / d * camera.projectionMatrix.elements[5] * alto : Infinity }
 export class Specchietti {
   constructor(q, casa, occhio_) {
     this.q = q; this.n = 0; const g = specchiDi(q); if (!g) return; mira(g, occhio_, q.auto ? [0, (q.m.dentro.lunotto[1] + q.m.dentro.lunotto[3]) / 2, (q.m.dentro.lunotto[0] + q.m.dentro.lunotto[2]) / 2] : null); const t = Math.tan(RIPRESA.campo * Math.PI / 360), d = q.auto ? q.m.dentro : null
     if (!bersaglio) { bersaglio = new THREE.WebGLRenderTarget(RIPRESA.w, RIPRESA.h, { type: THREE.HalfFloatType, generateMipmaps: false }); bersaglio.texture.colorSpace = THREE.SRGBColorSpace; bersaglio.isXRRenderTarget = true /* gli stessi programmi dello schermo, come in fabbrica.js */; occhio = new THREE.PerspectiveCamera(RIPRESA.campo, RIPRESA.w / RIPRESA.h, 0.4, RIPRESA.lontano); occhio.userData.occhio = true }
     this.u = { tDietro: { value: bersaglio.texture }, uCasa: { value: new THREE.Matrix4() }, uPronto: { value: 0 }, uCampo: { value: new THREE.Vector4(t * RIPRESA.w / RIPRESA.h, t, 0.06, 0) }, uLunotto: { value: d && d.coda !== 'cabina' ? new THREE.Vector4(d.lunotto[0], d.lunotto[1], d.lunotto[2], d.lunotto[3]) : new THREE.Vector4(0, 0, 0, 0) /* di suo w vale 1, e lo specchio restava buio */ }, uFianco: { value: (d?.fianco ?? 1) * 0.86 } }
     this.o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide })); this.o.name = 'specchietti'; this.o.frustumCulled = false; this.o.userData.senzaPiede = true; casa.add(this.o); this.casa = casa
-    this.da = q.auto ? [0, d.tetto * 0.82, -q.m.lungo / 2 + 0.1] : q.T.di === 'gatto' ? [0, 2.3, -3.2] : [0, 1.15, -1.5]
+    this.da = q.auto ? [0, d.tetto * 0.82, 0.1] /* da dove stanno gli specchi, non dal baule: chi è in coda a un metro riempiva tutto */ : q.T.di === 'gatto' ? [0, 2.3, -3.2] : [0, 1.15, -1.5]
   }
   passo(sc, scena) {
-    if (!this.o) return; this.casa.updateWorldMatrix(true, false); this.u.uCasa.value.copy(this.casa.matrixWorld).invert(); if (this.n++ % RIPRESA.ogni) return
+    if (!this.o) return; this.casa.updateWorldMatrix(true, false); this.u.uCasa.value.copy(this.casa.matrixWorld).invert(); if (this.n++ % RIPRESA.ogni && this.u.uPronto.value) return // finché non è completa si va avanti a ogni fotogramma
     const r = sc.r, T = this.casa.matrixWorld, spenti = [], via = (o) => { if (o?.visible) { o.visible = false; spenti.push(o) } }
     occhio.position.set(...this.da).applyMatrix4(T); this.casa.getWorldQuaternion(occhio.quaternion).multiply(Q.setFromEuler(new THREE.Euler(-0.06, 0, 0))); occhio.updateMatrixWorld(true) // il mezzo guarda +z e una camera −z: senza girarla guarda già dietro
+    // gli stessi campioni della foto della scena: se no su Mac la scheda deve preparare da capo ogni materiale che si vede dietro, tutti in un fotogramma solo
+    const quanti = RIPRESA.campioni ?? sc.finitura?.foto?.samples ?? 4; if (bersaglio.samples !== quanti) { bersaglio.dispose(); bersaglio.samples = quanti; FATTI.clear(); this.u.uPronto.value = 0 } // campioni nuovi: la scheda riprepara tutto, quindi di nuovo un po' per quadro
     const prima = r.getRenderTarget(), tono = LUCE.uLineare.value, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, passi = scena.matrixWorldAutoUpdate, info = r.info.autoReset
     via(this.q.visto.g); via(sc.tu.gruppo); scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false
+    // la prima volta un po' per quadro, a specchio spento: su Mac prepararsi a disegnare tutto insieme fermava il gioco per secondi, e a volte la scheda si staccava
+    VEDE.setFromProjectionMatrix(M3.multiplyMatrices(occhio.projectionMatrix, occhio.matrixWorldInverse)); const fuori = []; let nuovi = 0, mancano = false; scena.traverseVisible((o) => {
+      if (!o.material || !o.geometry || !o.layers.test(occhio.layers) || (o.frustumCulled && !VEDE.intersectsObject(o))) return; const no = () => { fuori.push(o, o.layers.mask); o.layers.mask = 0 }; if (inPunti(o, occhio, RIPRESA.h) < RIPRESA.punto) return no()
+      const K = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => modo(r, o, m)).filter((k) => !FATTI.has(k)); if (!K.length) return; if (nuovi >= RIPRESA.nuovi) { mancano = true; return no() } nuovi += K.length; for (const k of K) FATTI.add(k) })
     LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; scena.matrixWorldAutoUpdate = false; r.info.autoReset = false
-    try { r.setRenderTarget(bersaglio); r.render(scena, occhio); this.u.uPronto.value = 1 } finally { r.setRenderTarget(prima); for (const o of spenti) o.visible = true; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede; scena.matrixWorldAutoUpdate = passi; r.info.autoReset = info }
+    try { r.setRenderTarget(bersaglio); r.render(scena, occhio); if (!mancano) this.u.uPronto.value = 1 } finally { r.setRenderTarget(prima); for (const o of spenti) o.visible = true; for (let i = 0; i < fuori.length; i += 2) fuori[i].layers.mask = fuori[i + 1]; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede; scena.matrixWorldAutoUpdate = passi; r.info.autoReset = info }
   }
   togli() { this.o?.removeFromParent(); this.o?.geometry.dispose(); this.o?.material.dispose() }
 }

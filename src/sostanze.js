@@ -1,6 +1,7 @@
 // Di che cosa sono fatte le cose di pista: tela gonfiata, telone, zinco, legno, gomma, pellicola rifrangente, ghiaccio…
 // Un materiale solo per tutto: ogni vertice dice di che sostanza è, che colore ha, che stampa porta, quanta neve ci si ferma e quanto lo muove il vento.
 // Così un arco intero, con corde, cuciture, bulloni e scritte, costa una chiamata di disegno. Le trame le calcola strumenti/sostanze.py.
+import { rumore, VISSUTO, RILIEVO_VISSUTO } from './vissuto.js'
 import { perLivello } from './qualita.js'
 import * as THREE from 'three'
 import { SOFFIO, VENTO } from './oggetti.js'
@@ -38,6 +39,16 @@ export const SOSTANZE = Object.fromEntries(Object.entries(TAVOLA).map(([k, v]) =
 export const TAGLIA = Object.values(TAVOLA).map((v) => v[1])
 /** Segni sui vertici: tinta e stampa di ogni esemplare di una serie, piede che segue la pendenza, scritta incisa, punta arancione. */
 export const TINTA = 1, STAMPA = 2, SUOLO = 4, INCISO = 8, CIMA = 16
+/** Una stampa sola tinta in tre colori diversi per ogni persona: la tela dice dove va il fondo (rosso), la scritta (verde) e il filo (blu), e nell'alfa la trama della stoffa. I colori stanno sui vertici, scritti da Banco.con({ tre }) in posti che lì non servono:
+ *  fondo in color, scritta in grana.w, filo in vento. Così una fascia di colore nuovo non chiede un'altra stampa. */
+export const TRE = 32, FILATO = 0.86
+/** Disegna una stampa a tre tinte: disegna(x, w, h) usa i colori fondo, segno, filo; poi la trama: strisce verticali larghe un punto, ogni `passo` punti, scure e chiare a turno. */
+export const treTinte = (chiave, w, h, disegna, { passo = 2, scuro = 0.13, chiaro = 0.05 } = {}) => tipografia().zona(chiave, w, h, (x) => {
+  disegna(x, w, h, { fondo: '#ff0000', segno: '#00ff00', filo: '#0000ff' })
+  x.globalCompositeOperation = 'destination-out'; const via = (a) => { x.fillStyle = `rgba(0,0,0,${1 - a})` }
+  for (let i = 0, k = 0; i < w; i += passo, k++) { via(k % 2 ? FILATO * (1 - scuro) : FILATO + (1 - FILATO) * chiaro / 0.12); x.fillRect(i, 0, 1, h); if (passo > 1) { via(FILATO); x.fillRect(i + 1, 0, passo - 1, h) } }
+  x.globalCompositeOperation = 'source-over'
+})
 const V2 = (k, n) => `const ${n}[16]=float[16](${Object.values(TAVOLA).map((v) => v[k].toFixed(3)).join(',')});`
 
 let _trame = null
@@ -89,9 +100,10 @@ const SOLE = { value: new THREE.Vector3(-0.56, 0.47, 0.68).normalize() }
 const materiali = new Map()
 /** serie: esemplari uguali in una maglia sola (tinta, stampa e pendenza di ognuno). pieghe: i pali delle porte che si piegano. */
 /** `addosso`: la neve che si attacca a un mezzo che cammina. Vec4: quanta (0 … 1), fin dove sale, dove comincia la coda, dove comincia il muso. Il materiale non è condiviso: ogni mezzo ha la sua. */
-export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = null } = {}) {
-  const chiave = `${serie}${pieghe}${forte}${!!addosso}`, gia = addosso ? null : materiali.get(chiave); if (gia) return gia
+export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = null, mio = false } = {}) {
+  const chiave = `${serie}${pieghe}${forte}${!!addosso}${mio ? 'mio' : ''}`, gia = addosso ? null : materiali.get(chiave); if (gia) return gia
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: tipografia().mappa, roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.BackSide }); if (serie) m.defines = { ...m.defines, SERIE: 1 }; if (pieghe) m.defines = { ...m.defines, PIEGHE: 1 }
+  if (mio) m.userData.insieme = [1, 0] // le parti di chi gioca: un materiale solo suo, se no la neve e le plafoniere che ha addosso finivano anche sugli arredi
   if (addosso) m.defines = { ...m.defines, ADDOSSO: 1 }
   if (ARREDO.sfuma) m.defines = { ...m.defines, SFUMA: 1 }; if (ARREDO.nitide) m.defines = { ...m.defines, NITIDE: 1 }
   // Banco.v assegna il centro della zona bianca a ogni vertice senza stampa. Con UV costanti
@@ -99,7 +111,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
   const bianco = tipografia().bianco
   const senzaStampa = `vec2(${(bianco.u0 + bianco.u1) / 2},${(bianco.v0 + bianco.v1) / 2})`
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uSoffio: SOFFIO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) s.uniforms.uIncrosta = { value: addosso }
+    Object.assign(s.uniforms, { uTrame, uVento, uTempo: VENTO, uSoffio: SOFFIO, uGrana: { value: trame() }, uSoleM: SOLE, uForte: { value: forte } }); if (addosso) { s.uniforms.uIncrosta = { value: addosso }; s.uniforms.tRumV = { value: rumore() } }
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 grana, vento; uniform float uTempo, uVento; uniform vec2 uSoffio;
       #ifdef SERIE
@@ -116,13 +128,15 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         vec3 curva(vec3 p, vec2 a, vec2 f){ if(p.y<.05) return p; float y=p.y-.05; a=inarca(a,f,p.y); float g=length(a); if(g<.001) return p; vec2 d=a/g; return vec3(p.x+d.x*sin(g)*y,.05+cos(g)*y,p.z+d.y*sin(g)*y); }
       #endif
       varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
+      flat varying vec3 vTre; float unito_(vec3 c){ c=floor(c*255.+.5); return dot(c,vec3(65536.,256.,1.)); }
       #ifdef ADDOSSO
         varying vec3 vLoc, vLn;
       #endif`)
       .replace('#include <uv_vertex>', `#include <uv_vertex>
-      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so+(all(equal(uv,${senzaStampa}))?16.:0.); vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);`)
+      float so=mod(grana.z,16.), seg=floor(grana.z/16.); vSo=so+(all(equal(uv,${senzaStampa}))?16.:0.); vGr=vec4(grana.xy,step(8.,mod(seg,16.)),color.a);
+      vTre=seg>31.5?vec3(unito_(color.rgb),grana.w,unito_((vento.xyz*127.+127.)/254.)):vec3(-1.);`)
       .replace('#include <color_vertex>', `#include <color_vertex>
-      vColor=vec4(color.rgb,1.);
+      vColor=vec4(seg>31.5?vec3(1.):color.rgb,1.);
       #ifdef SERIE
         if(mod(seg,2.)>.5) vColor.rgb*=(mod(seg,32.)>15.5&&tintaI.a>.5)?vec3(.93,.16,.012):tintaI.rgb;
         if(mod(seg,4.)>1.5){ vSo=so; vMapUv=stampaI.xy+uv*stampaI.zw; }
@@ -148,7 +162,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         vFibra=position.z; if(pianoI.w>4.5 && fract(pianoI.w)>.1) vTaglio.y=position.z;
       #endif
       vOnda=vec2(0.);
-      { float am=dot(vento.xyz,vento.xyz); if(am>.00001){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); float so2=.45+.9*uSoffio.x+.9*uSoffio.y; transformed+=vento.xyz*.5*uVento*(so2*(sin(f)+.38*sin(f*2.17+1.3))+uSoffio.y*(.7+.45*sin(f*4.3+.7))); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3)+uSoffio.y*cos(f*4.3+.7),min(1.,sqrt(am)*3.))*uVento*so2; } }
+      { float am=dot(vento.xyz,vento.xyz); if(am>.00001&&seg<31.5){ vec3 dove=(modelMatrix*vec4(position,1.)).xyz; float f=uTempo*(so>8.5&&so<9.5?5.4:1.1)+vento.w*12.566+dot(dove,vec3(.31,.0,.27)); float so2=.45+.9*uSoffio.x+.9*uSoffio.y; transformed+=vento.xyz*.5*uVento*(so2*(sin(f)+.38*sin(f*2.17+1.3))+uSoffio.y*(.7+.45*sin(f*4.3+.7))); vOnda=vec2(cos(f)+.8*cos(f*2.17+1.3)+uSoffio.y*cos(f*4.3+.7),min(1.,sqrt(am)*3.))*uVento*so2; } }
       { mat3 mm=mat3(modelMatrix); vec4 pm=vec4(transformed,1.);
       #ifdef USE_INSTANCING
         mm=mm*mat3(instanceMatrix); pm=instanceMatrix*pm;
@@ -161,7 +175,15 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       precision highp sampler2DArray;
       uniform sampler2DArray uGrana; uniform float uTrame, uForte; const float uSbuccia=.25; uniform vec3 uSoleM; varying vec3 vNm, vPm; varying vec4 vGr; flat varying float vSo; varying vec2 vOnda;
+      flat varying vec3 vTre; vec3 tinta_(float p){ vec3 c=vec3(floor(p/65536.),mod(floor(p/256.),256.),mod(p,256.))/255.; return mix(pow(c*.9478672986+.0521327014,vec3(2.4)),c*.0773993808,step(c,vec3(.04045))); }
+      vec4 treTinte_(vec4 q){ // quanto c'è di ognuno dei tre colori, poi la trama, scura o chiara (treTinte)
+        vec3 c=(tinta_(vTre.x)*q.r+tinta_(vTre.y)*q.g+tinta_(vTre.z)*q.b)/max(.001,q.r+q.g+q.b); c=mix(1.055*pow(c,vec3(.41666))-.055,c*12.92,step(c,vec3(.0031308)));
+        c=q.a<${FILATO}?c*q.a/${FILATO}:mix(c,vec3(1.),(q.a-${FILATO})/${(1 - FILATO).toFixed(3)}*.12); return vec4(mix(pow(c*.9478672986+.0521327014,vec3(2.4)),c*.0773993808,step(c,vec3(.04045))),1.); }
       ${V2(2, 'float METALLO')} ${V2(3, 'float RILIEVO')} ${V2(4, 'float PASSA')}
+      #ifdef ADDOSSO
+        float cab_=0., vicC_=0., rvC_=0., altC_=0.;
+        ${VISSUTO}
+      #endif
       #ifdef SERIE
         varying vec4 vTaglio; varying float vFibra; float rotto_=0., dentro_=0.; float fibra_(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
       #endif
@@ -192,6 +214,7 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
         #ifdef NITIDE
           sampledDiffuseColor=stampaVicina(vMapUv,sampledDiffuseColor);
         #endif
+        if(vTre.x>-.5) sampledDiffuseColor=treTinte_(sampledDiffuseColor);
         diffuseColor*=sampledDiffuseColor;
       }
       so=int(mod(vSo,16.)+.5); gr=uTrame>0.?mix(vec4(.50196,.50196,.50196,.45),texture(uGrana,vec3(vGr.xy,float(so))),uTrame):vec4(.50196,.50196,.50196,.45);
@@ -206,6 +229,10 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
           vec3 pn_=vLoc;
         #else
           vec3 pn_=vPm;
+        #endif
+        #ifdef ADDOSSO
+          if(uIncrosta.y>1.){ vec3 qL=vLoc-vec3(0.,1.9,.7), nL=normalize(vLn)*(gl_FrontFacing?1.:-1.); // dentro la cabina del gatto: né neve né croste
+            bool nel=abs(vLoc.x)<.86&&vLoc.y>1.215&&vLoc.y<2.56&&vLoc.z>-.31&&vLoc.z<1.72, orlo=abs(vLoc.x)<.985&&vLoc.y>1.2&&vLoc.y<2.70&&vLoc.z>-.42&&vLoc.z<2.02&&dot(nL,qL)<0.; cab_=nel||orlo?1.:0.; if(cab_>.5) a=0.; }
         #endif
         if(a>.004){ vec2 dove=vec2(dot(pn_,vec3(1.,.5,.3)),dot(pn_,vec3(-.3,.75,1.))); vec4 g1=texture(uGrana,vec3(dove*.9,6.)), g2=texture(uGrana,vec3(dove.yx*3.1,6.)); float n=(g1.r-.50196)*1.35+(g2.g-.50196)*.5;
           #ifdef SFUMA
@@ -223,20 +250,32 @@ export function sostanza({ serie = false, pieghe = false, forte = 1, addosso = n
             float n=(k1.r-.50196)*1.5+(k2.g-.50196)*1.1+(k3.r-.50196)*.8, macchia=(texture(uGrana,vec3(d1*.16,6.)).r-.50196)*2.2, q_=sqrt(uIncrosta.x), w=q_*m*1.02+n*.62+macchia*.5;
             crosta_=smoothstep(.46,.60,w); float spruzzi=smoothstep(.10,.34,q_*(m*.75+.3*basso)+(k3.g-.50196)*1.6+(k2.r-.50196)*.8-.10)*.75; alta_=smoothstep(.40,.95,w)*(.6+k2.r*.8);
             float t_=max(crosta_,spruzzi*q_); vec3 bianca=mix(vec3(.87,.905,.955),vec3(.60,.585,.56),smoothstep(.35,.0,vLoc.y/uIncrosta.y)*(.18+.35*coda)*clamp(.5+n,0.,1.)); // in fondo e dietro è pestata e un po' sporca
-            diffuseColor.rgb=mix(diffuseColor.rgb,bianca,t_); nevosa=max(nevosa,t_); }
+            if(cab_<.5){ diffuseColor.rgb=mix(diffuseColor.rgb,bianca,t_); nevosa=max(nevosa,t_); } else { crosta_=0.; alta_=0.; } }
+          vicC_=cab_*(1.-smoothstep(1.6,4.5,length(vViewPosition))); rvC_=gr.a; float pxC=length(fwidth(vLoc)); if(vicC_>0.&&so!=10&&so!=14){ // la cabina di chi ci lavora dieci ore (vissuto.js)
+            vec3 ln=normalize(vLn)*(gl_FrontFacing?1.:-1.), cC=diffuseColor.rgb; float qC=so==9?(vLoc.y>2.5?7.:1.):so==13?2.:so==8&&vLoc.y<1.235&&abs(ln.y)>.7?5.:0.; altC_=vissutoV(cC,rvC_,qC,vLoc,ln,max(0.,ln.y),smoothstep(1.56,1.28,vLoc.y),vicC_,pxC); diffuseColor.rgb=mix(diffuseColor.rgb,cC,vicC_); }
         #endif
       }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(gr.a,.82,nevosa);')
+      .replace('#include <roughnessmap_fragment>', `
+      #ifdef ADDOSSO
+        float roughnessFactor=mix(mix(gr.a,rvC_,vicC_),.82,nevosa);
+      #else
+        float roughnessFactor=mix(gr.a,.82,nevosa);
+      #endif`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=METALLO[so]*(1.-nevosa); if(so==12&&gr.b<uSbuccia) metalnessFactor=.6*(1.-nevosa); if(so==14&&vSo<15.5){ metalnessFactor=0.; roughnessFactor=max(roughnessFactor,.55); }')
       .replace('#include <normal_fragment_maps>', `
       #ifdef ADDOSSO
       { vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition), a0=cross(q1,normal), a1=cross(normal,q0); float det=dot(q0,a0), lontano=length(q0)+length(q1); // la crosta ha uno spessore: due centimetri che prendono luce sull'orlo
         normal=normalize(abs(det)*normal-sign(det)*(dFdx(alta_)*a0+dFdy(alta_)*a1)*.020*smoothstep(.02,.004,lontano)); }
+      ${RILIEVO_VISSUTO('altC_', 'vicC_')}
       #endif
       { vec2 pend=(gr.rg-.50196)*2.4*RILIEVO[so]*(1.-nevosa); if(so==9) pend.x+=vOnda.x*vOnda.y*.34;
         vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition); vec2 s0=dFdx(vGr.xy), s1=dFdy(vGr.xy);
         vec3 a1=cross(q1,normal), a0=cross(normal,q0); vec3 T=a1*s0.x+a0*s1.x, B=a1*s0.y+a0*s1.y; float d=max(dot(T,T),dot(B,B)); if(d>0.) normal=normalize(normal-(T*pend.x+B*pend.y)*inversesqrt(d));
         if(vGr.z>.5){ float det=dot(q0,a1); normal=normalize(abs(det)*normal-sign(det)*(incisa.x*a1+incisa.y*a0)*.010); } }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #ifdef ADDOSSO
+        if(cab_>.5){ float giu_=smoothstep(1.15,2.05,vLoc.y); reflectedLight.indirectDiffuse*=mix(vec3(.92,.80,.66),vec3(1.12,.98,.80),giu_); reflectedLight.indirectSpecular*=mix(.35,.85,giu_); } // il cielo entra solo dai vetri: in basso è più scuro, e non è azzurro
+      #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 V=normalize(cameraPosition-vPm), nm=normalize(vNm)*(gl_FrontFacing?1.:-1.); float sole=dot(nm,uSoleM);
         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.9,.75)*PASSA[so]*(1.-nevosa)*max(0.,-sole)*1.5;                         // il telo in controluce si accende

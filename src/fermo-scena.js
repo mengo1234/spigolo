@@ -2,6 +2,7 @@
 // Si aggancia da fuori a Carabinieri (carabinieri.js) con `new Fermo(carabinieri)`: avvolge comincia, scena, vesti, regia, veste, salita e azzera, senza toccarne il codice.
 // Se finisce in arresto si passa alla scena di sempre, con le manette. Chi decide è fermo.js, chi parla fermo-dialoghi.js, chi mostra le scelte è il palco del gioco.
 //   fermo.ferma({ reati, visto, addosso, pattuglia })   l'ingresso per tutti: vedi diario/claude-fermo.md
+import { punto } from './arresto-posto.js'
 import * as THREE from 'three'
 import { officina as O } from './folla.js'
 import { mosseServizio, P, SERVIZIO } from './figure-azione.js'
@@ -65,6 +66,8 @@ class Voce {
 }
 
 const CARTA = { w: 0.086, h: 0.054 }
+/** Da dove si guardano mentre arrivano: [avanti, lato, altezza, mira avanti, mira lato, mira altezza], la preferita per prima. */
+const SCATTI = (l) => [[-1.2, -5.8], [1.8, -5.6], [-3.4, -4.4], [-1.2, 5.8], [1.8, 5.6], [-4.8, -2.4], [4.6, -2.6], [-4.8, 2.4]].map(([a, b]) => [a, b * l, 1.7, 0.5, 0, 1.1])
 export class Fermo {
   constructor(C, { filo = vivo } = {}) {
     this.C = C; this.filo = filo; this.q = null; this.reati = []; this.attesa = null; this.t = 0; this.fonti = []; this.M = memoriaNuova(null);
@@ -146,10 +149,18 @@ export class Fermo {
   /** Da che parte si mettono: dove è libero. */
   lato(d, r = d.rotta) { const fx = Math.sin(r), fz = -Math.cos(r), T = this.C.T, libero = (l) => [[1.35, 0.75 * l], [0.8, 0.8 * l], [-1.6, -0.62 * l]].filter(([a, b]) => !T.urto(d.x + fx * a - fz * b, d.z + fz * a + fx * b)).length, k = libero(1) - libero(-1); return k ? Math.sign(k) : Math.random() < 0.5 ? -1 : 1 }
 
+  /** Fermi: si guarda che cosa c'è attorno, e se lì non ci si sta in tre (cubi, muri, gente) ci si gira o ci si scosta un po'. */
+  posto(d) {
+    const Q = this.q, H = this.C.sede; if (Q.posto || !H || d.v > 0.3 || d.caduta) return; const q = (Q.posto = H.scegli({ x: d.x, z: d.z, r: Q.rotta }, Q.lato, { forma: [[0, 0, 9], [1.35, 0.75, 8], [-1.7, -0.62, 5], [2.4, 0.75, 1]], scatti: SCATTI }))
+    Q.rotta = q.r; Q.lato = this.C.arresto.lato = q.lato; q.da = Q.t; q.vista = H.taglio(q, 0, d.y ?? this.C.T.altezza(d.x, d.z), Math.random, null, this.C.az.scena?.verticale ? 1.04 : 1); q.stretta = q.vista.k
+    if (d.piedi && Math.hypot(q.x - d.x, q.z - d.z) > 0.08) d.piedi.porta = { x: q.x, z: q.z, rotta: q.r, svelto: false, fine: () => {} }
+  }
+
   // ───────── Un passo di scena
   passo(S, dt, A) {
     const Q = this.q, C = this.C, d = S.d; if (d.caduta && Q.t < 0.4 && (Q.giu = (Q.giu ?? 0) + dt) < 3.6) { C.vesteTutti(dt, d); return }
     Q.t += dt; Q.tf += dt; C.arresto.t = Math.max(1, Q.t); this.A = A; d.v = Math.max(0, d.v - dt * 11); if (Q.t > 1.2) d.v = 0; d.spigolo = (d.spigolo ?? 0) * (1 - Math.min(1, dt * 5)); d.immune = Math.max(d.immune ?? 0, 0.5); d.rotta += limita(verso(d.rotta, Q.rotta), -2.2 * dt, 2.2 * dt)
+    if (C.sede) { C.guardaAttorno(d, dt); this.posto(d); if (Q.posto && !d.piedi) C.passetti(Q, Q.posto.x, Q.posto.z, d, dt) }
     this.posti(d, dt); if (Q.gesto) this.gestoPassa(dt, d); C.vesteTutti(dt, d); C.suona?.(dt, d); this.cose(d, dt)
     if (Q.fase === 'arriva') { if (Q.tf > 1.2 && (Q.a.arrivato || Q.tf > 7) && (Q.tf > 9 || this.vestiti())) this.parla(S) }
     else if (Q.fase === 'parla') { const D = Q.D; if (Q.H) { if (Q.H.dialogo !== D && !D.finito) D.chiudi('interrotto') } else D.passo(dt); if (D.finito && this.q === Q && Q.fase === 'parla') this.chiude(Q.deciso ?? 'esito') }
@@ -163,14 +174,16 @@ export class Fermo {
     const g = Q.gesto?.nome, meta = (v, m, k) => v + limita(m - v, -k * dt, k * dt); if (g === 'documento' || g === 'rende') Q.da = meta(Q.da, 0.9, 1.1); if (g === 'zaino') { if (Q.b) Q.db = meta(Q.db, -0.42, 1.3); else Q.da = meta(Q.da, 0.35, 1.1) }
     const yawP = Math.atan2(fx, fz); this.va(Q.a, ...qui(Q.da, 0.75 * l), yawP + Math.PI, dt, d); if (Q.b) this.va(Q.b, ...qui(Q.db, -0.62 * l), yawP, dt, d); Q.a.gesti.s = Q.a.gesti.sv = -l; if (Q.b) Q.b.gesti.s = -l
     // b sta alla tua sinistra se l = 1: tu sei alla sua destra. Gli altri della squadra si fermano larghi
-    for (const u of this.C.caccia.unita) if (u !== Q.a && u !== Q.b && !u.terra) { if (u.tipo === 'eli') { this.C.caccia.muovi(u, dt, this.C.come(d), {}); continue } const r = Math.hypot(u.x - d.x, u.z - d.z), a = Math.atan2(d.x - u.x, d.z - u.z); u.v = r > 8 ? Math.min(8, r - 7) : 0; u.yaw += verso(u.yaw, a) * Math.min(1, dt * 3) * (u.v ? 1 : 0); u.curva = 0; u.x += Math.sin(a) * u.v * dt; u.z += Math.cos(a) * u.v * dt }
+    for (const u of this.C.caccia.unita) if (u !== Q.a && u !== Q.b && !u.terra) { if (u.tipo === 'eli') { this.C.caccia.muovi(u, dt, this.C.come(d), {}); continue } const r = Math.hypot(u.x - d.x, u.z - d.z), a = Math.atan2(d.x - u.x, d.z - u.z); if (this.C.sede) { if (r > 8) this.C.sede.cammina(u, d.x, d.z, a, dt, [], 7); else { u.v = Math.max(0, u.v - dt * 9); u.yaw += verso(u.yaw, a) * Math.min(1, dt * 3) } continue } u.v = r > 8 ? Math.min(8, r - 7) : 0; u.yaw += verso(u.yaw, a) * Math.min(1, dt * 3) * (u.v ? 1 : 0); u.curva = 0; u.x += Math.sin(a) * u.v * dt; u.z += Math.cos(a) * u.v * dt }
   }
   /** Arriva scivolando nella sua corsia; da fermo non si muove più di niente. */
   va(u, x, z, yaw, dt, d) {
     const hx = Math.sin(yaw), hz = Math.cos(yaw), dx = x - u.x, dz = z - u.z, l = Math.hypot(dx, dz); u.curva = 0
     if (u.arrivato) { const av = dx * hx + dz * hz; if (Math.abs(av) < 0.004) { u.v = 0; return } u.v = Math.abs(av) / Math.max(dt, 1e-4); u.x += hx * av; u.z += hz * av; if (Math.abs(u.v) > 1.6) u.v = 1.6; return } // solo lungo i propri sci
-    const k = l > 0.9 ? limita(l * 0.5, 0, 3.2) : 0, ax = x - hx * k - u.x, az = z - hz * k - u.z, al = Math.hypot(ax, az) || 1, v = Math.min(Math.max(1.1, l * 1.5), 12), passo = Math.min(l, v * dt); let mx = ax / al, mz = az / al
-    const px = u.x + mx * passo - d.x, pz = u.z + mz * passo - d.z, r = Math.hypot(px, pz); u.x += mx * passo; u.z += mz * passo; if (r < 0.72 && r > 0.01) { u.x += px / r * (0.72 - r); u.z += pz / r * (0.72 - r) } // non ti passa addosso
+    const H = this.C.sede; if (H && l > 0.5) { if ((u.occhio = (u.occhio ?? 0) - dt) <= 0) { u.occhio = 0.15; u.gira = !H.libera(u.x, u.z, x, z, 0.2) } if (u.gira) { const Q = this.q, o = u === Q.a ? Q.b : Q.a; H.cammina(u, x, z, yaw, dt, [{ x: d.x, z: d.z, r: 0.72 }, ...(o ? [{ x: o.x, z: o.z, r: 0.6 }] : [])], 9); u.arrivato = false; return } } // qualcosa in mezzo: ci gira attorno, poi l'ultimo pezzo lo scivola
+    let k = l > 0.9 ? limita(l * 0.5, 0, 3.2) : 0; if (k && H && !H.libera(u.x, u.z, x - hx * k, z - hz * k, 0.2)) k = 0; const ax = x - hx * k - u.x, az = z - hz * k - u.z, al = Math.hypot(ax, az) || 1, v = Math.min(Math.max(1.1, l * 1.5), 12), passo = Math.min(l, v * dt); let mx = ax / al, mz = az / al
+    const px = u.x + mx * passo - d.x, pz = u.z + mz * passo - d.z, r = Math.hypot(px, pz), x0 = u.x, z0 = u.z; u.x += mx * passo; u.z += mz * passo; if (r < 0.72 && r > 0.01) { u.x += px / r * (0.72 - r); u.z += pz / r * (0.72 - r) } // non ti passa addosso
+    if (H?.I.solido(u.x, u.z) && !H.I.solido(x0, z0)) { u.x = x0; u.z = z0; u.occhio = 0 } // né dentro un muro
     u.v = v; const punta = l > 1.1 ? Math.atan2(mx, mz) : yaw, g = verso(u.yaw, punta); u.yaw += g * Math.min(1, dt * (l > 1.1 ? 7 : 6)); u.curva = limita(g, -1, 1) * (l > 3 ? 0.6 : 0); if (l < 0.05 && Math.abs(verso(u.yaw, yaw)) < 0.03) { u.arrivato = true; u.yaw = yaw; u.v = 0 } else if (l < 0.05) u.v = 0
   }
 
@@ -226,7 +239,7 @@ export class Fermo {
     if (t > 2.3) { this.lascia(true); C.arresto = null; C.buio = 0; this.filo.lascia('arresto'); this.avvisa(Q.E) }
   }
   /** Chiude la scena e rimette a posto tutto quello che è suo. tieni: chi chiama pensa lui ad arresto e filo. */
-  lascia(tieni = false) { const Q = this.q; if (!Q) return; this.q = null; if (Q.D && !Q.D.finito) Q.D.chiudi('interrotto'); if (Q.H?.dialogo === Q.D) Q.H.dialogo = Q.H.dopo = null; this.via(); (this.A?.corpo?.() ?? null)?.zaino?.chiudi?.(); for (const u of [Q.a, Q.b]) if (u?.gesti) u.gesti.esce = true; if (!tieni) { this.C.arresto = null; this.C.buio = 0; this.filo.lascia('arresto') } }
+  lascia(tieni = false) { const Q = this.q; if (!Q) return; this.q = null; if (Q.D && !Q.D.finito) Q.D.chiudi('interrotto'); if (Q.H && Q.H.dialogo === Q.D) Q.H.dialogo = Q.H.dopo = null; this.via(); (this.A?.corpo?.() ?? null)?.zaino?.chiudi?.(); for (const u of [Q.a, Q.b]) if (u?.gesti) u.gesti.esce = true; if (!tieni) { this.C.arresto = null; this.C.buio = 0; this.filo.lascia('arresto') } }
 
   // ───────── I corpi
   /** Che cosa fa ognuno adesso: pesi verso cui andare. */
@@ -305,7 +318,12 @@ export class Fermo {
   }
   /** Finché arrivano la camera scivola di lato; quando si parla la prende il palco. */
   regia(d, pos, mira) {
-    const Q = this.q; if (Q.fatto || Q.fase === 'parla' && Q.H) return; const k = liscio(0.1, 1.5, Q.t), fx = Math.sin(Q.rotta), fz = -Math.cos(Q.rotta), l = Q.lato, y = d.y ?? this.C.T.altezza(d.x, d.z), av = 0.4, di = -l * (this.C.az.scena?.verticale ? 6 : 4.9), x = d.x + fx * (av - 1.6) - fz * di, z = d.z + fz * (av - 1.6) + fx * di, h = Math.max(y + 1.7, this.C.T.altezza(x, z) + 0.8)
+    const Q = this.q; if (Q.fatto || Q.fase === 'parla' && Q.H) return; const H = this.C.sede
+    if (H) { // il primo punto da cui si vede davvero; davanti a un muro ci si avvicina
+      const q = Q.posto; if (!q) return; const [av, di, su, ma, ml, mh] = q.vista.s, m = this.C.az.scena?.verticale ? 1.04 : 1, y = d.y ?? this.C.T.altezza(d.x, d.z), [px, pz] = punto(q, av * m, di * m), [mx, mz] = punto(q, ma, ml), A = [mx, y + mh, mz], B = [px, Math.max(y + su, this.C.T.altezza(px, pz) + 0.8), pz], w = Math.max(0.28, H.vista(A, B, true) / Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2])), k = liscio(0, 1.4, Q.t - q.da)
+      q.stretta = w < q.stretta ? w : q.stretta + (w - q.stretta) * 0.04; for (const [i, n] of ['x', 'y', 'z'].entries()) { pos[n] += (A[i] + (B[i] - A[i]) * q.stretta - pos[n]) * k; mira[n] += (A[i] - mira[n]) * k } return
+    }
+    const k = liscio(0.1, 1.5, Q.t), fx = Math.sin(Q.rotta), fz = -Math.cos(Q.rotta), l = Q.lato, y = d.y ?? this.C.T.altezza(d.x, d.z), av = 0.4, di = -l * (this.C.az.scena?.verticale ? 6 : 5.8), x = d.x + fx * (av - 1.6) - fz * di, z = d.z + fz * (av - 1.6) + fx * di, h = Math.max(y + 1.7, this.C.T.altezza(x, z) + 0.8)
     pos.x += (x - pos.x) * k; pos.y += (h - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (d.x + fx * 0.5 - mira.x) * k; mira.y += (y + 1.1 - mira.y) * k; mira.z += (d.z + fz * 0.5 - mira.z) * k
   }
 }

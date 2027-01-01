@@ -38,11 +38,11 @@ export function sciatore(i, liv, tavola = false, tipo = 'sciatore') {
   const o = {
     n,
     k: 1, C: { tavola }, P: new Posa(spec.forma, spec.scala * .96), X: new Float32Array(83),
-    g: new Group(), mix: 1, maglie: [{}, {}], ferri: [], teste: [new Group(), new Group()], capo: [.12, 1],
+    g: new Group(), mix: 1, maglie: [{ userData: { disegnabile: true } }, { userData: { disegnabile: true } }], ferri: [], teste: [new Group(), new Group()], capo: [.12, 1],
     riga: 0, cav: [V(), V()], qp: [new Quaternion(), new Quaternion()],
     ...(tavola ? { tavola: coppia() } : { sci: coppia(), aste: coppia() }),
   }
-  const c = Object.assign(Object.create(CorpiPista.prototype), { giro: 0, Q: QUALITA_PISTA.ultra })
+  const c = Object.assign(Object.create(CorpiPista.prototype), { giro: 0, Q: QUALITA_PISTA.ultra, persone: () => null })
   function vai(dt, dist = 3) {
     n.g.position.z += dt * n.vc
     c.giro++

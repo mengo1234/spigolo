@@ -47,15 +47,21 @@ export function semplici(z, dati, stretto = 1) { // stretto: quota dell'errore c
   brevi.set(z.i, q); return q
 }
 const FASCE = new WeakMap()
+/** Con la testa da vicino (visi-vicini.js) il viso cucito nel corpo non si disegna; nell'ombra resta. Torna falso se questo corpo non sa farlo. */
+export function senzaViso(g, si) { const f = FASCE.get(g); if (!f || !f[0][3]) return false; f.senza = si; mostra(g, f, corrente(g, f)); return true }
+/** Lo stesso per i capelli cuciti, che stanno in testa a ogni elenco (il quinto numero dice quanti sono): con la chioma da vicino (chiome-vicine.js) si comincia dopo di loro. Il viso e i capelli si spengono ognuno per conto suo. */
+export function senzaChioma(g, si) { const f = FASCE.get(g); if (!f || !f[0][4]) return false; if (!!f.rasa !== si) { const k = corrente(g, f); f.rasa = si; mostra(g, f, k) } return true }
+const corrente = (g, f) => { let k = 0; for (let i = 1; i < f.length; i++) if (g.drawRange.start >= f[i][0]) k = i; return k }
+const mostra = (g, f, k) => { const via = f.rasa ? f[k][4] || 0 : 0, da = f[k][0] + via, n = (f.senza ? f[k][3] : f[k][1]) - via; if (g.drawRange.start !== da || g.drawRange.count !== n) g.setDrawRange(da, n) }
 /** f: [[da, quanti indici, millimetri], …], la prima è quella piena. Non sta in userData: chi copia la geometria per tagliarla non se la porta dietro. */
-export function conFasce(g, f) { if (f?.length > 1) { FASCE.set(g, f); g.setDrawRange(f[0][0], f[0][1]) } return g }
+export function conFasce(g, f) { if (f?.length > 1 || f?.[0]?.[3]) { FASCE.set(g, f); g.setDrawRange(f[0][0], f[0][1]) } return g }
 export const fasceDi = (g) => FASCE.get(g)
 /** Gli indici del corpo pieno, qualunque fascia si stia disegnando. */
 export const indici = (g) => { const f = FASCE.get(g); return f ? g.index.array.subarray(f[0][0], f[0][0] + f[0][1]) : g.index.array }
 /** perMetro: quanti punti dello schermo fa un metro a quella distanza. */
 export function fascia(g, perMetro) {
   const f = FASCE.get(g); if (!f) return; let k = 0; if (!VISTA.piene) for (let i = 1; i < f.length; i++) if (f[i][2] / 1000 * perMetro < QUARTO * (g.drawRange.start >= f[i][0] ? 1 : 0.92)) k = i // per tornare al pieno aspetta un filo: sul confine non fa avanti e indietro
-  if (g.drawRange.start !== f[k][0]) g.setDrawRange(f[k][0], f[k][1])
+  mostra(g, f, k)
 }
 /** Nell'ombra basta sempre l'ultimo elenco, che si usa solo qui (come distanza dichiara Infinity: fascia() non lo sceglie mai). Un punto della carta delle ombre vicine è largo più di due centimetri, l'errore è di cinque millimetri e lo scarto contro le macchie (normalBias) è di due centimetri. */
 export function ombraCorta(o) {

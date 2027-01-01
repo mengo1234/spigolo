@@ -2,16 +2,17 @@
 // Nasce in guida-auto.js e lavora sul traffico di traffico.js: i due mezzi sono auto `c` come le altre, ma `nascosta`, e al loro posto si vede il modello di mezzi-strada.js.
 import * as THREE from 'three'
 import { AUTOBUS, costruisciAutobus, costruisciSpazzaneve, SPAZZANEVE } from './mezzi-strada.js'
-import { Bordo } from './bordo-autobus.js'
+import { Bordo, sottoLePlafoniere } from './bordo-autobus.js'
 import { FondoStrada } from './fondo-strada.js'
 import { LUCE } from './luce.js'
 import { AZIONI } from './movimenti.js'
+import { ViaggioAutobus } from './autobus-viaggio.js'
 const caso = (a, b) => a + Math.random() * (b - a)
 const posa = (modello) => ({ k: 5, m: new THREE.Matrix4(), moto: [0, 0, 1, 0], x: 0, z: 0, s: 0.4, c: new THREE.Color(1, 1, 1), modello, chi: null })
 
 export class StradeVive {
   constructor(io) {
-    this.io = io; const T = this.T = io.M.paese.traffico, F = T.bus; this.fondo = new FondoStrada(T.tratti, (x, z) => !!F && Math.hypot(x - F.x, z - F.z) < 34); this.mezzi = {}; this.t = 0; this.bordo = new Bordo(io); this.pausa = 6
+    this.io = io; const T = this.T = io.M.paese.traffico, F = T.bus; this.fondo = new FondoStrada(T.tratti, (x, z) => !!F && Math.hypot(x - F.x, z - F.z) < 34); this.mezzi = {}; this.t = 0; this.bordo = new Bordo(io); this.viaggio = new ViaggioAutobus(this); this.pausa = 6
     T.proprio = { bus: () => posa(AUTOBUS), spazza: () => posa(SPAZZANEVE) }; T.prudenza = (c) => { const f = this.fondo.che(c.x + c.fx * 5, c.z + c.fz * 5); return f === 'ghiaccio' ? 0.62 : f === 'battuta' ? 0.74 : 1 }
   }
   /** I due mezzi si costruiscono a fette, un paio di millesimi per fotogramma e uno alla volta: tutto insieme si sentirebbe. */
@@ -22,17 +23,17 @@ export class StradeVive {
   /** Chi guida: una persona vera al posto di guida, le mani sul volante che seguono lo sterzo. */
   autista(m, che) {
     const P = this.io.P; if (m.autista || !P?.gruppo) return; const q = m.guida, [vx, vy, vz] = q.volante, posa = { fa: 'sta', bicchiere: 1, tavolo: 0.545, quota: 0.45 }
-    m.autista = P.gruppo({ G: m.palco, nome: 'autista', seme: che === 'bus' ? 311 : 523, suolo: () => q.y, gente: [{ tipo: 'montanaro', x: q.x, z: q.z, y: q.y, giro: 0, energia: 0.4, seme: che === 'bus' ? 311 : 523, recita: (p) => { const c = p.corpo, k = c.k || 1, st = Math.max(-1.1, Math.min(1.1, (m.sterzo ?? 0) * 2.4)); c.vx = c.vz = 0; c.y = q.y; AZIONI.siede(c, p.t, posa); c.panca = null; for (const i of [0, 1]) { const s = i ? -1 : 1, a = (i ? Math.PI - 0.35 : 0.35) - st, r = 0.215; c.mano(i, (vx - q.x + Math.cos(a) * r) / k, (vy - q.y + Math.sin(a) * r * 0.52 + 0.02) / k, (vz - q.z - Math.sin(a) * r * 0.85 - 0.05) / k, 1); c.palmo(i, -s * 0.25, 0.25, 0.9, -s * 0.8, -0.4, 0); c.dita(i, 0.85, 0.7); c.gomito(i, s * 0.6, -1, -0.2) } } }] })
+    m.autista = P.gruppo({ G: m.palco, nome: 'autista', seme: che === 'bus' ? 311 : 523, suolo: () => q.y, gente: [{ tipo: 'montanaro', x: q.x, z: q.z, y: q.y, giro: 0, energia: 0.4, seme: che === 'bus' ? 311 : 523, recita: (p) => { const c = p.corpo, k = c.k || 1, st = Math.max(-1.1, Math.min(1.1, (m.sterzo ?? 0) * 2.4)); c.vx = c.vz = 0; c.y = q.y; AZIONI.siede(c, p.t, posa); c.panca = null; for (const i of [0, 1]) { const s = i ? -1 : 1, a = (i ? Math.PI - 0.35 : 0.35) - st, r = 0.215; const su = q.pende ? Math.sin(q.pende) : 0.52, giu = q.pende ? Math.cos(q.pende) : -0.85; c.mano(i, (vx - q.x + Math.cos(a) * r) / k, (vy - q.y + Math.sin(a) * r * su + 0.02) / k, (vz - q.z + Math.sin(a) * r * giu - 0.05) / k, 1); c.palmo(i, -s * 0.25, 0.25, 0.9, -s * 0.8, -0.4, 0); c.dita(i, 0.85, 0.7); c.gomito(i, s * 0.6, -1, -0.2) } } }] })
   }
   passo(dt, d, S, A) {
     const T = this.T, U = LUCE.uFresca.value; this.t += dt; this.A = A; this.fondo.passo(dt, d.x, d.z, U.x, U.z); if (!T.auto) return
       const bus = T.auto.find((c) => c.bus && c.proprio), sp = T.auto.find((c) => c.spazza); if (!this.mezzi.bus) this.mezzo('bus'); else if (!this.mezzi.spazza) this.mezzo('spazza')
     this.bordo.segui(this.mezzi.bus ? bus : null, dt, d)
     if (T.vive?.length && !sp && (this.pausa -= dt) < 0) { this.pausa = 8; if (U.z > 0.02 || U.x > 0.12 || Math.random() < 0.22) T.nasciSpazza?.(d.x, d.z) }
-    this.disegna('bus', bus, dt, d); this.disegna('spazza', sp, dt, d); if (sp) this.pulisce(sp, dt, d, U)
+    this.disegna('bus', bus, dt, d); this.disegna('spazza', sp, dt, d); this.viaggio.passo(dt); if (sp) this.pulisce(sp, dt, d, U)
   }
   disegna(che, c, dt, d) {
-    const m = this.mezzi[che]; if (!m) return; const si = !!c && Math.hypot(c.x - d.x, c.z - d.z) < 330; m.g.visible = si; if (!si) return; this.autista(m, che); m.sterzo = c.sterzo ?? 0
+    const m = this.mezzi[che]; if (!m) return; const si = !!c && Math.hypot(c.x - d.x, c.z - d.z) < 330; m.g.visible = si; if (!si) return; this.autista(m, che); if (che === 'bus') for (const p of m.autista?.gente ?? []) p.interno = sottoLePlafoniere(0); m.sterzo = c.sterzo ?? 0
     m.g.matrix.copy(c.posa.m); m.g.matrixWorldNeedsUpdate = true; if (che === 'bus') { const era = this.aperte ?? 0; this.aperte = m.muovi(c, dt, { porte: !!c.porte, sci: this.bordo.sci }); if (c.porte && era === 0 || !c.porte && era === 1) this.sbuffo(c, d) } else m.muovi(c, dt, { giu: true, t: this.t, porta: this.carico ?? 0 })
   }
   /** L'aria compressa delle porte. */

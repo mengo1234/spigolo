@@ -17,6 +17,7 @@ import { orientaBastone } from './presa-bastoni.js'
 import { oscillaLana } from './inerzia-lana.js'
 import { ManiAddosso, carica as caricaMani, POLSO, PUGNO } from './mani-addosso.js'
 import { casco, occhiali, BRINA } from './caschi.js'
+import { sostanza } from './sostanze.js'
 import { calzaSciatore } from './mascherine.js'
 import { Zaino, ZAINI_DI } from './zaini.js'
 import { Attrezzatura, passoRigido } from './attrezzatura.js'
@@ -155,7 +156,8 @@ export const finezza = () => (!matchMedia('(pointer: coarse)').matches ? 0 : (na
 const inPugno = (su, v) => { const s = su.clone().normalize(), z = v.clone().negate().addScaledVector(s, v.dot(s)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(s, z), s, z)) }
 
 const morbido = t => t * t * (3 - 2 * t)
-
+// Casco, occhiali e quello che ha in mano usano lo stesso materiale degli arredi: a chi gioca se ne dà uno suo, uguale. Quello degli arredi resta segnato com'era, così il mondo non cambia aspetto
+const delMondo = (q) => { const m = sostanza(); if (q.material !== m) return; m.userData.insieme ??= [1, 0]; q.material = sostanza({ mio: true }) }, soloMio = (o) => o.traverse(delMondo)
 export class Sciatore {
   constructor(tipo = 'tu') {
     this.mio = tipo !== 'maestro'
@@ -220,7 +222,7 @@ export class Sciatore {
   acconcia(cosa = {}) {
     const A = this.inTesta = { ...this.inTesta, ...cosa }, d = this.fine ?? 0, k = JSON.stringify([A, d]); if (k === this.chiaveTesta) return this; this.chiaveTesta = k
     for (const o of this.capo ?? []) { this.testa.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material?.map?.isCanvasTexture && m.material.isMeshPhysicalMaterial) m.material.dispose() }) }
-    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove, brina: this.lente ??= { value: 0.12 } }))
+    this.capo = [casco(A.casco.tipo, A.casco.colori, d)]; if (A.occhiali && A.casco.tipo !== 'visiera') this.capo.push(occhiali(A.occhiali.tipo, A.occhiali.colori, d, { casco: A.casco.tipo, dove: A.occhiali.dove, brina: this.lente ??= { value: 0.12 } })); this.capo.forEach(soloMio)
     this.testa.add(...this.capo); calzaSciatore(this); return this
   }
 
@@ -247,9 +249,9 @@ export class Sciatore {
     const c = LUCE.uFresca.value.z, prima = this.posata ?? 0, mira = LUCE.uAddosso.value * (1 - 0.72 * limita((o.v - 5) / 14, 0, 1))
     this.posata = o.caduto ? Math.max(0, prima - dt * 0.25) : mira > prima ? Math.min(mira, prima + dt * (0.004 + 0.02 * c)) : Math.max(mira, prima - dt * (0.012 + 0.0035 * o.v))
     const k = LUCE.uAddosso.value > 0.002 ? limita(this.posata / LUCE.uAddosso.value, 0, 1) : 0
-    if (!this.miei || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.miei = new Set(); this.gruppo.traverse((q) => { for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
-    for (const u of this.miei) u.value.z = k
-    if (this.mio) BRINA.value = 0.12 + 0.52 * this.posata // e sul casco
+    if (!this.miei || this.internoEra !== this.interno || (this.contaMiei = (this.contaMiei ?? 0) + 1) % 120 === 0) { this.internoEra = this.interno; this.miei = new Set(); this.gruppo.traverse((q) => { delMondo(q); for (const m of Array.isArray(q.material) ? q.material : q.material ? [q.material] : []) if (!m.transparent && !m.isShaderMaterial) this.miei.add(materia(m)) }) }
+    for (const u of this.miei) { u.value.z = k; u.value.w = this.interno ?? 0 } // interno: le plafoniere del mezzo in cui sei, 0 all'aperto (luce.js). Appena cambia si rifà l'elenco: casco, zaino e sci arrivati dopo restavano spenti
+    if (this.mio) BRINA.value = 0.12 + Math.max(0.52 * this.posata, 0.4 * (this.neve?.brina ?? 0)) // e sul casco
     // chi cade in neve si ritrova la lente bianca dai bordi: l'aria e il calore la puliscono in una ventina di secondi
     this.schizzo = o.caduto ? Math.min(1, (this.schizzo ?? 0) + dt * 1.6) : Math.max(0, (this.schizzo ?? 0) - dt * (0.035 + 0.0022 * o.v)); if (this.lente) this.lente.value = Math.min(0.86, 0.12 + 0.52 * this.posata + 0.62 * this.schizzo)
   }
@@ -269,7 +271,7 @@ export class Sciatore {
    *  In volo anche: raccolta (0..1, i piedi salgono sotto il bacino), apre (0..1, gambe larghe e sci a ventaglio),
    *  presa [S, D] (0..1, la mano va ad afferrare lo sci), beccheggio e rollio del corpo intero (gradi, li usa colloca). */
   applica(p) {
-    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); const S = this.neve; this.M.neve.value = S ? S.testa : n; this.M.neveMani.value = S ? S.mani : n; this.M.neveGiu.value = Math.max(n, g); if (p.tempo === undefined) this.attrezzi.neve(n, g, this.addosso[2]) }
+    this.posa = p; { const [n, g] = this.addosso = this.innevato(p); const S = this.neve; this.M.neve.value = S ? S.testa : n; this.M.neveMani.value = S ? S.mani : n; this.M.neveMani.brina.value = S?.brina ?? 0; this.M.neveGiu.value = Math.max(n, g); if (p.tempo === undefined) this.attrezzi.neve(n, g, this.addosso[2]) }
     const lato = Math.sign(p.spigolo) || 1, e = p.spigolo, fi = e * 0.74 * R
     const b = 0.17 * limita(p.base ?? 1, 0.55, 1.5) + 0.02 * Math.min(1, Math.abs(e) / 40), piega = limita(p.piega, 4, 105)
     // Bacino: altezza e arretramento dalla piega, con la tibia che va avanti insieme al ginocchio
@@ -342,7 +344,7 @@ export class Sciatore {
           let sotto = 9
           const F = this.attrezzi.F
           for (const z of sganciato ? [-0.17, 0.16] : [-F.avanti * 0.97, -0.5, 0, 0.45, F.dietro * 0.97]) for (const x of [-0.045, 0.045]) { const v = V(x, sganciato ? SUOLA_SCI : 0, z); if (!sganciato) v.applyQuaternion(lascia.q).add(lascia.p); sotto = Math.min(sotto, v.applyQuaternion(P.quaternion).y + P.position.y) }
-          const alza = Math.max(0, su - sotto - (C.affonda ?? 0)) - su; if (giro > 2 || Math.abs(alza) < 0.004) { P.position.y += alza * k; break } // sale quanto serve perché niente entri nella neve, e ridiscende se il piede si è girato
+          const alza = Math.max(0, su - sotto - (C.affonda?.[i] ?? C.affonda ?? 0) /* uno per piede in ginocchio su un pendio: a-terra.js */) - su; if (giro > 2 || Math.abs(alza) < 0.004) { P.position.y += alza * k; break } // sale quanto serve perché niente entri nella neve, e ridiscende se il piede si è girato
           su += alza; st.y += alza * k; gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo)
         }
         if (gi.y < 0.085) gi = piegaIn(ank[i], st, COSCIA, TIBIA, polo, .085)
@@ -415,8 +417,8 @@ export class Sciatore {
       A.coperto.value = this.capo?.[0]?.visible === false || this.inTesta?.casco.tipo === 'visiera' ? 0 : 1 // senza casco, o con la visiera aperta, si vedono i capelli
       const versi = C && k > 0.999 ? null : [0, 1].map((i) => { const l = i ? 'D' : 'S', w = 1 - limita(p.presa?.[i] ?? 0, 0, 1) - k - kT(i); return w <= 0.001 ? null : { w, sopra: dirB(B['sopra' + l]), sotto: dirB(B['sotto' + l]) } })
       const J = { inCaduta: !!C?.sciVia, bacino: C?.ba && vec(C.ba), versi, anche, petto, assB, assS, cav, ginocchia, gomiti, manine, poli, testa: this.testa.rotation, avantiG, piedi: C ? giriPiede : null, k, uovo: p.uovo ?? 0, vento: p.vento ?? 0, tempo: p.tempo ?? 0, neve: this.addosso, coperta: this.neve, pende: limita((p.spigolo ?? 0) / 60, -1, 1) * 0.6 * (1 - k), molle: p.dondolo && { x: (p.dondolo[0].x + p.dondolo[1].x) / 2, z: (p.dondolo[0].z + p.dondolo[1].z) / 2 } }; A.applica(J); if (C && !C.fissi && this.raddrizza(A.gambe, k * (1 - Math.max(...(C.fusi?.w ?? [0]))))) A.applica(J) // in caduta lo scarpone va dove arriva la gamba vera, e la gamba riprende il piede
-      const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo?.(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6)); this.oraZaino = p.tempo ?? 0
-      this.testa.position.copy(A.cima).add(V(0, 0.142, 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation))
+      const q = A.neve.value; this.gruppo.updateWorldMatrix(true, false); this.zaino.passo?.(limita((p.tempo ?? 0) - (this.oraZaino ?? 0), 0, 0.05), (p.vento ?? 0) * 18 + (p.vento ? 4 : 0), this.neve ? Math.max(this.neve.busto[1], 0.6 * this.neve.corpo, q.y * 0.25) : Math.max(q.x, q.y * 0.6), this.neve?.brina ?? 0); this.oraZaino = p.tempo ?? 0
+      this.testa.position.copy(A.cima).add(V(0, 0.142 - (this.testaGiu ?? 0), 0).applyEuler(this.testa.rotation)).add(V(0, 0, -0.012).applyEuler(this.testa.rotation)); this.testaMia?.segui(this) // il viso di Bomba: src/viso-bomba.js
     }
     if (A) this.punti.manine = A.braccia.map((b) => b.polso.clone().addScaledVector(b.polso.clone().sub(b.gomito).normalize(), PUGNO)) // dove stringi davvero: lì vanno gli oggetti (corretto sotto, a mano messa)
     // Il gambale abbraccia la tibia che si vede (quella della tuta): stessa inclinazione, stesso asse.

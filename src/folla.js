@@ -421,6 +421,7 @@ import { dorsoSagoma, sezioniGiacca } from './dorso-sagome.js'
 const MANICA = [[0, 0.03, 0.035], [0.07, 0.07, 0.076], [0.16, 0.078, 0.082], [0.34, 0.066, 0.069], [0.52, 0.058, 0.061], [0.62, 0.062, 0.064], [0.86, 0.049, 0.051], [1, 0.045, 0.047]]
 import { bacino, orloGiacca, alzaOrlo } from './bacino-sagome.js'
 import { taglioCalzoni, accentoCalzoni } from './calzoni-pista.js'
+import { SCARPONE, giaccaLontana } from './colori-lontani.js'
 import { pantalone } from './pantaloni-sagome.js'
 /** Gli anelli del busto: orlo, pancia, fascia a punta sul petto, carré col filetto. Fissi: li colora la fantasia. */
 function tagliBusto(lod) {
@@ -671,13 +672,13 @@ const POSE = {
     () => seduta(0.66, 24, [mano(0, 0.045, 0.86, 0.43, [1, -0.35, 0]), mano(1, 0.045, 0.875, 0.43, [1, -0.35, 0])], [-0.05, 0.1, 0]),
     () => ({ ...seduta(0.66, 22, [mano(0, 0.19, 0.84, 0.42, [1, -0.35, 0]), mano(1, 0.1, 0.93, 0.4, [1, -0.5, 0])], [0.08, -0.5, 0]), tazza: true }),
   ],
-  sospeso: [0, 1, 2].map((v) => () => { const p = POSE.cabina[v](), fai = p.rifinisci; return { ...p, rifinisci: (J) => { conSci(J); fai(J) } } }),
+  sospeso: [0, 1, 2].map((v) => () => { const p = POSE.cabina[v](null), fai = p.rifinisci; return { ...p, rifinisci: (J) => { conSci(J); fai(J) } } }),
   // chi ha la tavola: un piede solo nell'attacco, l'altro sulla neve (in coda) o penzoloni (sulla seggiola)
   codaTavola: [0, 1].map((v) => () => unPiede({ ...inclina(8 + v * 4, 0, -16), anca: V(0.03, 0.95, -0.02), piedi: [piede(0.1, SUOLA, 0.17, -1.05), piede(-0.15, SUOLA, -0.12, -0.45)], ginocchia: [V(-0.35, 0, 1), V(-0.3, 0, 1)], braccia: v ? [mano(0, 0.1, 1.12, 0.26, [1, -0.6, 0]), mano(1, 0.06, 1.1, 0.27, [1, -0.6, 0])] : dirs(GIU, [[0.26, -0.85, 0.3], [0.05, -0.75, 0.6]]), testa: [0, v ? -0.3 : 0.35, 0] }, 0)),
-  sospesoTavola: [0, 1].map((v) => () => unPiede({ ...POSE.cabina[v](), rifinisci: null, piedi: [piede(0.12, SUOLA, 0.31, -0.75), piede(-0.13, SUOLA + 0.06, 0.24, -0.1, 0.25)] }, 0.5)),
+  sospesoTavola: [0, 1].map((v) => () => unPiede({ ...POSE.cabina[v](null), rifinisci: null, piedi: [piede(0.12, SUOLA, 0.31, -0.75), piede(-0.13, SUOLA + 0.06, 0.24, -0.1, 0.25)] }, 0.5)),
   // in cabina gli sci stanno fuori, nei portasci
-  cabina: [0.35, -0.6, 0].map((giro, v) => () => ({
-    ...inclina(3 + v * 3), anca: V(0, 0.62, 0), piedi: [piede(0.11, SUOLA, 0.31, 0.05), piede(-0.11, SUOLA, 0.29 + v * 0.03, -0.05)], ginocchia: [V(0.06, 0.8, 1), V(-0.06, 0.8, 1)],
+  cabina: [0.35, -0.6, 0].map((giro, v) => (pende = [-7, -6, -8][v]) => ({ // la schiena appoggiata al guscio dei sedili
+    ...inclina(pende ?? 3 + v * 3), anca: V(0, 0.62, 0), piedi: [piede(0.11, SUOLA, 0.31, 0.05), piede(-0.11, SUOLA, 0.29 + v * 0.03, -0.05)], ginocchia: [V(0.06, 0.8, 1), V(-0.06, 0.8, 1)],
     braccia: v === 1 ? [mano(0, 0.19, 0.72, 0.26), mano(1, 0.05, 0.86, 0.3)] : [mano(0, 0.07, 0.84, 0.3), mano(1, 0.07, 0.86, 0.3)], testa: [v * 0.06, giro, 0], senzaZaino: true,
     rifinisci: (J) => (J.bastoni = impugnati(J, v === 1 ? [null, (i) => V(0.02, -1, 0.2)] : [(i) => V(-0.03, -1, 0.2), (i) => V(0.03, -1, 0.22)])),
   })),
@@ -769,7 +770,7 @@ const PANTALONI = ['#171a20', '#171a20', '#1f2d4d', '#2b2f36', '#c22b2b', '#e8a4
 const CASCHI = ['#eef1f4', '#16191e', '#c02026', '#1c4f9c', '#5d646e', '#f2b90f', '#e8578a', '#12806a', '#7b2d8e', '#ff6a1a', '#8fcf2a', '#2aa7c9', '#2f3a34', '#b9c2cc']
 const LENTI = ['#ff8a1f', '#2fa8ff', '#e0457b', '#9be03a', '#c7d2dc', '#ffc21a', '#8a5cff']
 const PELLI = [[1.18, 1.2, 1.24], [1.18, 1.2, 1.24], [1.12, 1.1, 1.1], [1.25, 1.3, 1.36], [1, 0.93, 0.88], [0.78, 0.66, 0.58], [1.15, 1.17, 1.2], [0.5, 0.4, 0.34]]
-const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#c9a15a', '#6e2d17', '#4a3426']
+const CAPELLI = ['#3a2416', '#8a5a2b', '#1a1512', '#b29b76', '#6e2d17', '#4a3426'], SCURI = ['#1a1512', '#241813', '#2e1d14'] // chi ha la pelle scura ha i capelli scuri
 const PELLE = new Map()
 const pelle = (k) => { let c = PELLE.get(k); if (!c) PELLE.set(k, (c = new THREE.Color().setRGB(...k))); return c }
 const scegli = (l, n) => l[Math.floor(caso(n) * l.length) % l.length]
@@ -787,7 +788,7 @@ export function vestito(i) {
   v = {
     corpo, giacca, secondo, terzo: caso(n + 31) < 0.5 ? '#f4f6f8' : '#14181f', fantasia: CORPI[corpo].piuma ? (n % 3 ? 0 : 1) : Math.floor(caso(n * 5.3 + 4) * 7), stampa: caso(n * 9.7 + 21) < 0.5, calzone: taglioCalzoni(n),
     pantaloni: scegli(PANTALONI, n * 2.9 + 1), casco: caso(n + 5) < 0.3 ? giacca : scegli(CASCHI, n * 4.1), rigaCasco: scegli(CASCHI, n * 5.7 + 2), terzoCasco: scegli(CASCHI, n * 8.9 + 4), lente: scegli(LENTI, n * 6.7), guanti: scegli(['#1b1e24', '#1b1e24', '#3c424c', '#e8ebee', giacca], n * 8.3),
-    attrezzi: sceltaGente(n, CORPI[corpo].bimbo), capelli: scegli(CAPELLI, n * 1.7 + 8), pelle: scegli(PELLI, n * 3.9 + 6), viso: donna ? 2 : scegli([0, 1, 3, 0, 1], n * 2.3), posa: Math.floor(caso(n * 11.3 + 1) * 12),
+    attrezzi: sceltaGente(n, CORPI[corpo].bimbo), capelli: scegli(scegli(PELLI, n * 3.9 + 6)[0] < .9 ? SCURI : CAPELLI, n * 1.7 + 8), pelle: scegli(PELLI, n * 3.9 + 6), viso: donna ? 2 : scegli([0, 1, 3, 0, 1], n * 2.3), posa: Math.floor(caso(n * 11.3 + 1) * 12),
   }
   VESTITI.set(i, v)
   return v
@@ -797,6 +798,14 @@ const colore = (hex) => { let c = COLORI.get(hex); if (!c) COLORI.set(hex, (c = 
 const scuro = (hex, k) => { const chiave = hex + k; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color(hex).multiplyScalar(k))); return c }
 /** La stoffa antitaglio in fondo ai calzoni: quella di src/tute-tessuto.js. */
 const ghetta = (hex) => { const chiave = 'g' + hex; let c = COLORI.get(chiave); if (!c) COLORI.set(chiave, (c = new THREE.Color().setRGB(.029, .033, .042).lerp(new THREE.Color(hex), .12))); return c }
+/** Il colore di una zona sulla figura lontana: la media di quello che il corpo vero ha lì (colori-lontani.js). */
+function tintaLontana(P, zona) {
+  const parte = zona >> 6, k = zona & 63; if (P.divisa || !(P.fantasia >= 0 && P.fantasia < 7)) return tinta(P, zona)
+  if (parte === PARTE.busto || parte === PARTE.braccio) return giaccaLontana(P.fantasia, parte === PARTE.busto ? k : 12 + k, [colore(P.giacca), colore(P.secondo), colore(P.terzo)], new THREE.Color())
+  if (parte === PARTE.imbottito) { const q = k & 31, t = q >= 9 && q <= 11 ? q - 4 : q; if (t <= 4) return tintaLontana(P, Z('braccio', t)) }
+  if (parte === PARTE.scarpa && k > 0 && k < 4) return colore(k === 3 ? P.giacca : SCARPONE[k])
+  return tinta(P, zona)
+}
 /** Il colore di una zona per quella persona. */
 function tinta(P, zona) {
   const parte = zona >> 6, k = zona & 63, A = P.giacca, B = P.secondo, f = P.fantasia
@@ -1048,7 +1057,7 @@ function indicizza(g) {
 }
 function materialePersona(P) {
   const m = new THREE.MeshStandardMaterial({ map: mappa, roughness: 0.74, side: THREE.DoubleSide })
-  const uTinte = { value: ZONE.map((z) => tinta(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
+  const uTinte = { value: ZONE.map((z) => tintaLontana(P, z)) }, uViso = { value: (P.viso ?? 0) * 0.25 }, uDisegni = { value: spostaDisegni(P) }, ferite = m.userData.sangue = nuoveFerite() // src/ferite.js
   m.userData.uViso = uViso // chi da vicino ha la barba la tiene anche da lontano: corpi-pista.js
   m.onBeforeCompile = (s) => {
     preparaSagoma(s)
@@ -1177,7 +1186,7 @@ function* conMosseAdagio(C, mosse, lod) {
 }
 
 /** Il sarto: chi è la persona, come si muove e di che colore è ogni pezzo, per chi la rifà con un corpo vero (src/corpi-pista.js). */
-export const sarto = { SUOLA, BIANCO, PARTE, PELLI, vestito, tinta, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
+export const sarto = { SUOLA, BIANCO, PARTE, PELLI, vestito, tinta, tintaLontana, ZAINI: ZAINI_GENTE, giunti: (m) => { const p = typeof m === 'function' ? m() : m, J = scheletro(p); p.prima?.(J); p.rifinisci?.(J); return J }, mosse: (tavola, ferma) => (ferma ? (tavola ? mosseFermoTavola() : mosseFermo()) : tavola ? mosseTavola() : mosseSci()) }
 
 let banca = null
 /** { persona(posa, i), muoviti(), animata(i, lod) } — si prepara una volta sola, la prima volta che serve. */
@@ -1322,4 +1331,4 @@ export function gruppoDiGente(F, posti) {
 }
 
 /** Il laboratorio delle figure, per chi inventa mosse nuove con lo stesso corpo (src/figure-azione.js). */
-export const officina = { V, R, vestitoPer, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, conMosseAdagio, giunti, tinta, vesti }
+export const officina = { V, R, POSE, POSE_FESTA, CORPO_PISTA, mossePasso, conPaio: (J) => portaInSpalla(J, formaDi(CORPI[0]), piega2, BRACCIO, AVAMBRACCIO), vestitoPer, verso, cadutaSci, SUOLA, CORPI, PARTE, lato, euler, inclina, piede, dirs, mano, gambe, piantati, impugnati, conSci, piediSci, posaSci, posaTavola, fermoSci, fermoTavola, sedutoTavola, cadutaTavola, seduta, mosseSci, vestito, materialePersona, indicizza, conMosse, conMosseAdagio, giunti, tinta, vesti }

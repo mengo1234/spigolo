@@ -1,7 +1,7 @@
 // Quello che le armi lasciano sulla neve: bossoli, cartucce sparate e caricatori vuoti. Rimbalzano poco, affondano un dito, restano un po' e poi spariscono sotto.
 // Un disegno solo per tipo, a posti contati: chi arriva quando è pieno prende il posto del più vecchio.
 import * as THREE from 'three'
-import { materiali } from './armi-modelli.js'
+import { materialiArmi } from './armi-modelli.js'
 const G = 9.81, POSTI = 48, RESTA = 40, SPARISCE = 3, caso = (a, b) => a + Math.random() * (b - a), O = new THREE.Object3D()
 /** [materiale, profilo [y, raggio]]: vuoti dentro, il fondello sta in basso. raggio: quanto sta alto da sdraiato. */
 const PROFILI = {
@@ -10,7 +10,7 @@ const PROFILI = {
   lungo: { r: 0.0060, l: 0.051, parti: [['ottone', [[-0.0255, 0.0001], [-0.0255, 0.0055], [-0.0250, 0.0060], [-0.0242, 0.0060], [-0.0238, 0.0052], [-0.0226, 0.0052], [-0.0218, 0.0060], [0.0140, 0.0057], [0.0190, 0.0041], [0.0255, 0.0040], [0.0255, 0.0036], [0.0185, 0.0036], [-0.0200, 0.0050], [-0.0205, 0.0001]]]] },
   cartuccia: { r: 0.0104, l: 0.068, parti: [['ottone', [[-0.0340, 0.0001], [-0.0344, 0.0040], [-0.0344, 0.0108], [-0.0338, 0.0112], [-0.0324, 0.0112], [-0.0320, 0.0104], [-0.0165, 0.0104], [-0.0162, 0.0100]]], ['plastica', [[-0.0164, 0.0100], [0.0230, 0.0101], [0.0290, 0.0104], [0.0335, 0.0113], [0.0345, 0.0117], [0.0342, 0.0112], [0.0280, 0.0098], [-0.0150, 0.0093], [-0.0155, 0.0001]]]] },
 }
-export const BOSSOLO = { pistola: 'corto', mitraglietta: 'corto', biathlon: 'piccolo', caccia: 'lungo', doppietta: 'cartuccia', pompa: 'cartuccia' } // le altre non ne lasciano
+export const BOSSOLO = { pistola: 'corto', mitraglietta: 'corto', biathlon: 'piccolo', caccia: 'lungo', cecchino: 'lungo', doppietta: 'cartuccia', pompa: 'cartuccia' } // le altre non ne lasciano
 /** Un passo di caduta sulla neve per una cosa lunga e leggera. Torna vero al primo tocco. Pura: la usano anche le prove. */
 export function cadeSulla(q, dt, altezza) {
   if (q.ferma) return false; q.vy -= G * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; const h = altezza(q.x, q.z) + q.r; let tocca = false
@@ -21,7 +21,7 @@ export class RestiArmi {
   /** altezza(x, z): la neve disegnata. suoni: quelli delle armi. occhio(): dove sei, per la distanza. */
   constructor(scena, altezza, suoni, occhio) { Object.assign(this, { scena, alt: altezza, suoni, occhio, T: {}, C: [] }) }
   tipo(n) {
-    return (this.T[n] ??= (() => { const P = PROFILI[n], M = materiali(), D = P.parti.map(([m, p]) => { const g = new THREE.LatheGeometry(p.map(([y, r]) => new THREE.Vector2(r, y)), 14); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true)); const o = new THREE.InstancedMesh(g, M[m], POSTI); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return o }); return { P, D, L: [], sporco: false } })())
+    return (this.T[n] ??= (() => { const P = PROFILI[n], M = materialiArmi(), D = P.parti.map(([m, p]) => { const g = new THREE.LatheGeometry(p.map(([y, r]) => new THREE.Vector2(r, y)), 14); g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(g.attributes.position.count * 4).fill(255), 4, true)); const o = new THREE.InstancedMesh(g, M[m], POSTI); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.scena.add(o); return o }); return { P, D, L: [], sporco: false } })())
   }
   /** Un bossolo fuori dall'arma: p e v in coordinate del mondo. */
   bossolo(id, p, v) { const n = BOSSOLO[id]; if (!n) return null; const t = this.tipo(n), q = { x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, r: t.P.r, giro: caso(18, 34) * (Math.random() < 0.5 ? -1 : 1), asse: new THREE.Vector3(caso(-1, 1), caso(-0.3, 0.3), caso(-1, 1)).normalize(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(caso(0, 6), caso(0, 6), 0)), t: 0, tipo: n }; if (t.L.length >= POSTI) t.L.shift(); t.L.push(q); return q }

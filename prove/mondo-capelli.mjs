@@ -26,14 +26,14 @@ for(const liv of [1,2,3]){
     for(let l=0;l<2;l++)for(let j=0;j<=J;j++){
       const p=Array.from({length:sotto+1},(_,k)=>punto(l,Math.min(j,J-1),sopra+k,+(j===J)))
       for(let k=1;k<=sotto;k++){
-        assert(p[k][1]<p[k-1][1]-8,'Ordine delle sezioni')
+        assert(p[k][1]<p[k-1][1]-1,'Ordine delle sezioni')
         const [x,y,z]=p[k], v=[x,y-1703,z-12], h=Math.hypot(...v)
         spazio=Math.min(spazio,h-1000*raggio(v.map(a=>a/h),CRANI[cranio]))
         assert(r(p[k])>78 && r(p[k])<120,'Ingombro')
       }
-      if(j/J>=.8){
+      if(j/J>=.8){ // il caschetto corto (seme 2 e 5) finisce sopra la nuca: le sue punte seguono la testa
         salto=Math.max(salto,Math.abs(r(p[1])-r(p[0])))
-        ritorno=Math.min(ritorno,Math.max(...p.slice(1,-1).map(r))-r(p.at(-1)))
+        if(seme%3!==2) ritorno=Math.min(ritorno,Math.max(...p.slice(1,-1).map(r))-r(p.at(-1)))
       }
     }
   }

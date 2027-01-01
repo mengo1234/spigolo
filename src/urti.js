@@ -22,12 +22,14 @@ import { materiaGente } from './attrezzi-gente.js'
 import { lanciaSci, sciDi } from './sci-sganciati.js'
 import { geometriaBastone } from './attacchi.js'
 import { laccioSteso } from './laccio-gente.js'
+import { contattiSci } from './contatti-sci.js'
 import { unite } from './attrezzi-forme.js'
 import { misura } from './sfuse.js'
 import { Scontri } from './scontro.js'
 import { daSpinta } from './scontro-conti.js'
 import { SCI } from './attrezzi-grafiche.js'
 import { avanza, sporgenti, intera } from './appoggi.js'
+import { presa, scivola, segue, sopra } from './sui-massi.js'
 
 const ASTE = new Map() // i bastoncini di chi scia, una forma per disegno
 const BOSCO = 0.62 // nel bosco si perdona: un tronco ti ferma, ma per volare giù ci vuole una botta vera; e dopo una botta, per tre secondi, ancora di più
@@ -66,7 +68,7 @@ export class Urti {
     const come = effetto(persa, d.aiuto ?? 0), dove = d.corsa ?? (d.attrezzo === 'tavola' ? d.moto : undefined) ?? d.rotta
     const vx = this.entrante === d ? this.vx : Math.sin(dove) * d.v, vz = this.entrante === d ? this.vz : -Math.cos(dove) * d.v
     const urto = datiUrto(nx, nz, vx, vz, persa), lato = Math.abs(urto.vt) > 1e-5 ? Math.sign(urto.vt) : Math.sign(d.spigolo) || 1; if (come === 'niente') return come
-    urto.rotta = this.entrante === d ? this.rottaIn : d.rotta
+    urto.rotta = this.entrante === d ? this.rottaIn : d.rotta; urto.presa = this.presa
     if (come === 'lancia') { const v = d.v; if (cadi(d, causa, lato, undefined, urto)) { if (passa) { d.v = v; d.caduta.secco = 1.15 } return come } d.eventi?.push({ tipo: 'urto' }) }
     const k = come === 'sbilancia' ? 0.08 + 0.10 * persa : 0.55 + 0.16 * persa; d.torce = limita((d.torce ?? 0) + lato * Math.min(1.5, k), -1.7, 1.7) // la botta ti gira, ma ci mette un attimo: lo fa `passo`
     d.rischio = Math.min(0.92, (d.rischio ?? 0) + persa * 0.14); return come
@@ -95,15 +97,15 @@ export class Urti {
   valle(d) { const e = 1.5, gx = this.h(d.x + e, d.z) - this.h(d.x - e, d.z), gz = this.h(d.x, d.z + e) - this.h(d.x, d.z - e), giu = Math.atan2(-gx, gz); return d.rotta + verso(giu - d.rotta) * 0.35 + (Math.sign(verso(giu - d.rotta)) || 1) * 0.4 }
 
   /** Chi scia è passato da (x0, z0) a dove sta adesso. Restituisce un punto da cui allontanarsi (muri, piloni: come prima) oppure niente. */
-  sciatore(d, x0, z0) {
-    const { rotta, moto, caduta, v, x: xa, z: za } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
+  sciatore(d, x0, z0, dt = 1 / 60) {
+    segue(d, x0, z0, dt); const { rotta, moto, caduta, v, x: xa, z: za } = d; this.M.paesaggio?.sagome?.prepara(d.x, d.z)
     this.M.tu = this.entrante = d; this.rottaIn = rotta
     this.ultimo = null
     try {
-      let u = d.aria && this.pietraInVolo(d, x0, z0) ? null : this.passaggio(d, x0, z0)
+      let u = d.aria && this.pietraInVolo(d, x0, z0, dt) ? null : this.passaggio(d, x0, z0); if (d.sasso && d.v !== v && !d.sasso.tocca) d.sasso = null // ha urtato altro: comanda quello
       if (!d.aria && d.y != null) { const c = this.M.paesaggio?.sagome?.cima(d.x, d.z) ?? -Infinity, h = this.h(d.x, d.z) + BASSA; if (c > h && d.y > h && d.y > c - 0.4) d.aria = 1 / 60 } // solo dove la pietra c'è: senza, in discesa ripida e alla partenza si saltava da soli
       // chi cade in cima a una roccia resta su lei e ruzzola giù: non ci passa attraverso
-      if (!d.aria && this.fuoriDallePietre(d, x0, z0)) u = null
+      if (!d.aria && this.fuoriDallePietre(d, x0, z0, dt)) u = null
       if (d.vy > 0 && d.v < v * 0.8) d.vy *= d.v / v // chi sbatte salendo si ferma: non parte verso il cielo
       if (!d.aria && d.y != null && Math.hypot(d.x - xa, d.z - za) > 0.25 && Math.hypot(d.x - x0, d.z - z0) > d.v * 0.02 + 0.25) { d.y = this.h(d.x, d.z); d.vy = 0; d.sotto = undefined } // spostati di colpo: la neve sotto è un'altra, non è un trampolino. Conta solo la spinta ricevuta qui (xa, za): con pochi fotogrammi al secondo la strada di uno solo supera il limite, e sui trampolini non si volava più
       // Lo scivolamento può invertire verso. Il busto resta orientato come all'impatto.
@@ -119,24 +121,22 @@ export class Urti {
       return u
     } finally { this.M.tu = this.entrante = null }
   }
-  /** Per aria sopra una roccia: chi ci arriva da sopra ci striscia sulla cima e scivola giù, chi la prende di fianco sbatte. Vero se ha già pensato a tutto. */
-  pietraInVolo(d, x0, z0) {
-    const S = this.M.paesaggio?.sagome; if (!S || d.y == null) return false; const y = S.cima(d.x, d.z); if (!(y > this.h(d.x, d.z) + BASSA) || d.y >= y) return false
-    const L = Math.hypot(d.x - x0, d.z - z0), ux = L > 1e-3 ? (d.x - x0) / L : Math.sin(d.rotta), uz = L > 1e-3 ? (d.z - z0) / L : -Math.cos(d.rotta)
-    const y0 = S.cima(x0, z0), giaSu = y0 > this.h(x0, z0) + BASSA && d.y > y0 - 0.4; if (y - d.y > 0.6 && giaSu) { d.x = x0; d.z = z0; d.v *= 0.5; this.scendeDallaPietra(d, S); return true } // già in cima, e la pietra davanti sale ancora
-    if (y - d.y > 0.6) { this.d = d; const q = S.dentro(d.x, d.z), u = q && [q.x, q.z]; if (!u) return false; if (!this.muro(d, x0, z0, ux, uz, u) || S.dentro(d.x, d.z, 0)) S.fuori(d, 0.3, x0, z0); return true } // troppo alta: è una parete
-    const botta = Math.max(0, -(d.vy ?? 0)); d.y = y + 0.01; d.vy = botta * 0.12; d.v *= 0.985; const q = S.dentro(d.x, d.z, 0); if (d.v < 4.5) this.scendeDallaPietra(d, S) // dalla cima si scivola giù, non ci si resta in piedi
-    if (!this.presoDaPoco('cima', 0.35)) { this.suona('pietra', limita(0.15 + botta / 9, 0, 1), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(0.1 + botta * 0.07, 0, 0.8)); if (botta > 2.5 && q) this.suChi(d, botta * 0.6, q.nx, q.nz) }
+  /** Per aria contro una roccia: di fianco si sbatte, da sopra si viene deviati e si scivola giù (src/sui-massi.js). Vero se ha già pensato a tutto. */
+  pietraInVolo(d, x0, z0, dt) {
+    const S = this.M.paesaggio?.sagome; if (!S || d.y == null) return false; const y = sopra(S, this.h, d.x, d.z), alta = y - d.y; if (d.y >= y + (d.sasso ? 0.03 : 0)) return false
+    this.d = d; if (alta > 0.6 && !d.sasso && !S.dentro(x0, z0, 0)) { // una parete, presa da fuori
+      const L = Math.hypot(d.x - x0, d.z - z0), ux = L > 1e-3 ? (d.x - x0) / L : Math.sin(d.rotta), uz = L > 1e-3 ? (d.z - z0) / L : -Math.cos(d.rotta), q = S.dentro(d.x, d.z)
+      if (q) { this.presa = presa(d, alta); const si = this.muro(d, x0, z0, ux, uz, [q.x, q.z]); this.presa = undefined; if (!si || S.dentro(d.x, d.z, 0)) S.fuori(d, 0.3, x0, z0); return true }
+    }
+    const c = scivola(d, S, this.h, x0, z0, dt); if (!c) return false
+    if (c.persa > 0.8 && !this.presoDaPoco('cima', 0.35)) { this.suona('pietra', limita(0.1 + c.persa / 9, 0, 1), d.x, d.z); d.scossa = Math.max(d.scossa ?? 0, limita(0.1 + c.persa * 0.07, 0, 0.8)); if (c.persa > 2.5) { this.presa = presa(d, Math.max(0, alta)); const v = d.v; this.suChi(d, c.persa * 0.9, c.nx, c.nz); this.presa = undefined; d.v = v; d.aria ||= dt; if (d.caduta) d.caduta.direzione = Math.atan2(d.sasso.vx, -d.sasso.vz) } }
     return true
   }
-  /** In cima senza più slancio: ci si gira verso il bordo più vicino e si scivola di sotto. */
-  scendeDallaPietra(d, S) {
-    const q = S.dentro(d.x, d.z, 0); if (!q) return; d.v *= 0.8; d.x += q.nx * 0.055; d.z += q.nz * 0.055; d.rotta += verso(Math.atan2(q.nx, -q.nz) - d.rotta) * 0.07; d.corsa = undefined
-    const y = S.cima(d.x, d.z); if (y > this.h(d.x, d.z) + BASSA) { d.y = Math.max(d.y, y + 0.01); d.vy = Math.max(0, d.vy ?? 0) }
-  }
   /** Qualunque cosa sia successa (un salto, una caduta, una spinta), nella pietra non si resta; e nemmeno le punte degli sci. */
-  fuoriDallePietre(d, x0, z0) {
-    const S = this.M.paesaggio?.sagome; if (!S) return false; const mosso = S.fuori(d, 0.3, x0, z0); if (mosso && !d.caduta) { const q = S.dentro(d.x, d.z, 0.42); if (q) d.rotta += limita(verso(Math.atan2(q.nx, -q.nz) - d.rotta), -0.05, 0.05) } // ci si gira da soli verso il largo
+  fuoriDallePietre(d, x0, z0, dt = 1 / 60) {
+    const S = this.M.paesaggio?.sagome; if (!S) return false; const mosso = S.fuori(d, 0.3, x0, z0)
+    if (mosso && S.dentro(x0, z0, 0.3)) { const a = d.x - x0, b = d.z - z0, l = Math.hypot(a, b), m = Math.max(5, d.v) * dt; if (l > m) { d.x = x0 + a * m / l; d.z = z0 + b * m / l } } // appena sceso ai suoi piedi: ci si scosta scivolando, non di colpo
+    if (mosso && !d.caduta) { const q = S.dentro(d.x, d.z, 0.42); if (q) d.rotta += limita(verso(Math.atan2(q.nx, -q.nz) - d.rotta), -0.05, 0.05) } // ci si gira da soli verso il largo
     if (d.attrezzo === 'tavola' || d.caduta) return mosso
     const q = S.dentro(d.x + Math.sin(d.rotta) * 0.85, d.z - Math.cos(d.rotta) * 0.85, 0); if (q) { const k = Math.min(0.07, q.r - q.l), x = d.x + q.nx * k, z = d.z + q.nz * k; if (!S.dentro(x, z)) { d.x = x; d.z = z } } return mosso
   }
@@ -146,6 +146,7 @@ export class Urti {
     this.vx = ux * d.v; this.vz = uz * d.v
     if (this.giu.size) this.detriti(d, ux, uz, su)
     M.festa?.sale(this, d, x0, z0, ux, uz)
+    if (contattiSci(this, d, x0, z0, ux, uz, su)) return null // le persone sono corpi solidi, dappertutto
     this.rami.passa(d, x0, z0, ux, uz, su); if (this.sassi.passa(d, x0, z0, ux, uz, su)) return null
     if (this.alberi(d, x0, z0, ux, uz, su) || this.cose(d, x0, z0, ux, uz, su) || M.mobili?.sciatore(this, d, x0, z0, ux, uz, su) || d.aria) return null
     this.M.persone?.sfuse?.calcia(d); if (d.v > 2) this.schegge.calcia(d.x, this.h(d.x, d.z), d.z, ux * d.v, uz * d.v)
@@ -535,7 +536,7 @@ export class Urti {
 
   // ───────── A ogni fotogramma
   passo(dt, d, suono, gente = null, S = null) {
-    this.t += dt; this.d = d; this.suono = suono; this.cede(dt, d, gente, S); dt = Math.min(0.05, dt)
+    this.t += dt; this.d = d; this.suono = suono; this.gente = gente; this.partita = S; this.comparse = S?.R?.extra?.vivi?.H?.comparse ?? null; this.cede(dt, d, gente, S); dt = Math.min(0.05, dt)
     if (this.mosse.size) this.muoviMosse(dt)
     if (this.ammaccati.size) this.rigonfia(dt)
     if (d.torce) { const k = d.caduta || d.aria ? 1 : 1 - Math.exp(-dt * 8), a = d.torce * k; if (!d.caduta) { d.rotta += a; if (d.moto !== undefined) d.moto += a * 0.4 } d.torce = Math.abs(d.torce - a) < 0.004 ? 0 : d.torce - a }

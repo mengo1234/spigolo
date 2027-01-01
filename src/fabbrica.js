@@ -10,8 +10,10 @@ import { drappi as stoffe } from './bandiere.js'
 import { DINTORNI, muratura, vetri, stampe, orme, pesta, fumo, insegne, foglioArrivato, TEMPO, pronti, scalda } from './disegni.js'
 import { ADESSO, fissa, quandoSiSa } from './edifici-livelli.js'
 import { inverno, compilaPrima } from './ombre.js'
+import { conMagri, conOmbra } from './magri.js'
 import { LUCE } from './luce.js'
 import { inPari } from './anticipo.js'
+import { smaltita } from './scheda-libera.js'
 import { folla, genteViva } from './folla.js'
 import { geometriaGente, portata, posati } from './attrezzi-gente.js'
 
@@ -25,21 +27,28 @@ export const materiale = (tipo) => (veri[tipo] ??= (pronti(), FAI[tipo]()))
 // ───────── Il lavoratore
 let operaio, conto = 0
 const attese = new Map()
+function risposta({ data: d }) {
+  if (d.che === 'trama') return void accoda(() => foglioArrivato(d.k, d.c, d.r))
+  if (d.che === 'errore') console.warn('[fabbrica]', d.testo)
+  const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
+}
+/** Il villaggio dei Krampus ha un lavoratore suo, che dopo si congeda: prepara anche le copie leggere, e le case non devono aspettarlo. */
+const diKrampus = []
+const aParte = () => { // due insieme dove i processori bastano: un villaggio intero è mezzo minuto di conti
+  const n = ((k) => (k > 12 ? 3 : k > 6 ? 2 : 1))(navigator.hardwareConcurrency ?? 4); if (diKrampus.length < n) { const w = new Worker(new URL('./krampus.worker.js', import.meta.url), { type: 'module' }); w.onmessage = risposta; w.onerror = (e) => { console.warn('[krampus]', e.message); for (const f of [...attese.values()]) f(null) }; diKrampus.push(w); return w }
+  diKrampus.push(diKrampus.shift()); return diKrampus.at(-1) }
+export const congeda = () => { for (const w of diKrampus) w.terminate(); diKrampus.length = 0 }
 function chiama() {
   if (operaio !== undefined) return operaio
   try {
     operaio = new Worker(new URL('./fabbrica.worker.js', import.meta.url), { type: 'module' })
-    operaio.onmessage = ({ data: d }) => {
-      if (d.che === 'trama') return void accoda(() => foglioArrivato(d.k, d.c, d.r))
-      if (d.che === 'errore') console.warn('[fabbrica]', d.testo)
-      const f = attese.get(d.id + (d.che === 'errore' ? 'monta' : d.che)) ?? attese.get(d.id + 'fini'); if (f) f(d.che === 'errore' ? null : d)
-    }
+    operaio.onmessage = risposta
     operaio.onerror = (e) => { console.warn('[fabbrica]', e.message); operaio = null; for (const f of [...attese.values()]) f(null) }
     const lato = fissa(); operaio.postMessage({ che: 'trame', dove: new URL(lato > 1024 ? 'muri/2k/' : 'muri/', document.baseURI).href, lato })
   } catch { operaio = null }
   return operaio
 }
-const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) operaio.postMessage(m); else attese.get(k)(null) })
+const chiedi = (m) => new Promise((fine) => { const k = m.id + m.che; attese.set(k, (d) => { attese.delete(k); fine(d) }); if (chiama()) (m.lavoro?.tipo === 'krampus' ? aParte() : operaio).postMessage(m); else attese.get(k)(null) })
 if (typeof document !== 'undefined') quandoSiSa(() => { scalda(); chiama() }) // i disegni e le trame si preparano mentre si guarda la schermata di casa
 
 // Quello che resta da fare nella pagina, un pezzetto per volta fra un fotogramma e l'altro
@@ -55,16 +64,18 @@ globalThis.__fabbrica = { finito, passi: passiFatti, livello: ADESSO }
 // ───────── Le maglie
 const passa = () => { TEMPO.value = (performance.now() / 1000) % 3600 }
 /** Da numeri stretti a geometria. */
-function geometria({ p, n, u, c, s, i }) {
+function geometria({ p, n, u, c, s, i, magri, elencoOmbra }) {
   const g = new THREE.BufferGeometry(), S = new THREE.InterleavedBuffer(s, 4)
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true))
-  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return g
+  g.setAttribute('strato', new THREE.InterleavedBufferAttribute(S, 1, 0)); g.setAttribute('ao', new THREE.InterleavedBufferAttribute(S, 1, 1, true)); g.setIndex(new THREE.BufferAttribute(i, 1)); return conOmbra(conMagri(g, magri), elencoOmbra) /* m.ombra è già il sì o no di chi fa ombra */
 }
 /** La base subito, com'è uscita dal cantiere: senza ombra negli angoli, che arriva dopo. */
 function sciolta(v) {
   const g = new THREE.BufferGeometry(), B = new THREE.InterleavedBuffer(v, 13)
   for (const [n, q, da] of [['position', 3, 0], ['normal', 3, 3], ['uv', 2, 6], ['color', 4, 8], ['strato', 1, 12]]) g.setAttribute(n, new THREE.InterleavedBufferAttribute(B, q, da)); return g
 }
+/** Il materiale di un tipo di pezzo finito e cosa fare prima di disegnarlo: per il villaggio dei Krampus visto da lontano (krampus-lontano.js). */
+export const vestito = (tipo) => [inverno(materiale(tipo), true), tipo === 'muratura' ? passa : null]
 function maglia(m, g, ao) {
   const mat = materiale(m.tipo), o = new THREE.Mesh(g, inverno(mat, ao)); o.castShadow = m.ombra; o.receiveShadow = true; o.userData.gruppo = m.g; o.userData.tipo = m.tipo; if (m.tipo === 'muratura') o.onBeforeRender = passa; if (m.tipo === 'vetro') { o.onBeforeRender = specchia; o.userData.vetro = true } return o
 }
@@ -78,7 +89,7 @@ function* programmi(maglie) {
   }
 }
 // ───────── Quello che si specchia nei vetri: sei fotografie piccole di quello che c'è intorno, una per volta, quando ci si avvicina a una casa
-let occhio = null, dove = null, scatto = false, conLuce = 1 // conLuce: quanta ce n'era alla fotografia. Se cala la sera mentre si sta fermi in terrazza, si rifà
+let occhio = null, provino = null, dove = null, scatto = false, conLuce = 1 // conLuce: quanta ce n'era alla fotografia. Se cala la sera mentre si sta fermi in terrazza, si rifà
 const PUNTO = new THREE.Vector3()
 function specchia(r, scena, camera) {
   if (scatto || !ADESSO.specchio || !camera.isPerspectiveCamera || camera.userData.occhio) return
@@ -92,15 +103,23 @@ const BUIO = new THREE.CubeTexture()
 function fotografa(r, scena, p) {
   if (!occhio) { const t = new THREE.WebGLCubeRenderTarget(ADESSO.specchio, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); t.texture.colorSpace = THREE.SRGBColorSpace; t.isXRRenderTarget = true /* stessi programmi dello schermo, come in finitura.js: se no la prima fotografia ne prepara altrettanti e ferma tutto per secondi */; occhio = new THREE.CubeCamera(0.6, 4000, t); for (const c of occhio.children) c.userData.occhio = true; DINTORNI.cubo.value = t.texture }
   const t = occhio.renderTarget; occhio.position.copy(p); occhio.updateMatrixWorld(true); if (occhio.coordinateSystem !== r.coordinateSystem) { occhio.coordinateSystem = r.coordinateSystem; occhio.updateCoordinateSystem() }
-  const faccia = (k) => () => {
+  // Prima si prova in piccolo (quattro punti di lato, un'immagine a parte: quella vera nel frattempo la stanno guardando i vetri), poi si scatta. Fra un passo e l'altro la scheda deve aver finito.
+  const foto = occhio.userData.foto ??= { visti: new WeakMap(), tetto: 10, nuovi: 0, prova: false }; for (const c of occhio.children) c.userData.foto = foto
+  if (!provino) { provino = new THREE.WebGLCubeRenderTarget(4, { type: THREE.HalfFloatType, generateMipmaps: false }); provino.texture.colorSpace = THREE.SRGBColorSpace; provino.isXRRenderTarget = true }
+  const disegna = (t, k, prova) => {
     const prima = r.getRenderTarget(), tono = LUCE.uLineare.value, ombra = r.shadowMap.autoUpdate, chiede = r.shadowMap.needsUpdate, mip = t.texture.generateMipmaps, spenti = []
-    LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip
+    LUCE.uLineare.value = 1; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; t.texture.generateMipmaps = k === 5 && mip; foto.prova = prova; foto.nuovi = 0
     scena.traverseVisible((o) => { if (o.userData.fino || o.userData.vetro || o.userData.gruppo === 1 || o.isSprite) spenti.push(o) }); for (const o of spenti) o.visible = false // ai pezzi minuti lo specchio non ci arriva
     const visti = DINTORNI.cubo.value; DINTORNI.cubo.value = BUIO; r.setRenderTarget(t, k); r.render(scena, occhio.children[k]); r.setRenderTarget(prima); DINTORNI.cubo.value = visti // le macchine riflettono questa stessa fotografia: mentre la si scatta non la possono leggere
-    for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede
-    if (k < 5) setTimeout(() => accoda(faccia(k + 1)), 90); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() }
+    for (const o of spenti) o.visible = true; t.texture.generateMipmaps = mip; LUCE.uLineare.value = tono; r.shadowMap.autoUpdate = ombra; r.shadowMap.needsUpdate = chiede; return foto.nuovi
   }
-  accoda(faccia(0))
+  let prove = 0; const dopo = (f) => smaltita(r).then(() => accoda(f)), attesa = performance.now()
+  const faccia = (k) => {
+    if (!inPari() && performance.now() - attesa < 20000) return void setTimeout(() => accoda(() => faccia(k)), 90) // è arrivata roba nuova: prima sale
+    if (prove < 60) { prove++; if (disegna(provino, k, true)) return dopo(() => faccia(k)) }
+    dopo(() => { disegna(t, k, false); if (k < 5) dopo(() => faccia(k + 1)); else { scatto = false; DINTORNI.quanto.value ||= 0.01; sfuma() } })
+  }
+  accoda(() => faccia(0))
 }
 const sfuma = () => { DINTORNI.quanto.value = Math.min(1, DINTORNI.quanto.value + 0.08); if (DINTORNI.quanto.value < 1) setTimeout(sfuma, 40) }
 class Edificio {
@@ -124,7 +143,7 @@ class Edificio {
     attesa.then((e) => { if (!e) return; const vecchie = this.basi; this.basi = []; const nuove = e.dati.maglie.map((m) => () => { this.metti(m).visible = false }); for (const f of nuove) accoda(f); accoda(() => { if (this.buttato) return; for (const o of vecchie) { this.R.remove(o); o.geometry.dispose() } for (const o of this.basi) o.visible = true; this.finita(e.dati); this.prima = null }) })
     return this.R
   }
-  metti(m) { const o = maglia(m, geometria(m), true); this.basi.push(o); this.R.add(o); return o }
+  metti(m) { const o = maglia(m, geometria(m), true); if (m.parti) { o.userData.parti = m.parti; o.userData.lontana = m.lontana } this.basi.push(o); this.R.add(o); return o }
   finita({ box }) { this.box = box; EDIFICI.add(this) }
   /** Da lontano spariscono telai, ghiaccioli, tazze e tavoli: a quella distanza sono meno di un punto. Da vicino (x, z nel mondo) si accendono i pezzi veri. */
   distanza(d, x, z) {

@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><base href="../"><style>body{margin:0;background:#889}canvas{display:block}</style><script type="module">
+// Le mucche dei Krampus nel loro recinto: terreno, staccionata, modello, pelo, ossa e caduta sono quelli del gioco; solo la posa è decisa qui. Si usa con prove/mucche-studio.mjs
+import * as T from 'three'
+import '/src/scena.js'
+import { LUCE } from '/src/luce.js'
+import { metti } from '/src/qualita.js'
+import { luceStudio, SOLE } from '/prove/luce-studio.js'
+import { finito } from '/src/fabbrica.js'
+import { villaggio, nelMondo, POSTI, nelVillaggio } from '/src/krampus-villaggio.js'
+import { Disegno } from '/src/animali-disegno.js'
+import { Corpo } from '/src/animali-corpo.js'
+import { Crollo } from '/src/animali-crollo.js'
+import { mandria, MANDRIA, nomeDi, STALLE, STALLO, FIENO } from '/src/krampus-mucche.js'
+const Q = new URLSearchParams(location.search); metti(Q.get('livello') ?? 'ultra')
+LUCE.uPolvere.value = (await import('/src/paesaggio-trame.js')).tramaRumore(); LUCE.uInsieme.value = 1 /* conta solo se la scena ha la foschia: sta qui sotto */; LUCE.uFine.value = 2; LUCE.uRay.value.set(5.0e-6, 10.6e-6, 23.5e-6); const CUBO = [[0.25, 0.36, 0.62], [0.25, 0.36, 0.62], [0.42, 0.62, 1.05], [0.30, 0.34, 0.42], [0.25, 0.36, 0.62], [0.25, 0.36, 0.62]]
+const { montagna, pianta } = await import('/prove/bivio-montagna.js'), apri = async (n) => { const b = new Uint8Array(await (await fetch('/racines/' + n)).arrayBuffer()); return b[0] === 0x1f && b[1] === 0x8b ? new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()) : b }
+const F = Object.fromEntries(await Promise.all(['mappa.json', 'paesaggio.json', 'rilievo.dat', 'paesaggio.dat', 'bosco.dat', 'alberi.dat'].map(async (n) => [n, await apri(n)])))
+const W = 1280, H = 800, r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 0.76; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; document.body.append(r.domElement)
+const ap = montagna((n) => F[n]), bosco = pianta(ap), alt = (x, z) => ap.altezza(x, z), s = Object.assign(new T.Scene(), { fog: new T.FogExp2(new T.Color(0.36, 0.53, 0.83), 0.000085) }), { sole, volta } = luceStudio({ scena: s, r }), cielo = s.children.find((o) => o.isHemisphereLight); sole.shadow.mapSize.set(4096, 4096); sole.shadow.normalBias = 0.02
+{ const X = 243, Z = 1354, L = 150, n = 700, g = new T.PlaneGeometry(L, L, n, n).rotateX(-Math.PI / 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i) + X, z = q.getZ(i) + Z; q.setXYZ(i, x, alt(x, z), z) } g.computeVertexNormals()
+  const o = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xe9f1fb, roughness: 0.9 })); o.receiveShadow = o.castShadow = true; s.add(o)
+  const A = bosco.vicini(X, Z, 90).filter(([x, , z]) => !nelVillaggio(x, z)), verde = new T.MeshStandardMaterial({ color: 0x24402f, roughness: 1 }), cono = new T.ConeGeometry(1, 1, 9).translate(0, 0.5, 0), M = new T.InstancedMesh(cono, verde, A.length * 3), D = new T.Object3D(); A.forEach(([x, y, z, h], i) => { const a = Math.max(2.5, h > 1 ? h : 9); for (let k = 0; k < 3; k++) { D.position.set(x, y + a * (0.08 + 0.27 * k), z); D.scale.set(a * (0.15 - 0.04 * k), a * 0.42, a * (0.15 - 0.04 * k)); D.updateMatrix(); M.setMatrixAt(i * 3 + k, D.matrix) } }); M.castShadow = M.receiveShadow = true; M.frustumCulled = false; s.add(M); window.alberi = A.length }
+const t0 = performance.now(), passi = [], solo = ['recinto'], V = villaggio(alt, solo); let q, tp = performance.now(); while (!(q = V.next()).done) { passi.push(performance.now() - tp); tp = performance.now(); await new Promise((f) => setTimeout(f, 0)); tp = performance.now() } const G = q.value; s.add(G); G.updateMatrixWorld(true); await finito()
+const c = new T.PerspectiveCamera(50, W / H, 0.03, 700), NOTTE = new T.Color(0x0b1424); s.add(c); const gl = r.getContext(), pix = new Uint8Array(4)
+function luce(notte) { for (const [i, v] of CUBO.entries()) LUCE.uCubo.value[i].set(...v).multiplyScalar(notte ? 0.045 : 1); LUCE.uRimbalzo.value.set(0.5, 0.47, 0.42).multiplyScalar(notte ? 0.03 : 1); s.environmentIntensity = notte ? 0.03 : 0.4; r.toneMappingExposure = notte ? 0.76 * 2.6 : 0.76; LUCE.uGiorno.value.set(notte ? 0.4 : 1, notte ? 1.5 : 1, notte ? 0.4 : 1, notte ? 1 : 0); volta.visible = !notte; s.background = notte ? NOTTE : null; sole.intensity = notte ? 0.10 : 4.5; sole.color.set(notte ? 0x9fb9ff : 0xffe2c0); cielo.intensity = notte ? 0.09 : 0.85 }
+const D = new Disegno(s), R = POSTI.altre.find((q) => q.id === 'recinto'), suolo = alt, fondo = () => 0.05; await mandria(D, '/animali/')
+/** Una mucca in posa: i = quale delle quattro, a e c = dove nel recinto (di lato, verso il cancello), giro = dove guarda (0 = il cancello). */
+function mucca({ i, a, c, giro = 0, bruca = 0, rumina = 0, ringhio = 0, v = 0, andatura = 'passo', fase = 0.3, sguardo = 0, pende = [0, 0], morta = 0 }) {
+  const X = D.specie.get(nomeDi(i)), k = MANDRIA[i].k, p = nelMondo(R, a, c), rotta = R.giro + giro, sn = Math.sin(rotta), cs = Math.cos(rotta), C = Object.assign(new Corpo(X.O, k), { bruca, rumina, ringhio, gYaw: sguardo, t: 2 + i, pende: [...pende] })
+  const n = v ? 240 : 40; C.fase = 0; const passo = (m) => { C.posa(p.x - sn * v * m / 60, p.z - cs * v * m / 60, rotta); for (let j = m; j >= 0; j--) C.muovi(1 / 60, p.x - sn * v * j / 60, p.z - cs * v * j / 60, rotta, v, andatura, suolo, fondo) }
+  passo(n); if (v) { C.fase = (2 * fase + 2 - C.fase) % 1; passo(n) }
+  if (morta) { const q = new Crollo(C, 0, 0, suolo, { sx: 0.8 * morta, lato: morta, affonda: 0.05 }); for (let j = 0; j < 900 && !q.fermo; j++) q.passo(1 / 60); C.steso = true }
+  return { X, C, x: p.x, z: p.z, tinta: MANDRIA[i].tinta }
+}
+/** mucche: le pose. da, a: [verso il cancello, di lato, su] nel recinto; oppure `muso`: la bestia che si guarda, e da, a sono scarti dal suo naso (avanti, di lato, su). */
+window.vedi = async ({ mucche, da, a, muso = null, campo = 50, notte = false, ombra = null }) => {
+  const B = mucche.map(mucca), punto = ([p, l, h]) => { if (muso !== null) { const C = B[muso].C, w = nelMondo({ x: C.muso[0], z: C.muso[2], giro: C.rotta }, l, p); return new T.Vector3(w.x, C.muso[1] + h, w.z) } const w = nelMondo(R, l, p); return new T.Vector3(w.x, alt(w.x, w.z) + h, w.z) }, P = punto(da), A = punto(a)
+  c.position.copy(P); c.fov = campo; c.updateProjectionMatrix(); c.lookAt(A); c.updateMatrixWorld(true); volta.position.copy(P); luce(notte); const o = ombra ?? Math.min(75, Math.max(3, P.distanceTo(A) * 1.4)); Object.assign(sole.shadow.camera, { left: -o, right: o, top: o, bottom: -o, near: 1, far: 260 }); sole.shadow.camera.updateProjectionMatrix(); sole.target.position.copy(A); sole.position.copy(A).addScaledVector(SOLE, 110); sole.target.updateMatrixWorld(); s.updateMatrixWorld(true)
+  G.userData.distanza(P.x, P.z); await finito(); G.userData.distanza(P.x, P.z)
+  for (let g = 0; g < 2; g++) { D.comincia(P.x, P.y, P.z); for (const b of B) D.metti(b.X, b.C, Math.hypot(b.x - P.x, b.C.y + 0.6 - P.y, b.z - P.z), b.tinta) ; D.finisci() } // due volte: chi è più vicino si decide dal quadro prima
+  r.info.autoReset = false; r.info.reset(); r.render(s, c); return { triangoli: r.info.render.triangles, chiamate: r.info.render.calls, foto: r.domElement.toDataURL('image/jpeg', 0.92) }
+}
+window.STALLE = STALLE; window.STALLO = STALLO; window.FIENO = FIENO
+window.K = { T, LUCE, s, c, r, G, gl, pix, sole }; window.conto = { ms: Math.round(performance.now() - t0), peggiore: Math.round(Math.max(...passi)), alberi: window.alberi }; window.pronto = true
+</script>
