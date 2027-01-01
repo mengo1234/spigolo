@@ -103,7 +103,7 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
     F.a[1] += piano*(.016+.014*(1-fresca)*Math.cos(4*Math.PI*(passi.fase-appoggio*.5)))+.03*passo*corre-passo*(1-.7*fresca)*botta*(.007+.006*corre)
     F.su[0] += piano*lato*.062
     F.su[2] -= passo*(.022+.016*botta+.03*corre)
-    F.fr[0] += piano*Math.sin(2*Math.PI*passi.fase)*.05
+    F.fr[0] += piano*Math.sin(2*Math.PI*passi.fase)*.1
     F.te[0] += passo*botta*2.2
   }
   const ritorno = pedone.rilascioPasso ??= { t : o.t, peso : 0, piedi : [{}, {}] }
@@ -170,6 +170,14 @@ export function passoScarponi(F, pedone, o, appoggio, legno = !!(pedone.dentro |
       F.m[i][0] += l*apre
       F.m[i][1] += .35*apre
       F.g[i][0] += l*apre*3
+      // Il braccio opposto alla gamba va avanti e sale, l'altro passa dietro
+      // l'anca: il passo è corto, ma le spalle lavorano per tirarsi dietro
+      // i gambali. Di corsa il ritmo ce l'ha già il passo vero.
+      const falcata = limita((F.p[1][2]-F.p[0][2])/.5, -1.15, 1.15)*l, va = passo*libera*(1-.72*corre)*(1-.35*gelo)
+      F.m[i][2] += va*(-.03-.125*falcata)
+      F.m[i][1] += va*(.055*Math.max(0, falcata)+.012)
+      F.m[i][0] -= l*va*.045*Math.max(0, falcata)
+      F.g[i][2] += va*.5*Math.max(0, falcata)
     }
   }
 }

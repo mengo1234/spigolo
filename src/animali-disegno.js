@@ -111,7 +111,8 @@ export class Disegno {
     const guscio = tipo === 'guscio', ciuffo = tipo === 'ciuffo'
     const m = new THREE.MeshStandardMaterial({ map: F.mappa, roughness: F.ruvido ?? 0.92, metalness: 0, envMapIntensity: 0.9 }), U = { ...this.U, uScatola: { value: new THREE.Vector4(...F.da, F.scala) }, uPelo: { value: F.pelo }, uIride: { value: new THREE.Color().setRGB(...(F.iride ?? [0.05, 0.02, 0.008])) }, uPupilla: { value: F.pupilla ?? 1 }, uTetto: { value: 0.030 * (F.pelo > 0.03 ? 1 : F.pelo / 0.03) }, uCiuffi: { value: tramaCiuffi() }, uBrina: { value: F.brina ?? 0.5 }, uFascia: { value: F.fascia ?? 0 }, uLucido: { value: F.lucido ?? 1 }, uRilievo: { value: F.rilievo ?? 0 }, uLustro: { value: new THREE.Vector3(...(F.lustro ?? [0, 0, 0])) }, uOpaco: { value: F.opaco ?? 0 } }
     if (ciuffo) m.side = THREE.DoubleSide
-    if (F.finito) m.userData.insieme = [1, 0, 0] // uccelli: la neve del posto e i suoi luccichii non gli si attaccano addosso (src/luce.js)
+    // Il mantello ha già la sua brina. Le ossa mosse dalla texture sfuggono al controllo skinning di luce.js.
+    m.userData.insieme = [1, 0, 0]
     // la trasparenza dei peli decide solo la copertura: se finisse nell'immagine, da lì si vedrebbe la pagina dietro al gioco (puntini chiari)
     if (guscio || ciuffo) { m.alphaToCoverage = true; m.alphaTest = 0.02; m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.ZeroFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor }
     m.onBeforeCompile = (s) => {
