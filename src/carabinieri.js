@@ -266,7 +266,8 @@ export class Carabinieri {
       else if (e.tipo === 'scende') { if (Math.random() < 0.7) this.parla(e.u, uno(['Giù gli sci, a piedi!', 'Fermo lì! Ti prendo di corsa.', 'Non scappi, eh!'])) }
       else if (e.tipo === 'cambiato') A.avviso('Tuta nuova: non ti riconoscono', 'bene', 2200)
       else if (e.tipo === 'scappato') { A.avviso('Seminati!', 'bene', 2200); this.suoni.radio() }
-      else if (e.tipo === 'placca') { if (cadi(d, 'placcato', Math.random() < 0.5 ? -1 : 1)) { this.suoni.colpito(1); e.u.v *= 0.4 } }
+      else if (e.tipo === 'vuoto') this.suoni.colpito?.(0.4)
+      else if (e.tipo === 'placca') { if (e.piedi) d.immune = 0 /* a piedi si è sempre al sicuro dalle cadute, non da chi ti prende per le gambe */; if (cadi(d, 'placcato', Math.random() < 0.5 ? -1 : 1)) { this.suoni.colpito(1); e.u.v *= 0.4 } }
       else if (e.tipo === 'spara') this.tiro(e.u, e.preso, S)
       else if (e.tipo === 'arresto') this.comincia(S, A, e)
     }
