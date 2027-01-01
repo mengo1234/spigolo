@@ -86,7 +86,7 @@ export function avanza(S, dt, d, M, m) {
       // fino a 5,05 s, la seggiovia 3,2. Conserviamo anche il tempo della
       // dissolvenza finale e 1,9 s per ciascuna vista ancora da mostrare.
       const panorami = Q.length - S.k - 2
-      const limite = (K ? 7.9 : 11.25) + (S.vera ? 2.4 : 0) - panorami * 2.2, parti = S.vera && !S.k && (K ? S.t < 3.7 + 0.5 * S.barra : S.s < 15 + S.barra) // si stacca quando la barra è giù, non a orologio
+      const limite = (K ? 7.75 : 11.25) + (S.vera ? 2.4 : 0) - panorami * 2.2, parti = S.vera && !S.k && (K ? S.t < 3.7 + 0.5 * S.barra : S.s < 15 + S.barra) // si stacca quando la barra è giù, non a orologio
       if (!parti && (S.t >= limite || S.tk > q.dura && (panorami || !M || M.pronta(...uscita(S.imp).p[0])))) S.vai = S.k + 1
     }
     if (S.taglia && (S.copiata || S.tk > (S.tt ??= S.tk + 0.15))) { S.k = S.taglia; S.taglia = S.vai = undefined; S.tt = undefined; S.copiata = false; S.tk = 0; S.s = Q[S.k].da; S.v = Q[S.k].tipo === 'arrivo' ? 1.9 : S.velocita; S.nuova = true; M?.scalda(tappe(S)) } else if (S.vai) S.taglia = S.vai
