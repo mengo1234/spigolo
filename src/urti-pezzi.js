@@ -44,7 +44,7 @@ export class PezziVeri {
       const I = g.index.array, n = Math.floor(I.length / 3), celle = new Int32Array(n); let q = 0; for (let i = 0; i < n * 3; i += 3) { if (i % 30000 === 0) yield; if (I[i] !== I[i + 1]) celle[q++] = i }
       if (q) { const G = { m, g, I: g.index, ombra: m.material.colorWrite === false, targa: !!m.material.map }; yield* this.unisci(T, G, celle.subarray(0, q)) }
     }
-    yield; yield* this.scopre(T); yield; this.mappe.set(o, T); const K = [...T.celle.values()].find((L) => L.some((k) => this.materia(k) === 'legno'))?.find((k) => this.materia(k) === 'legno'); if (K) { const c = this.trova(o, K.x0, K.z0, K.y0, 0.3).find((q) => q.K === K), P = c && this.pezzo(c, -1e9, 1e9); P?.o.traverse((q) => q.geometry?.dispose()) } return T // una prova a vuoto: il primo colpo vero trova la strada già fatta
+    yield; this.mappe.set(o, T); yield* this.scopre(T); yield; const K = [...T.celle.values()].find((L) => L.some((k) => this.materia(k) === 'legno'))?.find((k) => this.materia(k) === 'legno'); if (K) { const c = this.trova(o, K.x0, K.z0, K.y0, 0.3).find((q) => q.K === K), P = c && this.pezzo(c, -1e9, 1e9); P?.o.traverse((q) => q.geometry?.dispose()) } return T // una prova a vuoto: il primo colpo vero trova la strada già fatta
   }
   /** I triangoli che hanno un punto in comune sono lo stesso pezzo: una stanga, un chiodo, una sbarra. Anche questo prima, così al colpo i pezzi sono già contati. */
   *unisci(T, G, tri) {
@@ -65,9 +65,9 @@ export class PezziVeri {
     for (const q of tutti) { if (++n % 60 === 0) yield; if (q.giu > 0.12 || q.su < 0.7) continue // parte dai piedi: pali e gambe
       const palo = lungo(q) < 0.45; if (palo ? q.su > 3.4 : q.su > 1.35 || Math.min(q.x1 - q.x0, q.z1 - q.z0) > 0.5) continue; const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2; if (fuori(x, z)) C.push({ ...q, palo, x, z }) }
     const via = this.vie(T), lib = (x, z) => via.every(([a, b]) => Math.hypot(a - x, b - z) > 1.5), posti = []
-    for (const q of C) { if (!lib(q.x, q.z)) continue; const varco = C.some((k) => { const l = Math.hypot(k.x - q.x, k.z - q.z); return k !== q && l > 0.42 && l < 1.3 && Math.abs(k.su - q.su) < 0.25 && !this.legati(tutti, q, k) }); if (varco || posti.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < 0.3)) continue; posti.push(q); const s = { ax: q.x - 0.02, az: q.z, bx: q.x + 0.02, bz: q.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'palo' }; B.aggiungi(s) }
+    for (const q of C) { if (!lib(q.x, q.z)) continue; const varco = C.some((k) => { const l = Math.hypot(k.x - q.x, k.z - q.z); return k !== q && l > 0.42 && l < 1.3 && Math.abs(k.su - q.su) < 0.25 && !this.legati(tutti, q, k) }); if (varco || posti.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < 0.3)) continue; posti.push(q); const s = { ax: q.x - 0.02, az: q.z, bx: q.x + 0.02, bz: q.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'palo' }; if (this.buona(s)) B.aggiungi(s) }
     for (const q of tutti) { if (++n % 60 === 0) yield; if (q.giu < 0.35 || q.giu > 1.1 || q.su > 1.25 || q.su < 0.75 || lungo(q) < 1 || Math.min(q.x1 - q.x0, q.z1 - q.z0) > 0.45 * lungo(q)) continue // un corrente teso fra due di quei pali
-      const suoi = posti.filter((p) => p.x > q.x0 - 0.15 && p.x < q.x1 + 0.15 && p.z > q.z0 - 0.15 && p.z < q.z1 + 0.15); if (suoi.length < 2) continue; suoi.sort((a, b) => a.x + a.z - b.x - b.z); const [a, b] = [suoi[0], suoi.at(-1)]; if (!B.lista.some((s) => s.scoperto === 'corrente' && Math.hypot(s.ax - a.x, s.az - a.z) + Math.hypot(s.bx - b.x, s.bz - b.z) < 0.4)) B.aggiungi({ ax: a.x, az: a.z, bx: b.x, bz: b.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'corrente' }) }
+      const suoi = posti.filter((p) => p.x > q.x0 - 0.15 && p.x < q.x1 + 0.15 && p.z > q.z0 - 0.15 && p.z < q.z1 + 0.15); if (suoi.length < 2) continue; suoi.sort((a, b) => a.x + a.z - b.x - b.z); const [a, b] = [suoi[0], suoi.at(-1)]; if (!B.lista.some((s) => s.scoperto === 'corrente' && Math.hypot(s.ax - a.x, s.az - a.z) + Math.hypot(s.bx - b.x, s.bz - b.z) < 0.4)) { const s = { ax: a.x, az: a.z, bx: b.x, bz: b.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'corrente' }; if (this.buona(s)) B.aggiungi(s) } }
   }
   /** Due pali uniti da un corrente sono una ringhiera, non un varco. */
   legati(tutti, a, b) { return tutti.some((q) => q.giu > 0.2 && q.giu < 1.1 && [a, b].every((p) => p.x > q.x0 - 0.12 && p.x < q.x1 + 0.12 && p.z > q.z0 - 0.12 && p.z < q.z1 + 0.12)) }
@@ -147,11 +147,17 @@ export class PezziVeri {
   addosso(c, tutti) { return tutti.filter((q) => q !== c && !q.K.via && (q.di === 'neve' ? q.lungo < c.lungo + 0.2 : q.lungo < 0.14) && this.distanza(c, q.m) < c.spesso * 0.5 + 0.075) }
   distanza(c, m) { const x = m[0] - c.a[0], y = m[1] - c.a[1], z = m[2] - c.a[2], k = limita(x * c.t.x + y * c.t.y + z * c.t.z, 0, c.lungo); return Math.hypot(x - c.t.x * k, y - c.t.y * k, z - c.t.z * k) }
 
+  /** I ferri che si toccano attorno al colpo, coi cartelli che portano: un pannello, una ringhiera. null se non c'è niente, o se fa parte di una cosa grande. */
+  scegli(X, vicini, tutti) {
+    const semi = vicini.filter((c) => !['neve', 'cemento', 'sasso', 'ombra'].includes(c.di)); let L = semi.filter((c) => this.tocca(c, X.px, X.pz, 0.25 + X.largo)); if (!L.length) return null
+    for (let n = 0; n < 5; n++) { const piu = semi.filter((c) => !L.includes(c) && L.some((q) => [0, 1, 2].every((i) => c.min[i] < q.max[i] + 0.015 && c.max[i] > q.min[i] - 0.015))); if (!piu.length) break; L = [...L, ...piu] }
+    if (L.some((c) => c.lungo > GRANDE)) return null; for (const c of L.filter((c) => c.dritto && c.lungo > 1.6)) L = [...L, ...tutti.filter((q) => !L.includes(q) && !['neve', 'cemento', 'sasso', 'ombra'].includes(q.di) && q.lungo < 1.3 && this.distanza(c, q.m) < 0.34)]; return L
+  }
+  /** Una cosa scoperta vale come ostacolo solo se si sa anche romperla. */
+  buona(s) { const px = (s.ax + s.bx) / 2, pz = (s.az + s.bz) / 2, y0 = this.U.h(px, pz), T = this.trova(s.dentro, px, pz, y0), V1 = T.filter((c) => c.max[1] > y0 - 0.1 && c.min[1] < y0 + 1.55); return s.tipo === 'legno' ? V1.some((c) => c.di === 'legno' && c.lungo > 0.5 && (s.scoperto === 'corrente' || c.dritto && Math.hypot(c.m[0] - px, c.m[2] - pz) < 0.3)) : !!this.scegli({ px, pz, largo: 0 }, V1, T) }
   /** Una transenna: poco trema, di più si piega, forte si stacca intera e ammaccata. */
   pannello(X, vicini, tutti) {
-    const semi = vicini.filter((c) => c.di !== 'neve' && c.di !== 'cemento' && c.di !== 'sasso' && c.di !== 'ombra'); let L = semi.filter((c) => this.tocca(c, X.px, X.pz, 0.25 + X.largo)); if (!L.length) return X.s.varchi ? (X.passa = true) : false
-    for (let n = 0; n < 5; n++) { const piu = semi.filter((c) => !L.includes(c) && L.some((q) => [0, 1, 2].every((i) => c.min[i] < q.max[i] + 0.015 && c.max[i] > q.min[i] - 0.015))); if (!piu.length) break; L = [...L, ...piu] }
-    if (L.some((c) => c.lungo > GRANDE)) return false; { const alti = L.filter((c) => c.dritto && c.lungo > 1.6); for (const c of alti) L = [...L, ...tutti.filter((q) => !L.includes(q) && q.di !== 'neve' && q.di !== 'ombra' && q.di !== 'cemento' && q.lungo < 1.3 && this.distanza(c, q.m) < 0.34)] } // col tubo va via anche il suo cartello
+    const L = this.scegli(X, vicini, tutti); if (!L) return X.s.varchi ? (X.passa = true) : false
     const neve = tutti.filter((q) => q.di === 'neve' && L.some((c) => this.distanza(c, q.m) < 0.06)); const J = (X.s.scoperto === 'palo' ? 5200 : 2400) * tra(0.85, 1.15), dx = X.ux, dz = X.uz, fondo = (e) => limita(0.05 + 0.2 * Math.sqrt(e / J), 0, 0.42), gobba = (x, y, z, f) => { const s = -(x - X.px) * dz + (z - X.pz) * dx, h = y - X.y0; return f * Math.exp(-s * s * 3.2 - (h - 0.8) ** 2 * 1.6) }
     for (const q of neve) { this.togli(X, q); this.sfarina(q) }
     if (X.E < J) { const f = fondo(X.E), pende = 0.5 * X.E / J; this.deforma(X, L, (x, y, z) => gobba(x, y, z, f) + pende * Math.max(0, y - X.y0), X.E > 250 ? 0.8 : 0, dx, dz); this.spende(X, X.E * 0.5); this.conti.storti++; return true }

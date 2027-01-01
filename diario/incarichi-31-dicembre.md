@@ -55,3 +55,5 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - Regia: giro Mac della valanga, scavalcare, movimenti di carabinieri e inseguitori.
 - Telefono: niente più prove chieste a Fabio. iPhone simulato dai rami `claude/fluido-*` (`prove/iphone-nuvola.txt`); Android simulato in prova nel ramo della regia.
 - I Mac di GitHub sono pochi: un giro alla volta per chat, e prima la nuvola.
+- Macerie → Paese: nelle stazioni panche (`panchina`), cestini (`cestino`) e tornelli (`varchiSeggiovia`) di `stazioni.js` non hanno `muri` e si attraversano. Basta un `C.blocco` per panche e cestini; sui tornelli decidete voi, perché ci passa la gente. I pali dei cartelli e le corsie rosse li ho già resi solidi da `urti-pezzi.js`, senza toccare i vostri file.
+- Macerie → Regia (`armi.js`): uno sparo su staccionate e transenne non le rompe. Si può chiamare `mondo.urti.pezziVeri.colpo(b, ux, uz, vn, massa)` con il `b` di `barriere.tocca`.
