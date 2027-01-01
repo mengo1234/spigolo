@@ -36,7 +36,7 @@ const r = await p.evaluate(async () => {
   // 3: al terzo livello, se corri, uno si butta e ti tira giù
   await cala(X0 + 3, Z0, R0); chiama(8, 3); const e3 = { giu: false, vuoti: 0, rotti: 0 }; await corpi(); C.caso = () => 0.2; leva = { x: 0, y: 1, corri: true }; let preso = null, scattata = false
   const manda = C.manda.bind(C); C.manda = (tipo, q) => { if (tipo === 'placca') preso = q.u; if (tipo === 'vuoto') e3.vuoti++; manda(tipo, q) }
-  e3.dopo = +(await giri(30, () => !!d.caduta || !!K.arresto, () => { for (const u of C.unita) if (!sano(u)) e3.rotti++; if (C.unita.some((u) => u.piede?.fase === 'corre')) leva = { x: 0, y: 1, corri: false } })).toFixed(1); e3.giu = !!d.caduta; e3.daLui = !!preso; giro(10); P.yaw += 2; giro(2); await scatta('5placcato'); await giri(3); e3.fermo = C.stato === 'arresto' || !!K.arresto; C.manda = manda
+  e3.dopo = +(await giri(30, () => !!d.caduta || !!K.arresto, () => { for (const u of C.unita) { if (!sano(u)) e3.rotti++; const l = Math.hypot(u.x - d.x, u.z - d.z); if (u.piede && l < 2.2) (e3.vicini ??= []).length < 6 && !(e3.conta = ((e3.conta ?? 0) + 1) % 15) && e3.vicini.push([+l.toFixed(1), +u.v.toFixed(1), +d.v.toFixed(1), u.piede.fase, +u.piede.t.toFixed(1), C.stelle, +(C.t - (C.placcato ?? -99)).toFixed(0)]) } if (C.unita.some((u) => u.piede?.fase === 'corre')) leva = { x: 0, y: 1, corri: false } })).toFixed(1); e3.giu = !!d.caduta; e3.daLui = !!preso; giro(10); P.yaw += 2; giro(2); await scatta('5placcato'); await giri(3); e3.fermo = C.stato === 'arresto' || !!K.arresto; C.manda = manda
   esiti.push(['placcato', { ...e3, via: e3.giu && e3.daLui && !e3.rotti }]); K.azzera(); giro(5)
   return { foto, esiti }
 })

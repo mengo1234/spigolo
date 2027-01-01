@@ -1,22 +1,23 @@
 // Raccogliere la neve: ci si china, le mani a coppa affondano davanti e scavano verso di sé, poi ci si rialza pigiandola in fretta.
 // Il solco resta: è scritto nella stessa neve delle impronte (impronta.js), con gli orli, le briciole che ci rotolano e il fondo compatto.
-// Qui la posa (solo conti: x a destra, y in su, −z avanti) e lo scavo. Tutto dura poco più di un secondo.
+// Qui la posa (solo conti: x a destra, y in su, −z avanti) e lo scavo. Tutto dura poco meno di due secondi.
 import { limita } from './corpo.js'
 import { liscio, misto } from './posa-piedi.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
 
 /** Secondi: le mani entrano nella neve, scavano fino a `esce`, ci si rialza fino a `su`, la palla è fatta a `fine`. */
-export const RACCOLTA = { entra: 0.17, esce: 0.42, su: 0.66, fine: 1.16 }
+const LENTO = 1.5, VELOCE = { entra: 0.17, esce: 0.42, su: 0.66, fine: 1.16 } // le pose sono scritte sui tempi svelti: qui si rallentano tutte insieme
+export const RACCOLTA = Object.fromEntries(Object.entries(VELOCE).map(([k, v]) => [k, v * LENTO]))
 const caso = (a, b) => a + (b - a) * Math.random(), R = 0.058
 
 /** Quanto si scava, in metri: due dita dove la neve è battuta, una spanna nella fresca, niente sul ghiaccio. */
 export const affonda = (fresca = 0, gelo = 0) => (0.055 + 0.13 * limita(fresca, 0, 1)) * (1 - 0.8 * limita(gelo, 0, 1))
 /** Dove sono le mani nello scavo, 0..1, e quanto sono dentro 0..1. */
-export const scavo = (u) => ({ via: liscio(RACCOLTA.entra, RACCOLTA.esce, u), dentro: liscio(RACCOLTA.entra - 0.03, RACCOLTA.entra + 0.06, u) * (1 - liscio(RACCOLTA.esce - 0.05, RACCOLTA.esce + 0.05, u)) })
+export const scavo = (s) => { const u = s / LENTO, Q = VELOCE; return { via: liscio(Q.entra, Q.esce, u), dentro: liscio(Q.entra - 0.03, Q.entra + 0.06, u) * (1 - liscio(Q.esce - 0.05, Q.esce + 0.05, u)) } }
 
 /** La posa. suolo: quanto la neve sotto le mani è più alta dei piedi; fondo: quanto si scava; lato: di quanto ci si sposta di fianco (non sempre nello stesso buco). */
 export function raccoglie(F, u, stretta, { suolo = 0, fondo = 0.06, lato = 0 } = {}) {
-  const Q = RACCOLTA, giu = liscio(0, 0.19, u) * (1 - liscio(Q.esce, Q.su, u)), pigia = liscio(Q.esce + 0.1, Q.su, u), { via, dentro } = scavo(u), tira = Math.sin(Math.PI * via)
+  const { via, dentro } = scavo(u); u /= LENTO; const Q = VELOCE, giu = liscio(0, 0.19, u) * (1 - liscio(Q.esce, Q.su, u)), pigia = liscio(Q.esce + 0.1, Q.su, u), tira = Math.sin(Math.PI * via)
   F.a[1] -= 0.42 * giu; F.a[2] += (0.13 + 0.05 * via) * giu; misto(F.su, [0.05 + lato * 0.3, 0.6 + 0.08 * via, -0.8], giu); misto(F.fr, [lato * 0.4, -0.78, -0.62], giu); F.te[0] += 24 * giu - 16 * pigia // gli occhi vanno prima alla neve, poi alla palla
   const o = 0.03 + 0.045 * (1 - stretta), y = F.a[1] + 0.31 - 0.015 * stretta, gira = pigia * (1 - giu) * (1 - 0.55 * stretta)
   for (const i of [0, 1]) {
