@@ -2,10 +2,11 @@
 // Ci si carica (spalla destra indietro, peso dietro, la sinistra mira), poi partono in fila bacino, spalle, gomito e mano; la palla lascia
 // le dita davanti al viso, il braccio finisce la corsa sul fianco opposto e il corpo si riprende. A piedi il lancio è in lancio.js.
 import { Vector3 } from 'three'
-import { strada } from './lancio.js'
+import { ritmo, strada } from './lancio.js'
 
 /** Secondi dal comando. carico: fin qui ci si carica (chi tiene la mira aspetta qui); parte: la palla lascia la mano; fine: si è tornati in posizione. */
-export const TIRO = { carico: 0.17, parte: 0.3, fine: 1.1 }
+export const TIRO = { carico: 0.42, parte: 0.58, fine: 1.5 }
+const TEMPO = [[0, 0], [TIRO.carico, 0.17], [TIRO.parte, 0.3], [TIRO.fine, 1.1]] // i secondi veri contro quelli delle strade qui sotto: il caricamento si vede, la frustata resta svelta
 const dolce = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const R = Math.PI / 180
 // braccio e avambraccio, come direzioni nel verso di chi va: [secondi, destra, su, avanti]
@@ -16,8 +17,8 @@ const MIRA = [[-0.34, 0.12, 0.93], [0.08, 0.16, 0.98]], TIRA = [[-0.72, -0.64, -
 /** I pezzi del gesto all'istante u (null: nessun lancio). Chi tiene il braccio carico resta fermo a u <= carico. */
 export function tempi(u) {
   if (!(u > 0) || u >= TIRO.fine) return null
-  const dopo = 1 - dolce(0.54, TIRO.fine, u), c = dolce(0, TIRO.carico, u) * (1 - dolce(TIRO.carico, 0.28, u))
-  return { u, c, anca: dolce(0.14, 0.26, u) * dopo, spalla: dolce(0.17, 0.33, u) * dopo, via: dolce(0.2, 0.33, u) * dopo, giu: dolce(0.3, 0.52, u) * dopo, k: dolce(0, 0.165, u) * (1 - dolce(0.58, TIRO.fine, u)), mira: dolce(0, 0.15, u) * (1 - dolce(0.16, 0.32, u)), tira: dolce(0.16, 0.34, u) * (1 - dolce(0.45, 0.95, u)) }
+  u = ritmo(TEMPO, u); const dopo = 1 - dolce(0.54, 1.1, u), c = dolce(0, 0.17, u) * (1 - dolce(0.17, 0.28, u))
+  return { u, c, anca: dolce(0.14, 0.26, u) * dopo, spalla: dolce(0.17, 0.33, u) * dopo, via: dolce(0.2, 0.33, u) * dopo, giu: dolce(0.3, 0.52, u) * dopo, k: dolce(0, 0.165, u) * (1 - dolce(0.58, 1.1, u)), mira: dolce(0, 0.15, u) * (1 - dolce(0.16, 0.32, u)), tira: dolce(0.16, 0.34, u) * (1 - dolce(0.45, 0.95, u)) }
 }
 /** Quello che il gioco chiama: sci o tavola, la stessa persona. */
 export function lanciaInPista(p, d, T) { if (!T) return; if (d.attrezzo === 'tavola') { braccia(p, T, true, d.guardia === 'goofy' !== !!d.fakie ? 0.08 : 0.8); p.lancio = T } else lanciaSci(p, T) }

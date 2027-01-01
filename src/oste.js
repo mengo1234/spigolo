@@ -86,7 +86,7 @@ export class Oste {
   cambia(persone, n, terra) {
     if (!persone || (this.persone === persone && this.n === n)) return; this.via(); this.persone = persone; this.n = n
     const mio = () => this.persone === persone && this.n === n && !this.gruppo, abi = ABITI[n % ABITI.length], chi = { ...CHI[n % CHI.length], camicia: abi.camicia } /* i polsini degli uomini sono della loro camicia */, cuci = async () => {
-      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const attesa of a.cuce()) { await attesa; await calma(); if (!mio()) { a.via(); return null } }
+      await (CORPI['caricaCorpi'] ?? CORPI.carica)(); if (!mio()) return null; const a = new Abito(vesti(chi.tipo, chi.seme, chi), abi); for (const attesa of a.cuce()) { await attesa; await calma(this.fetta?.()); if (!mio()) { a.via(); return null } }
       for (const da = performance.now(); !disegnabile(a.mesh) && performance.now() - da < 9000;) { await new Promise((r) => setTimeout(r, 40)); if (!mio()) { a.via(); return null } } // se no al primo arrivo si vede il corpo senza abiti
       return a }
     Promise.all([carica(), cuci()]).then(([, abito]) => {

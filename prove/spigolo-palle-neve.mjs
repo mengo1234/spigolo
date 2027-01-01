@@ -5,7 +5,7 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 const prima = process.argv[2] === 'prima', dove = process.env.USCITE ?? 'prove/uscite/palle-neve', casi = process.env.CASI ?? 'fermo,viso,piano,veloce,rialzo,curva,aria,vendetta,tufermo,tupiano,tuveloce,tucurva,tuaria'; mkdirSync(dove, { recursive: true })
-let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist'] })
+let male = 0; const b = await puppeteer.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 280000, args: ['--enable-gpu', `--use-angle=${process.env.ANGOLO ?? 'd3d11'}`, '--ignore-gpu-blocklist', '--no-sandbox', '--enable-unsafe-swiftshader'] })
 try {
   const p = await b.newPage(), errori = [];  p.on('pageerror', (e) => errori.push(e.stack.slice(0, 500))); p.on('console', (m) => { if (/GL_INVALID|shader error|VALIDATE|corpi in pista/i.test(m.text())) errori.push(m.text().slice(0, 400)) })
   await p.evaluateOnNewDocument(() => { let s = 127; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; window.semina = (k) => { s = k } })
@@ -41,7 +41,7 @@ try {
       // la palla: alle spalle, di fianco in curva, in faccia
       const chi = () => (io ? d : n), dir = nome === 'viso' || nome === 'vendetta' || caso === 'tufermo' ? [0.12, 1] : nome === 'curva' ? [1, -0.1] : [0.1, -1], c = chi(), w = [0, -v], y0 = c.y + (nome === 'viso' ? 1.62 : nome === 'aria' ? 1.8 : 1.35), bx = -dir[0] * 7, bz = -dir[1] * 7, tt = 7 / 17
       const palla = { x: c.x + bx, y: y0 + PEND * bz, z: c.z + bz, vx: dir[0] * 17, vy: 3.6 * tt - PEND * bz / tt - PEND * v, vz: dir[1] * 17 + w[1], r: 0.09, t: 0, a: 0 }; if (io) palla.da = { vivo: false }; else { palla.b = { o: n }; palla.q = nome === 'viso' ? 0.1 : 0.6 } cubi.palle.push(palla)
-      const TEMPI = nome === 'rialzo' ? [60, 100, 130, 150, 165, 180, 190, 200, 210, 220, 235, 250, 270, 300, 340] : nome === 'vendetta' ? [0, 30, 50, 62, 74, 84, 96, 108, 116, 120, 124, 128, 134, 146, 165] : [-2, 0, 2, 4, 7, 11, 16, 22, 30, 40, 52, 66, 84, 110, 150], foto = [], occhio = new T.Vector3(), guarda = new T.Vector3(), info = { salto: 0 }
+      const TEMPI = nome === 'rialzo' ? [60, 100, 130, 150, 165, 180, 190, 200, 210, 220, 235, 250, 270, 300, 340] : nome === 'vendetta' ? [0, 45, 56, 66, 80, 95, 115, 140, 155, 165, 170, 174, 179, 190, 215] : [-2, 0, 2, 4, 7, 11, 16, 22, 30, 40, 52, 66, 84, 110, 150], foto = [], occhio = new T.Vector3(), guarda = new T.Vector3(), info = { salto: 0 }
       let f = -999, col = 5, ult = null, esito = ''; const tela = document.createElement('canvas'), g = tela.getContext('2d'); tela.width = col * W; tela.height = Math.ceil(TEMPI.length / col) * H; let prec = null
       for (let k = 0; k < 700 && f <= TEMPI.at(-1); k++) {
         prec = [chi().x, chi().y, chi().z]; if (f === -999 && !cubi.palle.length) f = 0

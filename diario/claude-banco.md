@@ -4,7 +4,7 @@
 - Bere, sedersi e alzarsi aspettano i fatti; si cambia idea a metà; il secondo bicchiere non è uguale al primo; i piedi a terra non scivolano (0,0000), il corpo non passa 0,93 m/s.
 - Trovati nelle foto e corretti: menù aperto prima che il chiosco fosse disegnato; testa fuori dal quadro in piedi; un cliente a testa nuda per otto secondi in attesa del berretto (ora due da vicino).
 - Il nero all'ingresso conta i secondi veri e si alza quando chi serve c'è ed è vestito; al massimo 25 s.
-- Difetto: chi viene calato al banco dal nulla a gioco appena acceso, su un computer molto lento, può trovarlo ancora senza chi serve (giro 53149224327: 38 s dal nero al menù).
+- Chi serve arrivava tardi sui computer lenti anche con dodici secondi di anticipo (giri 53149224327 e 53152338957): i berretti fatti a passi, aggiunti in questo ramo, cedevano la mano a ogni passo. Ora si cede a tempo, e nel nero di quando si entra si lavora a pezzi grandi.
 - Limiti: mentre l'oste serve (3,5 s) non si annulla; telefono in verticale e tavola da snow non visti.
 
 ## Finale
