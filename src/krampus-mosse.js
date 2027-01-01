@@ -10,6 +10,7 @@ import { protetto } from './armi.js'
 import { GESTI_ARMI, inGuardia, matrice } from './krampus-impugna.js'
 import { arto, gobba, piu, verso } from './krampus-attrezzi.js'
 import { GESTI_VICINO } from './krampus-vicino.js'
+import { GESTI_NEVE } from './krampus-neve-gesti.js'
 
 const { sin, cos, abs, PI, hypot, exp, min, max } = Math, GRADI = 180 / PI
 const lerp = (a, b, k) => a + (b - a) * k, stringi = (x, a, b) => max(a, min(b, x)), gira = (a) => Math.atan2(sin(a), cos(a))
@@ -127,7 +128,7 @@ export const VIZI = {
   rutto: { dura: 1.8, seduto: true, segue(K, dt, u, m) { if (u > .5 && !m.n) { m.n = 1; K.esce('rutto', {}) } }, posa(K, c, u, k) { const g = gobba(0, .42, .8, 1.1, u) * k; piu(c, g, { sx: -7, tx: -13 }); verso(c, k * gobba(.42, .5, .95, 1.1, u), { bocca: .85 }); verso(c, k * liscio(1, 1.3, u), { sorriso: .9 }); arto(c, 0, g, [.02, 1.08, .19], [-.95, .1, 0], [0, 0, -1], .2, [1, -.6, 0]) } }
 }
 Object.assign(GESTI, GESTI_ARMI)
-const TUTTI = { ...GESTI, ...VIZI, ...GESTI_VICINO }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
+const TUTTI = { ...GESTI, ...VIZI, ...GESTI_VICINO, ...GESTI_NEVE }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
 
 export class Mosse {
   /** corpo: un Corpo di movimenti.js. evento(nome, dati): spintone, manca, testata, berretto, reso, pacca, spallata, passo, rintocco, resa, vinto, inchino…
