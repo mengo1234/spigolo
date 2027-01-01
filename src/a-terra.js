@@ -3,6 +3,7 @@
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { vivo } from './vivo.js'
+import { Scivolata } from './scivolata.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), liscio = (a, b, v) => { const t = limita((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, tra = (a, b, k) => a + (b - a) * k
 const mescola = (a, b, k) => { for (let i = 0; i < b.length; i++) a[i] = tra(a[i] ?? 0, b[i], k); return a }
@@ -24,7 +25,7 @@ export function alzaGomito(spalla, polso, g, polo, min, fuori = null) {
 }
 
 export class Postura {
-  constructor(mondo, d) { Object.assign(this, { M: mondo, d, vuole: 0, q: 0, premuto: false, giuDa: 0, fatto: false, corsa: 0, fermo: 0, n: V(0, 1, 0), traccia: 0, avviso: null }); vivo.su('comando', Object.assign((c) => { if (c.che === 'china') this.comando(!!c.giu) }, { soli: ['china'] })) }
+  constructor(mondo, d) { this.slancio = new Scivolata(this); Object.assign(this, { M: mondo, d, vuole: 0, q: 0, premuto: false, giuDa: 0, fatto: false, corsa: 0, fermo: 0, n: V(0, 1, 0), traccia: 0, avviso: null }); vivo.su('comando', Object.assign((c) => { if (c.che === 'china') this.comando(!!c.giu) }, { soli: ['china'] })) }
   /** 0 in piedi · 1 accovacciato · 2 sdraiato, coi passaggi in mezzo. */
   get giu() { return this.q } get steso() { return liscio(1, 2, this.q) } get chino() { return liscio(0, 1, this.q) }
   /** Quanto trema chi mira: in piedi 1, in ginocchio la metà, sdraiato un quinto. */
@@ -32,7 +33,7 @@ export class Postura {
   /** Altezza dell'occhio dal suolo e quanto sta avanti al centro del corpo. */
   get occhio() { const k = this.steso; return this.o ??= [0, 0], this.o[0] = tra(tra(1.42, 1.0, this.chino), .285, k), this.o[1] = tra(.3, .42, k), this.o }
   comando(giu) {
-    if (giu) { if (this.premuto) return; this.premuto = true; this.giuDa = 0; this.fatto = false; return }
+    if (giu) { if (this.premuto) return; this.premuto = true; this.giuDa = 0; this.fatto = false; this.slancio.premi() /* di corsa si scivola, in aria ci si butta */; return }
     if (!this.premuto) return; this.premuto = false; if (this.fatto) return // il lungo è già scattato
     this.vai(this.vuole === 1 ? 0 : 1)
   }
@@ -56,16 +57,16 @@ export class Postura {
     if (d.caduta) { this.q = Math.max(0, this.q - dt * 4); d.basso = this.q; return }
     const v = this.fermo > 0 && this.vuole < this.q ? 0 : this.q > 1 || (this.q === 1 && this.vuole === 2) ? 1 / .85 : 1 / .42; this.q = this.vuole > this.q ? Math.min(this.vuole, this.q + dt * v) : Math.max(this.vuole, this.q - dt * v * .85); d.basso = this.q
     // il piano su cui si sta: il corpo segue il pendio, da testa a piedi e di lato
-    if (P && this.q > .01) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = (x, z) => (P.terreno ? P.terreno(x, z, d.y) : this.M.altezza(x, z)), a = (h(d.x + s * .7, d.z + c * .7) - h(d.x - s * .8, d.z - c * .8)) / 1.5, l = (h(d.x - c * .35, d.z + s * .35) - h(d.x + c * .35, d.z - s * .35)) / .7, k = this.steso
+    if (P && this.q > .01) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = (x, z) => (P.terreno ? P.terreno(x, z, d.y) : this.M.altezza(x, z)), a = (h(d.x + s * .7, d.z + c * .7) - h(d.x - s * .8, d.z - c * .8)) / 1.5, l = (h(d.x - c * .35, d.z + s * .35) - h(d.x + c * .35, d.z - s * .35)) / .7, k = Math.max(this.steso, this.slancio.k)
       const n = (this.nv ??= V()).set(-(s * a - c * l) * k, 1, -(c * a + s * l) * k).normalize(); this.n.lerp(n, 1 - Math.exp(-dt * 14)).normalize() } else this.n.set(0, 1, 0)
     // in ginocchio il corpo resta dritto: quanto sale o scende la neve sotto il piede davanti, il ginocchio e la punta dietro
     if (P && this.q > .01 && this.q < 1.99) { const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), h = (x, z) => (P.terreno ? P.terreno(x, z, d.y) : this.M.altezza(x, z)), y0 = h(d.x, d.z), D = this.sotto ??= [0, 0], k = 1 - Math.exp(-dt * 14); for (const i of [0, 1]) { const [x, , z] = GINOCCHIO.p[i]; D[i] += (limita(h(d.x - c * x - s * z, d.z + s * x - c * z) - y0, -.2, .2) - D[i]) * k } }
     if (P) this.corsa += (d.v ?? 0) * dt
   }
   /** Quanto forte si può andare: `t` la velocità che si voleva. */
-  tetto(t) { return this.q < .02 ? t : Math.min(t, this.q <= 1 ? tra(5, CHINO, this.chino) : tra(CHINO, this.q > 1.95 ? STRISCIA : .12, this.steso)) * (this.ferita > .3 ? .3 : 1) }
+  tetto(t) { return this.q < .02 || this.slancio.via ? t : Math.min(t, this.q <= 1 ? tra(5, CHINO, this.chino) : tra(CHINO, this.q > 1.95 ? STRISCIA : .12, this.steso)) * (this.ferita > .3 ? .3 : 1) }
   /** Il suolo per chi appoggia il corpo (a-piedi.js): piatto in piedi, inclinato come la neve da sdraiati. */
-  suolo(piatto) { return this.q > 1 ? (this.S ??= { altezza: () => 0, normale: () => this.n }) : piatto }
+  suolo(piatto) { return this.q > 1 || this.slancio.k > 0 ? (this.S ??= { altezza: () => 0, normale: () => this.n }) : piatto }
   /** La posa, sopra quella dei passi e di chi mira. `mira` 0..1: le braccia le tiene l'arma. */
   posa(F, { v = 0, mira = 0, alza = 0 } = {}) {
     if (this.q < .004) return F; const c = this.chino, s = this.steso, va = liscio(.08, .5, v) * (1 - s), g = c * (1 - va) // fermo si va in ginocchio, camminando si resta bassi sulle gambe
