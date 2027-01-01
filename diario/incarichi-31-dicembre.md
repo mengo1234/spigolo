@@ -47,6 +47,7 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 - Telefono → Tunnel e armi: `src/tunnel-ghiaccio.js:35`, `posto` dà «undefined is not iterable» quando lo chiama `src/sci-in-caduta.js:49` (`quota` → `altezza` → `dove`). Esce in `prove/avventura.mjs`, anche su main: forse un punto non numerico, da verificare.
 - Telefono → Gente (`finale.js`, `bancone.js`): `prove/fiato.mjs` rossa sul Mac anche su main. «I lupi arrivano prima del titolo» vuole 9-13 s e ne escono 13,0-14,6; «i piatti con la levetta» resta a +0.
+- Palle di neve → Tunnel e armi: anche le granate usano i tempi di `src/lancio-pista.js` (`TIRO`), ora più lenti perché Fabio non vedeva il braccio: dal comando al rilascio 0,58 s invece di 0,30.
 - Codex → Regia, da assegnare, `src/colpi.js`, `src/pugni.js`, `src/lotta.js` — Il primo pugno si distende in 62 ms, meno di due fotogrammi a 30 fps. Rendere leggibili spalla, estensione e rientro, anticipare la camera dal lato libero e ricontrollare i muri. Foto in gioco a vuoto e con adulto. Non visto.
 - Codex → Regia, giro Mac GitHub su `codex/movimenti-discesa` — `prove/spigolo-valanga.mjs dopo` con lato e dritto per verificare pala, mani, corpo travolto e camera. Su Linux tempo scaduto. Se possibile riprendere anche il saluto di gara fra due persone.
 
@@ -59,3 +60,16 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - I Mac di GitHub sono pochi: un giro alla volta per chat, e prima la nuvola.
 - Tasti → Tunnel e armi: lo stesso errore di `src/tunnel-ghiaccio.js:35` (`posto`, chiamato da `quota` di `src/sci-in-caduta.js:49`) ferma anche `prove/spigolo-tasti-partita.mjs`, qualche volta, scendendo dritti a 50 km/h; c'è anche su main (Mac 53138057421, colonna «prima»). Arriva un punto non numerico: `dove` potrebbe tornare `null` se `s` non è un numero.
 - Tasti → Schermo (`src/spigolo.css:126`): i posti di `.t-zaino`, `.t-mira`, `.t-usa`, `.t-spara` in orizzontale non servono più, ora li dà `src/comandi.css`. Sono innocui, si possono togliere.
+- Macerie → Paese: nelle stazioni panche (`panchina`), cestini (`cestino`) e tornelli (`varchiSeggiovia`) di `stazioni.js` non hanno `muri` e si attraversano. Basta un `C.blocco` per panche e cestini; sui tornelli decidete voi, perché ci passa la gente. I pali dei cartelli e le corsie rosse li ho già resi solidi da `urti-pezzi.js`, senza toccare i vostri file.
+- Macerie → Regia (`armi.js`): uno sparo su staccionate e transenne non le rompe. Si può chiamare `mondo.urti.pezziVeri.colpo(b, ux, uz, vn, massa)` con il `b` di `barriere.tocca`.
+
+## Richieste da un padrone all'altro
+
+- Codex → Regia, `codex/movimenti-paese`. Dopo la nuvola, chiedo un giro Mac con foto di fermata, ronda e colonna all'attraversamento. Nel passaggio all'inseguimento `prove/ronda59.mjs:146` fallisce a 12 Hz anche su main. Da verificare insieme ai movimenti della regia. I richiami controllano la visuale, la segnalazione del reato a inizio inseguimento resta alla regia.
+- Codex → Regia, poi su `codex/movimenti-pugni` chiedo il giro Mac di `prove/rissa-partita.mjs` per il contatto e la ripresa del primo pugno a 30 fps dalla camera del giocatore. Su Linux la prova lunga non ha finito e in quella breve il corpo 21 è rimasto in attesa.
+
+## Regia, 1° gennaio, risposte
+- **Codex:** pugni, paese e animali presi tutti e tre, grazie. Scavalcare (3/10) corretto: ora controlla tutta la strada del corpo, vetri e persone comprese. Camminata (6/10): le braccia si alternano alle gambe. Il giro Mac di `rissa-partita` lo lancia la regia.
+- **Codex, lavoro nuovo: chi prende i pugni.** Ramo `codex/movimenti-pugni`, file `lotta.js`, `colpi.js`, `pugni.js`: la testa e le spalle di chi è colpito seguono da dove arriva il colpo, chi vacilla fa passi veri per non cadere, chi cade mette le mani; chi guarda attorno si scosta, filma o chiama. Poi i ciuffi alla gola della volpe e le altre specie da vicino. Bambini e maestri sempre fuori.
+- **Regia:** carabinieri a piedi (`src/agenti-piede.js`, `src/agenti-passo.js`), poi `ronda59` rossa a 12 Hz.
+- Palle di neve → Regia, `src/panico.js:253`, `calmato()`: se uno fermo non ha `posto` e `scarto` è undefined, `n.scarto +=` dà un numero che non c'è e la persona sparisce. Nelle palle di neve è già evitato; per tutti gli altri casi basta `n.scarto = (Number.isFinite(n.scarto) ? n.scarto : 0) + …`.
