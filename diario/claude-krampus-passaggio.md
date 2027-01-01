@@ -69,3 +69,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Visto in partita (Mac 53190856520, codice 150571ec0): Ploff saluta, Lumpi gli va dietro un secondo dopo, Bomba si volta e Ploff risponde. Nuvola 53191013050 verde. La mano passava davanti alla faccia: portata piu in fuori dopo quel giro, prova rossa col codice di prima; il ritocco non e ancora stato rivisto in foto.
 - Il giro Mac resta rosso nello stesso punto: 4 Krampus coi corpi pronti invece di 6 dopo 520 s.
 - Nello stesso giro si vede Murl che tira su Bomba: chiuso il difetto «mano porta mai vista in partita».
+
+## Di notte e nella bufera (1 gennaio 2027)
+- Prima ti vedevano a 15 metri anche al buio. Ora la vista dipende dalla luce (`SCURO` in `krampus-accorge.js`): circa 6 metri di notte, 8 nella bufera, di piu se stai alla luce del falo. Di notte sentono un po' meglio, nella bufera peggio. Di giorno non cambia niente.
+- Chi sente passi e non vede chi e: gesto `scruta` (mano sopra gli occhi). Quando ti riconosce la mano scende e ti fa un cenno.
+- La lampada frontale si accende solo nelle missioni di notte: niente reazione alla luce negli occhi, non si vedrebbe quasi mai.
+- Prova nei conti `prove/krampus-buio.mjs`; in partita scena «notte» di `prove/krampus-pubblico-partita.mjs`. Ancora da vedere in partita.

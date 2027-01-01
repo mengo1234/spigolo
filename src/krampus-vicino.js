@@ -8,6 +8,9 @@ const { sin, min, max, abs } = Math
 const finche = (K, m, u, minimo, resta) => { if (u > minimo && !resta) K.finisci(m) }
 
 export const GESTI_VICINO = {
+  /** Di notte, o nella bufera: ha sentito qualcosa e non vede chi è. Mano di taglio sopra gli occhi, si sporge, cerca di qua e di là. Quando ti vede la mano scende. vedi: da quanti metri ti riconosce. */
+  scruta: { dura: 1e9, entra: .3, lascia: .55, seduto: true, varia: true, segue(K, dt, u, m) { finche(K, m, u, 1.3, K.lontano() > (m.vedi ?? 6) * .92 && (K.cura ?? 0) > .06 && u < (m.fino ??= 3.6 + K.dado(4) * .5)); if (K.stare === 'piedi') { K.voltaVerso(K.tu, .6); K.peso(.3) } }, posa(K, c, u, k, m) {
+    const i = m.i ??= K.dado(2), s = i ? 1 : -1, cerca = sin(u * 1.5 + K.seme) * (1 - .6 * liscio(1.4, 2.6, u)), g = liscio(.05, .5, u) * k; K.occhiSu(K.tu, k * .55); arto(c, i, g, [.085, 1.665, .235], [-.93, .18, .30], [0, -1, .25], .12, [1, -.25, .15]); piu(c, g, { sx: 11, tx: -7, ty: 15 * cerca, sy: 5 * cerca, bz: K.stare === 'piedi' ? .04 : 0, ginocchia: .03, [i ? 'spR' : 'spL']: 6, tz: 3 * s }); verso(c, k, { broncio: .55, sorriso: 0, stupore: .15 }) } },
   /** Te ne vai (krampus-congedo.js): un braccio in alto e la mano che va e viene; chi è più asciutto si tocca il corno con due dita e le stacca verso di te. forza: quanto largo, quante volte. */
   saluta: { dura: 4.2, entra: .25, lascia: .5, seduto: true, varia: true, segue(K, dt, u, m) { const f = m.forza ?? .6; m.tipo ??= f < .85 && (K.seme % 3) === 0 ? 1 : 0; m.P ??= .52 + .16 * (1 - f) + .06 * K.dado(3); m.tot ??= 2 + Math.round(2 * f) + K.dado(2); if (!m.n) { m.n = 1; K.colpetto(.2) } if (u > (m.tipo ? 1.7 : .45 + m.tot * m.P)) K.finisci(m); if (K.stare === 'piedi') K.voltaVerso(K.tu, .6) }, posa(K, c, u, k, m) {
     const f = m.forza ?? .6, i = m.i ??= K.seme >> 1 & 1, s = i ? 1 : -1, P = m.P ?? .6; K.occhiSu(K.tu, k * .9); verso(c, k, { sorriso: .3 + .4 * f, broncio: 0, bocca: .1 * f })
