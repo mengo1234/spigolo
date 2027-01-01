@@ -2,7 +2,7 @@
 // la neve, i muri, chi c'è vicino, dove stai tu. Le regole restano fuori: chi è `protetto` non arriva mai qui.
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
-import { AZIONI, Corpo } from './movimenti.js'
+import { AZIONI, B, Corpo } from './movimenti.js'
 import { Posa } from './persone-ossa.js'
 import { INDICE as I } from './persone-corpo.js'
 import { misuraCapo } from './persone.js'
@@ -30,9 +30,41 @@ const VOCI = { affronta: ['Vuoi le botte?', 'Adesso ti sistemo!', 'Fatti sotto!'
 const OSSO = { testa: ['Head', 0.09], petto: ['Spine2', 0.06], pancia: ['Spine1', 0.03] }, GROSSO = { testa: 0.105, petto: 0.135, pancia: 0.13 }
 function dove(P, nome, o) { const [n, su] = OSSO[nome]; P.punto(o, I[n], 0, su, 0); return o }
 
+// Il colpo ha già dato velocità alle ossa. Qui cambiamo solo la posa
+// che i muscoli cercano, finché la persona non ritrova l'equilibrio.
+export class ReazioneLotta extends Reazione {
+  prende(e) {
+    const cade = super.prende(e)
+    this.urto = !this.giu && ['jab', 'diretto', 'gancio', 'corpo'].includes(e.che)
+      ? { x: e.x, z: e.z, testa: this.dove === 'testa' } : null
+    return cade
+  }
+
+  passo(dt) {
+    const fine = super.passo(dt)
+    if (fine || !this.urto || this.giu || this.c.leva) return fine
+    if (this.fase !== 'preso' && this.fase !== 'tiene') {
+      this.urto = null
+      return fine
+    }
+    const c = this.c, T = c.T, u = this.urto
+    const s = Math.sin(c.giro), q = Math.cos(c.giro)
+    const lato = u.x*q - u.z*s, avanti = u.x*s + u.z*q
+    const peso = Math.min(1, this.barcolla * (1 + .3*this.molla))
+    const collo = peso * (u.testa ? 1 : .38)
+    T[B.ty] += 16 * lato * collo
+    T[B.tz] -= 7 * lato * collo
+    T[B.tx] += 9 * avanti * collo
+    T[B.sz] -= 8 * lato * peso
+    T[B.sy] += (7*lato - 5*avanti*this.parte) * peso
+    T[B.sx] += 6 * avanti * peso
+    return fine
+  }
+}
+
 /** Uno che le prende. Le classi sotto dicono solo com'è fatto il suo posto nel mondo. */
 class Colpito {
-  constructor(L, c, indole) { this.L = L; this.c = c; this.R = new Reazione(c, this, indole); this.N = { x: 0, y: 0, z: 0, testa: {}, petto: {}, pancia: {} }; this.ostacoli = [] }
+  constructor(L, c, indole) { this.L = L; this.c = c; this.R = new ReazioneLotta(c, this, indole); this.N = { x: 0, y: 0, z: 0, testa: {}, petto: {}, pancia: {} }; this.ostacoli = [] }
   mondo(o) { return o }
   /** Dov'è chi lo picchia, nel suo sistema. */
   nemico() { const N = this.N, P = this.L.P, d = P.d, G = this.L.tu; this.dentro(d.x, P.corpoY ?? P.y ?? 0, d.z, N); N.giu = !!(d.caduta || G.giu); N.schiva = !!this.L.difesa?.via; N.guardia = !!this.L.difesa?.su; for (const k in GROSSO) { const h = G.punto(k); this.dentro(h.x, h.y, h.z, N[k]) } return N }
