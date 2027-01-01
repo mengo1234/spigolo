@@ -74,4 +74,5 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Prima ti vedevano a 15 metri anche al buio. Ora la vista dipende dalla luce (`SCURO` in `krampus-accorge.js`): circa 6 metri di notte, 8 nella bufera, di piu se stai alla luce del falo. Di notte sentono un po' meglio, nella bufera peggio. Di giorno non cambia niente.
 - Chi sente passi e non vede chi e: gesto `scruta` (mano sopra gli occhi). Quando ti riconosce la mano scende e ti fa un cenno.
 - La lampada frontale si accende solo nelle missioni di notte: niente reazione alla luce negli occhi, non si vedrebbe quasi mai.
+- Primo giro in partita (Mac 53195031298): nessuno scrutava camminando, ti sentivano solo da 4 metri; e la mano finiva sulla bocca. Corretti tutti e due, prove rosse col codice di prima.
 - Prova nei conti `prove/krampus-buio.mjs`; in partita scena «notte» di `prove/krampus-pubblico-partita.mjs`. Ancora da vedere in partita.
