@@ -24,3 +24,5 @@
 - Da fermi, con lo zaino aperto, la mano ci fruga dentro; prima il corpo restava immobile.
 - Difetto di prima, non risolto: in tavola «goofy» il boccone resta a 6-10 cm dalle labbra (`prove/merenda-tavola.mjs`, rossa anche su main), il braccio è già al limite.
 - Prova: `prove/zaino-merenda.mjs`.
+- Anche sulla tavola la mano arriva nello zaino (prima si fermava a 18-20 cm); a piedi chi mangia tiene giù l'altro braccio, e fruga nello zaino come sugli sci.
+- Visto nelle foto dal gioco: lancio a piedi e con gli sci, tazza alle labbra a piedi, cubi, gettoni, baule a piedi, merenda a piedi e in tavola.

@@ -52,7 +52,8 @@ export class Zaino {
       Si misura sul fotogramma prima. avanti: dove guarda il petto [x, z] nel disegno; torna le due direzioni come le vuole la posa. */
   dietro([fx, fz]) {
     const { tu } = this, A = tu?.atleta, Z = tu?.zaino; if (!A?.lun || !Z?.mano || !A.W?.R_Clavicle) return null
-    const s = A.posto('R_UpperArm', 'R_Clavicle'), m = tu.gruppo.worldToLocal(Z.mano.getWorldPosition(V)).sub(s), a = A.lun.om, b = A.lun.av + 0.095, D = limita(m.length(), Math.abs(a - b) + 0.02, a + b - 0.01), n = m.clone().normalize()
+    const s = A.posto('R_UpperArm', 'R_Clavicle'), M = tu.gruppo.worldToLocal(Z.mano.getWorldPosition(V)), C = (this.manca ??= new THREE.Vector3()), dove = tu.punti?.manine?.[1]; if (this.quasi && dove) C.add(P1.copy(M).sub(dove).multiplyScalar(0.2)).clampLength(0, 0.26); else if (!this.quasi) C.multiplyScalar(0.9) // di traverso sulla tavola il braccio restava corto: si guarda dov'è la mano e si corregge
+    const m = M.add(C).sub(s), a = A.lun.om, b = A.lun.av + 0.095, D = limita(m.length(), Math.abs(a - b) + 0.02, a + b - 0.01), n = m.clone().normalize()
     const k = (a * a + D * D - b * b) / (2 * D), h = Math.sqrt(Math.max(0, a * a - k * k)), g = new THREE.Vector3(-fz * 0.9 + fx * 0.25, 0.75, fx * 0.9 + fz * 0.25); g.addScaledVector(n, -g.dot(n)).normalize() // il gomito va in fuori e in su
     const o = n.clone().multiplyScalar(k).addScaledVector(g, h), v = n.multiplyScalar(D).sub(o), dir = (q) => { q.normalize(); return [-q.x * fz + q.z * fx, q.y, q.x * fx + q.z * fz] }
     return [dir(o), dir(v)]
@@ -62,9 +63,10 @@ export class Zaino {
     const M = this.ora ? null : this.molla, O = this.ora ?? M?.O; this.peso = 0; if (this.sparita > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, sfuma(0, 1, this.sparita))]; if (!O) return this.fruga(p, avanti)
     if (M && (M.k -= (this.dt ?? 0.016) * 3.2) <= 0) { this.molla = null; return p } if (M) this.dt = 0 // lasciata a metà: il braccio torna giù da dove sta
     const t = O.t, k = (M ? sfuma(0, 1, M.k) : 1) * sfuma(0, 0.42, t) * (1 - sfuma(O.dura - 0.3, O.dura, t)), cerca = 1 - sfuma(0.55, 0.95, t), su = sfuma(0.9, 1.25, t), f = t - 1.3, morso = f > 0 ? 0.5 + 0.5 * Math.cos((f / MORSO) * Math.PI * 2) : 1
-    const r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, DIETRO = (cerca > 0 && this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)])) || DAVANTI
+    this.quasi = !!avanti && cerca > 0.9 && k > 0.7; const r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, DIETRO = (cerca > 0 && this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)])) || DAVANTI
     const verso = (i) => [0, 1, 2].map((j) => { const m = DI_FIANCO[i][j] + (BOCCA[i][j] - DI_FIANCO[i][j]) * morso, b = DAVANTI[i][j] + (m - DAVANTI[i][j]) * su; return b + (DIETRO[i][j] - b) * cerca + FUORI[i][j] * ARCO * cerca * (1 - cerca) })
     this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); const g = ARCO * k * (1 - k) * cerca; p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k + FUORI[i][j] * g) } // verso la schiena si passa di fianco, mai attraverso la spalla
+    if (this.tu?.chi?.piedi) { p.braccia.sopraS = [-0.16, -0.97, 0.06]; p.braccia.sottoS = [-0.04, -0.94, 0.3] } // a piedi l'altro braccio sta giù, non avanti come con le racchette
     p.giroSpalle = (p.giroSpalle ?? 0) - 14 * cerca * k; p.testaS = (p.testaS ?? 0) + (O.id === 'thermos' ? 16 : 3) * su * morso * k; p.testaG = (p.testaG ?? 0) + 16 * cerca * k; p.uovo = (p.uovo ?? 0) * (1 - k); p.ciondola = [0, k]
     // dallo zaino in poi la mano la guida la merenda: il morso arriva alle labbra
     const prima = p.tiene, w = su * k; p.mani = [p.mani?.[0], t > 0.45 ? O.id : t > 0.2 ? 'tesa' : 'bastone']
@@ -76,10 +78,16 @@ export class Zaino {
   }
   /** Fermi con lo zaino aperto: la mano ci sta dentro e fruga, la testa si gira un po' da quella parte; a zaino chiuso torna giù. */
   fruga(p, avanti) {
-    const dt = Math.min(0.1, this.dt ?? 0.016), k0 = (this.cercaK = limita((this.cercaK ?? 0) + (this.guarda ? dt / 0.5 : -dt / 0.4), 0, 1)); this.dt = 0; if (!k0) return p
+    const dt = Math.min(0.1, this.dt ?? 0.016), k0 = (this.cercaK = limita((this.cercaK ?? 0) + (this.guarda ? dt / 0.5 : -dt / 0.4), 0, 1)); this.dt = 0; if (!k0) return p; this.quasi = !!avanti && k0 > 0.85
     const k = sfuma(0, 1, k0), r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, D = this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)]); if (!D) return p; const t = (this.cercaT = (this.cercaT ?? Math.random() * 9) + dt), g = ARCO * k * (1 - k), muove = [0.14 * Math.sin(t * 2.3) * Math.sin(t * 0.7), 0.2 * Math.max(0, Math.sin(t * 3.1 + Math.sin(t))), 0.1 * Math.sin(t * 1.9)]
     p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) p.braccia[n] = p.braccia[n].map((v, j) => v + (D[i][j] + i * muove[j] - v) * k + FUORI[i][j] * g)
     this.peso = k; p.giroSpalle = (p.giroSpalle ?? 0) - 12 * k; p.testaG = (p.testaG ?? 0) + (18 + 6 * Math.sin(t * 0.8)) * k; p.ciondola = [0, k]; p.mani = [p.mani?.[0], k > 0.5 ? 'sciolta' : 'tesa']; return p
+  }
+  /** Lo stesso a piedi, dove il corpo lo muove il fotogramma di chi cammina. La chiama cubi.js, a ogni disegno. */
+  frugaAPiedi(p) {
+    const Z = this.tu?.zaino, dt = Math.min(0.1, this.dt ?? 0.016); if (this.ora || !Z?.mano) return; this.dt = 0; const k0 = (this.cercaK = limita((this.cercaK ?? 0) + (this.guarda ? dt / 0.55 : -dt / 0.45), 0, 1)); if (!k0) return
+    const k = sfuma(0, 1, k0), m = this.tu.gruppo.worldToLocal(Z.mano.getWorldPosition(new THREE.Vector3())), t = (this.cercaT = (this.cercaT ?? Math.random() * 9) + dt), g = 4 * k * (1 - k), prima = p.inPiedi; p.mani = [p.mani?.[0], k > 0.5 ? 'sciolta' : 'tesa']
+    p.inPiedi = (F) => { prima?.(F); const q = [m.x + 0.05 * Math.sin(t * 2.3) * Math.sin(t * 0.7), m.y + 0.05 * Math.max(0, Math.sin(t * 3.1 + Math.sin(t))), m.z + 0.03 * Math.sin(t * 1.9)], su = [0.16, 0.18, 0]; F.m[1] = F.m[1].map((v, j) => v + (q[j] - v) * k + su[j] * g); F.g[1] = F.g[1].map((v, j) => v + ([0.75, 0.7, -0.1][j] - v) * k); F.te[1] += (16 + 6 * Math.sin(t * 0.8)) * k }
   }
   /** La mano con la merenda: davanti al petto, e alla bocca a ogni morso. */
   stringe(tu, O, k, morso, destra, su) {
@@ -121,7 +129,7 @@ export class Zaino {
 
   /** Lo zaino addosso è quello di zaini.js: gli si dice quanto è pieno e quando aprirsi. Il termos sta nella sua tasca di fianco. */
   addosso(tu) {
-    this.tu = tu; const Z = tu.zaino; if (!Z?.riempi) return; Z.visible = true // finché il corpo non è arrivato c'è solo una sagoma
+    this.tu = tu; tu.merenda = this; const Z = tu.zaino; if (!Z?.riempi) return; Z.visible = true // finché il corpo non è arrivato c'è solo una sagoma
     if (Z !== this.suo) { this.suo = Z; this.pieno = -1; this.eAperto = false; this.boccia = modello('thermos'); this.boccia.position.y = -0.13; Z.termos.add(this.boccia)
       // nell'altra tasca di fianco, a specchio, spunta la merenda
       const O = Z.pelle.skeleton, inv = O.boneInverses[O.bones.indexOf(Z.osso)].clone().multiply(Z.pelle.bindMatrix), nel = (o) => o.position.clone().applyMatrix4(inv.clone().invert()), q0 = nel(Z.termos); q0.x = 2 * nel(Z.legati).x - q0.x
