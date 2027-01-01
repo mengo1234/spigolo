@@ -102,11 +102,24 @@ export class VersoImpianto {
       const E = this[n] ??= c ? [c.x - d.x, c.y, c.z - d.z] : [p.x - d.x, p.y, p.z - d.z], x = p.x - d.x - E[0], y = p.y - E[1], z = p.z - d.z - E[2], D = Math.hypot(x, y, z), f = Math.min(1, (n === 'cM' ? 15 : 10) * Math.max(0, ora - (this.tC ?? ora)) / (D || 1))
       E[0] += x * f; E[1] += y * f; E[2] += z * f; p.set(d.x + E[0], E[1], d.z + E[2])
     }
-    this.tC = ora; this.dentroCasa(pos)
+    this.tC = ora; if (this.q > this.via.L - 8) this.dentroCasa(pos)
+    // ti si vede sempre: mai più vicina di due metri e mezzo, e lo sguardo non ti lascia ai bordi
+    if (this.q > this.via.L - 9) {
+      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; if (D < 2.5) { pos.x -= x / D * (2.5 - D); pos.z -= z / D * (2.5 - D); x = d.x - pos.x; z = d.z - pos.z; D = 2.5 }
+      const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
+    }
+  }
+  /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
+  spazio(s) {
+    const S0 = -13, P = 0.5; if (!this.larghi) {
+      const { M, W } = this, B = M.barriere, L = Array.from({ length: 60 }, (_, i) => { const v = S0 + i * P; for (let l = LATO + 0.8; l < 10; l += 0.4) { const m = B?.tocca(...W([l, v]), ...W([l + 0.4, v])); if (m && (m.s.alto ?? 0) > 1.5) return l - 0.55 } return 10 })
+      this.larghi = L.map((_, i) => L.reduce((m, q, j) => Math.min(m, q + 0.6 * Math.max(0, Math.abs(i - j) - 1)), 10))
+    }
+    const u = limita((s - S0) / P, 0, 58.99), i = Math.floor(u); return this.larghi[i] + (this.larghi[i + 1] - this.larghi[i]) * (u - i)
   }
   /** La casa di legno di Malga Calice è stretta: finché la camera è dentro, resta di qua dallo stipite. */
   dentroCasa(p) {
-    if (this.imp.nome !== 'Malga Calice') return; const { ux, uz, valle: [a, b] } = this.imp, l = (p.x - a) * uz - (p.z - b) * ux, s = (p.x - a) * ux + (p.z - b) * uz, piu = Math.max(0, l - 4.3 - 6 * liscio(10, 14, s)) * liscio(-3.4, -1, s); p.x -= uz * piu; p.z += ux * piu
+    if (this.cabina) return; const { ux, uz, valle: [a, b] } = this.imp, l = (p.x - a) * uz - (p.z - b) * ux, s = (p.x - a) * ux + (p.z - b) * uz, piu = Math.max(0, l - Math.min(this.spazio(s), this.imp.nome === 'Malga Calice' ? 4.3 + 6 * liscio(10, 14, s) + 6 * liscio(-1, -3.4, s) : 99)); p.x -= uz * piu; p.z += ux * piu
   }
   accanto(scena, pos, mira) {
     const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
