@@ -1,6 +1,7 @@
 // La lite coi Krampus: la rabbia che sale a gradi, le armi, il corno, i rinforzi, il gruppo che ti gira attorno, e come finisce.
 // Qui non si disegna e non si suona niente: si decide chi va dove e chi carica un colpo. Il resto esce come eventi 'krampus:…' (gesti, audio, danni).
 // Botte da commedia: chi va giù resta seduto a contare le stelle, un amico lo tira su. Con un bambino o la scuola sci vicino si smette all'istante e si fa un inchino.
+import { versoLocale } from './krampus-posti.js'
 import { TREGUA_DI } from './krampus-lite-battute.js'
 const { hypot, sin, cos, atan2, PI, min, max } = Math, lim = (x, a, b) => min(b, max(a, x)), gira = (a) => atan2(sin(a), cos(a)), dist = (a, b) => hypot(a.x - b.x, a.z - b.z)
 
@@ -113,7 +114,13 @@ export class Lite {
     if ((S.passo_ -= dt) <= 0) { S.passo_ = 0.25; this.ordina(su) } this.corno(dt, su); for (const k of L) { const x = k.x, z = k.z; this.uno(k, dt); if (k.lite && !k.lite.strada) this.solido(k, x, z) } if (this.ora) this.larghi(L, dt)
   }
   /** Un muro è un muro anche nella foga: ci si striscia lungo, non ci si entra. */
-  solido(k, x, z) { const B = this.B, ok = (a, b) => B.libero(a, b, 0.08); if (ok(k.x, k.z) || !ok(x, z)) return; if (ok(k.x, z)) k.z = z; else if (ok(x, k.z)) k.x = x; else { k.x = x; k.z = z; k.v *= 0.5 } }
+  solido(k, x, z) { const B = this.B, ok = (a, b) => B.libero(a, b, 0.08); if (ok(k.x, k.z)) return; if (!ok(x, z)) return this.esci(k, x, z); if (ok(k.x, z)) k.z = z; else if (ok(x, k.z)) k.x = x; else { k.x = x; k.z = z; k.v *= 0.5 } }
+  /** Chi si ritrova sul filo di un muro ne esce dal lato più vicino: prima poteva attraversare tutta la capanna. */
+  esci(k, x, z) {
+    const m = this.B.P.muri.find((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + .08 && Math.abs(w) < m.d / 2 + .08 }); if (!m) return
+    const fondo = (a, b) => { const [u, w] = versoLocale(m, a, b); return min(m.w / 2 - Math.abs(u), m.d / 2 - Math.abs(w)) }, qui = fondo(x, z); if (fondo(k.x, k.z) < qui - .004) return /* sta già uscendo */
+    let M = null; for (let i = 0; i < 16; i++) { const a = i * PI / 8, p = { x: x + .02 * sin(a), z: z + .02 * cos(a) }, f = fondo(p.x, p.z); if (!M || f < M.f) M = { ...p, f } } k.x = M.x; k.z = M.z
+  }
   verso(k) { return atan2(this.K.tu.x - k.x, -(this.K.tu.z - k.z)) }
   /** Se stai fermo e non tocchi nessuno, uno ti rivolge la parola. */
   tregua(dt, su) {
@@ -173,7 +180,7 @@ export class Lite {
   posto(tu, a, r) { for (const [d, f] of [[0, 1], [0.35, 1], [-0.35, 1], [0.7, 1], [-0.7, 1], [0, 0.7], [1.2, 1], [-1.2, 1]]) { const p = { x: tu.x + r * f * sin(a + d), z: tu.z + r * f * cos(a + d) }; if (this.B.libero(p.x, p.z, 0.3)) return p } return { x: tu.x + r * sin(a), z: tu.z + r * cos(a) } }
   /** Verso il suo angolo girandoti attorno, mai attraverso di te. */
   attornoA(k, r, dt, l) {
-    const tu = this.K.tu, a = atan2(k.x - tu.x, k.z - tu.z), d = gira(k.lite.angolo - a), stretto = Math.abs(d) > 0.7, R = stretto ? max(r, min(l, 3.2)) : r; const q = k.lite; if (!q.meta_ || (q.metaT -= dt) < 0) { q.metaT = 0.2; q.meta_ = this.posto(tu, a + lim(d, -0.7, 0.7), R) } this.vai(k, q.meta_, dt, l > 7 ? 2.4 : 1.75, k.lite.token > 0 && this.corre > .3 && this.B.libero(q.meta_.x, q.meta_.z, .5) && this.B.libero(k.x, k.z, .45) ? .15 : .4 /* vicino ai muri no: ci finirebbe dentro; se cammini ti sta al passo: fermandosi 40 cm prima non arrivava mai a menare */)
+    const tu = this.K.tu, a = atan2(k.x - tu.x, k.z - tu.z), d = gira(k.lite.angolo - a), stretto = Math.abs(d) > 0.7, R = stretto ? max(r, min(l, 3.2)) : r; const q = k.lite; if (!q.meta_ || (q.metaT -= dt) < 0) { q.metaT = 0.2; q.meta_ = this.posto(tu, a + lim(d, -0.7, 0.7), R) } this.vai(k, q.meta_, dt, l > 7 ? 2.4 : 1.75, k.lite.token > 0 && this.corre > .3 && this.B.libero(q.meta_.x, q.meta_.z, .5) && this.B.libero(k.x, k.z, .45) ? .15 : k.lite.token > 0 && k.lite.ruolo === 'addosso' ? min(.4, r * .16) /* a 40 cm dal suo posto le mani non arrivano: restava lì a guardarti */ : .4 /* vicino ai muri no: ci finirebbe dentro; se cammini ti sta al passo: fermandosi 40 cm prima non arrivava mai a menare */)
   }
   /** Quanto corre chi gioca. A piedi tu.v resta a zero: vale quello che si misura in krampus-accorge.js. */
   get corre() { return max(this.K.tu.v ?? 0, this.K.accorge?.v.v ?? 0) }

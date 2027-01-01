@@ -39,4 +39,7 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Con fionda o fucile, da un passo, spingono con le mani (`q.mani`). Visto il difetto in partita (Lumpi a 80 cm); la correzione è provata solo nei conti.
 - Chi riceve una botta mentre prende l'arma la riprende prima di colpire (`k.lite.corpo.arma`). Visto il difetto in partita (Ploff, mazza ancora alla cintura, 44 cm d'aria); la correzione è provata solo nei conti.
 - Visto in partita: spintoni, forcone e mazza addosso a Bomba fermo; spintone di Hois e due mazzate di Ploff addosso a Bomba che cammina (giri 53155631259, 53158078359, 53160693405).
+- Visto in partita (giro 53162686855): con Bomba fermo Vroni restava lì a guardare, due cariche in 45 secondi. Si fermava a 40 cm dal suo posto, e da 1,3-1,5 m le mani non arrivano. Ora chi ha il turno si ferma più vicino; `krampus-contatto.mjs` lo controlla da otto distanze con sette armi.
+- Chi era sul filo di un muro poteva attraversare tutta la capanna: ora ne esce (`esci` in krampus-lite.js). Zero passaggi in 100 liti con dadi diversi.
+- Da fare: con altri dadi, in 2 liti su 100, in gruppo si mettono in fila invece di circondare.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
