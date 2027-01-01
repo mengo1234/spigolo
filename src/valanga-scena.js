@@ -205,7 +205,7 @@ export class ScenaValanga {
         C.metriPresa = 0
       }
       const metri = prima ? Math.min(42 * dt, Math.hypot(C.x - prima[0], C.z - prima[1])) : 0
-      C.metriPresa += metri
+      C.metriPresa = (C.metriPresa ?? 0) + metri
       C.rotta += angolo * (1 - Math.exp(-metri * .18))
       C.giu = Math.min(1.5, C.giu + .42 * dt + metri / 24)
       C.visibile = C.giu < 1.5 || C.metriPresa < 10
@@ -276,7 +276,33 @@ export class ScenaValanga {
   regia(d, pos, mira) {
     const R = this.R, C = this.C, v = R && !d.caduta && (R.lavoro || ['scavata', 'viva', 'salva'].includes(R.stato)) && Math.hypot(d.x - R.x, d.z - R.z) < 2.6 ? { x: R.x, z: R.z } : this.L?.parla && C?.visibile ? C : null, ora = this.t, dt = limita(ora - (this.tCam ?? ora), 0, 0.1); this.tCam = ora
     if (v) this.verso = { x: v.x, z: v.z }; this.cam = limita((this.cam ?? 0) + (v ? dt : -dt) / 1.1, 0, 1); if (!this.cam || !this.verso) return; const k = this.cam * this.cam * (3 - 2 * this.cam), q = this.verso, ax = q.x - d.x, az = q.z - d.z, l = Math.hypot(ax, az) || 1, mx = d.x + ax * 0.55, mz = d.z + az * 0.55, y = d.y ?? this.M.altezza(d.x, d.z)
-    const via = this.R ? 3.9 : 5.1, x = mx - az / l * via - ax / l * 0.5, z = mz + ax / l * via - az / l * 0.5, h = Math.max(y + 1.55, this.M.altezza(x, z) + this.S.sopra(x, z) + 1.1); pos.x += (x - pos.x) * k; pos.z += (z - pos.z) * k; pos.y += (h - pos.y) * k; mira.x += (mx - mira.x) * k; mira.z += (mz - mira.z) * k; mira.y += (y + (this.R ? 0.75 : 1.2) - mira.y) * k
+    const via = this.R ? 3.9 : 5.1, quota = y + (this.R ? .75 : 1.2)
+    // Misura anche il tratto intermedio della dissolvenza, non solo il
+    // posto finale. Se i due lati sono chiusi accorcia la distanza.
+    const libero = (x,z,h) => {
+      const n = Math.ceil(Math.hypot(x-mx,z-mz) / .32)
+      for (let i = 1; i <= n; i++) {
+        const f = i/n, X = mx + (x-mx)*f, Z = mz + (z-mz)*f
+        if (this.M.urto?.(X,Z) || this.M.paese?.muro?.(X,Z) ||
+            this.M.altezza(X,Z) + this.S.sopra(X,Z) + .18 > quota + (h-quota)*f) return (i-1)/n
+      }
+      return 1
+    }
+    let spazio = -1, px, pz, py
+    const preferito = this.latoCam ?? 1
+    for (const lato of [preferito,-preferito]) {
+      const x = mx - az/l*via*lato - ax/l*.5, z = mz + ax/l*via*lato - az/l*.5
+      const h = Math.max(y + 1.55, this.M.altezza(x,z) + this.S.sopra(x,z) + 1.1)
+      const f = libero(x,z,h)
+      if (f > spazio) { spazio = f; px = x; pz = z; py = h; this.latoCam = lato }
+      if (f === 1) break
+    }
+    if (spazio < .2) return
+    const x = pos.x + (px-pos.x)*k, z = pos.z + (pz-pos.z)*k, h = pos.y + (py-pos.y)*k
+    const f = libero(x,z,h)
+    if (f < .15) return
+    pos.x = mx + (x-mx)*f; pos.z = mz + (z-mz)*f; pos.y = quota + (h-quota)*f
+    mira.x += (mx-mira.x)*k; mira.z += (mz-mira.z)*k; mira.y += (quota-mira.y)*k
   }
   /** A ogni quadro, dopo la posa: il cuscino addosso e la sonda che resta piantata. */
   fotogramma() {
