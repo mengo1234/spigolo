@@ -84,4 +84,6 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Se resti fermo qualche secondo nel giro delle sedute, uno solo si stringe e batte la mano accanto a se. A volte nessuno; dopo una lite mai.
 - Se ti pianti fra uno seduto e le fiamme, lui si sporge e ti fa segno di spostarti. Se ti levi subito non dice niente. Dopo due volte puo mandarti via; coi bambini vicini lo chiede per piacere.
 - Bomba non puo ancora sedersi: l'invito per ora e solo un gesto.
-- Prova nei conti `prove/krampus-falo.mjs`; in partita scena «fuoco» di `prove/krampus-pubblico-partita.mjs`, col dado fermo. Ancora da vedere in partita.
+- Prova nei conti `prove/krampus-falo.mjs`; in partita scena «fuoco» di `prove/krampus-pubblico-partita.mjs`, col dado fermo.
+- Visto in partita (Mac 53201019743, codice 7d08f0b8c): Murl si sporge e fa segno a Bomba di levarsi, si legge bene. Perchta invita, ma la foto la prende di spalle: il gesto per intero si e visto solo nello studio. Nuvola 53201250253 verde. Il giro Mac e rosso solo sulla condizione iniziale (5 corpi pronti invece di 6 dopo 520 s).
+- Correzione alla settima consegna (notte): nella bufera non scrutava mai nessuno (0 su 20 nei conti), perche li si sente pochissimo. Ora chi si muove si intravede un po' oltre la vista (`sagoma` in `SCURO`): 20 su 20. In partita: scena «bufera», da vedere.
