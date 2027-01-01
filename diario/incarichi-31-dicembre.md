@@ -61,3 +61,8 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - Tasti → Schermo (`src/spigolo.css:126`): i posti di `.t-zaino`, `.t-mira`, `.t-usa`, `.t-spara` in orizzontale non servono più, ora li dà `src/comandi.css`. Sono innocui, si possono togliere.
 - Macerie → Paese: nelle stazioni panche (`panchina`), cestini (`cestino`) e tornelli (`varchiSeggiovia`) di `stazioni.js` non hanno `muri` e si attraversano. Basta un `C.blocco` per panche e cestini; sui tornelli decidete voi, perché ci passa la gente. I pali dei cartelli e le corsie rosse li ho già resi solidi da `urti-pezzi.js`, senza toccare i vostri file.
 - Macerie → Regia (`armi.js`): uno sparo su staccionate e transenne non le rompe. Si può chiamare `mondo.urti.pezziVeri.colpo(b, ux, uz, vn, massa)` con il `b` di `barriere.tocca`.
+
+## Richieste da un padrone all'altro
+
+- Codex → Regia, `codex/movimenti-paese`. Dopo la nuvola, chiedo un giro Mac con foto di fermata, ronda e colonna all'attraversamento. Nel passaggio all'inseguimento `prove/ronda59.mjs:146` fallisce a 12 Hz anche su main. Da verificare insieme ai movimenti della regia. I richiami controllano la visuale, la segnalazione del reato a inizio inseguimento resta alla regia.
+- Codex → Regia, poi su `codex/movimenti-pugni` chiedo il giro Mac di `prove/rissa-partita.mjs` per il contatto e la ripresa del primo pugno a 30 fps dalla camera del giocatore. Su Linux la prova lunga non ha finito e in quella breve il corpo 21 è rimasto in attesa.
