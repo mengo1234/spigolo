@@ -136,7 +136,7 @@ export class Giro {
     if (this.mezzo) { this.mezzo.passo(dt, m); return null } // alla guida: src/guidare.js
     const S = this.salita
     if (S) {
-      const e = avanza(S, dt, this.d, this.M, m); if (e === 'lascia') { this.salita = null; this.riposo = 4; return 'lascia' } // ci hai ripensato prima del varco
+      const e = avanza(S, dt, this.d, this.M, m); if (e === 'lascia') { this.salita = null; this.riposo = 6; if (S.imp.tipo === 'cabinovia') this.staccati(-1); return 'lascia' } // ci hai ripensato prima del varco
       if (e) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve
       return null
     }
