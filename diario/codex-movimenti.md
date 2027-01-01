@@ -79,3 +79,11 @@ Su `codex/movimenti-animali` dopo a36ca81c basta prendere la modifica 27434de1 p
 
 - [Confronto in partita](https://github.com/mengo1234/spigolo/actions/runs/53145082881/artifacts/18403592867), mantelli.jpg. Con la stessa posa e illuminazione il cervo passa da quasi bianco a bruno e sulla volpe tornano il pelo rosso e le zampe scure. Restano ciuffi spigolosi alla gola della volpe. Altre specie da vicino dopo la modifica, non visto.
 - [Verifiche](https://github.com/mengo1234/spigolo/actions/runs/53144333114/job/164569138972). Verdi costruzione, protetti-urti, bambini-salvi e animali-fuga. La prova fotografica iniziale falliva per il percorso della cache di Vite. Per il confronto ho caricato Three.js dal modulo installato.
+
+## Pugni, 1° gennaio
+
+Su `codex/movimenti-pugni` ho ripreso il commit 2f3a4e29 di Palle di neve. Nel primo pugno parte la spalla, poi il gomito si distende in circa quattro fotogrammi a 30 fps. Il contatto previsto è a 210 ms, il rientro finisce a 460 ms. La camera anticipa dal lato libero anche a vuoto, mantiene il lato nella serie e controlla il tragitto dopo la scossa.
+
+- [Verifica](https://github.com/mengo1234/spigolo/actions/runs/53143858285/job/164567645940). Costruzione, protetti-urti, bambini-salvi, difesa, piedi-affondo e rissa-risponde verdi. Con un muro simulato a sinistra e poi a destra, a 30 fps la camera sceglie in entrambi i casi il lato libero.
+- Contatto in partita, non visto. La prova lunga su Linux si è interrotta prima del salvataggio. Nella [prova breve](https://github.com/mengo1234/spigolo/actions/runs/53144577183) il modello 21 era pronto in memoria ma non assegnato al personaggio. Chiesta verifica Mac alla regia.
+- [Prima sequenza a vuoto](https://github.com/mengo1234/spigolo/actions/runs/53145549325/artifacts/18404502670). Visti i nove fotogrammi. Al 13 il gomito è ancora piegato e un cartello copre parte del casco. Nella revisione 132274f5 ho allungato il gesto a vuoto del jab e del diretto e spostato la camera più di profilo. Nessun aumento della distanza di contatto.
