@@ -4,7 +4,7 @@ import { AZIONI, B, liscio } from './movimenti.js'
 import { braccio, caso, onda } from './mestieri.js'
 
 const gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lim = (x, a, b) => Math.min(b, Math.max(a, x))
-export const FILA = { passo: 1.15, coppia: 0.86, posti: 13, trattiene: 26 } // metri fra chi non si conosce, fra chi è insieme · quanto lungo il marciapiede · secondi che il pulmino aspetta la fila
+export const FILA = { passo: 1.15, coppia: 1.13, posti: 13, trattiene: 26 } // metri fra chi non si conosce, fra chi è insieme · quanto lungo il marciapiede · secondi che il pulmino aspetta la fila
 
 // ───────── La fila del pulmino
 /** I posti lungo il marciapiede, dalla porta del pulmino indietro: accanto al bordo interno, così davanti si passa. s: metri dalla porta → [x, z]. */
@@ -27,7 +27,15 @@ export class FilaBus {
   /** Il posto di chi arriva adesso. null: la fila è piena, ci si mette dove capita. */
   coda() { this.pulisce(); const V = this.via, s = V ? this.metri(null) : 0; return V && s < V.lunga - FILA.coppia ? V.a(s) : null }
   /** Il posto di chi accompagna: subito dietro il suo. */
-  accanto(q) { const V = this.via; if (!V || q.m.piano?.[q.m.n]?.k !== 'bus' || !this.lista.includes(q)) return null; return V.a(Math.min(this.metri(q) + FILA.coppia, V.lunga)) }
+  accanto(q) {
+    const V = this.via
+    if (!V || q.m.piano?.[q.m.n]?.k !== 'bus' || !this.lista.includes(q)) return null
+    // Chi segue si ferma fino a 30 cm prima del punto indicato.
+    // Se il primo è rimasto indietro, misura da dove si trova davvero.
+    const s = this.metri(q), [x,z] = V.a(s), t = V.indietro
+    const scarto = (q.corpo.x + this.G.ox - x)*Math.sin(t) + (q.corpo.z + this.G.oz - z)*Math.cos(t)
+    return V.a(s + FILA.coppia + lim(scarto, 0, .3))
+  }
   /** Il passo «bus». Torna falso se qui non c'è un marciapiede: allora fa gente-paese.js. */
   aspetta(p, dt) {
     const V = this.via; if (!V) return false; const G = this.G, c = p.corpo, m = p.m, b = G.pulmino(), x = c.x + G.ox, z = c.z + G.oz; if (!this.lista.includes(p)) this.pulisce(), this.lista.push(p), m.via = null; else if (this.lista[0] === p) this.pulisce()
