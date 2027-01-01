@@ -14,7 +14,7 @@ import { vivo } from './vivo.js'
 const N = 14, PASSO = 1 / 120, tra = (x, y) => x + Math.random() * (y - x), a = new THREE.Vector3(), b = new THREE.Vector3(), QUALI = Object.keys(ARTI)
 /** I cingoli: da dove a dove, di lato e in lungo (m, dal centro del gatto). E a che velocità si fa male chi. */
 export const CINGOLI = { da: 0.55, a: 2.02, su: 2.55, giu: -2.55, luce: 0.34 }
-export const SOGLIE = { cade: 1.4, rompe: 4, stacca: 12.5, uccide: 11, lama: 3.4 }
+export const SOGLIE = { cade: 1.4, rompe: 4, stacca: 12.5, uccide: 11, lama: 6 } // lama: sotto questa velocità la lama bassa raccoglie invece di investire; il gatto al massimo fa 5,6, quindi raccoglie sempre
 const DOLORE = { gamba: ['La gamba! La gamba!', 'Non la sento più…', 'Aiutatemi!'], braccio: ['Il braccio! Il mio braccio!', 'Aiuto… il braccio…', 'Chiamate qualcuno!'], altro: ['Non mi muovo…', 'Aiuto…', 'Chiamate il soccorso…'] }
 
 export class Investire {
