@@ -99,3 +99,4 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Nei conti `prove/krampus-siediti.mjs` (16 prove, camminata vera); in partita `prove/krampus-siediti-partita.mjs`.
 - Visto in partita (Mac 53214035943, codice 16f0f8cae, tutto verde; nuvola 53214305213 verde): ci arriva, si siede sul ceppo senza entrarci, si scalda, Murl torna e rivuole il posto due volte, a 1,8 m. Le foto «dalla camera del gioco» da seduto di quel giro erano sbagliate (era la camera della prova): da rivedere.
 - Dopo quel giro: i polsi pendevano, ora i palmi guardano le fiamme (`palmi`). Da vedere in partita.
+- Mac 53215823497 (7b3454d68) tutto verde, nuvola 53216077923 verde: i palmi guardano le fiamme, visto in partita. Trovato li: chi arriva girato restava con la camera dall'altra parte del fuoco. Ora mentre ci si siede la camera viene piano alle spalle (`occhi`), e se la muove chi gioca comanda lui. Da vedere in partita.
