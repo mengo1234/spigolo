@@ -248,11 +248,10 @@ export class Mosse {
     // chi si alza si tira su con calma, anche se aveva una mano al viso: la sveltezza dei gesti torna quando è in piedi
     const sale = this.sale = this.stare !== 'piedi' ? (this.voglia === 'piedi' ? min(1, (this.sale ?? 0) + dt / .3) : max(0, (this.sale ?? 0) - dt / .3)) : max(0, (this.sale ?? 0) - dt / .9), calmo = liscio(0, .6, sale)
     c.fretta = lerp((this.stare === 'piedi' ? lerp(.90, 1.06, this.cam ?? 0) : .74) + .35 * min(1, this.strati.length), .80, calmo); this.base(dt)
-    inGuardia(this, dt); for (const s of this.strati) if (s.k > 0) s.G.posa?.(this, c, s.u, liscio(0, 1, s.k), s.m)
+    this.tieneDocchio(dt); inGuardia(this, dt); for (const s of this.strati) if (s.k > 0) s.G.posa?.(this, c, s.u, liscio(0, 1, s.k), s.m)
     inGuardia(this, dt, true)
     // dopo uno scherzo non si perdono di vista: si tengono d'occhio finché non ne parte un altro
     if (this.altro && this.stare === 'piedi') { const w = this.occhio = lerp(this.occhio ?? 0, this.fa || this.lontano() > 2.6 ? 0 : 1, 1 - exp(-dt * 4)); this.occhiSu(this.tu, w * .8 * (.8 + .2 * sin(this.t * .9 + this.seme))) }
-    this.tieneDocchio(dt)
     if (this.tiene && !this.strati.some((s) => s.nome === 'berretto' || s.nome === 'rende')) { T[B.R + 12] = .85; T[B.R + 13] = .7 }
     this.portaPeso(dt); this.braccia(); this.suona(dt)
     // chi si ferma con un piede in aria lo posa con la stessa caviglia: senza, la punta cambiava di colpo

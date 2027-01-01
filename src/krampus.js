@@ -223,7 +223,7 @@ export class Krampus {
     const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 18) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t], i) => [chi(n), t, D.u.split(' ')[i]]), i: 0, t: quando === 'finita' ? 4 : 0.4 }
   }
   parlano(dt) {
-    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto) { this.fila = null; return }
+    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto || !this.sente(k) /* te ne sei andato a metà: nessuno parla al vento */) { this.fila = null; return }
     F.t = this.dice(k, testo, u, testo.endsWith('!') ? 'alta' : 'normale') + 0.25 + 0.5 * this.caso()
   }
 }
