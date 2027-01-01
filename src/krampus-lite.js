@@ -180,11 +180,16 @@ export class Lite {
   posto(tu, a, r) { for (const [d, f] of [[0, 1], [0.35, 1], [-0.35, 1], [0.7, 1], [-0.7, 1], [0, 0.7], [1.2, 1], [-1.2, 1]]) { const p = { x: tu.x + r * f * sin(a + d), z: tu.z + r * f * cos(a + d) }; if (this.B.libero(p.x, p.z, 0.3)) return p } return { x: tu.x + r * sin(a), z: tu.z + r * cos(a) } }
   /** Verso il suo angolo girandoti attorno, mai attraverso di te. */
   attornoA(k, r, dt, l) {
-    const tu = this.K.tu, a = atan2(k.x - tu.x, k.z - tu.z), d = gira(k.lite.angolo - a), stretto = Math.abs(d) > 0.7, R = stretto ? max(r, min(l, 3.2)) : r; const q = k.lite; if (!q.meta_ || (q.metaT -= dt) < 0) { q.metaT = 0.2; q.meta_ = this.posto(tu, a + lim(d, -0.7, 0.7), R) } this.vai(k, q.meta_, dt, l > 7 ? 2.4 : 1.75, k.lite.token > 0 && this.corre > .3 && this.B.libero(q.meta_.x, q.meta_.z, .5) && this.B.libero(k.x, k.z, .45) ? .15 : k.lite.token > 0 && k.lite.ruolo === 'addosso' ? min(.4, r * .16) /* a 40 cm dal suo posto le mani non arrivano: restava lì a guardarti */ : .4 /* vicino ai muri no: ci finirebbe dentro; se cammini ti sta al passo: fermandosi 40 cm prima non arrivava mai a menare */)
+    const tu = this.K.tu, a = atan2(k.x - tu.x, k.z - tu.z), d = gira(k.lite.angolo - a), stretto = Math.abs(d) > 0.7, R = stretto ? max(r, min(l, 3.2)) : r; const q = k.lite; if (!q.meta_ || (q.metaT -= dt) < 0) { q.metaT = this.corre > .3 ? .05 : 0.2; q.meta_ = this.posto(tu, a + lim(d, -0.7, 0.7), R) } this.vai(k, q.meta_, dt, l > 7 ? 2.4 : 1.75, k.lite.token > 0 && this.corre > .3 && this.B.libero(q.meta_.x, q.meta_.z, .5) && this.B.libero(k.x, k.z, .45) ? .15 : k.lite.token > 0 && k.lite.ruolo === 'addosso' ? min(.4, r * .16) /* a 40 cm dal suo posto le mani non arrivano: restava lì a guardarti */ : .4 /* vicino ai muri no: ci finirebbe dentro; se cammini ti sta al passo: fermandosi 40 cm prima non arrivava mai a menare */)
   }
   /** Quanto corre chi gioca. A piedi tu.v resta a zero: vale quello che si misura in krampus-accorge.js. */
   get corre() { return max(this.K.tu.v ?? 0, this.K.accorge?.v.v ?? 0) }
-  vai(k, p, dt, fretta, entro = 0.4) { if (dist(k, p) < entro) { this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 2.6) } else this.B.verso(k, p, dt, fretta) }
+  vai(k, p, dt, fretta, entro = 0.4) { if (dist(k, p) < entro) { this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 2.6) } else this.B.verso(k, this.avanti(k, p), dt, fretta) }
+  /** Chi ha il turno mira dove sarai: andando dove sei, frenava per fermarcisi e a chi passeggia restava sempre due metri dietro. Di più del suo passo non corre: se scappi, scappi. */
+  avanti(k, p) {
+    const v = this.corre, u = this.K.accorge?.v; if (!(k.lite.token > 0) || k.lite.ruolo !== 'addosso' || !(v > .3) || !u?.v) return p
+    const a = min(2.6, ((v - .1) / .8) ** 2 / 3.2 + .12) / u.v, q = { x: p.x + u.x * a, z: p.z + u.z * a }; return this.B.libero(q.x, q.z, .45) ? q : p
+  }
   /** La linea di tiro: niente muri e nessuno dei suoi in mezzo. Se c'è qualcuno si sposta di lato. */
   pulita(k) {
     const tu = this.K.tu, dx = tu.x - k.x, dz = tu.z - k.z, l = hypot(dx, dz); for (const q of this.K.L) { if (q === k || q.nascosto) continue; const u = ((q.x - k.x) * dx + (q.z - k.z) * dz) / l; if (u > 0.3 && u < l + 1 && Math.abs((q.x - k.x) * dz - (q.z - k.z) * dx) / l < 0.75) { k.lite.angolo = gira(k.lite.angolo + 0.3); return false } } return this.K.M.libera(k.x, k.z, tu.x, tu.z)
