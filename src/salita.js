@@ -3,7 +3,7 @@
 // velocità vera: fra una e l'altra si salta avanti, con una dissolvenza. Intanto si prepara il terreno della cima (Aperto.fuochi).
 // `S` è giro.salita: { imp, s, velocita }. Con `intera: true` si fa tutta la linea (serve alle prove, che passano su ogni pilone).
 import { reggiSci } from './presa-sci.js'
-import { barraMossa } from './veicoli.js'
+import { antaAperta, barraMossa } from './veicoli.js'
 import { METTI, inStacco } from './stacco.js'
 import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
@@ -162,7 +162,11 @@ function allaBarra(tu, k) {
   return TIENE
 }
 /** In cabina gli sci stanno fuori, in piedi nel portasci della porta. */
-function inRastrelliera(tu, i) { const P = tu.piedi[i], sci = P.userData.sci; I.copy(P.quaternion).invert(); sci.quaternion.copy(I).multiply(G.setFromEuler(E.set(Math.PI / 2, (i ? 1 : -1) * Math.PI / 2, -0.07, 'YXZ'))); sci.position.set(PORTASCI[0] + (i ? 0.004 : -0.004), PORTASCI[1] + tu.attrezzi.F.dietro, PORTASCI[2]).sub(P.position).applyQuaternion(I) }
+const ANTA = new THREE.Matrix4(), ANTA_G = new THREE.Quaternion(), SUL_SEDILE = new THREE.Matrix4().makeRotationY(Math.PI).setPosition(POSTO, PIANO_CABINA, INDIETRO_CABINA), MEZZO_GIRO = new THREE.Matrix4().makeRotationY(Math.PI)
+/** L'anta dalla parte del marciapiede, aperta di `u`: il portasci viaggia con lei (impianti.js, intero). */
+function anta(u) { antaAperta(ANTA, 1, u).multiply(MEZZO_GIRO).multiply(SUL_SEDILE).premultiply(TB.copy(SUL_SEDILE).invert()); ANTA_G.setFromRotationMatrix(ANTA) }
+function inRastrelliera(tu, i) { const P = tu.piedi[i], sci = P.userData.sci; I.copy(P.quaternion).invert(); sci.quaternion.copy(I).multiply(ANTA_G).multiply(G.setFromEuler(E.set(Math.PI / 2, (i ? 1 : -1) * Math.PI / 2, -0.07, 'YXZ'))); sci.position.set(PORTASCI[0] + (i ? 0.004 : -0.004), PORTASCI[1] + tu.attrezzi.F.dietro, PORTASCI[2]).applyMatrix4(ANTA).sub(P.position).applyQuaternion(I) }
+anta(0)
 /** Posa te e la camera. `scena` è Scena3D: si usano tu, inquadra, c, salta, yaw. */
 export function guarda(scena, S, dt, posaIdeale) {
   if (S.verso) return aPiediVerso(scena, S, dt, posaIdeale)
@@ -175,6 +179,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   mia.cupola = 1 - (K || dentro || quadro === 'faccia' ? 0 : smooth(0.62 * L, 0.62 * L + 30, s) * (1 - smooth(L - 60, L - 30, s)))
   M.compose(V(px + lx * DIST, y + batte, pz + lz * DIST), Q.setFromEuler(E.set(mia.dondola, yaw, mia.rolla)), UNO)
   const nel = (x, h, z) => V(x, h, z).applyMatrix4(M), posto = nel(POSTO, K ? PIANO_CABINA : -3.42, K ? INDIETRO_CABINA : 0), tu = scena.tu
+  if (K) anta(1 - smooth(5, 8.5, Math.min(s, L - s)))
   tu.gruppo.visible = !(K && dentro) // dentro la cabina non ci si guarda le proprie braccia da vicino
   if (S.via) { // in piedi: sulla rampa con gli sci ai piedi, o fuori dalla cabina con gli sci in spalla
     const P = S.via.a(S.q), k = K ? smooth(0, 0.5, S.scende) : alzato, h = ap.altezza(P.x, P.z)
@@ -269,7 +274,7 @@ export function gira(scena, dt, pos, mira, x, z) {
   const A = scena.giro?.salita?.verso; if (A) return A.camera(scena, pos, mira)
   if (scena.tGira === undefined) return; if ((scena.tGira += dt) > 4.6 || (scena.salta && scena.tGira > 0.2)) { scena.tGira = undefined; return }
   const A0 = scena.giraDa ?? 2.85, a = A0 * (1 - smooth(1.3, 4.6, scena.tGira)), w = Math.abs(Math.sin(a)), r = (1 - 0.28 * w) * (1 - (1 - (scena.giraR ?? 1)) * a / A0), c = Math.cos(a) * r, s = Math.sin(a) * r, dx = pos.x - x, dz = pos.z - z, k = a / A0 // ti guarda in faccia all'inizio, poi dove vai
-  pos.x = x + dx * c - dz * s; pos.z = z + dz * c + dx * s; pos.y = Math.max(pos.y - 0.35 * w, scena.ap.altezza(pos.x, pos.z) + 1.2); mira.x += (x - mira.x) * k; mira.z += (z - mira.z) * k
+  pos.x = x + dx * c - dz * s; pos.z = z + dz * c + dx * s; pos.y = Math.max(pos.y - 0.35 * w, scena.ap.altezza(pos.x, pos.z) + 1.2); mira.x += (x - mira.x) * k; mira.z += (z - mira.z) * k; if (scena.giraR < 1) mira.y += 1.1 * (1 - scena.giraR) * k // da vicino si alza lo sguardo, che il casco stia nel quadro
 }
 /** Le vecchie inquadrature della salita intera: fuori davanti, dal sedile, da dietro, l'arrivo. */
 function scatto(S, L, fermo) {
