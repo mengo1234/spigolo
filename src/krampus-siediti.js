@@ -1,6 +1,7 @@
 // Bomba si siede al fuoco con i Krampus: un posto libero, il tasto degli attacchi, e si sta lì con loro. Le sedute hanno un padrone: se torna, rivuole la sua.
 // La camminata resta di a-piedi.js: qui si usano solo i suoi agganci (`offri`, `porta`, `sopra`, `regia`). Chi è seduto si alza appena si muove la levetta.
 //   const S = new Siediti(K)   S.aggancia(pedone)   S.passo(dt, occupato)   S.su: la seduta presa o null   S.stato: 'va' | 'siede' | 'seduto' | 'alza'
+import * as THREE from 'three'
 const { hypot, max, min, sin, cos, atan2, PI, abs, exp } = Math, gira = (a) => atan2(sin(a), cos(a)), lim = (x, a, b) => min(b, max(a, x)), dolce = (t) => t * t * (3 - 2 * t)
 
 /** avanti: dove si mettono i piedi, dal centro della seduta verso il fuoco; mano: da quanto lontano la si prende; largo: quanto dev'essere sgombra; torna: a quanti metri il padrone si ferma; aspetta: secondi fra due richieste. */
@@ -13,6 +14,12 @@ export function posaSeduta(F, { k, alto = .44, caldo = 0, t = 0, alza = false, t
   for (const i of [0, 1]) { const l = i ? 1 : -1, v = .022 * sin(t * 9) * l * min(1, sfrega), stretto = .15 - .085 * min(1, sfrega), gin = [l * .17, alto + .17, .06], fuoco = [l * stretto, alto + .44 + v + .01 * sin(t * .9 + i), -.20 - v]
     mix(F.m[i], gin.map((q, j) => q + (fuoco[j] - q) * dolce(caldo))); mix(F.g[i], [l * .85, -.62, .30]); mix(F.gi[i], [l * .16, .6, -1]) }
   F.te = [(F.te?.[0] ?? 0) * (1 - w) + (china * 40 + su) * w, (F.te?.[1] ?? 0) * (1 - w) + testa * w]; return F
+}
+
+const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), M4 = new THREE.Matrix4()
+/** Le mani aperte verso le fiamme: le dita in su e in avanti, i palmi che guardano il fuoco. Negli assi della mano di mani-addosso.js: z dal palmo al polso, x dal lato del dorso (a sinistra è girato). */
+export function palmi(T, { w, alto = .44, t = 0 }) {
+  for (const i of [0, 1]) { const l = i ? 1 : -1, q = T[i], onda = .05 * sin(t * .8 + i * 1.3); Z.set(l * .18, -.66 + onda, .74).normalize(); X.set(l * .10, .74, .66); X.addScaledVector(Z, -X.dot(Z)).normalize().multiplyScalar(l); Y.crossVectors(Z, X); q.q.setFromRotationMatrix(M4.makeBasis(X, Y, Z)); q.p.set(l * (.135 + .01 * sin(t * .7)), alto + .47 + .012 * sin(t * .9 + i), -.19); q.polo.set(l * .6, -.8, .25); q.k = w } return T
 }
 
 export class Siediti {
@@ -42,21 +49,28 @@ export class Siediti {
     P.passo = (m, dt) => { if (io.P !== P || !io.qui) return passo(m, dt); const r = passo(io.leva(m, dt), dt); io.tieni(); return r }
     P.sopra = Object.assign((F, p, dt) => { if (io.P === P && io.k > 0 && !P.d.caduta) io.posa(F); sopra?.call(P, F, p, dt) }, sopra)
     P.regia = (pos, mira, dt) => { regia?.call(P, pos, mira, dt); if (io.P === P && io.k > 0) { const g = .36 * dolce(io.k); pos.y -= g; mira.y -= g * 1.15 } }
+    this.mani = [0, 1].map(() => ({ k: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), polo: new THREE.Vector3(), presa: 'sciolta' }))
     P.offri((x, z) => (io.P === P ? io.offre(x, z) : null))
   }
   /** Da seduti la levetta non fa camminare: se insiste ci si alza. */
   leva(m, dt) {
     const L = m?.passo, q = hypot(L?.x ?? 0, L?.y ?? 0); if (this.stato === 'seduto' || this.stato === 'siede') { if (L?.salto || q > .5 && (this.voglia += dt) > .2) this.alzati(); else if (q <= .5) this.voglia = 0 } return { ...m, passo: { x: 0, y: 0, corri: false, salto: false } }
   }
+  /** Le mani passano da chi veste il corpo, dopo armi e guanti: se tengono già qualcosa restano lì. */
+  veste() {
+    const d = this.P.d, io = this; if (d.vesti?.siediti) return; const prima = d.vesti; d.vesti = Object.assign((p) => { prima?.call(d, p); const w = dolce(lim(io.caldo, 0, 1)) * dolce(io.k); if (!io.su || io.P?.d !== d || w < .01 || d.caduta || p.tiene) return; p.tiene = () => palmi(io.mani, { w, alto: io.alto(), t: io.t }) }, prima, { siediti: true })
+  }
   /** I piedi non si spostano, qualunque cosa spinga. */
   tieni() { const d = this.P.d, q = this.qui; if (!q || d.caduta) return; d.x = q.x; d.z = q.z; d.rotta = q.rotta; d.v = 0; this.P.vx = this.P.vz = 0 }
-  posa(F) { const P = this.P, d = P.d, s = this.su; if (!s) return; posaSeduta(F, { k: this.k, alto: lim((s.alto ?? .44) + this.terra(s.x, s.z) - this.terra(d.x, d.z), .25, .62) + (d.affondo ?? 0), caldo: this.caldo, t: this.t, alza: this.stato === 'alza', testa: lim(gira(P.yaw - d.rotta) * 43, -62, 62), su: (P.alza ?? 0) * 25 }) }
+  /** Il sedile sopra i piedi. */
+  alto() { const d = this.P.d, s = this.su; return lim((s.alto ?? .44) + this.terra(s.x, s.z) - this.terra(d.x, d.z), .25, .62) + (d.affondo ?? 0) }
+  posa(F) { const P = this.P, d = P.d; if (!this.su) return; posaSeduta(F, { k: this.k, alto: this.alto(), caldo: this.caldo, t: this.t, alza: this.stato === 'alza', testa: lim(gira(P.yaw - d.rotta) * 43, -62, 62), su: (P.alza ?? 0) * 25 }) }
   passo(dt, occupato = false) {
     if (!(dt > 0)) return; this.t += dt; const P = this.P; if (!this.su) { this.k = 0; return } const d = P.d
     if (!P.attivo || P.nuoto || P.modo || d.caduta || P.volo) return this.via(); if (this.stato === 'va') { if (P.porta !== this.meta) { if (!this.qui) this.via() } return }
     if (hypot(d.x - this.qui.x, d.z - this.qui.z) > 1.2) return this.via() // l'hanno portato altrove
     if (this.stato === 'siede') { this.k = min(1, this.k + dt / SIEDITI.giu); if (this.k >= 1) { this.stato = 'seduto'; this.da = 0; this.K.manda('seduto', { id: 'bomba', x: this.su.x, z: this.su.z }, {}) } } else if (this.stato === 'alza') { this.k = max(0, this.k - dt / SIEDITI.su); if (!this.k) return this.via() }
-    if (this.stato !== 'seduto') { this.caldo *= exp(-dt * 5); return } this.da += dt; if ((this.poi -= dt) < 0) { this.vuole = this.vuole ? 0 : 1; this.poi = this.vuole ? 5 + 9 * this.caso() : 3 + 6 * this.caso() } this.caldo += (this.vuole - this.caldo) * (1 - exp(-dt * 1.8))
+    this.veste(); if (this.stato !== 'seduto') { this.caldo *= exp(-dt * 5); return } this.da += dt; if ((this.poi -= dt) < 0) { this.vuole = this.vuole ? 0 : 1; this.poi = this.vuole ? 5 + 9 * this.caso() : 3 + 6 * this.caso() } this.caldo += (this.vuole - this.caldo) * (1 - exp(-dt * 1.8))
     if (this.K.falo) this.K.falo.invitato = true; if (!occupato) { this.saluto(); this.padrone(dt) }
   }
   /** Chi ti è seduto accanto se ne accorge: un cenno, una volta sola. */
