@@ -62,12 +62,12 @@ export class PallaInMano {
     this.n = 34; this.grani = new THREE.InstancedMesh(pezzo(5, ZOLLE.piccole, 13), materiaZolle({ sforma: 0.34 }), this.n); this.grani.frustumCulled = false; this.grani.count = 0; this.g.add(this.grani); this.da = Array.from({ length: this.n }, (_, i) => ({ p: V(), t0: caso(i) * 0.5, r: 0.006 + 0.012 * caso(i, 1) ** 2, giro: caso(i, 2) * 6 })); this.t = 9; this.k = 0
   }
   /** Comincia: da dove arriva la neve, nel verso della mano (metri). svelta: se ne hai appena tirata una. */
-  nasci(svelta = false, da = null) { this.t = 0; this.dura = svelta ? 0.5 : NASCE; for (const q of this.da) { const a = Math.random() * PI2; if (da) q.p.copy(da).add(P.set(tra(-0.3, 0.3), tra(-0.35, 0.35), tra(-0.3, 0.3))); else q.p.set(Math.cos(a) * tra(0.1, 0.28), tra(-0.5, -0.12), Math.sin(a) * tra(0.1, 0.28)) } }
+  nasci(svelta = false, da = null) { this.t = svelta && !da ? -0.5 : 0 /* la prossima arriva in mano a braccio tornato, non durante il lancio */; this.dura = svelta ? 0.5 : NASCE; for (const q of this.da) { const a = Math.random() * PI2; if (da) q.p.copy(da).add(P.set(tra(-0.3, 0.3), tra(-0.35, 0.35), tra(-0.3, 0.3))); else q.p.set(Math.cos(a) * tra(0.1, 0.28), tra(-0.5, -0.12), Math.sin(a) * tra(0.1, 0.28)) } }
   get pronta() { return this.t >= this.dura * 0.8 }
   /** Quanto le mani si stringono adesso, 0..1: serve anche alle braccia. */
-  get stretta() { const u = this.t / this.dura; return u > 1 ? 0 : Math.max(0, Math.sin((u * 3 - 0.35) * PI2)) * liscio(0.12, 0.3, u) }
+  get stretta() { const u = this.t / this.dura; return u > 1 || u < 0 ? 0 : Math.max(0, Math.sin((u * 3 - 0.35) * PI2)) * liscio(0.12, 0.3, u) }
   passo(dt, r = RAGGIO) {
-    if (this.t > 4) { this.m.scale.setScalar(r); return } const u = (this.t += dt) / this.dura, s = this.stretta, k = r * (0.2 + 0.8 * liscio(0.05, 0.92, u) + 0.05 * Math.sin(Math.min(1, u) * Math.PI))
+    if (this.t > 4) { this.m.visible = true; this.m.scale.setScalar(r); return } const u = (this.t += dt) / this.dura; this.m.visible = u > 0; if (u <= 0) { this.grani.count = 0; this.grani.visible = false; return } const s = this.stretta, k = r * (0.2 + 0.8 * liscio(0.05, 0.92, u) + 0.05 * Math.sin(Math.min(1, u) * Math.PI))
     this.m.scale.set(k * (1 + 0.09 * s), k * (1 - 0.16 * s), k * (1 + 0.09 * s)); this.m.rotation.set(Math.floor(u * 3) * 1.3 + 0.5 * s, u * 2.2, 0); let c = 0 // fra una stretta e l'altra la si gira
     for (const q of this.da) {
       const w = (u - q.t0) / 0.42; if (w <= 0 || w >= 1) continue; const e = w * w * (3 - 2 * w), a = q.giro + w * 5, l = (1 - e) * 0.05
