@@ -30,7 +30,7 @@ try {
       R.fuori = R.coperto = 0; const vede = () => { const v = sc.tu.gruppo.position.clone(); v.y += 1; sc.c.updateMatrixWorld(); v.project(sc.c); if (Math.abs(v.x) > 0.88 || Math.abs(v.y) > 0.95 || v.z > 1) { R.fuori++; R.quandoFuori ??= +t.toFixed(1) } // coperto davvero: fra la camera e il petto c'è un ostacolo pieno, più alto dello sguardo in quel punto
         const o = sc.tu.gruppo.position, C = sc.c.position, dx = o.x - C.x, dz = o.z - C.z
         for (const q of M.barriere.lista) { if (q.maglia || Math.abs(q.ax - o.x) > 12 || Math.abs(q.az - o.z) > 12) continue; const ex = q.bx - q.ax, ez = q.bz - q.az, D = dx * ez - dz * ex; if (!D) continue; const f = ((q.ax - C.x) * ez - (q.az - C.z) * ex) / D, g = ((q.ax - C.x) * dz - (q.az - C.z) * dx) / D; if (f < 0 || f > 1 || g < 0 || g > 1) continue
-          if (C.y + (o.y + 1.1 - C.y) * f > M.altezza(C.x + dx * f, C.z + dz * f) + q.alto) continue; const A = G.salita?.verso; if (A && A.q < A.qV) R.copertoPrima = (R.copertoPrima ?? 0) + 1; else { R.coperto++; R.quandoCoperto ??= +t.toFixed(1); R.da ??= q.tipo } break } }
+          if (C.y + (o.y + 1.1 - C.y) * f > M.altezza(C.x + dx * f, C.z + dz * f) + q.alto) continue; const A = G.salita?.verso; if (A && A.q < A.qV) R.copertoPrima = (R.copertoPrima ?? 0) + 1; else if (!A) R.copertoDopo = (R.copertoDopo ?? 0) + 1; else { R.coperto++; R.quandoCoperto ??= +t.toFixed(1); R.da ??= q.tipo } break } }
       const una = async (chiave, che) => { if (fatti.has(chiave)) return; fatti.add(chiave); await scatta(che) }
       for (let i = 0; i < 30 * 60; i++) {
         await T.muto(1); t += 1 / 30; const s = G.salita; if (!s) { if (q) { R.perche = 'finita'; break } if (t > 8) { R.perche = 'non entra'; break } continue }
@@ -48,7 +48,7 @@ try {
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
     }, [nome, lato, v, 11 + n * 31 + k * 7, lontano]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
     writeFileSync(join(dove, `${nome.toLowerCase().replace(/\W+/g, '-')}-${k}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg
-    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && r.coperto < 20 && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
+    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && !r.coperto && !(r.copertoDopo > 30) && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
   }
 } catch (e) { ko++; console.log('ERR', String(e.stack ?? e).slice(0, 800)) } finally { await b.close().catch(() => {}) }
 for (const e of errori) console.log('ERR', e); console.log(ko || errori.size ? `non passa: ${ko} arrivi, ${errori.size} errori` : 'passa'); process.exit(quando === 'dopo' && (ko || errori.size) ? 1 : 0)
