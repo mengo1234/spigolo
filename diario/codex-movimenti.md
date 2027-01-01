@@ -1,5 +1,18 @@
 # Movimenti degli animali
 
+## Undicesimo controllo delle foto del 1° gennaio
+
+[Posto al fuoco, giro con 19 foto](https://github.com/mengo1234/spigolo/actions/runs/53217929367). Il giro passa. Nel [precedente](https://github.com/mengo1234/spigolo/actions/runs/53217340254) erano falliti il ritorno del padrone del posto e la risalita col tasto. I nomi delle foto qui sotto sono quelli della cartella `siediti/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Sedersi sul ceppo | 8/10 | Fra siediti-giu-0.3, -0.6 e siediti-lato il busto si piega, le ginocchia avanzano e il bacino si appoggia sul cuscino. La tavola in primo piano copre lo scarpone vicino alla camera proprio durante la discesa. |
+| Scaldarsi le mani | 6/10 | In siediti-caldo-lato i guanti si alzano dalle ginocchia ma restano vicini al busto. In siediti-palmi il palo del treppiede copre una mano. In siediti-caldo-gioco lo zaino nasconde entrambe. |
+| Murl reclama il posto | 6/10 | In siediti-padrone-2 si vede il braccio teso verso il giocatore. In siediti-padrone-2-gioco il bordo destro taglia quasi tutto Murl, compreso il braccio. Dalla camera del giocatore si perde la seconda richiesta. |
+| Rialzarsi dal ceppo | 7/10 | In siediti-su il busto si porta avanti e il bacino si stacca dal cuscino. In siediti-dopo la camera è già alle spalle e il ceppo copre i piedi. Appoggio finale non visto. |
+
+[Sussulto di Perchta al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53210658000), **6/10**. In pubblico/fuoco-sussulto-perchta-1 si vedono lo sciatore e Perchta che arretra con le braccia aperte. In fuoco-sussulto-ploff-1 Ploff e il vicino sono quasi nella stessa posa nello stesso istante. Il gruppo sembra muoversi a comando. Questo giro fallisce al controllo iniziale del villaggio con cinque Krampus attivi sui sei richiesti.
+
 ## Decimo controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare in pubblico/ |
