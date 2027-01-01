@@ -41,5 +41,7 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Visto in partita: spintoni, forcone e mazza addosso a Bomba fermo; spintone di Hois e due mazzate di Ploff addosso a Bomba che cammina (giri 53155631259, 53158078359, 53160693405).
 - Visto in partita (giro 53162686855): con Bomba fermo Vroni restava lì a guardare, due cariche in 45 secondi. Si fermava a 40 cm dal suo posto, e da 1,3-1,5 m le mani non arrivano. Ora chi ha il turno si ferma più vicino; `krampus-contatto.mjs` lo controlla da otto distanze con sette armi.
 - Chi era sul filo di un muro poteva attraversare tutta la capanna: ora ne esce (`esci` in krampus-lite.js). Zero passaggi in 100 liti con dadi diversi.
-- Da fare: con altri dadi, in 2 liti su 100, in gruppo si mettono in fila invece di circondare.
+- Visto in partita (giro 53166524869): bastava passeggiare a 1,1 m/s e nessuno ti colpiva più, restavano 2-3 m indietro finché la lite si spegneva. Frenavano per fermarsi dov'eri. Ora chi ha il turno mira dove sarai (`avanti` in krampus-lite.js) e ti viene dietro anche mentre carica (`affonda` in krampus-mosse.js). A 1,5 m/s ti prendono, a 3,5 scappi: la difficoltà è da sentire giocando.
+- Il forcone da fermo mancava 2 o 3 volte su 5: l'ultimo ordine di cammino girava il corpo altrove. Corretto.
+- Da fare: con altri dadi, in circa 4 liti su 80, in gruppo si mettono in fila invece di circondare.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
