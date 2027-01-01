@@ -16,7 +16,10 @@ export function scegli(lista, x, y) {
 /** Un passo. T è il gestore dei trick (trick.js): si usano carta e targhetta. Torna { tipo: 'fatto' | 'annuncio' | 'mancato', … } o null. */
 export function passoLeva(T, dt, d, m, avanti, lista) {
   let q = d.trick; const C = T.combo, zitta = !C || C.spento() || d.mezzo || d.piedi; T.lento = 1
-  if (d.caduta) { C?.via(); if (q) T.togli(d); T.carta.classList.remove('su'); return null }
+  if (d.caduta) {
+    if (q?.angolo) d.giroResto = giro(q.angolo)
+    C?.via(); if (q) T.togli(d); T.carta.classList.remove('su'); return null
+  }
   // prima del salto grande: un suggerimento, che vale doppio
   T.pausa = Math.max(0, T.pausa - dt)
   let e = null
@@ -25,7 +28,13 @@ export function passoLeva(T, dt, d, m, avanti, lista) {
   if (C?.pronta && !d.aria && (T.ideaT = (T.ideaT ?? 0) + dt) > 4) C.via() // girato al largo
   const M = m?.trick ?? { giu: false, x: 0, y: 0 }
   if (!d.aria && d.attrezzo === 'tavola' && !q) d.nollie = (m?.basso ?? 0) > 0.5 // peso avanti allo stacco: si salta dalla punta. Solo da vedere
-  if (d.aria && !q) q = d.trick = { t: lista[0], libera: true, fase: 'aria', fatto: false, aria: 0, giu: 0, angolo: 0, w: 0, figure: [], sbanda: 0, latoS: 1, prese: [], tenuta: 0, rotta0: d.rotta, gira: 0 }
+  // Un secondo dosso può staccare gli sci prima che il giro precedente
+  // abbia finito di assestarsi. La posa prosegue, il conto del salto riparte.
+  if (d.aria && (!q || q.chiuso)) {
+    const residuo = q?.angolo ?? 0
+    if (q) T.togli(d)
+    q = d.trick = { t: lista[0], libera: true, fase: 'aria', fatto: false, aria: 0, giu: 0, angolo: 0, residuo, w: 0, figure: [], sbanda: 0, latoS: 1, prese: [], tenuta: 0, rotta0: d.rotta, gira: 0 }
+  }
   if (!q?.libera) return e
   if (d.aria) {
     q.aria += dt; q.giu = 0
@@ -38,7 +47,7 @@ export function passoLeva(T, dt, d, m, avanti, lista) {
     }
     if (C?.impegnata) { /* le figure le decidono i tasti */ } else if (M.giu) { const t = scegli(lista, M.x, M.y); if (t !== q.t || !q.fatto) { q.t = t; q.tenuta = 0; q.fatto = true; q.presaT = q.aria } q.tenuta += dt; if (q.tenuta > 0.22 && !q.prese.includes(t)) { q.prese.push(t); T.scrivi(nome(q, d)) } } else if (q.fatto) q.fatto = false
     if (Math.abs(q.gira) > 2.6 && quarti(q, d) !== q.detti) { q.detti = quarti(q, d); T.scrivi(nome(q, d)) }
-    sfuma(q, dt); q.lunga = Math.max(q.lunga ?? 0, q.aria + tocca); return e
+    spazioVolo(q, d, dt); sfuma(q, dt); q.lunga = Math.max(q.lunga ?? 0, q.aria + tocca); return e
   }
   // ── a terra: si fanno i conti una volta sola
   if (!q.chiuso) {
@@ -70,7 +79,33 @@ export const piuForte = (L) => { let m = null; for (const f of L ?? []) if (f.t.
 /** Le figure sfumano una nell'altra, lo sbandamento passa (mai del tutto, se hai sbagliato). */
 function sfuma(q, dt) {
   if (q.fatto && !q.giu && !q.figure.some((f) => f.t === q.t)) q.figure.push({ t: q.t, k: 0 })
-  for (const f of q.figure) { f.eta = (f.eta ?? 0) + dt; f.k = Math.min(1, Math.max(0, f.k + (q.fatto && f.t === q.t && !q.giu ? dt / 0.17 : -dt / 0.15))) } q.figure = q.figure.filter((f) => f.k > 0 || (f.t === q.t && q.fatto)); q.sbanda = Math.max(q.giu ? 0 : 0.22 * Math.min(3, q.sbagli ?? 0) / 3, q.sbanda - dt * 1.5)
+  for (const f of q.figure) { f.eta = (f.eta ?? 0) + dt; f.k = Math.min(1, Math.max(0, f.k + (q.fatto && f.t === q.t && !q.giu && !q.raccogli ? dt / 0.17 : -dt / 0.15))) } q.figure = q.figure.filter((f) => f.k > 0 || (f.t === q.t && q.fatto)); q.sbanda = Math.max(q.giu ? 0 : 0.22 * Math.min(3, q.sbagli ?? 0) / 3, q.sbanda - dt * 1.5)
+}
+/** Solo la posa: controlla lo spazio delle braccia e se la neve risale
+ * davanti agli sci. Il punteggio e i comandi restano quelli del giocatore. */
+export function spazioVolo(q, d, dt) {
+  const verso = d.moto ?? d.corsa ?? d.rotta ?? 0, dx = Math.sin(verso), ds = Math.cos(verso)
+  const v = d.v ?? 0, M = d.mondo
+  let stretto = false
+  if (M?.urto && Number.isFinite(d.z)) {
+    const x = d.x + dx * v * .1, z = d.z - ds * v * .1
+    stretto = !!(M.urto(x + ds * .82, z + dx * .82) || M.urto(x - ds * .82, z - dx * .82))
+  }
+  // Basta una gobba nel tratto di rientro per dover mollare la presa.
+  // Non riaprirla se la gobba sparisce sotto gli sci subito dopo.
+  if (!q.rientra && d.terreno && Number.isFinite(d.y) && d.aria > .08) {
+    const sotto = d.terreno(d.x, d.s)
+    for (let i = 1; i <= 3; i++) {
+      const t = i * .10, h = d.y + d.vy * t - 4.905 * t * t
+      if (h > sotto && h <= d.terreno(d.x + dx * v * t, d.s + ds * v * t)) {
+        q.rientra = true
+        break
+      }
+    }
+  }
+  q.raccogli = stretto || q.rientra
+  const spazio = q.spazio ?? (stretto ? 0 : 1)
+  q.spazio = spazio + ((q.raccogli ? 0 : 1) - spazio) * (1 - Math.exp(-dt * (q.raccogli ? 15 : 7)))
 }
 const tempo = (d) => { const h = d.terreno ? Math.max(0, d.y - d.terreno(d.x, d.s)) : 0; return (d.vy + Math.sqrt(Math.max(0, d.vy * d.vy + 19.6 * h))) / 9.81 }
 /** Mezzi giri (tavola) o giri interi (sci) davvero chiusi: si perdona mezzo quarto. */
