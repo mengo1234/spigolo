@@ -23,7 +23,7 @@ export function aPiedi(C, u, dt, d, L = {}) {
   if (P.dubbio > 0.5) return rientra(C, u, dt, d)
   P.fase = 'corre'; let x, z, v
   // dal terzo livello, se corri ancora, uno si butta: ti prende alle gambe o finisce lungo nella neve
-  if (L.placca && C.stato === 'insegue' && l < 1.9 && u.v > 3.6 && d.v > 2.6 && !d.caduta && P.t > 1 && C.t - (C.placcato ?? -99) > PIEDE.ogni && Math.abs(verso(u.yaw, Math.atan2(d.x - u.x, d.z - u.z))) < 0.5) {
+  if (L.placca && C.stato === 'insegue' && l < 1.9 && u.v > 3.1 && d.v > 2.4 && !d.caduta && P.t > 1 && C.t - (C.placcato ?? -99) > PIEDE.ogni && Math.abs(verso(u.yaw, Math.atan2(d.x - u.x, d.z - u.z))) < 0.5) {
     C.placcato = C.t; P.fase = 'butta'; P.t = 0; P.preso = C.caso() < 0.55; P.detto = false; return true
   }
   if (C.stato === 'insegue') {
