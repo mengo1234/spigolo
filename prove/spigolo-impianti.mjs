@@ -27,11 +27,15 @@ try {
       const F = document.createElement('canvas'), c = F.getContext('2d'), w = 640, h = 360; F.width = 4 * w; F.height = (lato < 0.5 ? 4 : 2) * (h + 26); c.fillStyle = '#111'; c.fillRect(0, 0, 9999, 9999); c.font = '18px sans-serif'; let foto = 0
       const scatta = async (che) => { if (foto > 15) return; const E = await T.scatto(), X = (foto % 4) * w, Y = (foto >> 2) * (h + 26); c.drawImage(E, X, Y + 26, w, h); c.fillStyle = '#fff'; c.fillText(che, X + 8, Y + 19); foto++ }
       const R = { nome, lato, entra: null, siede: null, muri: [], saltoTu: 0, saltoCam: 0, seduta: null, perche: null }; const A_PIEDI = imp.tipo === 'cabinovia'; let t = 0, tp = null, cp = null, q = null, ultima = -9, fatti = new Set()
+      R.fuori = R.coperto = 0; const vede = () => { const v = sc.tu.gruppo.position.clone(); v.y += 1; sc.c.updateMatrixWorld(); v.project(sc.c); if (Math.abs(v.x) > 0.88 || Math.abs(v.y) > 0.95 || v.z > 1) { R.fuori++; R.quandoFuori ??= +t.toFixed(1) } // coperto davvero: fra la camera e il petto c'è un ostacolo pieno, più alto dello sguardo in quel punto
+        const o = sc.tu.gruppo.position, C = sc.c.position, dx = o.x - C.x, dz = o.z - C.z
+        for (const q of M.barriere.lista) { if (q.maglia || Math.abs(q.ax - o.x) > 12 || Math.abs(q.az - o.z) > 12) continue; const ex = q.bx - q.ax, ez = q.bz - q.az, D = dx * ez - dz * ex; if (!D) continue; const f = ((q.ax - C.x) * ez - (q.az - C.z) * ex) / D, g = ((q.ax - C.x) * dz - (q.az - C.z) * dx) / D; if (f < 0 || f > 1 || g < 0 || g > 1) continue
+          if (C.y + (o.y + 1.1 - C.y) * f > M.altezza(C.x + dx * f, C.z + dz * f) + q.alto) continue; const A = G.salita?.verso; if (A && A.q < A.qV) R.copertoPrima = (R.copertoPrima ?? 0) + 1; else if (!A) R.copertoDopo = (R.copertoDopo ?? 0) + 1; else { R.coperto++; R.quandoCoperto ??= +t.toFixed(1); R.da ??= q.tipo } break } }
       const una = async (chiave, che) => { if (fatti.has(chiave)) return; fatti.add(chiave); await scatta(che) }
       for (let i = 0; i < 30 * 60; i++) {
         await T.muto(1); t += 1 / 30; const s = G.salita; if (!s) { if (q) { R.perche = 'finita'; break } if (t > 8) { R.perche = 'non entra'; break } continue }
         if (!q) { q = s; R.entra = +t.toFixed(1); R.vera = !!s.verso; await una('entra', `${nome} · entra nell'area`) }
-        const A = s.verso, tu = sc.tu.gruppo.position.clone(), cam = sc.c.position.clone()
+        vede(); const A = s.verso, tu = sc.tu.gruppo.position.clone(), cam = sc.c.position.clone()
         if (tp && !(s.k > 0)) { const u = tu.distanceTo(tp), y = cam.distanceTo(cp); if (u > R.saltoTu) { R.saltoTu = +u.toFixed(2); R.quandoTu = +t.toFixed(1) } if (y > R.saltoCam) { R.saltoCam = +y.toFixed(2); R.quandoCam = +t.toFixed(1) } if (A && A.q < A.qV - 1.5) { const m = M.barriere.tocca(tp.x, tp.z, tu.x, tu.z); if (m && R.muri.length < 4) R.muri.push([+A.q.toFixed(1), m.s.tipo]) } }
         tp = tu; cp = cam
         if (A) { const L = A.via.L; R.lunga = +L.toFixed(1); if (A.q > A.qV * 0.55) await una('coda', `verso il varco · ${t.toFixed(1)} s`); if (A.q > A.qV + 0.3) await una('varco', `varco · ${t.toFixed(1)} s`); if (A.q > L - 3) await una('tappeto', `tappeto · ${t.toFixed(1)} s`); if (A.q > L - 0.2 && A.vicina < 2.2) await una('aspetta', `aspetta · la seggiola fra ${A.vicina.toFixed(1)} s`); R.attesa = +A.attesa.toFixed(1) }
@@ -39,12 +43,12 @@ try {
       }
       // l'arrivo: si salta alla cima e si guarda la discesa fino a quando si scia da soli
       if (G.salita?.k && lato < 0.5) { const s = G.salita; if (s.k < s.scene.length - 1) s.vai = s.scene.length - 1; let u = -1, j = 0; tp = null; foto = 8; R.cima = 0; R.saltoTu2 = R.saltoCam2 = 0; const tempi = A_PIEDI ? [0.9, 1.7, 2.4, 3.1, 3.9, 5, 6.2, 7.6] : [0.3, 0.9, 1.3, 1.8, 2.4, 3.1, 4, 5.2]
-        for (let i = 0; i < 30 * 16; i++) { await T.muto(1); if (s.k < s.scene.length - 1 || s.taglia || s.nuova) continue; u += u < 0 ? 1 : 1 / 30; const tu = sc.tu.gruppo.position.clone(), cam = sc.c.position.clone(); if (tp && u > 0.15) { const a = tu.distanceTo(tp), b = cam.distanceTo(cp); if (a > R.saltoTu2) { R.saltoTu2 = +a.toFixed(2); R.q2 = +u.toFixed(1) } if (b > R.saltoCam2) { R.saltoCam2 = +b.toFixed(2); R.qc2 = +u.toFixed(1) } } tp = tu; cp = cam
+        for (let i = 0; i < 30 * 16; i++) { await T.muto(1); if (s.k < s.scene.length - 1 || s.taglia || s.nuova) continue; u += u < 0 ? 1 : 1 / 30; vede(); const tu = sc.tu.gruppo.position.clone(), cam = sc.c.position.clone(); if (tp && u > 0.15) { const a = tu.distanceTo(tp), b = cam.distanceTo(cp); if (a > R.saltoTu2) { R.saltoTu2 = +a.toFixed(2); R.q2 = +u.toFixed(1) } if (b > R.saltoCam2) { R.saltoCam2 = +b.toFixed(2); R.qc2 = +u.toFixed(1) } } tp = tu; cp = cam
           if (!G.salita && !R.cima) R.cima = +u.toFixed(1); if (j < 8 && u >= tempi[j]) { j++; await scatta(`cima · ${u.toFixed(1)} s${G.salita ? '' : ' · scii tu'}`) } if (j > 7) break } }
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
     }, [nome, lato, v, 11 + n * 31 + k * 7, lontano]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
     writeFileSync(join(dove, `${nome.toLowerCase().replace(/\W+/g, '-')}-${k}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg
-    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
+    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && !r.coperto && !(r.copertoDopo > 30) && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
   }
 } catch (e) { ko++; console.log('ERR', String(e.stack ?? e).slice(0, 800)) } finally { await b.close().catch(() => {}) }
 for (const e of errori) console.log('ERR', e); console.log(ko || errori.size ? `non passa: ${ko} arrivi, ${errori.size} errori` : 'passa'); process.exit(quando === 'dopo' && (ko || errori.size) ? 1 : 0)
