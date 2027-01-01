@@ -110,3 +110,9 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Uniti `claude/spigolo-festa-lenta` 060aadff (sci piantati uno per volta, la guardia non aspetta la scheda piena) e `claude/spigolo-cellulare` e2943ac0 (stoffe e rilievi dei muri 67 MB più leggeri sulla scheda, muri giusti dopo aver cambiato app).
 - Verdi: nuvola 53041614879, partita Mac 53041613046. Fluidità su telefono e PC veri: non misurata.
 - Ferme in attesa di Fabio: gente, paese, tunnel e armi, Krampus, voci. Codex non ha ancora spinto niente.
+
+## 1° gennaio: camminata con gli scarponi, scivolata, tuffo
+- `passo-scarponi.js`, `posa-piedi.js`: con gli scarponi da sci gambe larghe, peso che passa da un lato all'altro, tacco che picchia, passi corti, braccia aperte; corsa pesante e non da velocista. Al passo 1,4 m/s (era 1,55), di corsa 4,7 (era 5). Profilo della suola completato coi punti d'appoggio veri.
+- `scivolata.js` (nuovo): di corsa il comando che abbassa fa scivolare (tenuto: si finisce sdraiati), in aria ci si butta a pancia in giù. Frena secondo neve, ghiaccio e pendio, si ferma contro i muri, lascia il solco. Prova: `prove/scivolata.mjs`.
+- Viste in studio (strisce di fotogrammi), non ancora nel gioco vero. Resta da fare: scavalcare.
+- Verdi: nuvola 53139488740. Partita Mac 53139479282: verde la versione nuova; rossa quella di prima (scheda del Mac virtuale persa a 217 s, causa non accertata).
