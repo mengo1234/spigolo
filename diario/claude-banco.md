@@ -21,3 +21,13 @@
 
 ## Dentro c'è anche
 - claude/spigolo-coda-quattro (commit 7f6cbc741). Giro rosso 52766037647: attesa scaduta, prima delle due correzioni del 30/12. In auto 4,5 -> 7,4 s con qualcuno senza corpo: da misurare sul PC.
+
+## Consegna del 1 gennaio
+- Giro Mac 53169419835 verde (banco in tre ingressi, due finali diversi, fiato.mjs); nuvola 53169429056 verde (Windows compila, protetti-urti, bambini-salvi, guardia-tiene, sarto-in-volo e le altre).
+- Foto: prove/fogli/banco-finale-0101.jpg (nel gioco), prove/fogli/carabinieri-0101.jpg (studio).
+
+## Dopo la consegna: code e raccolti
+- Coda (donne e bambine, da vicino): era un nastro liscio, adesso è stretta all'elastico, piena a metà e finisce a lunghezze diverse. 29 mila → 38 mila triangoli (ricci e lunghi ne hanno 40 mila).
+- Raccolti delle donne: capelli fini all'attaccatura (`chioma-cucita.js`), via quasi tutte le strisce di pelle accanto alla riga. Il taglio vecchio (`TAGLIO_DI_PRIMA`) è stato provato e scartato: davanti fa il casco piatto.
+- Trecce guardate e lasciate com'erano. Coda bassa e treccia sola non le porta nessuna donna oggi.
+- Foto di studio: prove/fogli/code-raccolti-0101.jpg. In partita non ancora visti.
