@@ -35,7 +35,7 @@ export class Accorge {
     }
   }
   uno(k, dt, l, tu) {
-    const K = this.K, q = k.nota, I = q.indole, u = this.v, dx = (tu.x - k.x) / (l || 1), dz = (tu.z - k.z) / (l || 1), chiude = -(u.x * dx + u.z * dz), dove = atan2(dx, -dz), lato = abs(gira(dove - k.rotta)), seduto = (k.stato === 'siede' || k.stato === 'mangia') && !k.meta && !(k.sta?.piedi)
+    const K = this.K, q = k.nota, I = q.indole, u = this.v, dx = (tu.x - k.x) / (l || 1), dz = (tu.z - k.z) / (l || 1), chiude = -(u.x * dx + u.z * dz), dove = atan2(dx, -dz), lato = abs(gira(dove - k.rotta)), seduto = (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !(k.sta?.piedi)
     // se n'è accorto? Guardare costa: la linea si controlla cinque volte al secondo
     if ((q.conta = (q.conta ?? k.i * .014) - dt) <= 0) { q.conta = .2; q.vede = l < ACCORGE.vista && lato < ACCORGE.campo && K.M.libera(k.x, k.z, tu.x, tu.z) } const ode = l < ACCORGE.udito + .85 * min(u.v, 9) /* piano nella neve ti sente a due passi, di corsa da lontano */, prima = q.att; q.sente = q.vede || ode
     const stimolo = !q.sente ? 0 : (lim((ACCORGE.vista * (.6 + .45 * I.curioso - .08 * I.lento) - l) / 9, 0, 1) * .55 + (l < 9 ? .45 * lim(chiude / 2.5, 0, 1) : 0) + (l < 2.6 ? .45 : 0) + (u.v > ACCORGE.corre && l < 8 ? .3 : 0)) * (.45 + .55 * I.curioso) * (1 - .55 * q.uso)
@@ -68,7 +68,7 @@ export class Accorge {
   }
   /** Ti viene addosso, o gli vai addosso tu. Chi è in piedi si scosta, o resta piantato e sei tu a girargli attorno; se lo urti lo senti. */
   corpo(k, l, dt, tu, q, I, u, dove) {
-    const K = this.K, B = this.B, seduto = (k.stato === 'siede' || k.stato === 'mangia') && !k.meta && !(k.sta?.piedi); if (seduto) return
+    const K = this.K, B = this.B, seduto = (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !(k.sta?.piedi); if (seduto) return
     if (l < .62 && u.v > .5 && q.spinta <= 0) { q.spinta = 1.6; q.att = 1; K.lite.offende(k, min(.5, .2 * u.v)); if (k.rabbia > 2) k.rabbia = 2; K.manda('urtato', k, { x_: u.x / u.v, z_: u.z / u.v, forza: lim(u.v * .28, .25, 1.1) }) }
     if (k.fermo === 'passa') { // sta facendo posto: ci va, ti guarda passare, poi torna a quello che faceva
       const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) p.fatto = B.va(k, p, dt, 1.1); else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto) { this.torna(k); q.poi = max(q.poi, 2) } return }
