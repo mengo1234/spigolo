@@ -44,3 +44,21 @@ Controllo del percorso davanti al gruppo e del tratto percorso. La marmotta si n
 
 ## Da riprendere dalla partita
 [Soccorso](https://github.com/mengo1234/spigolo/actions/runs/53138678538). Non visto. Primo giro grafico interrotto, secondo scaduto dopo 620 secondi su Linux. Chiesto il giro Mac alla regia nel foglio degli incarichi. La prova numerica non valuta la camera né il contatto visivo della pala.
+
+## Secondo giro di voti, 1° gennaio
+
+Ogni voto riguarda solo le immagini del giro collegato. Sotto 9 il gesto resta aperto. I rami Claude possono essere già più avanti.
+
+| Prova | Voto | Difetto visibile |
+| --- | --- | --- |
+| [Bar, sedersi e rialzarsi](https://github.com/mengo1234/spigolo/actions/runs/53138250118) | 7/10 | In dopo-0-4-passi e dopo-0-5-siede compare già «Alzati» quando il bacino è ancora sopra lo sgabello. L'appoggio si vede solo in dopo-0-6-seduto. |
+| [Bar, brindisi](https://github.com/mengo1234/spigolo/actions/runs/53138250118) | 6/10 | In dopo-0-3-brindisi il salume appeso taglia il casco. In dopo-1-3-brindisi il bordo copre parte del viso e rende difficile leggere il passaggio della mano. |
+| [Impianti, inquadratura](https://github.com/mengo1234/spigolo/actions/runs/53136732309) | 3/10 | Nelle quattro foto di dopo/rinneralm-0 il cartello occupa il centro fino al tappeto. In blosegg-2 l'auto nasconde l'accesso. Contatto con la seduta non visto. Il giro segnala anche Galleria.posto in tunnel-ghiaccio.js alla riga 35, già sul foglio. |
+| [Krampus, parata](https://github.com/mengo1234/spigolo/actions/runs/53137573333) | 5/10 | In lite/para-1 e nei tre fotogrammi successivi si vede il ramo all'altezza del volto ma il guanto si confonde col casco. Non si distingue il momento in cui assorbe il colpo. |
+| [Krampus, schivata](https://github.com/mengo1234/spigolo/actions/runs/53137573333) | 5/10 | In lite/schiva-1 il giocatore si abbassa, ma in poi2 e poi3 il ramo si sovrappone ancora alla testa. Da questa vista manca lo spazio fra ramo e casco. |
+| [Zaino, cambio a piedi](https://github.com/mengo1234/spigolo/actions/runs/53139564847) | 6/10 | Nelle prime due righe di posa-zaino-piedi-foglio si passa dalla vista di schiena a quella davanti. Il passaggio della mano dalla tasca alla spalla si perde nel cambio di vista. |
+| [Zaino, raccolta sugli sci](https://github.com/mengo1234/spigolo/actions/runs/53139564847) | 4/10 | In posa-raccolta-sci-foglio il cubo riempie la prima foto e i pezzi di ghiaccio coprono il busto nella seconda. La presa non si vede. |
+
+La prova del bar è verde. I giri di impianti, Krampus e zaino hanno salvato le immagini ma non sono verdi nel complesso. Nessuna modifica ai file delle altre chat. Sul foglio di main af205543 il pugno non è ancora assegnato. La richiesta alla regia è già presente nei due rami Codex.
+
+Dopo aver unito main af205543, costruzione, protetti-urti e bambini-salvi verdi su [animali](https://github.com/mengo1234/spigolo/actions/runs/53141507769) e [discesa](https://github.com/mengo1234/spigolo/actions/runs/53141531140).
