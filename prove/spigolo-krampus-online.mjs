@@ -6,13 +6,14 @@ if (process.argv[2] === 'prima') process.exit(0) // le foto di prima sono nel di
 const USCITE = process.env.USCITE ?? 'prove/uscite/spigolo', PEZZI = { // nome: [comando, ambiente, minuti]
   re: [['prove/krampus-studio.mjs', 're-25m', 're-25m-prima', 're-25m-notte', 're-25m-giorno', 're-intero', 'villa-re-vicino', 'gigante-dietro', 'gigante-10m', 'gigante-2m'], { ATTESA: '600' }, 14],
   dialogo: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '2', PORTA: '5449' }, 25],
+  contatto: [['prove/con-server.mjs', 'prove/krampus-lite-partita.mjs'], { CONTATTO: '1', FINE: '1000', PORTA: '5453' }, 22],
   lite: [['prove/con-server.mjs', 'prove/krampus-lite-partita.mjs'], { DIFESA: '1', NEVE: '1', FINE: '1200', PORTA: '5451' }, 25],
   avvicina: [['prove/con-server.mjs', 'prove/krampus-avvicina-partita.mjs'], { FINE: '1200', PORTA: '5455' }, 25],
   gesti: [['prove/krampus-mosse-studio.mjs', 'krampus-vicino', 'vicino_mento','vicino_annusa','vicino_corna','vicino_braccia','vicino_sussulto','vicino_gomito','vicino_spolvera','vicino_prego','vicino_via','vicino_ripara'], { ATTESA: '400000', PORTA: '5457' }, 15],
   palle: [['prove/krampus-mosse-studio.mjs', 'krampus-palle', 'palle_testa', 'palle_dietro', 'palle_petto', 'palle_gamba', 'palle_tira', 'palle_tira_lato'], { ATTESA: '400000', PORTA: '5459' }, 12],
   zero: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '1', TEMPO_ZERO: '1', PORTA: '5453' }, 15], // qui gli errori si vogliono vedere: non conta per l'esito
 }
-const ADESSO = ['avvicina'] /* quelli del giro di adesso; gli altri si chiedono per nome */, chiesti = process.argv.length > 3 ? process.argv.slice(3) : ADESSO, esiti = {}
+const ADESSO = ['contatto', 'avvicina'] /* quelli del giro di adesso; gli altri si chiedono per nome */, chiesti = process.argv.length > 3 ? process.argv.slice(3) : ADESSO, esiti = {}
 for (const [n, [comando, ambiente, minuti]] of Object.entries(PEZZI)) {
   if (chiesti.length && !chiesti.includes(n)) continue; const t = Date.now(); console.log('══', n); const q = spawnSync(process.execPath, comando, { stdio: 'inherit', timeout: minuti * 60000, env: { ...process.env, ...ambiente, USCITE: join(USCITE, n) } }); esiti[n] = `${q.status === 0 ? 'passa' : q.status === null ? 'tempo finito' : 'NON passa'} in ${Math.round((Date.now() - t) / 1000)} s`
 }
