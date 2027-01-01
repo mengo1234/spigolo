@@ -120,9 +120,10 @@ export class ScenaValanga {
     R.via ??= L; const sopra = this.M.altezza(R.x, R.z) - this.M.altezza(d.x, d.z) > -0.02 * L, vicino = L < 20 || sopra && L < 90 // se è più su di te sugli sci non ci torni
     if (!P?.attivo && R.stato !== 'salva' && R.stato !== 'aiutata') { // sugli sci fin quasi sopra; negli ultimi metri si frena e si scende
       if (L < 34 && d.v > 4 + L * 0.2) d.v *= Math.exp(-dt * 2.2); R.scende = vicino ? R.scende + dt : 0; if (vicino) { if (d.v > 0.4) d.v *= Math.exp(-dt * 2); if (d.v < 2.8 && !d.caduta) d.trattieni = true; if (R.scende > 1.2 && !S.giro.stacco) { R.scende = 0.6; I?.scendi() } } }
+    if (R.lavoro && (R.lavoro.che === 'scava' || R.lavoro.che === 'viso') && (!P?.attivo || d.caduta || L > 2.6)) R.interrompi()
     if (R.lavoro) d.trattieni = true
     for (const e of R.passo(dt, { x: d.x, z: d.z, rotta: d.rotta, v: d.v })) {
-      if (e.tipo === 'bip') G.bip(e.f); else if (e.tipo === 'palata') { G.pala(e.mani ? 0.35 : 0.8); this.zolla(d, e.mani) }
+      if (e.tipo === 'bip') G.bip(e.f);
       else if (e.tipo === 'vuota') { G.sondata(true); if (e.n % 3 === 0) A.avviso('Niente. Torna dove il numero è più basso', 'info', 2200) }
       else if (e.tipo === 'colpita') { G.sondata(); this.fissa = { x: R.sonde.at(-1).x, z: R.sonde.at(-1).z }; this.di(TU, 'È qui sotto, nemmeno un metro. Tieni duro!', 0.2) }
       else if (e.tipo === 'scavata') { this.coda.length = 0; this.dura = 0; this.di(TU, 'Vedo la giacca. Prima il viso: deve respirare.') }
@@ -141,7 +142,23 @@ export class ScenaValanga {
     const m = Math.floor(e.tempo / 60), s = Math.round(e.tempo % 60); this.di(TU, 'Centododici? Valanga sulla Slavina. Una persona sepolta, l’ho tirata fuori: è cosciente e respira.', 0.1); this.di(ALPINO, 'Ricevuto. L’elicottero è in volo, otto minuti. Coprila, tienila sveglia e non farla camminare.', 0.3); this.di(LEI, 'Otto minuti. Tu quanto ci hai messo?', 0.4); this.di(TU, `${m ? `${m} ${m > 1 ? 'minuti' : 'minuto'} e ` : ''}${s} secondi.`, 0.2); this.di(LEI, 'Allora il tè caldo lo offro io. Per tutta la stagione.', 0.3)
     A.moneta(20); A.avviso('Hai salvato una vita · +20', 'bene', 4200); G.premio(); this.gi.racconta({ tipo: 'fine', V: this.V, tempo: (R.tempo ?? 60) + e.tempo, cadute: 1, gioco: null, fila: 0, muto: true }, S, A, G)
   }
-  zolla(d, piano) { const S = this.S, R = this.R, y = this.M.altezza(R.x, R.z) + R.fondo * (1 - R.scavato) + 0.1, a = Math.atan2(R.x - d.x, d.z - R.z) - 1.5; S.blocchi.m.visible = true; for (let i = 0; i < (piano ? 3 : 8); i++) { const w = piano ? tra(0.5, 1.2) : tra(1.6, 3); S.blocchi.lancia(R.x + tra(-0.3, 0.3), y, R.z + tra(-0.3, 0.3), Math.sin(a) * w + tra(-0.5, 0.5), tra(1.2, piano ? 1.8 : 3), -Math.cos(a) * w + tra(-0.5, 0.5), tra(0.03, piano ? 0.05 : 0.1), 6) } for (let i = 0; i < 6; i++) S.sbuffa(R.x + tra(-0.3, 0.3), y, R.z + tra(-0.3, 0.3), Math.sin(a) + tra(-0.4, 0.4), tra(0.4, 1.1), -Math.cos(a) + tra(-0.4, 0.4), tra(0.1, 0.24), y - 0.4, 1); this.vola = 2.5 }
+  // La neve parte dalla punta che ha toccato il deposito, una sola volta
+  // per passaggio. Vale anche per le mani che liberano il viso.
+  contatto(L, punto, giro, lato) {
+    if (L.ultimo === giro || L !== this.R?.lavoro) return
+    const { x, z } = punto, y = this.M.altezza(x, z) + this.S.sopra(x, z)
+    if (punto.y > y + .035) return
+    L.ultimo = giro
+    const piano = L.che === 'viso', S = this.S, a = this.gioco.d.rotta + lato * 1.5
+    this.G.pala(piano ? .35 : .8)
+    S.blocchi.m.visible = true
+    for (let i = 0; i < (piano ? 3 : 8); i++) {
+      const w = piano ? tra(.5, 1.2) : tra(1.6, 3)
+      S.blocchi.lancia(x + tra(-.1, .1), y, z + tra(-.1, .1), Math.sin(a) * w + tra(-.5, .5), tra(1.2, piano ? 1.8 : 3), -Math.cos(a) * w + tra(-.5, .5), tra(.03, piano ? .05 : .1), 6)
+    }
+    for (let i = 0; i < 6; i++) S.sbuffa(x, y, z, Math.sin(a) + tra(-.4, .4), tra(.4, 1.1), -Math.cos(a) + tra(-.4, .4), tra(.1, .24), y - .4, 1)
+    this.vola = 2.5
+  }
   chiudi() {
     if (this.R) { this.gi.percorsi.tregua = 12; vivo.lascia('valanga') } this.R = null; this.fissa = null; this.S.nScava = 0; this.coda.length = 0; this.dura = 0; const H = this.X?.vivi?.H; if (H?.passanti && this.C) H.passanti = H.passanti.filter((c) => c !== this.C); this.C = null
   }
@@ -181,7 +198,18 @@ export class ScenaValanga {
     const C = this.C, Q = L.lei; if (!C || !Q) return; C.t += dt; if (C.gesto && (C.gesto.t += dt) > C.gesto.dura) C.gesto = null; if (C.detto && (C.detto.t += dt) > C.detto.dura) C.detto = null
     const scia = Q.stato === 'scia', onda = scia ? 1.3 * Math.sin(Q.s / 6.5) * limita(Q.v / 7, 0, 1) : 0, p = this.V.posto(Q.s, Q.l + onda), k = scia ? Math.cos(Q.s / 6.5) : 0, prima = C.x ? [C.x, C.z] : null; C.x = p.x; C.z = p.z; C.v = Q.v; C.y = null
     if (scia) { C.fa = Q.v > 0.3 ? 'scia' : 'fermo'; C.bastoni = 'mano'; let r = Math.atan2(p.tx, -p.tz) - 0.2 * k; if (prima && dt > 0) { const vx = p.x - prima[0], vz = p.z - prima[1]; if (Math.hypot(vx, vz) > 0.6 * dt) r = Math.atan2(vx, -vz) } C.rotta += Math.atan2(Math.sin(r - C.rotta), Math.cos(r - C.rotta)) * Math.min(1, dt * 8); C.spigolo += (limita(34 * Math.sin(Q.s / 6.5) * limita(Q.v / 9, 0, 1), -40, 40) - C.spigolo) * Math.min(1, dt * 7); C.uovo = L.corre && !L.esito; C.guarda = L.corre ? null : 'tu'; C.visibile = true }
-    else if (Q.stato === 'presa') { if (C.fa !== 'caduto') { C.fa = 'caduto'; C.causa = 'valanga'; C.giu = 0; C.v0 = Q.v } C.giu = Math.min(1.2, C.giu + dt); C.visibile = Q.t < 1.1 }
+    else if (Q.stato === 'presa') {
+      const r = Math.atan2(p.tx, -p.tz), angolo = Math.atan2(Math.sin(r - C.rotta), Math.cos(r - C.rotta))
+      if (C.fa !== 'caduto') {
+        C.cade('valanga', Math.abs(angolo) > .1 ? Math.sign(angolo) : Math.sign(Q.l) || 1)
+        C.metriPresa = 0
+      }
+      const metri = prima ? Math.min(42 * dt, Math.hypot(C.x - prima[0], C.z - prima[1])) : 0
+      C.metriPresa = (C.metriPresa ?? 0) + metri
+      C.rotta += angolo * (1 - Math.exp(-metri * .18))
+      C.giu = Math.min(1.5, C.giu + .42 * dt + metri / 24)
+      C.visibile = C.giu < 1.5 || C.metriPresa < 10
+    }
     else if (Q.stato === 'soccorre') { if (!this.accanto) { this.accanto = true; const a = d.rotta + 0.5; C.qx = d.x + Math.sin(a) * 1.7; C.qz = d.z - Math.cos(a) * 1.7 } C.x = C.qx; C.z = C.qz; C.fa = 'fermo'; C.sci = false; C.bastoni = 'neve'; C.visibile = true; C.guarda = 'tu'; C.spigolo = 0; C.uovo = false; C.v = 0; C.rotta = Math.atan2(d.x - C.x, C.z - d.z); C.y = this.M.altezza(C.x, C.z) + 0.05 + this.S.sopra(C.x, C.z); if (!C.gesto && !C.detto && d.caduta) C.fai('calma', 2.4) }
     else C.visibile = false
     if (Q.stato !== 'soccorre') this.accanto = false
@@ -195,8 +223,39 @@ export class ScenaValanga {
     if (!L) { if (R.stato !== 'cerca') return; misto(F.m[0], [a[0] - 0.12, a[1] + 0.36, a[2] - 0.42], k); misto(F.g[0], [-0.85, -0.6, 0.1], k); F.te[0] -= 15 * k; mani[0] = 'bastone'; this.tiene = { che: 'artva', m: F.m[0] }; return }
     const u = L.t / L.dura, w = liscio(0, 0.16, u) * (1 - liscio(0.9, 1, u))
     if (L.che === 'sonda') { const g = liscio(0.2, 0.42, u) * 0.5 + liscio(0.5, 0.75, u) * 0.5, y = 1.42 - 0.62 * g; piega(0.42 * g * w); misto(F.m[0], [-0.03, y - 0.3, -0.45], w); misto(F.m[1], [0.03, y, -0.45], w); misto(F.g[0], [-0.9, -0.3, 0.2], w); misto(F.g[1], [0.9, -0.2, 0.2], w); F.te[0] -= 12 * w; mani[0] = mani[1] = 'bastone'; this.tiene = { che: 'sonda', y: y + 0.55 } }
-    else if (L.che === 'scava') { const q = (L.t % 0.72) / 0.72, giu = liscio(0, 0.32, q) * (1 - liscio(0.4, 0.62, q)), via = liscio(0.42, 0.72, q) * (1 - liscio(0.8, 1, q)); piega((0.62 + 0.3 * giu - 0.15 * via) * w); misto(F.m[1], [0.14 - 0.1 * via, 0.86 - 0.16 * giu + 0.06 * via, -0.28 - 0.08 * giu], w); misto(F.m[0], [-0.06 - 0.34 * via, 0.52 - 0.22 * giu + 0.22 * via, -0.56 - 0.1 * giu], w); misto(F.g[0], [-0.95, 0.1, 0.1], w); misto(F.g[1], [0.95, 0.15, 0.3], w); mani[0] = mani[1] = 'bastone'; this.tiene = { che: 'pala', a: F.m[1], b: F.m[0] } }
-    else if (L.che === 'viso') { const o = 0.09 * Math.sin(L.t * 9); piega(1.15 * w); misto(F.m[0], [-0.14 - o * 0.5, 0.2, -0.62 + o], w); misto(F.m[1], [0.14 + o * 0.5, 0.2, -0.62 - o], w); misto(F.g[0], [-0.95, 0.1, 0.3], w); misto(F.g[1], [0.95, 0.1, 0.3], w) }
+    else if (L.che === 'scava' || L.che === 'viso') {
+      const pala = L.che === 'scava', d = this.gioco.d, c = Math.cos(d.rotta), s = Math.sin(d.rotta)
+      const quota = (lato, avanti) => {
+        const x = d.x + lato * c + avanti * s, z = d.z + lato * s - avanti * c
+        return this.M.altezza(x, z) + this.S.sopra(x, z) - d.y
+      }
+      const ciclo = u * (pala ? 9 : 5), giro = Math.floor(ciclo), q = ciclo - giro
+      const giu = liscio(0, .32, q) * (1 - liscio(.4, .62, q)), via = liscio(.42, .72, q) * (1 - liscio(.8, 1, q))
+      const peso = liscio(0, .25, L.t - L.ripresa) * (1 - liscio(.93, 1, u))
+      if (pala) {
+        const scarto = .055 * Math.sin(giro * 2.4 + R.asse)
+        const a = [.14 - .1 * via, .86 - .16 * giu + .06 * via, -.28 - .08 * giu]
+        const b = [-.06 - .34 * via + scarto, .52 - .22 * giu + .22 * via, -.56 - .1 * giu]
+        const punta = V(...b).sub(V(...a)).setLength(.865).add(V(...a))
+        const dy = limita(quota(punta.x, -punta.z) - punta.y - .04, -.22, .32) * giu
+        a[1] += dy; b[1] += dy
+        piega((.62 + .3 * giu - .15 * via - dy * .5) * peso)
+        misto(F.m[1], a, peso); misto(F.m[0], b, peso)
+        misto(F.g[0], [-.95, .1, .1], peso); misto(F.g[1], [.95, .15, .3], peso)
+        mani[0] = mani[1] = 'bastone'
+        this.tiene = { che: 'pala', a: F.m[1], b: F.m[0], L, giro, tocca: peso > .9 && giu > .6 }
+      } else {
+        const lato = giro % 2 ? 1 : -1
+        piega((1 + .15 * giu) * peso)
+        for (let i = 0; i < 2; i++) {
+          const segno = i ? 1 : -1, attiva = segno === lato
+          const x = segno * (.14 + (attiva ? .13 * via : 0)), z = .57 + (attiva ? .12 * giu : 0)
+          const y = limita(quota(x, z) + .16 - (attiva ? .15 * giu : 0), .06, .48)
+          misto(F.m[i], [x, y, -z], peso); misto(F.g[i], [.95 * segno, .1, .3], peso)
+        }
+        if (peso > .9 && giu > .6) this.tiene = { che: 'mani', L, giro, lato, m: F.m[lato > 0 ? 1 : 0] }
+      }
+    }
     else { misto(F.m[1], [a[0] + 0.16, a[1] + 0.66, a[2] - 0.05], w); misto(F.g[1], [0.85, -0.5, -0.15], w); mani[1] = 'bastone'; this.tiene = { che: 'artva', m: F.m[1] } }
   }
   pezzo(che, dove) { const O = this.pezzi ??= {}; let o = O[che]; if (!o) { o = O[che] = new THREE.Mesh(FORME[che.replace(/2$/, '')](), this.mat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })); o.castShadow = true; o.frustumCulled = false } if (o.parent !== dove) dove.add(o); return o }
@@ -207,15 +266,43 @@ export class ScenaValanga {
     for (const [g, m] of [[this.pezzi.artva.geometry, this.mat], [this.forma, this.stoffa]]) { const o = new THREE.Mesh(g, m); o.castShadow = true; chiede(o) } for (const o of this.S.daPreparare()) chiede(o)
   }
   attrezzi(tu) {
-    for (const o of Object.values(this.pezzi ?? {})) if (o !== this.pezzi.sonda2) o.visible = false; const q = this.tiene; if (!q) return; const o = this.pezzo(q.che, tu.gruppo); o.visible = true
+    for (const o of Object.values(this.pezzi ?? {})) if (o !== this.pezzi.sonda2) o.visible = false; const q = this.tiene; if (!q) return
+    if (q.che === 'mani') { this.contatto(q.L, tu.gruppo.localToWorld(V(...q.m)), q.giro, q.lato); return }
+    const o = this.pezzo(q.che, tu.gruppo); o.visible = true
     if (q.che === 'artva') { o.position.set(q.m[0] + 0.02, q.m[1] + 0.07, q.m[2] - 0.075); o.rotation.set(-0.75, 0, 0); o.scale.setScalar(1.25) } else if (q.che === 'sonda') { o.position.set(0, q.y, -0.45); o.rotation.set(0, 0, 0) }
-    else { const a = V(...q.a), n = V(...q.b).sub(a).normalize(), x = V(1, 0, 0).addScaledVector(n, -n.x).normalize(), z = V().crossVectors(x, n.clone().negate()); o.position.copy(a); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n.clone().negate(), z)) }
+    else { const a = V(...q.a), n = V(...q.b).sub(a).normalize(), x = V(1, 0, 0).addScaledVector(n, -n.x).normalize(), z = V().crossVectors(x, n.clone().negate()); o.position.copy(a); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, n.clone().negate(), z)); if (q.tocca) this.contatto(q.L, o.localToWorld(V(0, -.865, 0)), q.giro, -1) }
   }
   /** Mentre scavi e quando ti parla la camera si sposta di lato: se no la tua schiena copre lei. */
   regia(d, pos, mira) {
     const R = this.R, C = this.C, v = R && !d.caduta && (R.lavoro || ['scavata', 'viva', 'salva'].includes(R.stato)) && Math.hypot(d.x - R.x, d.z - R.z) < 2.6 ? { x: R.x, z: R.z } : this.L?.parla && C?.visibile ? C : null, ora = this.t, dt = limita(ora - (this.tCam ?? ora), 0, 0.1); this.tCam = ora
     if (v) this.verso = { x: v.x, z: v.z }; this.cam = limita((this.cam ?? 0) + (v ? dt : -dt) / 1.1, 0, 1); if (!this.cam || !this.verso) return; const k = this.cam * this.cam * (3 - 2 * this.cam), q = this.verso, ax = q.x - d.x, az = q.z - d.z, l = Math.hypot(ax, az) || 1, mx = d.x + ax * 0.55, mz = d.z + az * 0.55, y = d.y ?? this.M.altezza(d.x, d.z)
-    const via = this.R ? 3.9 : 5.1, x = mx - az / l * via - ax / l * 0.5, z = mz + ax / l * via - az / l * 0.5, h = Math.max(y + 1.55, this.M.altezza(x, z) + this.S.sopra(x, z) + 1.1); pos.x += (x - pos.x) * k; pos.z += (z - pos.z) * k; pos.y += (h - pos.y) * k; mira.x += (mx - mira.x) * k; mira.z += (mz - mira.z) * k; mira.y += (y + (this.R ? 0.75 : 1.2) - mira.y) * k
+    const via = this.R ? 3.9 : 5.1, quota = y + (this.R ? .75 : 1.2)
+    // Misura anche il tratto intermedio della dissolvenza, non solo il
+    // posto finale. Se i due lati sono chiusi accorcia la distanza.
+    const libero = (x,z,h) => {
+      const n = Math.ceil(Math.hypot(x-mx,z-mz) / .32)
+      for (let i = 1; i <= n; i++) {
+        const f = i/n, X = mx + (x-mx)*f, Z = mz + (z-mz)*f
+        if (this.M.urto?.(X,Z) || this.M.paese?.muro?.(X,Z) ||
+            this.M.altezza(X,Z) + this.S.sopra(X,Z) + .18 > quota + (h-quota)*f) return (i-1)/n
+      }
+      return 1
+    }
+    let spazio = -1, px, pz, py
+    const preferito = this.latoCam ?? 1
+    for (const lato of [preferito,-preferito]) {
+      const x = mx - az/l*via*lato - ax/l*.5, z = mz + ax/l*via*lato - az/l*.5
+      const h = Math.max(y + 1.55, this.M.altezza(x,z) + this.S.sopra(x,z) + 1.1)
+      const f = libero(x,z,h)
+      if (f > spazio) { spazio = f; px = x; pz = z; py = h; this.latoCam = lato }
+      if (f === 1) break
+    }
+    if (spazio < .2) return
+    const x = pos.x + (px-pos.x)*k, z = pos.z + (pz-pos.z)*k, h = pos.y + (py-pos.y)*k
+    const f = libero(x,z,h)
+    if (f < .15) return
+    pos.x = mx + (x-mx)*f; pos.z = mz + (z-mz)*f; pos.y = quota + (h-quota)*f
+    mira.x += (mx-mira.x)*k; mira.z += (mz-mira.z)*k; mira.y += (quota-mira.y)*k
   }
   /** A ogni quadro, dopo la posa: il cuscino addosso e la sonda che resta piantata. */
   fotogramma() {

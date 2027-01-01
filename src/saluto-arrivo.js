@@ -64,6 +64,37 @@ function inizio(p) {
   }
 }
 
+// Spalla, gomito e mano sono nello spazio locale del gruppo.
+function spazio(p, eroe, mano) {
+  const c = p.corpo, g = p.gruppo, s = Math.sin(c.giro), a = Math.cos(c.giro)
+  const lato = (mano ? -1 : 1) * .43 * c.k
+  const x = c.x + a*lato + s*.28*c.k, z = c.z - s*lato + a*.28*c.k
+  if (Math.hypot(eroe.x-x, eroe.z-z) < .44) return false
+  for (const altro of g.gente ?? []) {
+    const b = altro.corpo
+    if (altro !== p && !altro.d.assente && Math.abs(c.y-b.y) < 1 && Math.hypot(b.x-x, b.z-z) < .48) return false
+  }
+  const m = g.G?.matrixWorld?.elements, mondo = g.mondo_
+  if (m && mondo) {
+    const X = m[0]*x + m[8]*z + m[12], Z = m[2]*x + m[10]*z + m[14]
+    if (mondo.urto?.(X,Z) || mondo.paese?.muro?.(X,Z)) return false
+  }
+  return true
+}
+
+function scegliMano(p, q, eroe) {
+  const mani = inMano(p)
+  if (q.fa === 'offre') {
+    if (!spazio(p, eroe, q.bicchiere)) q.fa = 'annuisce'
+    return
+  }
+  const sx = !(mani & 1) && spazio(p, eroe, 0)
+  const dx = !(mani & 2) && spazio(p, eroe, 1)
+  if (sx && dx) return
+  q.fa = sx || dx ? 'saluta' : 'annuisce'
+  q.mano = sx ? 0 : 1
+}
+
 function braccia(p, q, u, distanza) {
   const c = p.corpo, T = c.T
   if (q.fa === 'offre' && !p.senzaVetro && p.m.bicchiere === q.bicchiere) {
@@ -110,11 +141,26 @@ export function accogli(p, dt, eroe) {
   const segue = liscio(0, .12, t) * liscio(0, .42, p.saluta)
   volta(c, q, a * liscio(.12, .45, t) * liscio(.18, .56, d), dt)
   if (q.gesto === null && t >= .13 && Math.abs(a) < 1.23 && p.saluta >= 1.8) {
+    scegliMano(p, q, eroe)
     q.gesto = q.tempo
     q.finestra = p.saluta
   }
   const u = q.gesto === null ? 0 : q.tempo - q.gesto
-  braccia(p, q, u, d)
+  // Se qualcuno passa davanti, chiude il gesto dalla posizione corrente.
+  // Non cambia braccio a metà saluto.
+  if (q.gesto !== null && q.fa !== 'annuisce' && !q.ritiro) {
+    const mano = q.fa === 'offre' ? q.bicchiere : q.mano
+    if (d > 6.5 || Math.abs(a) > 1.85 || !spazio(p, eroe, mano) ||
+        (q.fa === 'acclama' && !spazio(p, eroe, 1-mano))) q.ritiro = c.X.slice()
+  }
+  if (q.ritiro) {
+    q.rientro = Math.min(1, (q.rientro ?? 0) + dt / .62)
+    const k = liscio(0, 1, q.rientro)
+    if (q.fa === 'offre') braccia(p, q, 0, d)
+    else if (p.d.fa === 'fuma') AZIONI.fuma(c, p.t, p.m)
+    else AZIONI.sta(c, p.t, riposo)
+    for (let i = B.L; i <= B.spR; i++) T[i] += (q.ritiro[i] - T[i]) * (1-k)
+  } else braccia(p, q, u, d)
 
   // Lo sguardo anticipa il mento. Un bersaglio virtuale limitato al campo
   // visivo evita il salto quando il giocatore oltrepassa i 115 gradi.
