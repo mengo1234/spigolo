@@ -85,6 +85,17 @@ const TROPPO = { bastoni: 10, sgancio: 7.5 } // m/s: più forte di così i basto
 const SCATTA = 0.28, RIARMA = 0.16, GRILLETTI = { mira: 1, spara: 1 }
 export const SENSIBILITA = { bassa: ['Bassa', 0.68], media: ['Media', 1], alta: ['Alta', 1.4], massima: ['Massima', 1.9] }
 export const VIVI = ['parla', 'zaino', 'usa', 'spara', 'si', 'no', 'cambia', 'china'] // quelli che il mondo ascolta così come sono; `mira` porta anche la direzione
+/** Alla guida e al cannone i tasti fanno altro (src/guidare.js): qui come si chiamano e che figura hanno. Quelli che non ci sono spariscono. */
+const GUIDA = { gatto: { salto: ['lama-su', 'Lama su'], trick: ['lama-giu', 'Lama giù'], usa: ['scendi', 'Scendi'], parla: ['clacson', 'Clacson'] }, slitta: { salto: ['derapa', 'Derapa'], usa: ['scendi', 'Scendi'], parla: ['clacson', 'Clacson'] }, cannone: { salto: ['fiocco', 'Spara neve'], usa: ['scendi', 'Lascia'] } }
+const OSTACOLO = { oltre: ['scavalca', 'Scavalca'], sopra: ['sali', 'Sali'] }
+const L_ = 'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"', FIGURE = {
+  scavalca: `<path fill="currentColor" d="M7.500 15h6v7h-6z"/><circle fill="currentColor" cx="16.800" cy="4.300" r="2.300"/><path ${L_} d="M10.500 14.200l2.300-5.700 3 1.700M12.800 8.500l-4.600-.6-3.700 3M12.800 8.500l6 3.700 2.700-1.500"/>`,
+  sali: `<path fill="currentColor" d="M11 14h11v8H11z"/><path ${L_} d="M5.500 21v-8.500a5 5 0 0 1 5-5h5M12.500 3.500l4 4-4 4"/>`,
+  'lama-su': `<path ${L_} d="M3 20.500c6 1 12-.5 15.500-5.500M19 12V3.500M14.800 7.500L19 3.300l4 4.200"/>`, 'lama-giu': `<path ${L_} d="M3 20.500c6 1 12-.5 15.500-5.500M19 3v8.500M14.800 7.700l4.200 4.100 4-4.100"/>`,
+  derapa: `<path ${L_} d="M4 21c-.5-6 2-9 6-10.500M9.500 21c-.3-4 1.500-6 4.500-7.200"/><path fill="currentColor" d="M12.500 3.500l9.300 4.200-4.600 9.100z"/>`,
+  scendi: `<path ${L_} d="M12.500 3H5v18h7.500M10 12h11M17 7.500l4.500 4.500-4.500 4.500"/>`,
+  clacson: `<path fill="currentColor" d="M2 9h4.500L14 4v16l-7.500-5H2z"/><path ${L_} d="M17.500 8.500c1.500 2 1.500 5 0 7M20.500 6c2.800 3.500 2.800 8.500 0 12"/>`,
+}
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`
 
 export class Comandi {
@@ -102,9 +113,9 @@ export class Comandi {
   // ── le levette sullo schermo
   disegna(dove) {
     const E = this.el = Object.assign(document.createElement('div'), { id: 'leve' })
-    E.innerHTML = `<div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i><b class="chiede"><svg class="ico" aria-hidden="true"><use href="#i-uovo"/></svg></b></div><div class="leva l-des"><i></i></div>
+    E.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(FIGURE).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg><div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i><b class="chiede"><svg class="ico" aria-hidden="true"><use href="#i-uovo"/></svg></b></div><div class="leva l-des"><i></i></div>
       <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Togli gli sci'], ['china', 'uovo', 'Accovacciati, tieni premuto per sdraiarti'], ['vista', 'scelta', 'Guarda dalle mire o da dietro la spalla']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i></button>`).join('')}</div>`
-    dove.append(E); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
+    this.avviso = Object.assign(document.createElement('div'), { id: 'saltaOra', hidden: true }); dove.append(E, this.avviso); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
     const raggio = () => limita(Math.min(innerWidth, innerHeight) * 0.15, 46, 84)
     const metti = (l, x, y, dx = 0, dy = 0) => { l.classList.add('su'); l.style.left = `${x}px`; l.style.top = `${y}px`; l.firstChild.style.transform = `translate(${dx}px, ${dy}px)` }
     const via = (l) => { l.classList.remove('su'); l.style.left = l.style.top = ''; l.firstChild.style.transform = '' }
@@ -193,10 +204,10 @@ export class Comandi {
     this.arma(A)
     this.premuti.clear(); this.lasciati.clear(); for (const k of ora) if (!this.prima.has(k)) this.premuti.add(k); for (const k of this.prima) if (!ora.has(k)) this.lasciati.add(k)
     this.tremito.passo(vero); this.tremito.continuo(0, 0)
-    if (st !== 'gioca' || !this.acceso) { this.uovo = false; this.sguardo[0] = this.sguardo[1] = 0; this.carica = this.presto = 0; this.smetti(); this.segnaGiu(null); if (this.mira) this.mandaMira(false); this.menuPad(dt, p); return }
+    if (st !== 'gioca' || !this.acceso) { this.uovo = false; this.sguardo[0] = this.sguardo[1] = 0; this.carica = this.presto = 0; this.smetti(); this.segnaGiu(null); if (this.mira) this.mandaMira(false); this.avviso.hidden = true; this.eraNomi = null; this.menuPad(dt, p); return }
     this.tasteggia(ora); this.chiudiUovo(ora)
     this.alVolante?.(this.L, ora, this.premuti, this.lasciati) // vicino a un mezzo o alla guida: src/guidare.js
-    this.aspetto(); this.stati(); if (this.premuti.has('attacchi')) this.che('attacchi', 0);
+    this.nomi(dt); if (!this.guida) this.aspetto(); this.stati(); if (this.premuti.has('attacchi')) this.che('attacchi', 0);
     // ── le prese: tasto dei trick, e la direzione dal tasto stesso, dalla levetta destra o da quella sinistra
     const tr = ora.has('trick'), destra = tr && Math.hypot(cx, cy) > 0.4; this.sinistraPresa = tr && !destra && !this.presaDito
     this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
@@ -297,7 +308,7 @@ export class Comandi {
     if (!this.eraFuoco) this.riempi('spara', P ? colpo : 1); this.riempi('usa', P ? neve : rema); this.riempi('salto', this.carica > 0 ? Math.min(0.99, this.carica) : 1, 'cresce')
     { const q = P?.postura; this.riempi('china', q?.premuto && !q.fatto ? Math.min(0.99, q.giuDa / 0.32) : 1, 'cresce'); E.toggle('basso', !!q?.vuole) }
     E.toggle('guardia', !!G?.difesa?.lite && this.armato?.() === false); const due = !!document.getElementById('armaBox')?.classList.contains('due'), aria = !!(d.aria || P?.volo), no = { salto: (aria && !P) || !!d.caduta, trick: !P && !aria, usa: !!d.caduta || (P ? !!G?.ho || aria : this.mestiere('usa') === 'racchetta' && (aria || (d.attrezzo !== 'tavola' && d.v >= TROPPO.bastoni))), spara: !this.eraFuoco && P ? !!d.caduta : false }
-    if (d.mezzo || d.scena) for (const k in no) no[k] = false // alla guida e al banco i mestieri li dice chi guida
+    const g = this.guida; if (d.mezzo || d.scena || g) for (const k in no) no[k] = g === 'sale' // alla guida e al banco i mestieri li dice chi guida
     E.toggle('inutile', !!this.eraFuoco && !d.mezzo && !d.scena && !this.oggetto?.() && !due && !this.vicino?.() && !document.querySelector('#ricercato.su')); // ricercato resta: tenuto giù ci si arrende
     for (const k in no) if (!!B[k].spento !== no[k]) { B[k].spento = no[k]; B[k].classList.toggle('spento', no[k]) }
   }
@@ -306,6 +317,23 @@ export class Comandi {
     const B = this.bottoni.spara, k = A ? Math.round(A.carica * 20) / 20 : 1, stato = A ? `si${A.fermo ? 'no' : A.preda ? 'preda' : ''}` : ''
     if (stato !== this.eraArma) { this.eraArma = stato; const E = this.el.classList; E.toggle('armato', !!A); B.classList.toggle('preda', !!A?.preda && !A.fermo); B.classList.toggle('no', !!A?.fermo); if (!!A !== this.eraFuoco) { this.eraFuoco = !!A; B.querySelector('use').setAttribute('href', A ? '#i-colpo' : this.piedi ? '#i-pugno' : '#i-spara'); B.ariaLabel = A ? 'Spara' : this.piedi ? 'Pugno' : 'Spara' } }
     if (A) this.riempi('spara', k)
+  }
+  /** Su che cosa si è seduti: 'gatto', 'slitta', 'cannone', 'sale' mentre si sale o si scende, o niente. */
+  get guida() { const Z = this.d?.mondo?.mezzi; return !Z ? null : Z.cannone?.e ? 'cannone' : !Z.q ? null : Z.fase === 'guida' ? Z.q.T?.di : 'sale' }
+  /** A piedi davanti a un muretto, una panca, una ringhiera: il salto si chiama col suo nome. Si guarda sette volte al secondo (src/scavalca.js legge i muri veri), e il nome non lampeggia. */
+  ostacolo(dt) {
+    const P = this.piedi, S = P?.scavalca; if (!S) { this.davanti = null; return } if ((this.guardaT = (this.guardaT ?? 0) - dt) > 0) return; this.guardaT = 0.14; const d = P.d, v = Math.hypot(P.vx ?? 0, P.vz ?? 0)
+    const puo = !S.via && !P.volo && !P.porta && !(P.legato > 0) && !d.caduta && !d.scena && !((P.postura?.q ?? 0) > 0.3) && !P.postura?.slancio?.via && !P.pugni?.difesa?.su && !P.semplice?.()
+    const q = puo ? S.trova(v > 0.6 ? Math.atan2(P.vx, -P.vz) : d.rotta, v)?.che ?? null : null; if (q || !puo || this.perso) { this.davanti = q; this.perso = false } else this.perso = true // una lettura a vuoto si perdona
+  }
+  /** Figura, nome e scritta di un pulsante. */
+  volto(k, f, n, scritta = '') { const B = this.bottoni[k]; B.querySelector('use')?.setAttribute('href', `#i-${f}`); B.ariaLabel = n; const b = B.querySelector('b'); b.dataset.s = scritta; B.classList.toggle('detto', !!scritta) }
+  /** I nomi che cambiano col posto: l'ostacolo davanti, o il mezzo che si guida. */
+  nomi(dt) {
+    this.ostacolo(dt); const g = this.guida, o = g ? null : OSTACOLO[this.davanti], p = !!this.piedi, k = `${g}${o?.[1]}${p}${this.tipo}`; if (k === this.eraNomi) return; this.eraNomi = k; const E = this.el.classList, G = GUIDA[g]
+    E.toggle('alla-guida', !!G); E.toggle('sale', g === 'sale'); for (const q of ['salto', 'trick', 'usa', 'parla']) this.bottoni[q].classList.toggle('manca', !!G && !G[q])
+    if (G) for (const q in G) this.volto(q, ...G[q], G[q][1]); else { this.volto('parla', 'fumetto', 'Parla'); this.volto('trick', p ? 'corri' : 'stella', p ? 'Corri' : 'Trick'); this.volto('usa', 'mano', 'Usa'); if (o) this.volto('salto', ...o, o[1]); else this.volto('salto', 'salto', 'Salta'); this.eraK = null } // aspetto() rimette il resto
+    const A = this.avviso, si = !!o && this.tipo !== 'tocco'; A.hidden = !si; if (si) A.innerHTML = `${this.segno('salto')}${ico(o[0])}<b>${o[1]}</b>`
   }
   /** I pulsanti cambiano mestiere quando si scende dagli sci. `piedi` e `offerta` li mette in-giro.js. */
   aspetto() {
