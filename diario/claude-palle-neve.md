@@ -36,3 +36,6 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 - `src/palle-corpo.js`: tronchi, muri e persone fermano la palla; si tira uno alla volta; chi ti vede schiva o si ripara; non si tira se in mezzo c'è un ostacolo o un bambino vicino alla linea; chi sta accanto può unirsi, al massimo in tre.
 - `tronco()` di `armi.js` non vede niente nel primo mezzo metro: si parte da 70 cm più indietro.
 - Prove: `node prove/palle-battaglia.mjs` (veloce), `prove/spigolo-palle-gesto.mjs` e `prove/spigolo-palle-battaglia.mjs` (gioco vero).
+- Consegna del 1° gennaio: giro Mac 53143172691 verde. Visti in foto: gesto a piedi e sugli sci, albero, battaglia. **Non visti nel gioco:** muro, lancio corto e lungo, lancio a chi si muove, raccolta svelta sotto tiro (quest'ultima senza prova).
+- Aperto: in battaglia rispondono poco, 1 palla contro 13 delle mie in quella prova; dopo un po' le tre persone se ne vanno.
+- Unione con `claude/spigolo-zaino`: si toccano `lancio.js` e `lancio-pista.js`; il terzo argomento di `lancia()` deve accettare sia il numero (forza) sia l'oggetto. Le istruzioni sono in `diario/claude-zaino.md` del loro ramo.
