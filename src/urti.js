@@ -15,6 +15,7 @@ import { PIEGHEVOLE } from './neve-rami.js'
 import { scorta } from './scorta.js'
 import { Minuzie } from './minuzie.js'
 import { uscita } from './salita.js'
+import { UrtiGente } from './urti-gente.js'
 import { PezziVeri } from './urti-pezzi.js'
 import { RamiRotti } from './rami-rotti.js'
 import { Sassolini } from './sassolini.js'
@@ -43,7 +44,7 @@ export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
     this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1) * (1 - (mondo.calpestato?.(x, z) ?? 0)); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
-    this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie); this.pezziVeri = new PezziVeri(this); this.pezziVeri.uscita = uscita // rami spezzati, ghiaia e sassi
+    this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie); this.pezziVeri = new PezziVeri(this); this.pezziVeri.uscita = uscita; this.gentePresa = new UrtiGente(this) // rami spezzati, ghiaia e sassi
     this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
@@ -552,6 +553,7 @@ export class Urti {
     this.pezziVeri.passo(dt, d)
     if (S) this.scontri.passo(dt, d, gente, S)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
+    this.gentePresa.passo(dt, d, gente, S)
     if (gente?.lista.length && S) this.catena(gente, S)
     if (this.caschi?.length) this.caschi = this.caschi.filter((q) => { if (q.n.azione === q.a && q.n.vivo) return true; this.M.persone?.sfuse.togli(q.s); return false }) // si rialza e se lo rimette
     this.addosso(d)
