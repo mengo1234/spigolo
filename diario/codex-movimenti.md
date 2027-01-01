@@ -87,3 +87,12 @@ Su `codex/movimenti-pugni` ho ripreso il commit 2f3a4e29 di Palle di neve. Nel p
 - [Verifica](https://github.com/mengo1234/spigolo/actions/runs/53143858285/job/164567645940). Costruzione, protetti-urti, bambini-salvi, difesa, piedi-affondo e rissa-risponde verdi. Con un muro simulato a sinistra e poi a destra, a 30 fps la camera sceglie in entrambi i casi il lato libero.
 - Contatto in partita, non visto. La prova lunga su Linux si è interrotta prima del salvataggio. Nella [prova breve](https://github.com/mengo1234/spigolo/actions/runs/53144577183) il modello 21 era pronto in memoria ma non assegnato al personaggio. Chiesta verifica Mac alla regia.
 - [Prima sequenza a vuoto](https://github.com/mengo1234/spigolo/actions/runs/53145549325/artifacts/18404502670). Visti i nove fotogrammi. Al 13 il gomito è ancora piegato e un cartello copre parte del casco. Nella revisione 132274f5 ho allungato il gesto a vuoto del jab e del diretto e spostato la camera più di profilo. Nessun aumento della distanza di contatto.
+
+## Controllo sul settimo aggiornamento be0aad57
+
+Costruzione, protetti-urti e bambini-salvi verdi sui tre rami.
+
+- [Paese](https://github.com/mengo1234/spigolo/actions/runs/53146821501/job/164576972570). Verdi strada-viva, rinforzi e giornata-paese. Ronda59 resta rossa anche su main.
+- [Animali](https://github.com/mengo1234/spigolo/actions/runs/53146866076/job/164577192442). Verde anche animali-fuga.
+- [Pugni](https://github.com/mengo1234/spigolo/actions/runs/53146758128/job/164576805222). Verdi difesa, piedi-affondo e rissa-risponde. A 30 fps il lato libero viene scelto prima del contatto sia con muro a destra sia con muro a sinistra.
+- [Pugno a vuoto, seconda sequenza dalla camera del giocatore](https://github.com/mengo1234/spigolo/actions/runs/53146758128/artifacts/18404507537). Visti i nove fotogrammi. A 217 e 267 ms il gomito è quasi disteso e il pugno si stacca dal busto. Al fotogramma 26 è in rientro. Il cartello arancione copre ancora il casco nei fotogrammi 8 e 32, durante lo spostamento della camera. Contatto con l'avversario in partita, non visto.
