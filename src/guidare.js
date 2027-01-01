@@ -28,6 +28,9 @@ import { vivo } from './vivo.js'
 
 export const REGOLE_GUIDA = { sale: 1.05, scende: 0.8, avvia: 0.55, vicino: { slitta: 2.7, gatto: 4.6 }, pronti: 60, vede: 320, grado: 2, neve: 1 }
 perLivello(REGOLE_GUIDA, { leggera: { vede: 200, grado: 1, neve: 0.5 }, media: { vede: 260, neve: 0.75 }, ultra: { vede: 420, neve: 1.4 } })
+const PAD = { xbox: 1, ps: 1 }
+/** Che cosa fa adesso il tasto della lama. */
+const LAMA_DICE = { giu: ['Alza la lama'], pronta: ['Alza la lama', 'forte'], su: ['Abbassa la lama'], carica: ['Abbassa la lama'] }
 const verso = (a) => Math.atan2(Math.sin(a), Math.cos(a)), caso = (a, b) => a + Math.random() * (b - a)
 const STILE = `#guidaBox{position:absolute;z-index:4;left:50%;bottom:calc(20px + var(--giu,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;gap:10px;align-items:center;transition:transform .25s,opacity .18s;font:700 clamp(17px,3.4vmin,25px)/1.15 var(--t,sans-serif);color:#fff;white-space:nowrap}
 #guidaBox.su{opacity:1;transform:translate(-50%,0)}#guidaBox.su button{pointer-events:auto}#guidaBox button{display:flex;gap:.45em;align-items:center;min-height:0;padding:.42em .8em .42em .5em;border:0;border-radius:.7em;background:rgba(16,35,60,.82);color:#fff;font:inherit}#guidaBox button.forte{background:#f0680a}#guidaBox small{font:600 .72em/1 var(--t,sans-serif);opacity:.85}
@@ -54,8 +57,8 @@ export class Mezzi {
   tasti(L, giu, premuti, lasciati) {
     const E = this.eraGiu, colpo = (k) => giu.has(k) && !E.has(k), P = this.colpi; P.clear(); for (const k of ['usa', 'salto', 'trick', 'parla']) if (colpo(k)) P.add(k)
     const usa = P.has('usa'), dentro = !!this.q || !!this.cannone.e; E.clear(); for (const k of ['usa', 'salto', 'trick', 'parla']) if (giu.has(k)) E.add(k)
-    if (dentro) { const c = this.c; c.gas = L.y; c.sterzo = L.x; c.freno = c.su = giu.has('salto'); c.giu = giu.has('trick'); this.letto = true; if (usa) this.usa(); if (P.has('parla') && this.q) this.clacson() } else if (usa && (this.puo || this.spara)) { this.usa(); this.tiene = true }
-    if (dentro || this.q || this.tiene) { if (this.tiene && !giu.has('usa')) this.tiene = false; for (const S of [premuti, lasciati]) for (const k of ['usa', 'salto', 'trick', 'parla', 'spara', 'mira', 'zaino', 'rifai']) S.delete(k); giu.delete('mira'); giu.delete('usa'); giu.delete('trick'); giu.delete('salto') }
+    if (dentro) { const c = this.c; const pad = PAD[document.body.dataset.leva], G = this.q?.T.di === 'gatto'; c.gas = pad ? limita(L.y + (giu.has('spara') ? 1 : 0) - (giu.has('mira') ? 1 : 0), -1, 1) : L.y /* col joystick anche i grilletti, come in ogni gioco di macchine */; c.sterzo = L.x; c.freno = giu.has('salto'); c.giu = giu.has('trick'); c.su = !G && giu.has('salto') /* il cannone */; c.tocca = G && P.has('salto'); if (G && pad) { c.su = giu.has('su'); c.scende = giu.has('attacchi') /* la croce in giù: comandi.js la chiama così */ } else c.scende = false; if (G) premuti.delete('attacchi'); this.letto = true; if (usa) this.usa(); if (P.has('parla') && this.q) this.clacson() } else if (usa && (this.puo || this.spara)) { this.usa(); this.tiene = true }
+    if (dentro || this.q || this.tiene) { if (this.tiene && !giu.has('usa')) this.tiene = false; for (const S of [premuti, lasciati]) for (const k of ['usa', 'salto', 'trick', 'parla', 'spara', 'mira', 'zaino', 'rifai', 'su']) S.delete(k); giu.delete('mira'); giu.delete('spara'); giu.delete('su'); giu.delete('usa'); giu.delete('trick'); giu.delete('salto') }
   }
   /** Il tasto usa, o il dito sul cartellino. */
   usa() { if (this.cannone.e) return this.cannone.lascia(); if (!this.q && !this.puo && this.spara) return this.cannone.prendi(this.spara); if (this.fase === 'guida') { if (this.q.f.aria) return; if (Math.abs(this.q.f.v) > 7 && !this.q.rotto) { this.A?.avviso?.('Troppo veloce per scendere', 'occhio', 1300); return } this.scendi() } else if (!this.q && this.puo) this.sali(this.puo) }
@@ -131,7 +134,7 @@ export class Mezzi {
     d.ripido = Math.atan(Math.hypot(...f.pende)) * 57.3; this.M.piste.vicina(d.x, d.z, d.dove); return void (S + C)
   }
   /** Senza levette si guida col corpo: ci si piega di lato per girare, ginocchia piegate per il gas, dritti per frenare. */
-  colCorpo(m, c) { const p = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 0) : 0; c.sterzo = m ? limita(spigoloDa(m) / 32, -1, 1) : 0; c.gas = limita((p - 22) / 34, 0, 1); c.freno = false; c.su = c.giu = false }
+  colCorpo(m, c) { const p = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 0) : 0; c.sterzo = m ? limita(spigoloDa(m) / 32, -1, 1) : 0; c.gas = limita((p - 22) / 34, 0, 1); c.freno = false; c.su = c.giu = c.scende = c.tocca = false }
 
   /** Le impronte e la neve che vola. */
   traccia(q, x0, z0, dt) {
@@ -192,9 +195,9 @@ export class Mezzi {
   segno(k) { return this.A?.segno?.(k) ?? '' }
   cartello() {
     if (this.cannone.e || (this.spara && !this.q && !this.puo)) { const su = !!this.cannone.e, cosa = `cannone${su}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.add('su'); const t = (k, n, f = '') => `<button type="button" ${k === 'usa' ? 'data-usa' : 'tabindex="-1"'} class="${f}">${this.segno(k)}${n}</button>`; this.box.innerHTML = su ? t('usa', 'Lascia') + t('salto', 'Spara neve', 'forte') : t('usa', 'Comanda <small>Cannone sparaneve</small>', 'forte'); return }
-    const q = this.q ?? this.puo, cosa = !q ? '' : `${this.q ? this.fase : 'fuori'}${q.id}${q.chi ? 'c' : ''}${q.f?.giu ? 'g' : ''}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.toggle('su', !!q && (!this.q || this.fase === 'guida')); if (!q) return
+    const q = this.q ?? this.puo, cosa = !q ? '' : `${this.q ? this.fase : 'fuori'}${q.id}${q.chi ? 'c' : ''}${q.f?.giu ? 'g' : ''}${this.q && q.T.di === 'gatto' ? this.lama.dice() : ''}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.toggle('su', !!q && (!this.q || this.fase === 'guida')); if (!q) return
     const G = q.T.di === 'gatto', t = (k, n, f = '') => `<button type="button" ${k === 'usa' ? 'data-usa' : 'tabindex="-1"'} class="${f}">${this.segno(k)}${n}</button>`
-    this.box.innerHTML = this.q ? t('usa', 'Scendi') + (G ? t('salto', 'Lama su') + t('trick', 'Lama giù') : t('salto', 'Derapa')) : t('usa', `${q.f?.giu ? 'Raddrizza e sali' : q.chi ? 'Ruba' : 'Sali'} <small>${q.T.nome}</small>`, 'forte')
+    this.box.innerHTML = this.q ? t('usa', 'Scendi') + (G ? t('salto', ...LAMA_DICE[this.lama.dice()]) + (this.lama.dice() === 'carica' ? t('trick', 'Rovescia <small>tieni premuto</small>') : '') : t('salto', 'Derapa')) : t('usa', `${q.f?.giu ? 'Raddrizza e sali' : q.chi ? 'Ruba' : 'Sali'} <small>${q.T.nome}</small>`, 'forte')
   }
   /** Quanta neve porta la lama: una barretta che si riempie. */
   pesa() { const L = this.lama, m = Math.round(L.inPala * 10) / 10 + Math.round(L.cose.massa / 10) * 1000, neve = m % 1000, kg = Math.round(L.cose.massa / 10) * 10; if (m === this.pesato || !this.box) return; this.pesato = m; let o = this.tacca; if (!o) { o = this.tacca = Object.assign(document.createElement('div'), { id: 'guidaNeve', innerHTML: '<i></i><b></b>' }); (document.getElementById('sci') ?? document.body).append(o) } o.classList.toggle('su', m > 0); o.style.setProperty('--k', Math.min(1, neve / 3.2 + kg / 2600)); o.lastChild.textContent = [neve > 0 && `${neve.toFixed(1).replace('.', ',')} m³`, kg > 0 && `${kg} kg`].filter(Boolean).join(' · ') }
