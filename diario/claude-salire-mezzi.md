@@ -11,7 +11,8 @@ Davanti alla lama non si stampano più impronte del corpo: restavano in aria com
 
 **Joystick sul gatto.** A: alza o abbassa la lama da sola. Croce su/giù tenuta: a mano. RB: rovescia. RT/LT o levetta: avanti/indietro. B: sale e scende.
 
-**Prove.** `prove/salita-gatto.mjs` (gatto e motoslitta); `prove/mezzi.mjs` scene `sale` (VERSO, LATO, CHI, FURTO, ATTREZZO), `presa`, `pala`, `pad`.
+**Prove.** `prove/salita-gatto.mjs` (gatto e motoslitta); `prove/auto-scende.mjs`; `prove/mezzi.mjs` scene `sale` (VERSO, LATO, CHI, FURTO, ATTREZZO), `presa`, `pala`, `pad`.
 
 **Difetti che restano.** Salendo con lo snowboard la tavola sparisce invece di essere posata. Quando il corpo vero non è pronto chi è sulla lama sta in piedi sul carico, rigido. Non misurati gli fps sul portatile.
-**Non visto** in foto: muro accanto (lato opposto scelto), chi guidava tirato giù dal gatto, attesa di chi passa accanto all'auto, ripensarci scendendo dall'auto.
+**Non visto** in foto (provato solo coi conti): muro accanto e lato opposto, attesa di chi passa accanto all'auto, scendere dall'auto e ripensarci. Non provato dal vero: tirar giù chi guida il gatto.
+Le scene d'auto nel browser sulle macchine Linux online scadono all'avvio (275 s): l'ingresso in un'auto vuota è stato visto in locale, le scene `bimbo` e `strattone` no (`occupanti-auto` e `protetti-urti` verdi).
