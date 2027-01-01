@@ -148,6 +148,8 @@ export class PalleCorpo {
   }
   /** Può tirartene una adesso? In piedi, col suo corpo, alla distanza giusta, e girato verso di te o capace di girarsi. */
   puo(n) { const d = this.S.d, l = Math.hypot(d.x - n.x, d.z - n.z); return n.vivo && !n.giu && !n.azione?.terra && !n.sta && n.fai !== 'seduto' && !!ossa(n) && l > 3 && l < 28 && !d.caduta && !this.S.giro?.salita && (this.angolo(n) < 1.2 || (n.stato === 'fermo' && this.puoGirare(n))) }
+  /** Qualcuno ce l'ha con te adesso: chi raccoglie la neve lo fa in fretta. */
+  get sottoTiro() { return this.fila.length > 0 || [...this.attivi].some((n) => n.addosso?.tiro) }
   angolo(n) { const d = this.S.d; return Math.abs(verso(n.yaw ?? 0, Math.atan2(d.x - n.x, d.z - n.z))) }
   // ───────── La battaglia: uno alla volta, chi aspetta ti tiene d'occhio, e chi è lì vicino può mettersi in mezzo
   inFila(n, fra) { if (!this.fila.some((q) => q.n === n)) this.fila.push({ n, da: this.t + fra, fino: this.t + fra + 7 }) }
