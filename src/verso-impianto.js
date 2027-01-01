@@ -99,7 +99,7 @@ export class VersoImpianto {
     // nelle svolte strette la camera ti gira attorno senza frustate: mai più di dieci metri al secondo rispetto a te
     const d = this.chi, ora = this.t; if (!d) return
     for (const [n, p, c] of [['cP', pos, scena.pos], ['cM', mira, scena.mira]]) {
-      const E = this[n] ??= c ? [c.x - d.x, c.y, c.z - d.z] : [p.x - d.x, p.y, p.z - d.z], x = p.x - d.x - E[0], y = p.y - E[1], z = p.z - d.z - E[2], D = Math.hypot(x, y, z), f = Math.min(1, 10 * Math.max(0, ora - (this.tC ?? ora)) / (D || 1))
+      const E = this[n] ??= c ? [c.x - d.x, c.y, c.z - d.z] : [p.x - d.x, p.y, p.z - d.z], x = p.x - d.x - E[0], y = p.y - E[1], z = p.z - d.z - E[2], D = Math.hypot(x, y, z), f = Math.min(1, (n === 'cM' ? 15 : 10) * Math.max(0, ora - (this.tC ?? ora)) / (D || 1))
       E[0] += x * f; E[1] += y * f; E[2] += z * f; p.set(d.x + E[0], E[1], d.z + E[2])
     }
     this.tC = ora; this.dentroCasa(pos)
@@ -110,9 +110,10 @@ export class VersoImpianto {
   }
   accanto(scena, pos, mira) {
     const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
-    if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = this.cabina ? [[6.7, this.fermo + 2.3], [6.9, this.fermo + 1.1], [6.3, this.fermo + 3.1]] : [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [this.imp.nome === 'Malga Calice' ? 4.3 : 2.5 + largo + l - 0.9, this.fermo + s]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
+    if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = this.cabina ? [[6.7, this.fermo + 2.3], [6.9, this.fermo + 1.1], [6.3, this.fermo + 3.1]] : [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [this.imp.nome === 'Malga Calice' ? 4.3 : 2.5 + largo + l - 0.9, this.fermo + s + (this.imp.nome === 'Malga Calice' ? 1.3 : 0)]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
     const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([this.cabina ? 3.7 : LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
     const fianco = this.cabina ? 0 : (largo + 1.1) * 4 * k * (1 - k) * (this.imp.nome === 'Malga Calice' ? 0.5 : 1) // larga, fuori dalla corsia delle seggiole che passano
-    pos.x += (x - pos.x) * k + this.imp.uz * fianco; pos.z -= this.imp.ux * fianco; pos.y += (y - pos.y) * k; pos.z += (z - pos.z) * k; mira.x += (a - mira.x) * k; mira.z += (b - mira.z) * k; mira.y += (M.altezza(a, b) + 1.1 - mira.y) * k
+    pos.x += (x - pos.x) * k + this.imp.uz * fianco; pos.z -= this.imp.ux * fianco; pos.y += (y - pos.y) * k; pos.z += (z - pos.z) * k; const d = this.chi, j = d ? liscio(this.via.L - 2.2, this.via.L - 0.2, this.q) : 1, km = Math.min(1, k * 2.2), mx = d ? d.x + (a - d.x) * j : a, mz = d ? d.z + (b - d.z) * j : b // si guarda te finché non sei alla riga, poi anche chi arriva
+    mira.x += (mx - mira.x) * km; mira.z += (mz - mira.z) * km; mira.y += (M.altezza(mx, mz) + 1.1 - mira.y) * km
   }
 }
