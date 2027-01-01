@@ -22,7 +22,7 @@ export class Barriere {
           for (let k = 0; k < pezzi; k++) {
             const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = q(k / pezzi), B = q((k + 1) / pezzi)
             if (libero(...A) || libero(...B) || libero((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue
-            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, dentro: o, casa: !!o.userData.stazione }; this.lista.push(s)
+            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, giro: m.chiuso && n === 4 ? { x: P.reduce((a, q) => a + q[0], 0) / 4, z: P.reduce((a, q) => a + q[1], 0) / 4, w: Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) / 2, d: Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]) / 2 } : null, dentro: o, casa: !!o.userData.stazione }; this.lista.push(s)
             for (let I = Math.floor((Math.min(A[0], B[0]) - 1) / CASELLA); I <= Math.floor((Math.max(A[0], B[0]) + 1) / CASELLA); I++) for (let J = Math.floor((Math.min(A[1], B[1]) - 1) / CASELLA); J <= Math.floor((Math.max(A[1], B[1]) + 1) / CASELLA); J++) { const c = chiave(I, J); (this.celle.get(c) ?? this.celle.set(c, []).get(c)).push(s) }
           }
         }
@@ -91,7 +91,7 @@ export class Barriere {
       const rete = b.s.tipo === 'rete' || b.s.tipo === 'corda'
       d.x = b.px + b.nx * (RAGGIO + .001); d.z = b.pz + b.nz * (RAGGIO + .001)
       if (rete && vn > 1.2 && (b.s.maglia || b.s.tipo === 'corda')) { this.prendi(d, b, vn, vt); return true }
-      if (this.urti?.barriera(d, b, vn, vx / (d.v || 1), vz / (d.v || 1))) { d.v *= 0.62; this.urti.suChi(d, vn * 0.38, b.nx, b.nz); break }
+      if (this.urti?.barriera(d, b, vn, vx / (d.v || 1), vz / (d.v || 1))) { const J = this.urti.spesa, dopo = J === undefined ? vn * 0.62 : Math.sqrt(Math.max(0, vn * vn - 2 * J / 85)) * 0.94; d.v *= Math.hypot(vt, dopo) / (Math.hypot(vt, vn) || 1); this.urti.suChi(d, vn - dopo, b.nx, b.nz, 'scontro', true); break } // i joule spesi a rompere
       const forte = vn > (rete ? 1.7 : 1) * sogliaUrto(d); if (vn > 1.5) this.colpo = { v: vn, tipo: b.s.tipo }
       if (d.caduta) {
         // Una strisciata quasi parallela dissipa poco. Un secondo urto

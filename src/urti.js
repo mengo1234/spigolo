@@ -14,6 +14,7 @@ import { suonaRami, suonaUrto } from './urti-suoni.js'
 import { PIEGHEVOLE } from './neve-rami.js'
 import { scorta } from './scorta.js'
 import { Minuzie } from './minuzie.js'
+import { PezziVeri } from './urti-pezzi.js'
 import { RamiRotti } from './rami-rotti.js'
 import { Sassolini } from './sassolini.js'
 import { formaPalina } from './bordi.js'
@@ -41,7 +42,7 @@ export class Urti {
   constructor(mondo) {
     Object.assign(this, { M: mondo, S: scorta(mondo.scena), corpi: new Set(), giu: new Set(), mosse: new Set(), ammaccati: new Set(), storia: [], t: 0, conti: { sfiorati: 0, piegati: 0, staccati: 0, rotti: 0 }, giaPreso: new Map() })
     this.h = (x, z) => mondo.altezza(x, z); const qui = {}; this.neve = (x, z) => { const k = limita((-0.5 - (mondo.piste?.vicina(x, z, qui).margine ?? 0)) / 3, 0, 1) * (1 - (mondo.battuto?.(x, z) ?? 0)) * (mondo.lontanoDaStazioni?.(x, z) ?? 1) * (1 - (mondo.calpestato?.(x, z) ?? 0)); return k * k * (3 - 2 * k) } // quanto è soffice: come neveSotto in src/neve.js
-    this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie) // rami spezzati, ghiaia e sassi
+    this.schegge = new Schegge(mondo.scena); this.frantumi = new Frantumi(mondo.scena); this.minuzie = new Minuzie(mondo.scena); this.rami = new RamiRotti(this, this.minuzie); this.sassi = new Sassolini(this, this.minuzie); this.pezziVeri = new PezziVeri(this) // rami spezzati, ghiaia e sassi
     this.minuzie.batte = (x, y, z, v) => this.suona('pietra', Math.min(0.4, v * 0.04), x, z)
     // le paline che volano via: la stessa forma di bordi.js, pronta prima che serva
     this.palineVia = this.S.modello('palina', null, { quanti: [8, 12, 12], fisso: true }); this.palineVia.forma = (g) => formaPalina(g > 0 ? 2 : 0); this.S.apri(this.palineVia)
@@ -347,13 +348,13 @@ export class Urti {
   mossa(e) { return e.mossa && this.mosse.has(e.mossa) ? e.mossa : e.mossa ?? null }
   muoviMosse(dt) {
     for (const m of this.mosse) {
-      const P = m.tutti[0], fermo = m.giu ? this.cede(m, P, dt) : molla(m, dt, 230 / Math.max(0.8, m.alto * 0.7), 3.2); Q2.setFromAxisAngle(A.set(m.az, 0, -m.ax), m.a); if (m.yaw) Q2.multiply(Q.setFromAxisAngle(SU, m.yaw))
+      const P = m.tutti[0], fermo = m.giu ? this.cerniera(m, P, dt) : molla(m, dt, 230 / Math.max(0.8, m.alto * 0.7), 3.2); Q2.setFromAxisAngle(A.set(m.az, 0, -m.ax), m.a); if (m.yaw) Q2.multiply(Q.setFromAxisAngle(SU, m.yaw))
       for (const { q, x, y, z, base } of m.tutti) { V.set(x - P.x, y - P.y, z - P.z).applyQuaternion(Q2); q.x = P.x + V.x; q.y = P.y + V.y; q.z = P.z + V.z; (q.Q ??= new THREE.Quaternion()).copy(Q2).multiply(base); this.S.tocca(q.s, q) }
       if (fermo) { this.mosse.delete(m); if (!m.resta && !m.giu) { for (const { q, x, y, z } of m.tutti) { q.Q = null; q.x = x; q.y = y; q.z = z; this.S.tocca(q.s, q) } m.e.mossa = null } }
     }
   }
   /** La cerniera di ferro che cede: il peso lo tira giù, il metallo che si snerva lo trattiene, la neve lo ferma. */
-  cede(m, P, dt) {
+  cerniera(m, P, dt) {
     const e = 1.4, g = (this.h(P.x + m.ax * e, P.z + m.az * e) - this.h(P.x, P.z)) / e, fino = Math.PI / 2 - Math.atan(g) - 0.035, n = Math.max(1, Math.ceil(dt / 0.008)), h = dt / n
     for (let i = 0; i < n; i++) { m.w += (14.7 / m.alto * Math.sin(m.a) * (m.sbattuto ? 1.6 : 1) - (m.w > 0 && !m.sbattuto ? 9 + 26 / m.alto : 0) * (m.a < fino - 0.25 ? 1 : 0.2)) * h; if (!m.sbattuto && m.w <= 0 && m.a > 0.95) m.sbattuto = true; // oltre i 55 gradi la cerniera non lo regge più
       if (m.w < 0 && m.a < fino - 0.01 && !m.sbattuto) m.w = 0; m.a += m.w * h
@@ -440,11 +441,13 @@ export class Urti {
   barriera(d, b, vn, ux, uz) {
     const y = this.h(b.px, b.pz), t = b.s.tipo, rete = t === 'rete' || t === 'corda'; if (vn < 0.6 || this.presoDaPoco(b.s, 0.25)) return false; this.suona(rete ? 'stoffa' : t === 'ferro' ? 'metallo' : 'legno', limita(vn / 13, 0.05, 1), b.px, b.pz); if (rete) this.suona('plastica', limita(vn / 26, 0, 0.5), b.px, b.pz)
     d.scossa = Math.max(d.scossa ?? 0, limita(vn * (rete ? 0.035 : 0.07), 0, 0.9)); this.sbuffo(b.px, y + 0.5, b.pz, -b.nx * vn * 0.3, -b.nz * vn * 0.3, Math.min(20, 4 + vn * 1.2) | 0)
+    const R = rete ? null : this.pezziVeri?.colpo(b, ux, uz, vn, SCIATORE); this.spesa = R?.spesa; if (R) return R.passa // i suoi pezzi veri: src/urti-pezzi.js
     if (t !== 'legno' || b.s.alto > 1.5 || vn < 8.5) return false
     this.sfonda(b, ux, uz, vn); return true
   }
   /** Un varco nella staccionata: le assi vicine al colpo volano via, i pali di fianco restano. */
-  sfonda(b, ux, uz, vn, R = 1.05) {
+  sfonda(b, ux, uz, vn, R = 1.05, massa = 0) {
+    if (massa) { const q = this.pezziVeri?.colpo(b, ux, uz, vn, massa, R - 0.4); if (q?.passa) return }
     const s = b.s, ferro = s.tipo === 'ferro', y = this.h(b.px, b.pz), p = new THREE.Vector3(), tolti = []
     if (s.dentro) { s.dentro.updateWorldMatrix(true, false); s.dentro.traverse((o) => { const P = o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.geometry.attributes.position; if (!P || P.isInterleavedBufferAttribute || P.count > 400000) return; o.geometry.boundingSphere ?? o.geometry.computeBoundingSphere(); const B = o.geometry.boundingSphere; p.set(b.px, y + 0.6, b.pz); o.updateWorldMatrix(true, false); o.worldToLocal(p); if (p.distanceTo(B.center) > B.radius + R) return
       const I = o.geometry.index, prima = [], c = p.clone(), n = I ? I.count : P.count, a = new THREE.Vector3(); for (let i = 0; i < n; i += 3) { let dentro = 0; for (let k = 0; k < 3; k++) { a.fromBufferAttribute(P, I ? I.getX(i + k) : i + k); if (Math.hypot(a.x - c.x, a.z - c.z) < R && a.y > c.y - 0.75 && a.y < c.y + 0.85) dentro++ } if (dentro && I) { prima.push(i, I.getX(i), I.getX(i + 1), I.getX(i + 2)); I.setX(i, 0); I.setX(i + 1, 0); I.setX(i + 2, 0) } } if (prima.length) { I.needsUpdate = true; tolti.push([I, prima]) } }) }
@@ -544,6 +547,7 @@ export class Urti {
     this.minuzie.passo(dt, this.sassi.vista, this.neve); this.sassi.passo(dt, d)
     if (this.schegge.svegli.size) { for (const p of this.schegge.svegli) if (p.c.massa > 0.4) { p.penna ??= {}; this.segno(p, dt) } this.schegge.passo(dt, this.h, this.neve) } // anche i rottami lasciano il solco
     this.frantumi.passo(dt, this.M.persone?.sfuse?.terreno ?? this.h, this.neve, this.sottoMe ??= (x, y, z) => this.M.persone?.sfuse?.sotto(x, y, z) ?? null)
+    this.pezziVeri.passo(dt, d)
     if (S) this.scontri.passo(dt, d, gente, S)
     if (this.premuto) { this.premuto = false; this.M.fx?.impronta?.aggiorna(1.4) }
     if (gente?.lista.length && S) this.catena(gente, S)
