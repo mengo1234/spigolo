@@ -62,3 +62,20 @@ Ogni voto riguarda solo le immagini del giro collegato. Sotto 9 il gesto resta a
 La prova del bar è verde. I giri di impianti, Krampus e zaino hanno salvato le immagini ma non sono verdi nel complesso. Nessuna modifica ai file delle altre chat. Sul foglio di main af205543 il pugno non è ancora assegnato. La richiesta alla regia è già presente nei due rami Codex.
 
 Dopo aver unito main af205543, costruzione, protetti-urti e bambini-salvi verdi su [animali](https://github.com/mengo1234/spigolo/actions/runs/53141507769) e [discesa](https://github.com/mengo1234/spigolo/actions/runs/53141531140).
+
+## Paese e pattuglie, 1° gennaio
+
+Su `codex/movimenti-paese` la ronda controlla la visuale prima dei richiami e del soccorso. Parla un solo agente disponibile. In caso di caduta cerca posto a monte e dà precedenza ai casi gravi. I veicoli dei carabinieri e il camion dell'esercito confrontano i due accessi, le strisce occupate e lo spazio per frenare. Restano alla regia inseguimento, arresto e passaggio di posa.
+
+Chi va da un amico stima la durata del percorso e quanto manca alla sua partenza. Chi incrocia un ostacolo può cambiare lato se c'è ancora spazio. Alla fermata si avanza quando il posto si libera. Alla prima prova due persone sono arrivate a 64 cm. Ora c'è spazio per frenare e la posizione del compagno si misura sul marciapiede.
+
+- [Incroci](https://github.com/mengo1234/spigolo/actions/runs/53143941126). Passati ingresso alternativo con strisce occupate, muro davanti alla pattuglia, collega impegnato, gesti e giornata. In questo giro la fila era rossa.
+- [Rinforzi e confronto con main](https://github.com/mengo1234/spigolo/actions/runs/53144013720). Rinforzi verde. Ronda59 fallisce anche su main all'ingresso nell'inseguimento a 12 Hz.
+- [Dopo la correzione della fila](https://github.com/mengo1234/spigolo/actions/runs/53144475132). Costruzione, protetti-urti, bambini-salvi, strada-viva e giornata-paese verdi. Foto in partita di ronda, colonna e fermata, non visto.
+
+## Mantello da vicino, 1° gennaio
+
+Su `codex/movimenti-animali` dopo a36ca81c basta prendere la modifica 27434de1 per il colore. La neve destinata al terreno si sovrapponeva al mantello dei quadrupedi. Il materiale ora mantiene soltanto la brina propria del pelo.
+
+- [Confronto in partita](https://github.com/mengo1234/spigolo/actions/runs/53145082881/artifacts/18403592867), mantelli.jpg. Con la stessa posa e illuminazione il cervo passa da quasi bianco a bruno e sulla volpe tornano il pelo rosso e le zampe scure. Restano ciuffi spigolosi alla gola della volpe. Altre specie da vicino dopo la modifica, non visto.
+- [Verifiche](https://github.com/mengo1234/spigolo/actions/runs/53144333114/job/164569138972). Verdi costruzione, protetti-urti, bambini-salvi e animali-fuga. La prova fotografica iniziale falliva per il percorso della cache di Vite. Per il confronto ho caricato Three.js dal modulo installato.
