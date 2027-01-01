@@ -49,5 +49,5 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Muri, zero passaggi in 480 liti con dadi diversi: chi si ferma mezzo dentro la tavola ne esce anche mentre uno ti parla; davanti a un palo gli girano attorno invece di corrergli contro; i compagni non ti spingono più dentro un muro (`solido`, `esci`, `fondo`, `larghi`). Solo nei conti.
 - Nel villone non si entra (tende chiuse), quindi lì la lite non può finire.
 - Giro 53174527061: passa, 8 colpi su 8, 6 su 6 con Bomba che cammina. Nuvola 53174658287 verde.
-- Da fare: a volte chi insegue ti perde per una decina di secondi (fra 18 e 31 s in quel giro).
+- Chi insegue ti perdeva per qualche secondo quando aveva attorno cinque o sei curiosi fermi: per scansarli deviava di 40-50 gradi (giro 53176141690). Ora in una lite si fa largo (`foga` in `scansa`, krampus-giornata.js): nei conti, con la folla sulla strada, i secondi persi scendono da 73 a 47. Provato e buttato: far andare i curiosi dietro alla lite, finivano fra i piedi.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
