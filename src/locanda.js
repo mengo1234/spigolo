@@ -181,8 +181,8 @@ export class Locanda {
     if (this.k && this.fase !== 'lavoro') this.muoviti(dt)
     this.pila?.passo(dt, this.mondo.altezza.bind(this.mondo), this.V?.a ?? 0)
     if (this.k && !this.orme) { if (this.fase !== 'entra' || t > 0.48) { this.orme = true; arriva(this.scena.fxAp, this.scena.tu.piedi, 0.5 * Math.cos(posto.rot) - Math.sin(posto.rot), -0.5 * Math.sin(posto.rot) - Math.cos(posto.rot), { buono: (x, z) => !this.mondo.urto(x, z) }) } } // le tue impronte fino al banco: qui ti ci mette la scena, non ci hai camminato
-    if (this.fase === 'entra') { if (t > 0.34 && !this.k) { this.metti(); this.fatto = undefined } // il nero si apre quando chi serve è già lì, vestita e con le mani sue (sui computer lenti qualche secondo in più)
-      if (t > 0.5 && !this.visti && (this.banco.finito && this.banco.oste.visibile || (this.banco.finito ? t - (this.fatto ??= t) > 12 /* l'attesa dell'oste parte da quando il chiosco è finito: partiva dall'arrivo, e sul Mac si beveva servendosi da soli */ : t > 30) /* senza banco si ordinava alla neve: dopo dieci secondi si apriva lo stesso e sui computer lenti il chiosco non c'era ancora (visto sul Mac) */)) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
+    if (this.fase === 'entra') { if (t > 0.34 && !this.k) { this.metti(); this.fatto = 0; this.nero0 = performance.now() } // il nero si apre quando chi serve è già lì, vestita e con le mani sue (sui computer lenti qualche secondo in più)
+      if (t > 0.5 && !this.visti && this.siVede()) { this.visti = t; this.nero.classList.remove('su'); this.banco.fai('saluta') } const v = this.visti ? t - this.visti : 0; if (v > 0.2 && !this.sentito.s) { this.sentito.s = 1; this.saluto() } if (v > 0.85) this.apri() }
     else if (this.fase === 'menu') { if (m?.leva) this.leva(m.sterzo ?? 0, dt); const q = this.scelta.passo(m, dt); this.bSi.style.setProperty('--k', q.verso > 0 ? q.k.toFixed(2) : 0); this.bNo.style.setProperty('--k', q.verso < 0 ? q.k.toFixed(2) : 0) }
     else if (this.fase === 'vende') { if (t < 0.1 && !(this.banco.oste.visibile ?? this.banco.oste.vicino) && (this.attendo += dt) < 5) this.t = 0; this.vendendo(this.t) } // i pacchi si posano quando dietro al banco c'è qualcuno
     else if (this.fase === 'serve') this.serve(t)
@@ -200,6 +200,11 @@ export class Locanda {
   apri(id) { this.fase = 'menu'; this.box.classList.remove('tavola', 'lavoro'); this.box.classList.add('su'); this.carte(id); this.scelta.azzera(); this.banco.fai('aspetta') }
 
   /** Si paga: la destra posa i gettoni sul legno, chi serve li raccoglie. */
+  /** Si può alzare il nero? Meglio con chi serve già intero; dopo tre secondi basta che ci sia, vestito. I secondi sono quelli veri: il tempo del gioco sui computer lenti va piano, e sul Mac il nero durava più di quaranta secondi. */
+  siVede() {
+    const B = this.banco, ora = performance.now(), nero = ora - this.nero0; if (!B.finito) return nero > 25000
+    const da = ora - (this.fatto ||= ora); return !!B.oste.visibile || da > 3000 && !!B.oste.presente || da > 9000 || nero > 25000
+  }
   paga(prezzo) { const D = this.dita, n = prezzo > 12 ? 3 : prezzo > 6 ? 2 : prezzo ? 1 : 0; this.conto = { n, t: 0, fatto: 0 }; for (const g of D.gettoni(n)) { this.banco.G.add(g); g.visible = false } }
   pagando(t) {
     const C = this.conto, D = this.dita; if (!C?.n) return; const s = D.soldi, una = (n, q, f) => { if (t >= q && C.fatto < n) { C.fatto = n; f() } }, giu = (k) => [0.31 - 0.027 * k, PIANO + 0.0002, 0.13 + 0.018 * (k % 2)]
