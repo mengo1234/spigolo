@@ -21,3 +21,7 @@
 
 ## Dentro c'è anche
 - claude/spigolo-coda-quattro (commit 7f6cbc741). Giro rosso 52766037647: attesa scaduta, prima delle due correzioni del 30/12. In auto 4,5 -> 7,4 s con qualcuno senza corpo: da misurare sul PC.
+
+## Consegna del 1 gennaio
+- Giro Mac 53169419835 verde (banco in tre ingressi, due finali diversi, fiato.mjs); nuvola 53169429056 verde (Windows compila, protetti-urti, bambini-salvi, guardia-tiene, sarto-in-volo e le altre).
+- Foto: prove/fogli/banco-finale-0101.jpg (nel gioco), prove/fogli/carabinieri-0101.jpg (studio).
