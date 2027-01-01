@@ -57,3 +57,5 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - Regia: giro Mac della valanga, scavalcare, movimenti di carabinieri e inseguitori.
 - Telefono: niente più prove chieste a Fabio. iPhone simulato dai rami `claude/fluido-*` (`prove/iphone-nuvola.txt`); Android simulato in prova nel ramo della regia.
 - I Mac di GitHub sono pochi: un giro alla volta per chat, e prima la nuvola.
+- Tasti → Tunnel e armi: lo stesso errore di `src/tunnel-ghiaccio.js:35` (`posto`, chiamato da `quota` di `src/sci-in-caduta.js:49`) ferma anche `prove/spigolo-tasti-partita.mjs`, qualche volta, scendendo dritti a 50 km/h; c'è anche su main (Mac 53138057421, colonna «prima»). Arriva un punto non numerico: `dove` potrebbe tornare `null` se `s` non è un numero.
+- Tasti → Schermo (`src/spigolo.css:126`): i posti di `.t-zaino`, `.t-mira`, `.t-usa`, `.t-spara` in orizzontale non servono più, ora li dà `src/comandi.css`. Sono innocui, si possono togliere.
