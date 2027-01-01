@@ -19,6 +19,8 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 | Krampus | `claude/lucid-hawking-873xss` | mosse e reazioni dei Krampus a chi si avvicina (il villaggio è online) | `krampus*.js` |
 | Voci | `claude/spigolo-voci-arresto` | più battute per carabinieri, passanti e baristi, così non dicono sempre la stessa; solo elenco e audio, l'aggancio lo fa il padrone del file | voci e incisioni |
 | Telefono | `claude/spigolo-acqua-carponi` | nuoto, acqua gelida e uscita dall'acqua; carponi e rialzarsi | `nuoto.js`, `sull-acqua.js`, `a-terra.js` |
+| Palle di neve (chat nuova) | `claude/spigolo-palle-di-neve` | raccogliere, pressare, lanciare, chi è colpito, battaglie | `palle-neve.js`, `palle-corpo.js`, `palla-suoni.js` |
+| Tasti (chat nuova) | `claude/spigolo-tasti` | ogni tasto e pulsante col suo gesto, pulsanti sul telefono | `comandi.js`, `comandi.css`, `mani-comandi.js`, `menu.css`, `gesti.js`, `gesti-vivi.js` |
 | Fluidità | `claude/spigolo-salire-mezzi` | salire, sedersi, guidare e scendere da auto e mezzi | `guidare.js`, `guida-*.js`, `mezzi*.js` |
 
 ## Che cosa vuol dire «non sembra scriptato»
