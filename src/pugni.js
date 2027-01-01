@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { protetto } from './armi.js'
 import { PallaInMano, RAGGIO } from './palle-neve.js'
-import { liscio } from './posa-piedi.js'
+import { liscio, misto } from './posa-piedi.js'
 import { RACCOLTA, Raccolta, raccoglie } from './raccolta.js'
 import { LANCIO, lancia } from './lancio.js'
 import { GRANELLO, NUVOLA } from './spruzzi.js'
@@ -41,6 +41,10 @@ export class Pugni {
     if (!m) return false; const k = Math.max(0, m.l - 0.95); P.porta = { x: d.x + Math.sin(m.a) * k, z: d.z - Math.cos(m.a) * k, rotta: m.a, fine: () => { this.arrivo = null; this.colpo(false, m.a) } }; this.arrivo = { porta: P.porta, v: m.v, t: 0 }; return true
   }
   colpo(finto = false, da) {
+    // Se il prossimo pugno parte durante il rientro, conserva la posa visibile delle due braccia.
+    const F = this.P.F
+    this.raccordo = F && this.u < this.C.M.fine && this.C.mano !== 2 && this.C.che !== 'calcio'
+      ? [F.m[0], F.m[1], F.g[0], F.g[1], F.fr, F.su, F.te].map(v => v.slice()) : null
     const P = this.P, d = P.d, m = this.vicino(2.3, 1.1, da) ?? this.stesso(), corsa = d.v > 3.2, v = finto || !m || m.tipo === 'vietato' || m.tipo === 'krampus' ? null : this.lotta.prendi(m.tipo, m.o, this.az), C = this.C = this.serie.prossimo(this.t, { corsa, aggrappato: v?.R.fase === 'aggrappa', lontano: m?.l ?? 0, terra: v?.basso(), voglio: scelta(P.alza, this.difesa.leve.x) }); this.u = 0; this.dato = false; this.coda = 0; this.fermo = 0; this.mano = C.mano; this.chi = m; this.chi && (this.chi.v = v); this.corsa = corsa; this.preso = null; this.finto = finto
     P.mira = m ? Math.atan2(m.x - d.x, d.z - m.z) : P.scena?.libera ? P.yaw : d.rotta; this.ferma = 1.5; P.suoni?.('fendente'); const a = P.mira, l = m ? m.l : 0, lungo = finto ? 0 : m ? limita(l - C.M.gap * C.piccolo, -0.16, 1.5) : 0.22; this.meta = { x: d.x + Math.sin(a) * lungo, z: d.z - Math.cos(a) * lungo }; this.ritmo = 1 / (1 + 0.5 * Math.max(0, lungo - 0.45)); this.affondo = P.volo ? null : { avanti: 0, t: 0, T: C.M.arriva * 0.96, lungo: Math.abs(lungo), fine: { x: this.meta.x, z: this.meta.z, rotta: a }, ritmo: this.ritmo }
     if (v && !v.morto) this.mira(v); if (v) this.lotta.chi = v; if (v) v.R.avvisa(C.che === 'gancio' ? (C.mano ? 1 : -1) : C.mano ? 1 : -1)
@@ -149,7 +153,17 @@ export class Pugni {
     if (P.guardia > 0.02 && !this.ho) p.mani = this.u < this.C.M.fine && this.C.mano === 2 ? ['tesa', 'tesa'] : ['pugno', 'pugno']
     this.difesa.sopra(F)
     if (P.guardia > 0.3 && p.mani[0] === 'pugno') p.pugno = [0, 1].map((i) => this.nocche(i))
-    if (this.u < this.C.M.fine) tira(F, this.C, this.u, this.bersaglio(), this.chi?.v ? (this.C.punto ? 0 : 0.12) : 0.2)
+    if (this.u < this.C.M.fine) {
+      const T = this.bersaglio(), C = this.C
+      // A vuoto non c'è lo spessore di un bersaglio da sottrarre alla corsa del polso.
+      const vuoto = !this.chi && C.mano !== 2 && C.che !== 'calcio'
+      tira(F, C, this.u, T, vuoto ? 0 : this.chi?.v ? (C.punto ? 0 : 0.12) : 0.2)
+      if (this.raccordo && C.mano !== 2 && C.che !== 'calcio') {
+        const peso = 1 - liscio(0, C.M.arriva * 0.4, this.u)
+        if (peso > 0) [F.m[0], F.m[1], F.g[0], F.g[1], F.fr, F.su, F.te].forEach((v, i) => misto(v, this.raccordo[i], peso))
+        else this.raccordo = null
+      }
+    }
     this.lotta.tu.quota = P.ora.quota; this.lotta.tu.disegna(F)
   }
   /** Come gira il pugno della mano i: in guardia e nel gancio il pollice sta in su, nel diretto ruota mentre va e arriva col palmo in giù. */
