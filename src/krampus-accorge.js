@@ -30,6 +30,7 @@ export class Accorge {
     const K = this.K, tu = K.tu; if (!tu) return; this.t += dt; const e = this.era, u = this.v; if (e && dt > 0) { const f = 1 - exp(-dt * 9), vx = (tu.x - e.x) / dt, vz = (tu.z - e.z) / dt; if (hypot(vx, vz) < 45) { u.x += (vx - u.x) * f; u.z += (vz - u.z) * f } else u.x = u.z = 0 } u.v = hypot(u.x, u.z); this.era = { x: tu.x, z: tu.z }
     this.attivi = this.attivi.filter((t) => t > this.t)
     for (const k of K.L) {
+      if (k.fermo === 'palle') continue // ci pensa krampus-palle.js
       const l = hypot(tu.x - k.x, tu.z - k.z); if (occupato || l > 34 || !this.libero(k)) { if (k.cura > .01 || k.nota.att > 0 || k.fermo === 'passa') this.lascia(k, dt); continue } this.uno(k, dt, l, tu)
     }
   }

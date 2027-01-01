@@ -19,6 +19,10 @@ import { Maschere } from './krampus-maschere.js'
 import { Botte } from './krampus-botte.js'
 import { compilaPrima } from './ombre.js'
 import { vivo } from './vivo.js'
+import { GRANELLO } from './spruzzi.js'
+import { materiaNeve, pallaPigiata } from './palle-neve.js'
+import { mira } from './impatto-neve.js'
+import { dovePalla } from './krampus-neve-gesti.js'
 
 const PI = Math.PI, lim = (x, a, b) => Math.min(b, Math.max(a, x)), gira = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = () => new THREE.Vector3(), A = V(), DIR = V(), OX = CENTRO.x, OZ = CENTRO.z
 /** Da che distanza c'è il villaggio, da che distanza chi ci vive ha un corpo, e quanti corpi insieme. */
@@ -44,6 +48,9 @@ function sci(k) {
   for (const [z, w] of [[.07, .055], [-.12, .05]]) { const c = new THREE.Mesh(new THREE.TorusGeometry(w * k, .007, 6, 18, PI), ferro); c.position.set(0, .022, z * k); c.scale.y = 1.5; G.add(c) } G.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true }); return G
 }
 
+let sferaNeve
+/** La palla che ha fra le mani: la stessa neve di tutte le altre. */
+function pallaInMano(G) { const g = new THREE.Mesh(sferaNeve ??= pallaPigiata(.7), materiaNeve()); g.castShadow = true; g.name = 'palla del krampus'; G.add(g); return g }
 /** Uno di loro col suo corpo. La giornata dice dove va; qui ci va lui, coi suoi passi. */
 class Vivo {
   constructor(S, k, corpo) {
@@ -54,6 +61,11 @@ class Vivo {
   }
   osso(v, n, su, av) { this.c.posa.punto(v, n, 0, su, av); return v.set(v.x + OX, v.y, v.z + OZ) }
   succede(n, d) { this.S.succede(this, n, d) }
+  /** Una palla di neve l'ha preso: il corpo la sente, e la neve resta nel pelo finché non si scrolla. */
+  palla(d, tu) {
+    const { M } = this, b = d.botta; M.urto(d.x_, d.z_, .5); M.chiedi(d.dove === 'testa' ? 'neveTesta' : 'neveCorpo', { tu, x_: d.x_, z_: d.z_, dietro: d.dietro, dove: d.dove }); const N = this.S.H.S?.R?.extra?.giochi?.cubi?.corpo?.neve, osso = d.dove === 'testa' ? 'Head' : d.dove === 'coscia' ? 'Hips' : 'Spine2'; if (!N || !b?.a) return
+    const o = this.osso(V(), osso, 0, 0), p = { x: o.x - d.x_ * .24, y: lim(b.a.y, o.y - .15, o.y + .25), z: o.z - d.z_ * .24 }, X = V(), Y = V(), Z = V(), telaio = (m) => { if (!this.corpo.gruppo.visible || !this.c.posa) return false; this.osso(o, osso, 0, 0); this.osso(Y, osso, 1, 0).sub(o).normalize(); this.osso(Z, osso, 0, 1).sub(o).normalize(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z).setPosition(o); return true }; N.attacca(this, telaio, p, { x: -d.x_, y: .15, z: -d.z_ }, [d.x_ * 14, 0, d.z_ * 14], 1.5)
+  }
   /** A piedi lo porta la guida (krampus-guida.js); quando scivola la posizione è quella della giornata e la posa la fanno le mosse. */
   passo(dt, lontano, tu) {
     const { k, c, M, guida } = this; M.cura = k.cura; const scia = k.stato === 'scia' || k.salta_ || !!k.volo || k.sci && k.v > 1.9 && !k.fase
@@ -64,6 +76,7 @@ class Vivo {
       if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero
       if (k.gesto && k.gesto !== this.era) { this.era = k.gesto; if (GESTO[k.gesto.nome]) M.chiedi(GESTO[k.gesto.nome], { tu }) }
     }
+    const p = dovePalla(M); if (p) { const g = this.palla_ ??= pallaInMano(this.S.G); g.visible = true; g.position.set(p.x, p.y, p.z); g.scale.set(p.r, p.r * (p.sciolta ? .7 : 1), p.r) } else if (this.palla_) this.palla_.visible = false
     this.neve.segni(dt, c, lontano, duro || !!M.R); this.botte.passo(); this.corpo.passo(dt, lontano, { detto: k.detto }); this.corpo.sobrio?.passo(); this.arma.passo(M, dt, lontano, c.y)
   }
 }
@@ -76,7 +89,7 @@ export class KrampusScena {
       gioco: { b: (id) => H.storia.T.gente?.[id]?.b ?? 0, ricorda: (id, n, che) => H.incontri.ricorda(id, n, che), apri: (...q) => this.apri(...q), manda: (tipo, d) => this.sente(tipo, d) } }); this.K.banda.leggi(H.io.trama?.krampus); this.K.lite.freddo = lim(+H.io.trama?.krampus?.freddo || 0, 0, 4000); this.salvato = 0
     this.K.banda.intorno = this.intorno = new Intorno({ altezza: (x, z) => M.altezza(x, z), urto: (x, z) => M.urto(x, z) ?? this.cubo(x, z), calp: () => M.pedone?.calp ?? null, dentro: (x, z) => x > 193 && x < 258 && z > 1293 && z < 1369 || quotaPark(x, z) > .02 })
     // spari e botti si sentono; i colpi delle mani e delle armi li dà chi fa i danni con colpito()
-    this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) }), vivo.su('krampus:colpisci', (e) => { e.esito = this.colpisci(e) })]; M.krampusVicino = (x, z, r) => this.vicino(x, z, r)
+    this.orecchie = [vivo.su('sparo', (e) => { if (e?.da === 'tu') this.botta(e.x, e.z, 60) }), vivo.su('botto', (e) => { if (e && e.forza >= .4) this.botta(e.x, e.z, 75) }), vivo.su('colpito', (e) => { if (e?.chi === 'tu' && e.come === 'palla' && this.tirata) { const q = this.tirata; this.tirata = null; this.K.palle.esito(q.k, true) } }), vivo.su('krampus:colpisci', (e) => { e.esito = this.colpisci(e) })]; M.krampusVicino = (x, z, r) => this.vicino(x, z, r)
   }
   gente() { return this.H.S?.gente?.lista ?? this.H.gente?.lista ?? [] }
   /** Un cubo del gioco lasciato lì. */
@@ -100,6 +113,7 @@ export class KrampusScena {
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
     vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.botta) this.addosso(d) /* anche se schivato: è il corpo di chi gioca a saperlo */; if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (che === 'preso') { v.botte.preso(d, tu); return } if (che === 'aTerra' && v.botte.aTerra(tu)) return
+    if (che === 'palla') { v.palla(d, tu); return } if (che === 'pallata') { if (!v.M.arma) v.M.chiedi('pallata', { mira: d.mira, tu }); return }
     if (che === 'reazione') { if (!v.M.arma && !v.M.S) v.M.chiedi(d.che, { ...d, tu }); return } if (che === 'urtato') { v.M.urto(d.x_, d.z_, d.forza); return }
     if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d), m = g && { tu, ...g[1] }; if (g && !(che === 'stordito' && v.M.R) && !v.botte.dopo(g[0], m)) v.M.chiedi(g[0], m); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
   }
@@ -110,8 +124,15 @@ export class KrampusScena {
     d.scossa = Math.max(d.scossa ?? 0, .7); d.v = (d.v ?? 0) * .8; vivo.manda('colpito', { chi: 'tu', rif: d, x: d.x, y: (d.y ?? 0) + 1.2, z: d.z, vx: e.x * 2, vz: e.z * 2, come: 'pugno', giu: false })
   }
   succede(v, n, d) {
-    vivo.manda('krampus:corpo', { chi: v.k.id, che: n, x: v.k.x, z: v.k.z, ...d }); const S = this.H.S, q = S?.d; if (!q) return
+    if (n === 'scrolla' || n === 'raccoglie' || n === 'pigia' || n === 'lancia') return this.neve(v, n, d); vivo.manda('krampus:corpo', { chi: v.k.id, che: n, x: v.k.x, z: v.k.z, ...d }); const S = this.H.S, q = S?.d; if (!q) return
     if (n === 'spintone' && this.lontanoDa(v) < 2.2 && !this.M.lotta?.tu.attivo /* se no lo sposta già il suo corpo */) { q.scossa = .8; const g = v.c.giro; if (!this.H.dialogo && S.passi) { q.x += Math.sin(g) * .25; q.z += Math.cos(g) * .25 } } else if (n === 'testata') q.scossa = .4
+  }
+  /** La battaglia a palle di neve: i granelli che volano via, la palla che parte dalla sua mano. In volo la porta cubi.js, come quelle di tutti. */
+  neve(v, n, d) {
+    const S = this.H.S, C = S?.R?.extra?.giochi?.cubi, fx = this.M.fx, r = (a, b) => a + (b - a) * Math.random(), w = v.palla_?.position; if (n === 'scrolla') { C?.corpo?.neve?.scuoti?.(v, d.poca ? .35 : .5); if (!fx || this.lontanoDa(v) > 40) return; v.osso(A, d.poca ? 'Spine2' : 'Head', .08, .05); for (let i = d.poca ? 10 : 14; i > 0; i--) { const a = r(0, 6.28), f = r(.6, d.poca ? 1.3 : 2.6); fx.sp.lancia(A.x + Math.sin(a) * .16, A.y + r(-.1, .12), A.z + Math.cos(a) * .16, Math.sin(a) * f, r(.1, 1.3), Math.cos(a) * f, r(.005, .016), GRANELLO, v.c.y) } return }
+    if (n !== 'lancia') { if (!fx || this.lontanoDa(v) > 40) return; const M = dovePalla(v.M); if (!M) return; for (let i = n === 'raccoglie' ? 22 : 7; i > 0; i--) fx.sp.lancia(M.x + OX + r(-.09, .09), M.y + r(-.05, .04), M.z + OZ + r(-.09, .09), r(-.7, .7), n === 'raccoglie' ? r(.3, 1.5) : r(-.2, .3), r(-.7, .7), r(.006, .018), GRANELLO, v.c.y); return }
+    const q = S?.d; if (!C || !w || !q) return; const x = w.x + OX, y = w.y, z = w.z + OZ, l = Math.hypot(q.x - x, q.z - z), P = q.piedi, g = q.corsa ?? q.rotta, corsa = P ? [P.vx ?? 0, 0, P.vz ?? 0] : [Math.sin(g) * (q.v ?? 0), 0, -Math.cos(g) * (q.v ?? 0)], e = (.10 + .034 * l) * (1.5 - d.mira), su = this.M.altezza(q.x, q.z) + (q.giu || q.caduta ? .5 : r(1, 1.45)), b = mira([x, y, z], [q.x + r(-e, e), su + r(-e, e) * .5, q.z + r(-e, e)], corsa, 14 + .25 * Math.min(8, Math.hypot(corsa[0], corsa[2])))
+    C.palle.push({ x, y, z, vx: b[0], vy: b[1], vz: b[2], r: .082, t: 0, a: 0, massa: .15, da: { krampus: v.k.id, vivo: false } }); this.tirata = { k: v.k, t: 1.9 }; if (l < 16) C.corpo?.G?.soffio?.(700, 2000, .2, .12, { q: 1.4, attacco: .05 })
   }
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
@@ -135,6 +156,7 @@ export class KrampusScena {
     if (H.dialogo && H.dialogo === this.mio) congeda(this.mio, d) // te ne vai a metà discorso: finisce lì, non ti insegue per la montagna
     if (this.dopo && (this.dopo[0] -= dt) < 0) { const f = this.dopo[1]; this.dopo = null; f() } const con = this.K.con; if (con?.fase === 'faccia' && !this.dopo && !(this.mio && H.dialogo === this.mio)) { if ((this.solo = (this.solo ?? 0) + dt) > .6) { this.solo = 0; this.mio = null; this.K.fa(con, 'pace', { n: 0 }) } } else this.solo = 0
     this.bimbiQui.length = 0; if (lont < 1100) for (const q of protetti(this.M, this.gente(), d.x, d.z, 24)) this.bimbiQui.push({ x: q.x - OX, z: q.z - OZ, y: this.tuM.y, bimbo: true })
+    if (this.tirata && (this.tirata.t -= dt) < 0) { const q = this.tirata; this.tirata = null; this.K.palle.esito(q.k, false) }
     this.intorno.passo(dt, tu); this.K.passo(dt, tu, lont < 1100 ? { x: p.x, y: p.y, z: p.z, dx: DIR.x, dy: DIR.y, dz: DIR.z } : null, { luce, freddo: .3 + .5 * (1 - luce), bufera }, !!H.dialogo || !!H.storia.ora || !!S?.giro?.salita || !!S?.demo)
     this.campo(dt, lont, luce); this.corpi(dt, camera); if ((this.salvato += dt) > 45 && H.io.trama) { this.salvato = 0; H.io.trama.krampus = { ...this.K.banda.esporta(), freddo: Math.round(this.K.lite.freddo) } }
   }
@@ -178,6 +200,6 @@ export class KrampusScena {
   }
   /** Se uno sta ancora parlando con chi gioca si aspetta che finisca: si riprova a ogni quadro. */
   congeda() {
-    if (!this.nasce && !this.mio) for (const [id, v] of [...this.vivi]) if (v.vero) { v.corpo.libera(); this.vivi.delete(id) }
+    if (!this.nasce && !this.mio) for (const [id, v] of [...this.vivi]) if (v.vero) { v.palla_?.removeFromParent(); v.corpo.libera(); this.vivi.delete(id) }
   }
 }
