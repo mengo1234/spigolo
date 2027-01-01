@@ -1,0 +1,11 @@
+// L=620 A=620 node prove/persone-studio.mjs prove/nemici.studio foglio.jpg 4 — i tre carabinieri da vicino: viso, mezzo busto, intero, di schiena
+const { K, THREE: T } = ST, { CorpiVeri, puntiDi, divisa, COLORI_DIVISA: C, capo } = await import('/src/corpo-vero.js'), { mosseServizio, P } = await import('/src/figure-azione.js'), { misuraCapo } = await import('/src/persone.js')
+const { geometriaGente, materiaGente } = await import('/src/attrezzi-gente.js'), c = new CorpiVeri({}), mosse = puntiDi(mosseServizio()), G = () => new T.Group(), mat = materiaGente(); await mat.userData.pronta
+for (const [n, seme] of [5, 12, 23].entries()) {
+  ST.pulisci(); const tinte = window.TINTE_AGENTI?.[n] ?? C, q = ST.aggiungi('sciatore', seme), spec = divisa(seme)(); ST.tinteggia(spec, q.riga); q.posa = new ST.Posa(spec.forma, spec.scala); q.o.geometry.dispose(); q.o.geometry = K.cuci([{ ...spec, riga: q.riga }], 0)
+  const geo = geometriaGente(C.sci, 'vicino', C.tinte, true), sci = [0, 1].map(() => new T.Mesh(geo, mat)), casco = capo(C, 0, spec, misuraCapo(spec.forma)), g = G(); g.add(casco)
+  const o = { spec, mosse, X: new Float32Array(mosse[0].length), P: q.posa, riga: q.riga, g, mix: 1, L: 0, maglie: [{}, {}], sci, aste: [G(), G()], caschi: [casco, G()], misura: misuraCapo(spec.forma) }, w = new Float32Array(mosse.length); w[P[['mira', 'alt', 'fermo'][n]]] = 1; ST.s.add(g, ...sci)
+  for (let k = 0; k < 3; k++) c.veste({ ossuto: o, maglie: [{ parent: {} }] }, { colori: C }, w, 0, 1 / 60); casco.visible = true; casco.traverse((m) => { m.castShadow = m.receiveShadow = true })
+  const t = new T.Vector3(); casco.updateMatrixWorld(true); casco.getWorldPosition(t); if (t.y < 1) t.set(0, 1.62, 0)
+  await foto([t.x, t.y - .07, t.z], 25, 1.15, .02, 26); await foto([t.x, 1.3, t.z], -30, 2.1, .05, 30); await foto([0, .95, 0], 20, 4.2, .08, 30); await foto([0, 1.2, 0], 200, 2.6, .05, 32); ST.s.remove(g, ...sci)
+}
