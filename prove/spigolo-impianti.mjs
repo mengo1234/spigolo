@@ -21,11 +21,11 @@ try {
   })
   for (const [n, nome] of SCELTE.entries()) for (const [k, [lato, v]] of ARRIVI.entries()) {
     const r = await p.evaluate(async ([nome, lato, v, seme]) => {
-      const { S, sc, M, d, X } = T, G = S.giro, imp = M.impianti.find((i) => i.nome === nome), [vx, vz] = imp.valle, a = Math.atan2(-imp.ux, -imp.uz) + lato, x = vx + Math.sin(a) * 14.2, z = vz + Math.cos(a) * 14.2, rot = Math.atan2(vx - x, z - vz)
+      const { S, sc, M, d, X } = T, G = S.giro, imp = M.impianti.find((i) => i.nome === nome), [vx, vz] = imp.valle, a = Math.atan2(-imp.ux, -imp.uz) + lato, x = vx + Math.sin(a) * 17, z = vz + Math.cos(a) * 17, rot = Math.atan2(vx - x, z - vz)
       X.vivi.H.interrompi?.(); d.caduta = null; for (const i of M.impianti) i.mia = null; G.vai(x, z, rot); d.v = 0; sc.salta = true; M.prepara(x, z); d.trattieni = true; await T.muto(90, () => { d.trattieni = true; G.riposo = 2; return false }, 8); __seme(seme); d.trattieni = false
       d.x = x; d.z = z; d.rotta = rot; d.v = v; G.riposo = 0; sc.salta = true
-      const F = document.createElement('canvas'), c = F.getContext('2d'), w = 640, h = 360; F.width = 4 * w; F.height = 2 * (h + 26); c.fillStyle = '#111'; c.fillRect(0, 0, 9999, 9999); c.font = '18px sans-serif'; let foto = 0
-      const scatta = async (che) => { if (foto > 7) return; const E = await T.scatto(), X = (foto % 4) * w, Y = (foto >> 2) * (h + 26); c.drawImage(E, X, Y + 26, w, h); c.fillStyle = '#fff'; c.fillText(che, X + 8, Y + 19); foto++ }
+      const F = document.createElement('canvas'), c = F.getContext('2d'), w = 640, h = 360; F.width = 4 * w; F.height = (lato < 0.5 ? 4 : 2) * (h + 26); c.fillStyle = '#111'; c.fillRect(0, 0, 9999, 9999); c.font = '18px sans-serif'; let foto = 0
+      const scatta = async (che) => { if (foto > 15) return; const E = await T.scatto(), X = (foto % 4) * w, Y = (foto >> 2) * (h + 26); c.drawImage(E, X, Y + 26, w, h); c.fillStyle = '#fff'; c.fillText(che, X + 8, Y + 19); foto++ }
       const R = { nome, lato, entra: null, siede: null, muri: [], saltoTu: 0, saltoCam: 0, seduta: null, perche: null }; const A_PIEDI = imp.tipo === 'cabinovia'; let t = 0, tp = null, cp = null, q = null, ultima = -9, fatti = new Set()
       const una = async (chiave, che) => { if (fatti.has(chiave)) return; fatti.add(chiave); await scatta(che) }
       for (let i = 0; i < 30 * 60; i++) {
@@ -37,10 +37,14 @@ try {
         if (A) { const L = A.via.L; R.lunga = +L.toFixed(1); if (A.q > A.qV * 0.55) await una('coda', `verso il varco · ${t.toFixed(1)} s`); if (A.q > A.qV + 0.3) await una('varco', `varco · ${t.toFixed(1)} s`); if (A.q > L - 3) await una('tappeto', `tappeto · ${t.toFixed(1)} s`); if (A.q > L - 0.2 && A.vicina < 2.2) await una('aspetta', `aspetta · la seggiola fra ${A.vicina.toFixed(1)} s`); R.attesa = +A.attesa.toFixed(1) }
         else { R.siede ??= +t.toFixed(1); const k = s.t ?? 0; if (k > 0.3) await una('siede', `si siede · ${t.toFixed(1)} s`); if (k > (A_PIEDI ? 1.15 : 1.3)) await una('seduto', `seduto · ${t.toFixed(1)} s`); if (A_PIEDI ? k > 2.3 : s.s > 11 || s.k) await una('barra', `${A_PIEDI ? 'dentro' : 'barra'} · ${t.toFixed(1)} s`); if (s.k) { R.parte = +t.toFixed(1); break } }
       }
+      // l'arrivo: si salta alla cima e si guarda la discesa fino a quando si scia da soli
+      if (G.salita?.k && lato < 0.5) { const s = G.salita; if (s.k < s.scene.length - 1) s.vai = s.scene.length - 1; let u = -1, j = 0; tp = null; foto = 8; R.cima = 0; R.saltoTu2 = R.saltoCam2 = 0; const tempi = A_PIEDI ? [0.9, 1.7, 2.4, 3.1, 3.9, 5, 6.2, 7.6] : [0.3, 0.9, 1.3, 1.8, 2.4, 3.1, 4, 5.2]
+        for (let i = 0; i < 30 * 16; i++) { await T.muto(1); if (s.k < s.scene.length - 1 || s.taglia || s.nuova) continue; u += u < 0 ? 1 : 1 / 30; const tu = sc.tu.gruppo.position.clone(), cam = sc.c.position.clone(); if (tp && u > 0.15) { const a = tu.distanceTo(tp), b = cam.distanceTo(cp); if (a > R.saltoTu2) { R.saltoTu2 = +a.toFixed(2); R.q2 = +u.toFixed(1) } if (b > R.saltoCam2) { R.saltoCam2 = +b.toFixed(2); R.qc2 = +u.toFixed(1) } } tp = tu; cp = cam
+          if (!G.salita && !R.cima) R.cima = +u.toFixed(1); if (j < 8 && u >= tempi[j]) { j++; await scatta(`cima · ${u.toFixed(1)} s${G.salita ? '' : ' · scii tu'}`) } if (j > 7) break } }
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
     }, [nome, lato, v, 11 + n * 31 + k * 7]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
     writeFileSync(join(dove, `${nome.toLowerCase().replace(/\W+/g, '-')}-${k}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg
-    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && r.saltoTu < 0.35 && r.saltoCam < 0.7); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
+    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 12); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
   }
 } catch (e) { ko++; console.log('ERR', String(e.stack ?? e).slice(0, 800)) } finally { await b.close().catch(() => {}) }
 for (const e of errori) console.log('ERR', e); console.log(ko || errori.size ? `non passa: ${ko} arrivi, ${errori.size} errori` : 'passa'); process.exit(quando === 'dopo' && (ko || errori.size) ? 1 : 0)

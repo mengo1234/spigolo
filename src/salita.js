@@ -9,7 +9,7 @@ import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
 import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
-import { VersoImpianto } from './verso-impianto.js'
+import { soletta, VersoImpianto } from './verso-impianto.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
 const V = (x, y, z) => new THREE.Vector3(x, y, z)
@@ -49,13 +49,13 @@ export function uscita(imp) {
 const SERIE = [['faccia', 'pilone', 'sedile'], ['fianco', 'sedile', 'alto'], ['sotto', 'faccia', 'valle'], ['pilone', 'sedile', 'faccia'], ['valle', 'faccia', 'sotto'], ['alto', 'faccia', 'sedile']], DURA = { faccia: 2.7, sedile: 2.7, pilone: 2.3, valle: 2.3, fianco: 2.2, alto: 2.4, sotto: 2.3 }
 let turno = Math.floor(Math.random() * SERIE.length)
 function scaletta(imp, vera = false) {
-  const v = imp.corsa.v, L = imp.L, quali = SERIE[turno++ % SERIE.length].slice(0, vera ? 1 + Math.floor(Math.random() * 1.99) : L < 1000 ? 2 : 3), out = [{ tipo: 'partenza', da: 1.5, dura: vera ? 3.4 + Math.random() : 2.5 }]
+  const v = imp.corsa.v, L = imp.L, quali = SERIE[turno++ % SERIE.length].slice(0, vera ? 1 + Math.floor(Math.random() * 1.99) : L < 1000 || imp.tipo === 'cabinovia' ? 2 : 3), out = [{ tipo: 'partenza', da: 1.5, dura: vera ? 3.4 + Math.random() : 2.5 }]
   quali.forEach((tipo, k) => {
     let da = L * (quali.length === 1 ? 0.5 : quali.length === 2 ? [0.34, 0.7][k] : [0.24, 0.5, 0.76][k])
     if (tipo === 'pilone') { const p = imp.piloni.reduce((a, b) => (Math.abs(b.s - da) < Math.abs(a.s - da) ? b : a)); da = p.s - v * 1.25 }
     out.push({ tipo, da: limita(da, 30, L - 60), dura: DURA[tipo] * (imp.tipo === 'cabinovia' ? 0.92 : 0.95) })
   })
-  out.push({ tipo: 'arrivo', da: L - 0.5 - (imp.tipo === 'cabinovia' ? 0.6 : 1.1) }); return out
+  out.push({ tipo: 'arrivo', da: L - 0.5 - (imp.tipo === 'cabinovia' ? 2.6 : 1.1) }); return out
 }
 /** Si sale: comincia la risalita breve. */
 export function imbarca(imp, M, d) {
@@ -76,7 +76,7 @@ export function avanza(S, dt, d, M, m) {
     if (S.vai) { S.verso = null; S.sciando = true; S.imp.tuoZ = undefined; S.attesa = 0.15; return null } // «salta»: la dissolvenza, e sei su
     const e = S.verso.passo(dt, d, m); if (e) S.imp.tuoZ = undefined; if (e === 'via') return 'lascia'; if (e === 'sali') siediti(S, d); return null
   }
-  const L = S.imp.L, K = S.imp.tipo === 'cabinovia', fine = L - 0.5
+  const L = S.imp.L, K = S.imp.tipo === 'cabinovia', fine = L - (K ? 2.4 : 0.5)
   if (S.attesa) { S.attesa -= dt; if (S.copiata || S.attesa <= 0) { S.attesa = 0; S.sciando = S.copiata = false; S.nuova = true; M?.scalda(tappe(S)) } return null }
   S.t = (S.t ?? 0) + dt; if (S.via) return scivola(S, dt, d)
   if (S.scene) {
@@ -86,12 +86,13 @@ export function avanza(S, dt, d, M, m) {
       // fino a 5,05 s, la seggiovia 3,2. Conserviamo anche il tempo della
       // dissolvenza finale e 1,9 s per ciascuna vista ancora da mostrare.
       const panorami = Q.length - S.k - 2
-      const limite = (K ? 9.4 : 11.25) + (S.vera ? 2.4 : 0) - panorami * 2.2, parti = S.vera && !S.k && (K ? S.t < 3.7 + 0.5 * S.barra : S.s < 15 + S.barra) // si stacca quando la barra è giù, non a orologio
+      const limite = (K ? 7.9 : 11.25) + (S.vera ? 2.4 : 0) - panorami * 2.2, parti = S.vera && !S.k && (K ? S.t < 3.7 + 0.5 * S.barra : S.s < 15 + S.barra) // si stacca quando la barra è giù, non a orologio
       if (!parti && (S.t >= limite || S.tk > q.dura && (panorami || !M || M.pronta(...uscita(S.imp).p[0])))) S.vai = S.k + 1
     }
     if (S.taglia && (S.copiata || S.tk > (S.tt ??= S.tk + 0.15))) { S.k = S.taglia; S.taglia = S.vai = undefined; S.tt = undefined; S.copiata = false; S.tk = 0; S.s = Q[S.k].da; S.v = Q[S.k].tipo === 'arrivo' ? 1.9 : S.velocita; S.nuova = true; M?.scalda(tappe(S)) } else if (S.vai) S.taglia = S.vai
   }
-  if (S.s >= fine) { S.via = uscita(S.imp); S.q = 0; S.vs = K ? 1.6 : 1.7; S.scende = 0; S.v = 1.5; return null }
+  if (S.s >= fine && K && (S.esce = (S.esce ?? 0) + dt) < ESCE) { S.v += (0.9 - S.v) * (1 - Math.exp(-dt * 4)); S.s += S.v * dt; dondola(S, dt); return null } // la porta è aperta e la cabina cammina piano: ci si alza e si esce
+  if (S.s >= fine) { S.via = uscita(S.imp); S.q = 0; S.vs = K ? 1.6 : 1.7; S.scende = 0; S.v = 1.5; if (K) { S.q = 1.3; S.scende = 1 } return null }
   // parte piano dal nastro e prende la velocità della fune; in cima arriva a passo d'uomo
   const spinta = S.intera ? 9 : 2.6, voluta = S.velocita ? Math.min(S.velocita, Math.sqrt(1.4 + spinta * Math.max(0, S.s - 1.5)), Math.sqrt(2.4 + 8.4 * Math.max(0, fine - S.s) * (S.intera ? 1 : 0.12))) : 0
   const prima = S.s; if (S.vera) S.va += (1 - S.va) * (1 - Math.exp(-dt)); S.v = S.vera && !S.k ? S.imp.corsa.passo(S.s) * S.va : S.scene && S.scene[S.k].tipo !== 'partenza' && S.scene[S.k].tipo !== 'arrivo' ? S.velocita : voluta; S.s += S.v * dt
@@ -107,7 +108,7 @@ const tappe = (S) => { const i = S.imp, p = [uscita(i).p[0]]; for (let k = S.k +
 /** Scesi: la discesa segue la curva d'uscita da sola, poi il comando passa a te mentre gli sci puntano ancora di là. */
 const A_PIEDI = 5.2 // metri che si fanno a piedi scendendo dalla cabina
 function scivola(S, dt, d) {
-  const K = S.imp.tipo === 'cabinovia', prima = S.scende; S.scende += dt
+  const K = S.imp.tipo === 'cabinovia', prima = S.scende - (K ? 1 : 0); S.scende += dt
   if (K && S.q < A_PIEDI) S.vs = 2.3; else if (K && S.calza === undefined) S.calza = 0
   if (S.calza < METTI) { S.calza += dt; S.vs = 0.01 } else S.vs = Math.min(5, S.vs + (K && S.q < A_PIEDI ? 0 : 2.4) * dt)
   S.q += S.vs * dt; const P = S.via.a(S.q), g = S.vs * P.curva
@@ -179,11 +180,13 @@ export function guarda(scena, S, dt, posaIdeale) {
     const P = S.via.a(S.q), k = K ? smooth(0, 0.5, S.scende) : alzato, h = ap.altezza(P.x, P.z)
     posto.x += (P.x - posto.x) * k; posto.z += (P.z - posto.z) * k; posto.y += (h + 0.02 - posto.y) * alzato; if (!K) posto.y = Math.max(posto.y, h + 0.02)
     if (!K) sedutoSu(scena, posaIdeale(0), alzato, false, S.scende); else dallaCabina(scena, posaIdeale, S, alzato) // sci o tavola
-    tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
+    if (K) { posto.y = h + soletta((P.x - i.monte[0]) * i.uz - (P.z - i.monte[1]) * i.ux, (P.x - i.monte[0]) * i.ux + (P.z - i.monte[1]) * i.uz); S.infila = 0; S.lena = smooth(1, 1.5, S.scende) }
+    tu.gruppo.rotation.order = 'YXZ'; const era = K && S.scende < 1.1 && !S.scarto2 && tu.gruppo.position.clone().sub(posto), giroEra = tu.gruppo.rotation.y; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(0, -P.rot, 0)
+    if (era) { S.scarto2 = era; S.giroEra = Math.atan2(Math.sin(giroEra + P.rot), Math.cos(giroEra + P.rot)) } if (K && S.scarto2) { const w = 1 - smooth(1, 1.9, S.scende); tu.gruppo.position.addScaledVector(S.scarto2, w); tu.gruppo.rotation.y += S.giroEra * w } // dalla soglia alla strada d'uscita senza scatti
   } else { // in piedi sul nastro → seduto
     const giu = ap.altezza(posto.x, posto.z); sedutoSu(scena, posaIdeale(0), alzato, K, 0, K ? 0 : 1 - mia.barra, S.vera && !S.k && S.t < 0.5 ? scena.posaPrima : null, smooth(0, 0.5, S.t)); posto.y += (Math.max(giu, posto.y - 0.35) - posto.y) * alzato * 0.8; if (s > L - 8 && !K) posto.y = Math.max(posto.y, giu + 0.05) // le code non entrano nella neve
     tu.gruppo.rotation.order = 'YXZ'; tu.gruppo.position.copy(posto); tu.gruppo.rotation.set(-mia.dondola * (1 - alzato), yaw + Math.PI, -mia.rolla * (1 - alzato))
-    if (K && S.vera && !S.k && S.t < ENTRA) entra(scena, S, posaIdeale, nel, yaw)
+    if (K && S.vera && !S.k && S.t < ENTRA) entra(scena, S, posaIdeale, nel, yaw); else if (K && S.esce > 0) esci(scena, S, posaIdeale, nel, yaw)
     if (S.vera && !S.k && S.t < 0.7) { const p = tu.gruppo.position; if (S.raggiunge) { S.raggiunge = false; S.scarto = (K ? p : scena.tuEra ?? p).clone().sub(p); S.camera = [scena.pos.clone().sub(p), scena.mira.clone().sub(p)] } p.addScaledVector(S.scarto, 1 - smooth(0, 0.6, S.t)) } // il sedile ti raggiunge e ti porta via: da dove stavi, non da dove comincia la corsa
   }
   tu.gruppo.updateMatrixWorld(); if (!(S.vera && !S.k && S.t < 0.5)) scena.posaPrima = scena.d?.attrezzo === 'tavola' ? null : tu.posa // la tavola raccorda da sé (tavola-posa.js)
@@ -241,17 +244,17 @@ function dalBasso(S, ap, lx, lz) {
 }
 /** La stessa camera di Scena3D.scorri, dietro di te. */
 function inseguitore(scena, S, dt, yaw, p) {
-  const M = scena.ap, linea = Math.atan2(S.imp.ux, -S.imp.uz), voluta = S.via && (S.imp.tipo !== 'cabinovia' || S.q > 5) ? S.via.a(S.q).rot : linea, x = p.x, z = p.z, suolo = M.altezza(x, z)
+  const M = scena.ap, linea = Math.atan2(S.imp.ux, -S.imp.uz), voluta = S.via && (S.imp.tipo !== 'cabinovia' || S.q > 2) ? S.via.a(S.q).rot : linea, x = p.x, z = p.z, suolo = M.altezza(x, z)
   if (scena.salta) scena.yaw = linea; scena.yaw += Math.atan2(Math.sin(voluta - scena.yaw), Math.cos(voluta - scena.yaw)) * (1 - Math.exp(-dt * 3.4))
   const fx = Math.sin(scena.yaw), fz = -Math.cos(scena.yaw), die = scena.verticale ? 5.6 : 4.9, alt = scena.verticale ? 2.3 : 1.9, avanti = (M.altezza(x + fx * 14, z + fz * 14) - suolo) / 14
   scena.pendio = scena.salta || scena.pendio === undefined ? avanti : scena.pendio + (avanti - scena.pendio) * (1 - Math.exp(-dt * 2.2)); const m = limita(scena.pendio, -0.6, 0.35), px = x - fx * die, pz = z - fz * die, q = { pos: V(px, Math.max(suolo - die * m * 0.62 + alt, M.altezza(px, pz) + 1.2), pz), mira: V(x + fx * 5, suolo + 5 * m + (scena.verticale ? 0.75 : 1.05), z + fz * 5) }
-  if (scena.salta) scena.tGira = S.imp.tipo === 'cabinovia' ? undefined : 0; gira(scena, dt, q.pos, q.mira, x, z); return q
+  if (scena.salta) { scena.tGira = 0; scena.giraDa = S.imp.tipo === 'cabinovia' ? 1.95 + 0.4 * Math.random() : 2.85 } if (S.imp.tipo === 'cabinovia' && !S.via) scena.tGira = 0; gira(scena, dt, q.pos, q.mira, x, z); return q
 }
 /** Dalla seggiola la camera comincia di fronte e, mentre scivoli via, ti gira alle spalle: vale anche quando comandi già tu (scena.js). */
 export function gira(scena, dt, pos, mira, x, z) {
   const A = scena.giro?.salita?.verso; if (A) return A.camera(scena, pos, mira)
   if (scena.tGira === undefined) return; if ((scena.tGira += dt) > 4.6 || (scena.salta && scena.tGira > 0.2)) { scena.tGira = undefined; return }
-  const a = 2.85 * (1 - smooth(1.3, 4.6, scena.tGira)), r = 1 - 0.28 * Math.sin(a), c = Math.cos(a) * r, s = Math.sin(a) * r, dx = pos.x - x, dz = pos.z - z, k = a / 2.85
+  const A0 = scena.giraDa ?? 2.85, a = A0 * (1 - smooth(1.3, 4.6, scena.tGira)), r = 1 - 0.28 * Math.sin(a), c = Math.cos(a) * r, s = Math.sin(a) * r, dx = pos.x - x, dz = pos.z - z, k = a / A0
   pos.x = x + dx * c - dz * s; pos.z = z + dz * c + dx * s; pos.y = Math.max(pos.y - 0.35 * Math.sin(a), scena.ap.altezza(pos.x, pos.z) + 1.2); mira.x += (x - mira.x) * k; mira.z += (z - mira.z) * k
 }
 /** Le vecchie inquadrature della salita intera: fuori davanti, dal sedile, da dietro, l'arrivo. */
@@ -279,6 +282,15 @@ function entra(scena, S, posaIdeale, nel, yaw) {
   const a = smooth(0.7, 1.3, t), b = smooth(1.2, 1.8, t), k = 1 - smooth(1.4, ENTRA, t), posto = g.position.clone(), volta = Math.atan2(Math.sin(yaw + Math.PI - E0.r), Math.cos(yaw + Math.PI - E0.r))
   g.position.copy(via).lerp(porta, a); g.position.y += 0.05 * Math.sin(Math.PI * a); g.position.lerp(posto, b); S.q = E0.q + 0.9 * a + 0.75 * b; S.lena = Math.sin(Math.PI * smooth(0.6, 1.95, t)); S.infila = smooth(0.08, 0.72, t)
   g.rotation.set(0, E0.r + volta * smooth(1.15, 1.95, t), 0); g.updateMatrix(); S.porta = TUO.copy(g.matrix).invert().multiply(SEDILE); dallaCabina(scena, posaIdeale, S, k)
+}
+/** In cima: ci si alza, un passo sulla soglia, giù sul marciapiede, e gli sci dall'anta alla spalla. */
+const ESCE = 2.25
+function esci(scena, S, posaIdeale, nel, yaw) {
+  const g = scena.tu.gruppo, t = S.esce, i = S.imp; g.updateMatrix(); SEDILE.copy(g.matrix)
+  const k = smooth(0, 0.6, t), a = smooth(0.45, 1.05, t), b = smooth(0.95, 1.55, t), porta = nel(1.02, PIANO_CABINA, 0), fuori = nel(1.82, PIANO_CABINA, 0.3), giro0 = g.rotation.y, verso = -Math.atan2(i.uz, i.ux), V1 = Math.atan2(Math.sin(verso - giro0), Math.cos(verso - giro0))
+  fuori.y = scena.ap.altezza(fuori.x, fuori.z) + soletta(4.3, (fuori.x - i.monte[0]) * i.ux + (fuori.z - i.monte[1]) * i.uz)
+  g.position.lerp(porta, a).lerp(fuori, b); g.position.y += 0.05 * Math.sin(Math.PI * b); S.q = 0.75 * a + 0.8 * b; S.lena = Math.sin(Math.PI * smooth(0.4, 1.7, t)); S.infila = 1 - smooth(1.3, ESCE, t)
+  g.rotation.set(0, giro0 + V1 * smooth(0.3, 0.95, t), 0); g.updateMatrix(); S.porta = TUO.copy(g.matrix).invert().multiply(SEDILE); dallaCabina(scena, posaIdeale, S, k)
 }
 /** Il passo negli scarponi, con gli sci in spalla; `S.calza` li rimette a terra e ai piedi. */
 const DA = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), T = new THREE.Vector3(), G = new THREE.Quaternion(), I = new THREE.Quaternion(), IN_SPALLA = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, 0.06, 0))

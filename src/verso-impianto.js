@@ -1,7 +1,7 @@
 // Dalla pista al sedile, senza stacchi: si entra nella corsia libera, si passa il varco, si va sul tappeto e si aspetta la propria seggiola.
 // La seggiola è una di quelle vere del convoglio: si sceglie la prima vuota che passa quando ci sei, e ci si siede quando ti tocca le gambe.
 // Chi ci arriva tardi prende quella dopo; se ti volti o freni prima del varco, lasci la fila e torni a sciare.
-import { equipaggio } from './chi-sale.js'
+import { attesa, CANCELLO, equipaggio, NASTRO } from './chi-sale.js'
 import { imbarco } from './imbarco-npc.js'
 import { interasse } from './varchi-skipass.js'
 
@@ -36,10 +36,13 @@ export function strada(M, W, da, a, dentro) {
 /** Il numero della prima seggiola vuota che arriva all'imbarco fra `fra` secondi del convoglio o più, e quando ci arriva. */
 export function prossima(imp, s, fra) {
   const K = imp.corsa, t0 = K.quando(Math.max(0, s - K.da)); let n = Math.ceil((imp.tempo + fra - t0) / K.ogni)
-  for (let k = 0; k < 6 && equipaggio(imp, n); k++) n++
+  // Chi è già in scena ha la precedenza. Una squadra che nessuno ha ancora visto arrivare, invece, non viene: quella seggiola è tua.
+  const lontana = (n) => { const fra = t0 + n * K.ogni - imp.tempo; return fra > (imp.tipo === 'cabinovia' ? 2 * K.ogni : ((CANCELLO[imp.nome] ?? 9.9) + imbarco(K)) / NASTRO + attesa(imp, n, K.ogni)) + 0.5 }
+  for (let k = 0; k < 8 && equipaggio(imp, n); k++) { if (lontana(n)) { (imp.tue ??= new Set()).add(n); break } n++ }
   return { n, quando: t0 + n * K.ogni }
 }
 
+export const soletta = (l, z) => 0.02 + 0.18 * liscio(3.85, 4.15, l) * liscio(5.25, 4.98, l) * liscio(5.85, 5.55, z)
 export class VersoImpianto {
   /** Via: la classe di salita.js. `ok` è falso se da qui non c'è una strada: allora si sale con la dissolvenza di sempre. */
   constructor(imp, M, d, Via) {
@@ -60,7 +63,7 @@ export class VersoImpianto {
   }
   metri([x, z]) { let m = 1e9, k = 0; this.via.p.forEach(([a, b], i) => { const d = Math.hypot(a - x, b - z); if (d < m) { m = d; k = i } }); return k * 0.25 }
   /** Il passo che si tiene lì: svelti in piazzale, al passo nel varco, piano sul tappeto, fermi alla riga. */
-  passoA(q) { const L = this.via.L, curva = Math.abs(this.via.a(Math.min(q, L - 0.1)).curva), v = this.cabina ? (q < this.qV - 1.5 ? 2.1 : 1.75) : q < this.qV ? Math.min(6, Math.sqrt(3.2 + 3.4 * (this.qV - q))) : 1.75; return Math.min(v, 2.2 / (curva + 0.12), Math.sqrt(0.05 + (this.cabina ? 3 : 2.1) * Math.max(0, L - q))) * this.svelto }
+  passoA(q) { const L = this.via.L, curva = Math.abs(this.via.a(Math.min(q, L - 0.1)).curva), v = this.cabina ? (q < this.qV - 1.5 ? 2.1 : 1.75) : q < this.qV ? Math.min(6, Math.sqrt(3.2 + 3.4 * (this.qV - q))) : 2.3; return Math.min(v, 2.2 / (curva + 0.12), Math.sqrt(0.05 + (this.cabina ? 3 : 2.1) * Math.max(0, L - q))) * this.svelto }
   quanto() { let t = 0; for (let q = this.q; q < this.via.L - 0.15; q += 0.3) t += 0.3 / this.passoA(q); return t }
   scegli(fra = this.quanto() * 0.92) { Object.assign(this, prossima(this.imp, this.sedile, fra)) }
   /** Un passo. 'sali' quando il sedile ti tocca le gambe, 'via' se hai cambiato idea, se no null. `m` sono i tuoi comandi. */
@@ -71,7 +74,7 @@ export class VersoImpianto {
     this.no = this.q < this.qV - 0.4 && m && (Math.abs(m.sterzo ?? 0) > 0.75 || (m.largo ?? 1) > 1.5 && m.leva) ? (this.no ?? 0) + dt : 0; if (this.no > 0.55) return 'via'
     const eta = this.quanto(), va = Math.max(0.2, imp.va ?? 1), manca = (this.quando - imp.tempo) / va
     if (manca < 0 || manca < eta * 0.66 - 0.4) this.scegli(eta * 0.9 * va) // non ci arrivi più: la prossima
-    const f = manca > 0.1 ? limita(eta / Math.max(0.4, manca - 0.8), 0.72, 1.22) : 1, chiusa = imp.vento && imp.vento.stato !== 'aperto'
+    const f = manca > 0.1 ? limita(eta / Math.max(0.4, manca - 0.8), 0.8, 1.22) : 1, chiusa = imp.vento && imp.vento.stato !== 'aperto'
     if (!chiusa && dt < 0.2 && manca > eta + 1.2) imp.va = Math.min(1.45, (imp.va ?? 1) + 0.5 * dt) // la stazione vede che arrivi e dà un po' di passo alla fune
     this.v += limita(this.passoA(this.q) * f - this.v, -5.5 * dt, 2.4 * dt); this.q = Math.min(L, this.q + Math.max(0, this.v) * dt); const fermo = L - this.q < 0.06; if (fermo) { this.v = 0; this.attesa += dt }
     const P = via.a(this.q), k = liscio(0, 1.6, this.q), rot = this.rot0 + gira(P.rot - this.rot0) * k, fine = liscio(L - 1.2, L, this.q), verso = rot + gira(this.linea - rot) * fine, g = this.v * P.curva * k * (1 - fine)
@@ -84,7 +87,7 @@ export class VersoImpianto {
     return su ? Math.max(0, N.y + su - this.M.altezza(x, z)) : 0
   }
   /** Il marciapiede di cemento della cabinovia (imbarco-npc.js, allaPorta). */
-  soletta(x, z) { const { ux, uz, valle: [a, b] } = this.imp, l = (x - a) * uz - (z - b) * ux, s = -((x - a) * ux + (z - b) * uz); return 0.02 + 0.18 * liscio(3.85, 4.15, l) * liscio(5.25, 4.98, l) * liscio(5.85, 5.55, s) }
+  soletta(x, z) { const { ux, uz, valle: [a, b] } = this.imp; return soletta((x - a) * uz - (z - b) * ux, -((x - a) * ux + (z - b) * uz)) }
   /** Alla riga: ci si gira a guardare chi arriva, le ginocchia pronte, e all'ultimo ci si siede incontro al sedile. */
   posa(p) {
     const k = liscio(this.via.L - 2.4, this.via.L - 0.3, this.q), a = k * liscio(6.5, 4, this.vicina) * (1 - liscio(0.55, 0.15, this.vicina)), pronto = k * liscio(1.3, 0.1, this.vicina); if (k <= 0) return p
