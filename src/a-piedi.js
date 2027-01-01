@@ -138,7 +138,7 @@ export class Pedone {
     // su e giù: il saltino, e i gradini della neve
     d.y ??= terra; const h = this.terreno(d.x, d.z, d.y, this.volo ? 0.3 : undefined)
     this.voglia = L?.salto ? 0.16 : Math.max(0, (this.voglia ?? 0) - dt) // premuto un attimo prima di toccare terra vale lo stesso
-    if (this.voglia && !this.volo && !this.carico && !P) { this.voglia = 0; if (this.scavalca.prova(v)) return null; this.carico = 1e-4 } // davanti a un ostacolo basso non si salta: lo si scavalca
+    if (this.voglia && !this.volo && !this.carico && !P) { if (this.scavalca.prova(v)) { this.voglia = this.cerca_ = 0; return null } if (this.scavalca.bordo && v > .6 && (this.cerca_ = (this.cerca_ ?? 0) + dt) < .13) this.voglia = Math.max(this.voglia, .05) /* c'è un bordo lì davanti: un attimo, e il posto giusto per la mano si trova al passo dopo */; else { this.voglia = this.cerca_ = 0; this.carico = 1e-4 } } // davanti a un ostacolo basso non si salta: lo si scavalca
     if (this.carico && !this.volo) { // prima si piegano le ginocchia, poi si stacca: chi corre salta più lungo e più alto, nella fresca o senza fiato molto meno
       if ((this.carico += dt) > 0.075) { const r = liscio(1.5, 4.6, v); this.carico = 0; this.vy = (PASSO.salto + PASSO.slancio * r) * (1 - 0.34 * fr) * (1 - 0.3 * (this.fiacco ?? 0)); this.volo = 1e-4; this.slancio = r; this.saltati = (this.saltati ?? 0) + 1 + fr; this.corto = Math.min(1, this.corto + 0.05 + 0.08 * fr); this.suoni?.('salto', 0.5); for (const i of [0, 1]) this.posato(i, this.passi.p[i], 1.5 + 2 * fr) }
     }
