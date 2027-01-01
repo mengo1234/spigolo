@@ -116,3 +116,6 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - `scivolata.js` (nuovo): di corsa il comando che abbassa fa scivolare (tenuto: si finisce sdraiati), in aria ci si butta a pancia in giù. Frena secondo neve, ghiaccio e pendio, si ferma contro i muri, lascia il solco. Prova: `prove/scivolata.mjs`.
 - Viste in studio (strisce di fotogrammi), non ancora nel gioco vero. Resta da fare: scavalcare.
 - Verdi: nuvola 53139488740. Partita Mac 53139479282: verde la versione nuova; rossa quella di prima (scheda del Mac virtuale persa a 217 s, causa non accertata).
+- Scavalcare nel gioco vero: cinque ostacoli veri su cinque attorno a tre case (Linux, senza foto). Le foto le fa il Mac. Dopo la scivolata chi corre ancora si rialza da solo.
+- Il gioco vero gira anche su Linux qui: `--enable-unsafe-swiftshader`, `s.disegna` spento. Vale per i movimenti, non per le foto né per la fluidità.
+- iPhone simulato sulla versione del 6°: entra in pista e scia, nessun ricaricamento (53141794503). Android simulato: la pagina si apre senza errori, ma con la grafica via programma non arriva in pista (53143764387).
