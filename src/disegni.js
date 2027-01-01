@@ -20,7 +20,11 @@ const pila = (colore) => {
   const strati = [], LATO = fissa(), t = new THREE.DataArrayTexture({ BYTES_PER_ELEMENT: 1, subarray: (a) => strati[a / (LATO * LATO * 4)] }, LATO, LATO, FOGLI.length)
   t.format = THREE.RGBAFormat; if (colore) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = ADESSO.filtro; t.userData.strati = strati; return t
 }
-const leTrame = () => (trame ??= { colori: pila(true), rilievi: pila(false), pronti: { value: 0 } })
+const leTrame = () => { if (!trame) { trame = { colori: pila(true), rilievi: pila(false), pronti: { value: 0 } }; trame.posto = { value: trame.rilievi } } return trame }
+/** Il rilievo dei muri, per chi lo stringe sul telefono (stoffe-telefono.js): solo quando i fogli sono arrivati tutti. */
+export const rilievoMuri = () => (trame?.pronti.value === FOGLI.length ? trame.posto : null)
+/** La scheda ha perso tutto (sul telefono, cambiando app): i fogli si richiedono uno per uno. Tutti insieme three.js non li sa mandare, e i muri tornavano neri. */
+export function risaliMuri() { if (trame) for (const t of [trame.colori, trame.rilievi]) { t.userData.strati.forEach((_, k) => t.addLayerUpdate(k)); t.needsUpdate = true } }
 /** Un foglio appena arrivato: `k` nell'ordine di FOGLI. Sulla scheda grafica ne va uno per volta. */
 export function foglioArrivato(k, colore, rilievo) {
   const T = leTrame(); for (const [t, d] of [[T.colori, colore], [T.rilievi, rilievo]]) { t.userData.strati[k] = d; t.addLayerUpdate(k); t.needsUpdate = true }
@@ -46,7 +50,7 @@ export function muratura() {
   const sporco = `${ADESSO.sporco}.`
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })
   return conOpera(m, 'muratura', (s) => {
-    const T = leTrame(); s.uniforms.tavole = { value: T.colori }; s.uniforms.rilievi = { value: T.rilievi }; s.uniforms.fogliPronti = T.pronti; s.uniforms.tempo = TEMPO
+    const T = leTrame(); s.uniforms.tavole = { value: T.colori }; s.uniforms.rilievi = T.posto; s.uniforms.fogliPronti = T.pronti; s.uniforms.tempo = TEMPO
     s.vertexShader = sost(sost(sost(s.vertexShader, '#include <common>', '#include <common>\nattribute float strato; varying vec2 vUvM; varying float vStr; uniform float tempo;'),
       '#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         vUvM=uv; vStr=strato; float ondaM=0., vento=0.;
@@ -55,12 +59,14 @@ export function muratura() {
     let f = sost(s.fragmentShader, '#include <common>', `#include <common>
       #define DI_LEGNO (st==0||st==1||st==5||st==10||st==11||st==13)
       uniform sampler2DArray tavole, rilievi; varying vec2 vUvM; varying float vStr; uniform float tempo;
+      // stretta (stoffe-telefono.js) la luce nelle fessure sta nei fogli dopo l'ottavo, due muri per foglio
+      vec3 rilievo_(vec2 uv,int k){ vec3 n=texture(rilievi,vec3(uv,float(k))).rgb; if(textureSize(rilievi,0).z>8){ vec2 i=texture(rilievi,vec3(uv,float(8+k/2))).xy; n.z=k%2==0?i.x:i.y; } return n; }
       uniform int fogliPronti; const vec3 MEDIE[8]=vec3[8](${MEDIE.map((m) => `vec3(${m.map((v) => v.toFixed(3))})`)});
       const int FO[16]=int[16](0,1,2,3,4,-1,-1,-1,-1,-1,5,6,7,-1,-1,-1); // quale foglio per ogni strato
       const float RUV[16]=float[16](.8,.86,.93,.93,.9,.78,.42,.93,.85,.5,.8,.84,.92,.9,.05,.8); const float MET[16]=float[16](0.,0.,0.,0.,0.,0.,.55,0.,0.,0.,0.,0.,0.,0.,0.,0.);
       vec3 fossetta(vec2 u){ vec2 g=vec2(u.x*8.,(u.y-.028)/.027); if(u.x>1.5||g.y<0.||g.y>3.) return vec3(0.); g.x+=.5*mod(floor(g.y),2.); vec2 c=fract(g)-.5; return vec3(c,1.-smoothstep(.26,.44,length(c))); } // i tondi pressati nel vetro del boccale`)
     f = sost(f, '#include <map_fragment>', `int st=int(vStr+.5), fo=FO[st]; float lungi=length(vViewPosition); bool legnoso=st==0||st==10; vec3 rnm=vec3(.5,.5,1.);
-      { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=texture(rilievi,vec3(vUvM,float(max(fo,0)))).rgb; if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0){ if(legnoso){ float gl=dot(dis,vec3(.35,.5,.15)); dis=mix(vec3(gl)*vec3(1.1,1.,.86),dis,.5); } diffuseColor.rgb*=dis*mix(.42,1.,smoothstep(.1,.75,rnm.b)); } }`)
+      { vec3 dis=texture(tavole,vec3(vUvM,float(max(fo,0)))).rgb, ril=rilievo_(vUvM,max(fo,0)); if(fo>=fogliPronti) dis=MEDIE[max(fo,0)]; else if(fo>=0) rnm=ril; if(fo>=0){ if(legnoso){ float gl=dot(dis,vec3(.35,.5,.15)); dis=mix(vec3(gl)*vec3(1.1,1.,.86),dis,.5); } diffuseColor.rgb*=dis*mix(.42,1.,smoothstep(.1,.75,rnm.b)); } }`)
     f = sost(f, '#include <color_fragment>', `#include <color_fragment>
       if(lungi<6.&&fo>=0){ float qv=1.-smoothstep(1.,6.,lungi), gr=legnoso?in3(vec3(vUvM.x*24.,vUvM.y*430.,3.)):in3(vPm*85.); diffuseColor.rgb*=1.+qv*(gr-.5)*(legnoso?.2:st==3?.07:.14); } // da un metro si vede la fibra
       if(st==0){ // ogni fila ha il suo tono (quello di ogni asse lo dà pezzi.js, giunta per giunta), e il legno vecchio perde un po' di colore
