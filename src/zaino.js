@@ -8,7 +8,7 @@ import { limita } from './corpo.js'
 const sfuma = (a, b, x) => { const t = limita((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 // il braccio destro, dalla spalla: x a destra, y in su, z avanti
 const BOCCA = [[0.22, -0.42, 0.88], [-0.62, 0.78, -0.06]], DAVANTI = [[0.32, -0.66, 0.68], [-0.35, 0.42, 0.84]], DI_FIANCO = [[0.57, -0.46, 0.59], [-0.12, 0.94, 0.26]] // fra un morso e l'altro sta di fianco: da dietro si vede cosa mangi
-const MORSO = 0.92
+const ARCO = 3.2, MORSO = 0.92, FUORI = [[0.9, 0.35, 0.3], [0.25, 1, 0.1]] // fra davanti e dietro la mano passa in alto, accanto all'orecchio
 // da dove si morde: il punto della cosa che arriva alle labbra (cala a ogni morso), e come sta la mano allora
 const PUNTA = { panino: (k) => [-0.066 + 0.1 * k, 0.034, 0], stecca: (k) => [0, 0.007, -0.086 + 0.085 * k], barretta: (k) => [0, 0.0095, -0.058 + 0.06 * k], thermos: () => [0, 0.2438, 0] }
 
@@ -21,9 +21,9 @@ export class Zaino {
   get quanti() { return posti(this.dentro) }
 
   /** Tira fuori quello che serve. Torna l'id, o null se è vuoto o hai già le mani occupate. */
-  apri(voglio = null) { if (this.ora || this.viso?.altrove) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.ora = { id, t: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; this.ora.tot = Math.max(1, Math.ceil((this.ora.dura - 1.8) / MORSO)); if (this.tu) (this.tu.viso ??= new VisoMio(this.tu)).comincia(); return id }
+  apri(voglio = null) { if (this.ora || this.viso?.altrove) return null; const id = voglio && this.dentro[voglio] ? voglio : boccone(this.dentro, this.fiato.energia); if (!id) return null; this.fiato.togli(id); this.molla = null; this.ora = { id, t: 0, v: (this.tu?.chi?.difretta ? 1.32 : 0.95) * (0.94 + 0.12 * Math.random()), mastica: 1, aspetta: 0, dura: 1.25 + CIBI[id].secondi, morsi: 0 }; this.ora.tot = Math.max(1, Math.ceil((this.ora.dura - 1.8) / MORSO)); if (this.tu) (this.tu.viso ??= new VisoMio(this.tu)).comincia(); return id }
   /** Interrotto (caduta, scena): quello che avevi in mano torna nello zaino. */
-  lascia() { if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); if (this.ora && !this.viso?.altrove) this.viso?.finisce(); this.ora = null; this.mano.visible = false }
+  lascia() { if (this.ora && this.peso > 0.02 && !this.tu?.chi?.caduta) this.molla = { O: this.ora, k: this.peso }; if (this.ora && this.ora.t < 1.25 && this.quanti < POSTI) this.fiato.metti(this.ora.id); else if (this.ora) this.fiato.consuma(this.ora.id); if (this.ora && !this.viso?.altrove) this.viso?.finisce(); this.ora = null; this.mano.visible = false }
 
   /** Torna 'morso' a ogni boccone e { finito: id } alla fine. */
   passo(dt, tu) {
@@ -32,13 +32,20 @@ export class Zaino {
     const O = this.ora, Y = this.viso?.altrove ? null : this.viso
     if (Y && (O || !Y.fermo)) Y.passo(dt)
     this.dt = (this.dt ?? 0) + dt; this.sparita = limita((this.sparita ?? 0) + (O ? dt : -dt) / 0.24, 0, 1); if (!O) return null // la racchetta di quella mano: via mentre si mangia, di nuovo in pugno appena finito
-    O.t += dt; if (this.mano.parent !== tu.gruppo) tu.gruppo.add(this.mano)
+    O.t += this.avanza(O, dt, tu); if (this.mano.parent !== tu.gruppo) tu.gruppo.add(this.mano)
     if (O.t > 0.5 && !O.fuori) { O.fuori = true; this.mostra(O.id) }
     { const f = (O.t - 1.3) / MORSO, u = f - Math.floor(f), beve = O.id === 'thermos'; Y?.fai(O.t < 1.02 || O.t > O.dura - 0.25 ? null : O.morsi < O.tot && (u > 0.72 || f < 0) ? 'apre' : u < 0.12 && O.t < O.dura - 0.5 ? (beve ? 'beve' : 'apre') : beve && u < 0.4 ? 'beve' : 'mastica') }
-    if (O.t >= O.dura) { this.ora = null; this.mano.visible = false; Y?.finisce(); this.fiato.consuma(O.id); return { finito: O.id } }
-    const n = Math.floor((O.t - 1.3) / MORSO); if (O.t > 1.3 && n >= O.morsi && O.t < O.dura - 0.5) { O.morsi = n + 1; O.k = O.morsi / O.tot; morsicato(this.pezzi.get(O.id), O.k * 0.97); return 'morso' }
+    this.cercaK = 0; if (O.t >= O.dura) { this.ora = null; this.mano.visible = false; Y?.finisce(); this.fiato.consuma(O.id); return { finito: O.id } }
+    const n = Math.floor((O.t - 1.3) / MORSO); if (O.t > 1.3 && n >= O.morsi && O.t < O.dura - 0.5) { O.morsi = n + 1; O.mastica = 0.8 + 0.45 * Math.random(); O.k = O.morsi / O.tot; morsicato(this.pezzi.get(O.id), O.k * 0.97); return 'morso' }
     return null
   }
+  /** Quanto va avanti il gesto: il suo ritmo, ma la merenda esce quando la mano è davvero nello zaino, e in aria o in piega forte si aspetta a mordere. */
+  avanza(O, dt, tu) {
+    let u = dt * O.v; const d = tu.chi, f = O.t - 1.3
+    if (O.t < 0.5 && O.t + u >= 0.5 && O.aspetta < 0.45 && !this.arrivata(tu)) { O.aspetta += dt; return Math.max(0, 0.499 - O.t) }
+    if (f > 0 && O.t < O.dura - 0.5) { u *= O.mastica; const via = 0.5 + 0.5 * Math.cos((f / MORSO) * Math.PI * 2) < 0.4; if (via && d && (d.aria || Math.abs(d.spigolo ?? 0) > 38) && O.aspetta < 4) { O.aspetta += dt; u = 0 } } return u
+  }
+  arrivata(tu) { const Z = tu.zaino, m = tu.punti?.manine?.[1]; return !Z?.mano || !m || tu.gruppo.worldToLocal(Z.mano.getWorldPosition(V)).distanceTo(m) < 0.16 }
   mostra(id) { let m = this.pezzi.get(id); if (!m) { this.pezzi.set(id, (m = modello(id))); this.mano.add(m) } for (const [k, q] of this.pezzi) q.visible = k === id; morsicato(m, 0); this.mano.scale.setScalar(1); this.mano.visible = true }
 
   /** Dove deve andare il braccio perché la mano entri nello zaino, sopra la spalla: due aste (omero, avambraccio col pugno) fino al punto `mano` di zaini.js.
@@ -52,11 +59,12 @@ export class Zaino {
   }
   /** Il braccio che pesca e porta alla bocca, sopra la posa che c'è. */
   posa(p, avanti = null) {
-    const O = this.ora; this.peso = 0; if (this.sparita > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, sfuma(0, 1, this.sparita))]; if (!O) return p
-    const t = O.t, k = sfuma(0, 0.28, t) * (1 - sfuma(O.dura - 0.3, O.dura, t)), cerca = 1 - sfuma(0.55, 0.95, t), su = sfuma(0.9, 1.25, t), f = t - 1.3, morso = f > 0 ? 0.5 + 0.5 * Math.cos((f / MORSO) * Math.PI * 2) : 1
+    const M = this.ora ? null : this.molla, O = this.ora ?? M?.O; this.peso = 0; if (this.sparita > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, sfuma(0, 1, this.sparita))]; if (!O) return this.fruga(p, avanti)
+    if (M && (M.k -= (this.dt ?? 0.016) * 3.2) <= 0) { this.molla = null; return p } if (M) this.dt = 0 // lasciata a metà: il braccio torna giù da dove sta
+    const t = O.t, k = (M ? sfuma(0, 1, M.k) : 1) * sfuma(0, 0.42, t) * (1 - sfuma(O.dura - 0.3, O.dura, t)), cerca = 1 - sfuma(0.55, 0.95, t), su = sfuma(0.9, 1.25, t), f = t - 1.3, morso = f > 0 ? 0.5 + 0.5 * Math.cos((f / MORSO) * Math.PI * 2) : 1
     const r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, DIETRO = (cerca > 0 && this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)])) || DAVANTI
-    const verso = (i) => [0, 1, 2].map((j) => { const m = DI_FIANCO[i][j] + (BOCCA[i][j] - DI_FIANCO[i][j]) * morso, b = DAVANTI[i][j] + (m - DAVANTI[i][j]) * su; return b + (DIETRO[i][j] - b) * cerca })
-    this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k) }
+    const verso = (i) => [0, 1, 2].map((j) => { const m = DI_FIANCO[i][j] + (BOCCA[i][j] - DI_FIANCO[i][j]) * morso, b = DAVANTI[i][j] + (m - DAVANTI[i][j]) * su; return b + (DIETRO[i][j] - b) * cerca + FUORI[i][j] * ARCO * cerca * (1 - cerca) })
+    this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); const g = ARCO * k * (1 - k) * cerca; p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k + FUORI[i][j] * g) } // verso la schiena si passa di fianco, mai attraverso la spalla
     p.giroSpalle = (p.giroSpalle ?? 0) - 14 * cerca * k; p.testaS = (p.testaS ?? 0) + (O.id === 'thermos' ? 16 : 3) * su * morso * k; p.testaG = (p.testaG ?? 0) + 16 * cerca * k; p.uovo = (p.uovo ?? 0) * (1 - k); p.ciondola = [0, k]
     // dallo zaino in poi la mano la guida la merenda: il morso arriva alle labbra
     const prima = p.tiene, w = su * k; p.mani = [p.mani?.[0], t > 0.45 ? O.id : t > 0.2 ? 'tesa' : 'bastone']
@@ -65,6 +73,13 @@ export class Zaino {
       this.stringe(tu, O, w, morso, avanti && destra, alto)
     ]
     return p
+  }
+  /** Fermi con lo zaino aperto: la mano ci sta dentro e fruga, la testa si gira un po' da quella parte; a zaino chiuso torna giù. */
+  fruga(p, avanti) {
+    const dt = Math.min(0.1, this.dt ?? 0.016), k0 = (this.cercaK = limita((this.cercaK ?? 0) + (this.guarda ? dt / 0.5 : -dt / 0.4), 0, 1)); this.dt = 0; if (!k0) return p
+    const k = sfuma(0, 1, k0), r = (p.rotta ?? 0) * 0.65 * Math.PI / 180, D = this.dietro(avanti ?? [-Math.sin(r), -Math.cos(r)]); if (!D) return p; const t = (this.cercaT = (this.cercaT ?? Math.random() * 9) + dt), g = ARCO * k * (1 - k), muove = [0.14 * Math.sin(t * 2.3) * Math.sin(t * 0.7), 0.2 * Math.max(0, Math.sin(t * 3.1 + Math.sin(t))), 0.1 * Math.sin(t * 1.9)]
+    p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) p.braccia[n] = p.braccia[n].map((v, j) => v + (D[i][j] + i * muove[j] - v) * k + FUORI[i][j] * g)
+    this.peso = k; p.giroSpalle = (p.giroSpalle ?? 0) - 12 * k; p.testaG = (p.testaG ?? 0) + (18 + 6 * Math.sin(t * 0.8)) * k; p.ciondola = [0, k]; p.mani = [p.mani?.[0], k > 0.5 ? 'sciolta' : 'tesa']; return p
   }
   /** La mano con la merenda: davanti al petto, e alla bocca a ogni morso. */
   stringe(tu, O, k, morso, destra, su) {

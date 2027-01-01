@@ -1,5 +1,6 @@
 // Perché niente si perda da lontano: un cartellino sopra partenze, porte, arrivo, stelle e snowpark, con i metri che mancano;
 // e le monete d'oro, in fila sulle piste delle gare e in volo sopra i salti dello snowpark.
+import { tocca } from './prendi-passando.js'
 import * as THREE from 'three'
 import { Monete } from './monete.js'
 import { comeNellaFoto, davanti } from './fumo-sopra.js'
@@ -83,7 +84,8 @@ export class Segnali {
     const P = this.p, V = this.vicine; let k = 0; V.length = 0; this.mucchio.inizia(this.t); this.mucchio.uTu.value.set(d.x, d.y ?? 0, d.z) // alla scheda grafica solo le monete vicine
     this.monete.forEach((m, i) => {
       const l = Math.hypot(d.x - m.x, d.z - m.z)
-      if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) {
+      if (d.caduta) m.avvicina = null
+      if (!m.presa && !d.caduta && l < 9 && tocca(m, l, l < 1.7 && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4))) { // quando la mano ci arriva: prendi-passando.js
         this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.inVolo.push({ t: 0, x: m.x - d.x, y: m.y - (d.y ?? m.y - 0.9), z: m.z - d.z, giro: this.giroDi(m, i), fila: this.fila, lato: this.fila % 2 ? -1 : 1 })
       }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0

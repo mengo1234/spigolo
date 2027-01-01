@@ -8,3 +8,19 @@
 - La cioccolata si beve a sorsi: uno di fretta, due o tre da soli. La spinta arriva al primo sorso, non quando si preme. Chi cade prima la rovescia. La tazza si tiene di fianco e l'orlo arriva alle labbra (prima si fermava al naso, 5 cm più in là).
 - `src/tunnel-ghiaccio.js`: un punto che non è un numero non rompe più la galleria (richiesta di Telefono).
 - Prove: `prove/lancio-vivo.mjs` (Node, col corpo vero), `prove/spigolo-zaino.mjs` (gioco vero, sui Mac).
+
+## Pezzo 2: raccolta di cubi, gettoni e monete del baule
+- Prima le cose sparivano a 1,7 metri e il corpo non faceva niente. Ora il braccio dalla parte giusta si allunga poco prima di arrivarci, la mano si chiude e torna giù: `src/prendi-passando.js`.
+- La cosa si prende quando le si arriva accanto, non quando si entra nel cerchio: una volta sola, da 1,5 a 33 m/s, e chi prima la prendeva la prende ancora.
+- Con una mano occupata (arma, granata, tazza) va l'altra; con tutte e due occupate si prende senza gesto. Chi cade, fa un trick o cambia strada abbassa il braccio da dove sta.
+- Le monete del baule finiscono nelle mani a conca davanti alla pancia, non dentro il petto.
+- Difetto noto: passando veloce la mano resta a 25-37 cm dal gettone, perché è basso e il busto non si china ancora.
+- Prova: `prove/prendi-passando.mjs`.
+
+## Pezzo 3: lo zaino
+- La merenda esce quando la mano è davvero nello zaino, di fretta si mangia più svelti, i morsi non sono più a tempo di orologio, e in aria o in piega forte si aspetta a mordere.
+- La mano va allo zaino passando in alto accanto all'orecchio: prima attraversava la spalla di scatto (28 cm in un fotogramma, ora 11).
+- Merenda lasciata a metà: il braccio torna giù da dove sta.
+- Da fermi, con lo zaino aperto, la mano ci fruga dentro; prima il corpo restava immobile.
+- Difetto di prima, non risolto: in tavola «goofy» il boccone resta a 6-10 cm dalle labbra (`prove/merenda-tavola.mjs`, rossa anche su main), il braccio è già al limite.
+- Prova: `prove/zaino-merenda.mjs`.
