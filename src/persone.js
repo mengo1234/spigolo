@@ -155,9 +155,11 @@ export function corpoSiDisegna(p, chiede = siDisegna) {
 }
 /** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
  *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
+/** Da vicino si aspetta poco: al banco, a due metri dalla camera, per otto secondi si vedeva un uomo col cranio dipinto (foto del giro Mac 53142288586). */
+export const TARDI_QUI = 2
 export const TARDI = 8; export function cappelloTardi(p, dt, arriva, cuce) {
   const T = p.cose.filter((q) => q.lato === 'T' && !q.via && COPRE.test(q.tipo))
-  if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > TARDI) p.senza = 1 }
+  if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > (p.dist < 9 ? TARDI_QUI : TARDI)) p.senza = 1 }
   else if (p.senza === 1) { if (T.every((q) => arriva(q.h))) p.senza = 2 } else if (!cuce(p)) p.senza = p.tarda = 0
   return p.senza === 1
 }
