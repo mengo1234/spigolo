@@ -317,7 +317,24 @@ export class Animali {
     const C = b.C, vista = (b.passaggio && b.passaggio.eta < b.passaggio.attesa) || b.stato === 'allerta' || b.stato === 'siede' && D < b.S.vede * 0.7 || b.stato === 'saluta' || b.stato === 'guarda' || !!b.branco && !b.branco.guardaAvanti || b.stato === 'ruba' && Math.sin(this.t * 0.9 + b.base) > 0.5, e = Math.min(1, dt * (vista ? 6 : 2.5)), q = giro(Math.atan2(b.gx !== undefined ? b.gx - b.x : dx, b.gz !== undefined ? b.gz - b.z : dz) - b.rotta)
     const yaw = vista ? limita(q, -1.25, 1.25) : b.stato === 'fugge' ? 0.10 * Math.sin(this.t * 1.7 + b.base) : 0.5 * Math.sin(this.t * 0.35 + b.base) * (b.stato === 'pascola' ? 0.5 : 1), alto = limita(Math.atan2(this.me.y + 1.2 - (b.y + C.O.anca * b.k * 1.4), D), -0.5, 0.32)
     C.gYaw += (yaw - C.gYaw) * e; C.gSu += ((vista ? b.branco ? Math.min(alto, 0.12) - 0.42 : alto + 0.12 : b.stato === 'ruba' ? -0.3 : 0) - C.gSu) * e; b.girati = (vista && Math.abs(q) > 1.15 && b.stato !== 'siede') ; if (b.girati && !b.vuole && !b.branco) b.verso = b.rotta + limita(q, -1.2, 1.2)
-    const su = b.testaGiu ?? (b.stato === 'pascola' && !(b.t % 7 > 5.4) || b.stato === 'ruba' && b.ruba > 0 ? 1 : 0); C.bruca += (su - C.bruca) * Math.min(1, dt * 2.2)
+    let su = b.stato === 'ruba' && b.ruba > 0 ? 1 : 0
+    if (b.stato === 'pascola' && !vista && !b.scossa && !b.vuole && b.v < .12) {
+      // Prima di abbassare il collo controlla lo spazio fino al muso.
+      const h = C.O.anca * b.k, a = b.rotta + C.gYaw
+      const d = Math.hypot(C.O.muso[0], C.O.muso[2]) * b.k + .35 * h
+      const x = b.x + Math.sin(a) * d, z = b.z + Math.cos(a) * d
+      if (this.strada(b.x, b.z, x, z) && Math.abs(this.suolo(x,z) - b.y) < .85 * h) {
+        const attenzione = liscio(.65, 1.15, D / Math.max(1, b.S.vede))
+        su = attenzione * (.88 + .12 * Math.sin(C.t * (1 + b.ritardo) + b.base))
+      }
+    }
+    const meta = b.testaGiu ?? su
+    C.bruca += (meta - C.bruca) * (1 - Math.exp(-dt * (vista || b.scossa ? 9 : 3)))
+    // Correzione continua dalla posa precedente, anche sulla neve inclinata.
+    if (C.bruca > .6 && !C.salta && meta > .6) {
+      const [x,y,z] = C.muso, h = C.O.anca * b.k
+      C.brucaA = limita(C.brucaA + dt * 2 * ((y - this.suolo(x,z)) / h - .045), -.28, .22)
+    } else C.brucaA *= Math.exp(-dt * 4)
     for (let i = 0; i < 2; i++) { const v = vista ? limita(q * (i ? -1 : 1) * 0.4, -0.5, 0.8) : Math.sin(this.t * (0.5 + 0.13 * i) + b.base * (i + 1)) > 0.6 ? 0.9 : 0; C.orecchie[i] += (v - C.orecchie[i]) * Math.min(1, dt * 7) }
     const sied = (b.stato === 'siede' || b.stato === 'guarda' && b.t > 1.2) && b.v < 0.1 ? 1 : 0; C.siede += (sied - C.siede) * Math.min(1, dt * 3.2); C.ansima = b.affanno * (b.v < 2 ? 1 : 0.4); if (C.bocca > 0 && !b.branco) C.bocca = Math.max(0, C.bocca - dt * 1.6)
     if (b.nome === 'capriolo' || b.nome === 'cervo' || b.nome === 'lepre') C.coda += ((b.stato === 'fugge' ? 0.9 : 0) - C.coda) * e
