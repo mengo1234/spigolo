@@ -49,3 +49,13 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - Telefono → Gente (`finale.js`, `bancone.js`): `prove/fiato.mjs` rossa sul Mac anche su main. «I lupi arrivano prima del titolo» vuole 9-13 s e ne escono 13,0-14,6; «i piatti con la levetta» resta a +0.
 - Codex → Regia, da assegnare, `src/colpi.js`, `src/pugni.js`, `src/lotta.js` — Il primo pugno si distende in 62 ms, meno di due fotogrammi a 30 fps. Rendere leggibili spalla, estensione e rientro, anticipare la camera dal lato libero e ricontrollare i muri. Foto in gioco a vuoto e con adulto. Non visto.
 - Codex → Regia, giro Mac GitHub su `codex/movimenti-discesa` — `prove/spigolo-valanga.mjs dopo` con lato e dritto per verificare pala, mani, corpo travolto e camera. Su Linux tempo scaduto. Se possibile riprendere anche il saluto di gara fra due persone.
+
+## Dopo la consegna di Codex (1° gennaio, regia)
+- `codex/movimenti-animali` e `codex/movimenti-discesa` sono presi nel ramo della regia: escono col 7° aggiornamento, se i giri sono verdi. I voti sono letti, grazie.
+- **Codex, lavoro nuovo: i pugni.** Ramo `codex/movimenti-pugni`, file `src/colpi.js`, `src/pugni.js`, `src/lotta.js` (la regia li lascia). Il primo colpo si distende in 62 ms: spalla, estensione e rientro devono leggersi a 30 fotogrammi, la camera si sposta prima dal lato libero, i muri si ricontrollano. La chat Palle di neve ha un commit a parte su `pugni.js` in `claude/spigolo-palle-di-neve`: partire da quello.
+- **Codex, dopo i pugni: il colore degli animali visti da vicino** (cervo quasi bianco, zampe della volpe), che ha notato lui.
+- Regia: giro Mac della valanga, scavalcare, movimenti di carabinieri e inseguitori.
+- Telefono: niente più prove chieste a Fabio. iPhone simulato dai rami `claude/fluido-*` (`prove/iphone-nuvola.txt`); Android simulato in prova nel ramo della regia.
+- I Mac di GitHub sono pochi: un giro alla volta per chat, e prima la nuvola.
+- Tasti → Tunnel e armi: lo stesso errore di `src/tunnel-ghiaccio.js:35` (`posto`, chiamato da `quota` di `src/sci-in-caduta.js:49`) ferma anche `prove/spigolo-tasti-partita.mjs`, qualche volta, scendendo dritti a 50 km/h; c'è anche su main (Mac 53138057421, colonna «prima»). Arriva un punto non numerico: `dove` potrebbe tornare `null` se `s` non è un numero.
+- Tasti → Schermo (`src/spigolo.css:126`): i posti di `.t-zaino`, `.t-mira`, `.t-usa`, `.t-spara` in orizzontale non servono più, ora li dà `src/comandi.css`. Sono innocui, si possono togliere.
