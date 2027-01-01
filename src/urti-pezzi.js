@@ -57,20 +57,20 @@ export class PezziVeri {
   mappa(o) { const T = this.mappe.get(o); if (T) return T; const g = this.studio?.o === o ? this.studio.g : this.leggi(o); this.studio = this.studio?.o === o ? null : this.studio; let q = g.next(); while (!q.done) q = g.next(); return q.value }
   materia(K) { const { G } = K, mat = G.g.attributes.mat; return (K.di ??= G.ombra ? 'ombra' : G.targa ? 'targa' : mat ? GENERI[Math.round(mat.getZ(G.I.array[K.tri[0]]) * 255 / 16)] ?? 'ferro' : 'neve') }
   /** Pali dei cartelli, ringhiere delle corsie, panche: si vedevano ma ci si passava attraverso. Qui diventano ostacoli, e come ostacoli si piegano e si rompono.
-   *  Restano liberi i varchi (due cose alte uguali a meno di un metro e trenta, come i tornelli) e le strade per uscire dagli impianti. */
+   *  Nei varchi (due cose alte uguali a meno di un metro e trenta, come i tornelli) piano si passa in mezzo e le strade per uscire dagli impianti. */
   *scopre(T) {
     const B = this.M.barriere, h = this.U.h, C = [], tutti = []; if (!B.aggiungi) return; let n = 0
     for (const L of T.celle.values()) for (const K of L) { if (++n % 400 === 0) yield; const di = this.materia(K); if (di !== 'legno' && di !== 'ferro' && di !== 'lamiera') continue; const y = h((K.x0 + K.x1) / 2, (K.z0 + K.z1) / 2), q = { K, di, y, x0: K.x0, x1: K.x1, z0: K.z0, z1: K.z1, giu: K.y0 - y, su: K.y1 - y }; if (q.su > 0.3 && q.giu < 1.6) tutti.push(q) }
-    const lungo = (q) => Math.hypot(q.x1 - q.x0, q.z1 - q.z0), fuori = (x, z) => { return !B.vicine(x, z, 0.5) }
+    const lungo = (q) => Math.hypot(q.x1 - q.x0, q.z1 - q.z0), fuori = (x, z) => { return !B.vicine(x, z, 0.3) }
     for (const q of tutti) { if (++n % 60 === 0) yield; if (q.giu > 0.12 || q.su < 0.7) continue // parte dai piedi: pali e gambe
       const palo = lungo(q) < 0.45; if (palo ? q.su > 3.4 : q.su > 1.35 || Math.min(q.x1 - q.x0, q.z1 - q.z0) > 0.5) continue; const x = (q.x0 + q.x1) / 2, z = (q.z0 + q.z1) / 2; if (fuori(x, z)) C.push({ ...q, palo, x, z }) }
     const via = this.vie(T), lib = (x, z) => via.every(([a, b]) => Math.hypot(a - x, b - z) > 1.5), posti = []
-    for (const q of C) { if (!lib(q.x, q.z)) continue; const varco = C.some((k) => { const l = Math.hypot(k.x - q.x, k.z - q.z); return k !== q && l > 0.42 && l < 1.3 && Math.abs(k.su - q.su) < 0.25 && !this.legati(tutti, q, k) }); if (varco || posti.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < 0.3)) continue; posti.push(q); const s = { ax: q.x - 0.02, az: q.z, bx: q.x + 0.02, bz: q.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'palo' }; if (this.buona(s)) B.aggiungi(s) }
+    for (const q of C) { if (!lib(q.x, q.z)) continue; const varco = C.some((k) => { const l = Math.hypot(k.x - q.x, k.z - q.z); return k !== q && l > 0.42 && l < 1.3 && Math.abs(k.su - q.su) < 0.25 && !this.legati(tutti, q, k) }); if (posti.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < 0.3)) continue; posti.push(q); const s = { ax: q.x - 0.02, az: q.z, bx: q.x + 0.02, bz: q.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'palo', piano: varco ? 3.5 : 0 }; if (this.buona(s)) B.aggiungi(s) }
     for (const q of tutti) { if (++n % 60 === 0) yield; if (q.giu < 0.35 || q.giu > 1.1 || q.su > 1.25 || q.su < 0.75 || lungo(q) < 1 || Math.min(q.x1 - q.x0, q.z1 - q.z0) > 0.45 * lungo(q)) continue // un corrente teso fra due di quei pali
       const suoi = posti.filter((p) => p.x > q.x0 - 0.15 && p.x < q.x1 + 0.15 && p.z > q.z0 - 0.15 && p.z < q.z1 + 0.15); if (suoi.length < 2) continue; suoi.sort((a, b) => a.x + a.z - b.x - b.z); const [a, b] = [suoi[0], suoi.at(-1)]; if (!B.lista.some((s) => s.scoperto === 'corrente' && Math.hypot(s.ax - a.x, s.az - a.z) + Math.hypot(s.bx - b.x, s.bz - b.z) < 0.4)) { const s = { ax: a.x, az: a.z, bx: b.x, bz: b.z, tipo: q.di === 'legno' ? 'legno' : 'ferro', alto: q.su, dentro: T.o, casa: true, scoperto: 'corrente' }; if (this.buona(s)) B.aggiungi(s) } }
   }
   /** Due pali uniti da un corrente sono una ringhiera, non un varco. */
-  legati(tutti, a, b) { return tutti.some((q) => q.giu > 0.2 && q.giu < 1.1 && [a, b].every((p) => p.x > q.x0 - 0.12 && p.x < q.x1 + 0.12 && p.z > q.z0 - 0.12 && p.z < q.z1 + 0.12)) }
+  legati(tutti, a, b) { return tutti.some((q) => q.giu > 0.2 && q.giu < 1.1 && [a, b].every((p) => p.x > q.x0 - 0.3 && p.x < q.x1 + 0.3 && p.z > q.z0 - 0.3 && p.z < q.z1 + 0.3)) }
   /** I punti da cui si esce dagli impianti e si arriva alle sedie, uno ogni metro. */
   vie() { if (this.strade) return this.strade; const L = []; for (const imp of this.M.impianti ?? []) { const v = imp.monte && this.uscita?.(imp); if (v) for (let q = 0; q < v.L; q += 1) { const a = v.a(q); L.push([a.x, a.z]) } } return (this.strade = L) }
   /** I pezzi attorno a (x, z), coi punti di adesso (possono essere già storti). Si guardano da vicino solo quelli che servono. */
@@ -149,24 +149,39 @@ export class PezziVeri {
 
   /** I ferri che si toccano attorno al colpo, coi cartelli che portano: un pannello, una ringhiera. null se non c'è niente, o se fa parte di una cosa grande. */
   scegli(X, vicini, tutti) {
-    const semi = vicini.filter((c) => !['neve', 'cemento', 'sasso', 'ombra'].includes(c.di)); let L = semi.filter((c) => this.tocca(c, X.px, X.pz, 0.25 + X.largo)); if (!L.length) return null
+    const r = X.s?.piano ? 0.9 : X.s?.scoperto === 'palo' ? 1.5 : 9, semi = vicini.filter((c) => !['neve', 'cemento', 'sasso', 'ombra'].includes(c.di) && (c.max[1] > X.y0 + 0.15 || c.lungo < 0.8) && Math.hypot(c.m[0] - X.px, c.m[2] - X.pz) < r); /* pedane e nastri restano giù; un tornello non si porta via la fila */ let L = semi.filter((c) => this.tocca(c, X.px, X.pz, 0.25 + X.largo)); if (!L.length) return null
     for (let n = 0; n < 5; n++) { const piu = semi.filter((c) => !L.includes(c) && L.some((q) => [0, 1, 2].every((i) => c.min[i] < q.max[i] + 0.015 && c.max[i] > q.min[i] - 0.015))); if (!piu.length) break; L = [...L, ...piu] }
     if (L.some((c) => c.lungo > GRANDE)) return null; for (const c of L.filter((c) => c.dritto && c.lungo > 1.6)) L = [...L, ...tutti.filter((q) => !L.includes(q) && !['neve', 'cemento', 'sasso', 'ombra'].includes(q.di) && q.lungo < 1.3 && this.distanza(c, q.m) < 0.34)]; return L
   }
   /** Una cosa scoperta vale come ostacolo solo se si sa anche romperla. */
-  buona(s) { const px = (s.ax + s.bx) / 2, pz = (s.az + s.bz) / 2, y0 = this.U.h(px, pz), T = this.trova(s.dentro, px, pz, y0), V1 = T.filter((c) => c.max[1] > y0 - 0.1 && c.min[1] < y0 + 1.55); return s.tipo === 'legno' ? V1.some((c) => c.di === 'legno' && c.lungo > 0.5 && (s.scoperto === 'corrente' || c.dritto && Math.hypot(c.m[0] - px, c.m[2] - pz) < 0.3)) : !!this.scegli({ px, pz, largo: 0 }, V1, T) }
+  buona(s) { const px = (s.ax + s.bx) / 2, pz = (s.az + s.bz) / 2, y0 = this.U.h(px, pz), T = this.trova(s.dentro, px, pz, y0), V1 = T.filter((c) => c.max[1] > y0 - 0.1 && c.min[1] < y0 + 1.55); return s.tipo === 'legno' ? V1.some((c) => c.di === 'legno' && c.lungo > 0.5 && (s.scoperto === 'corrente' || c.dritto && Math.hypot(c.m[0] - px, c.m[2] - pz) < 0.3)) : !!this.scegli({ px, pz, largo: 0, y0, s }, V1, T) }
   /** Una transenna: poco trema, di più si piega, forte si stacca intera e ammaccata. */
   pannello(X, vicini, tutti) {
     const L = this.scegli(X, vicini, tutti); if (!L) return X.s.varchi ? (X.passa = true) : false
-    const neve = tutti.filter((q) => q.di === 'neve' && L.some((c) => this.distanza(c, q.m) < 0.06)); const J = (X.s.scoperto === 'palo' ? 5200 : 2400) * tra(0.85, 1.15), dx = X.ux, dz = X.uz, fondo = (e) => limita(0.05 + 0.2 * Math.sqrt(e / J), 0, 0.42), gobba = (x, y, z, f) => { const s = -(x - X.px) * dz + (z - X.pz) * dx, h = y - X.y0; return f * Math.exp(-s * s * 3.2 - (h - 0.8) ** 2 * 1.6) }
+    const neve = tutti.filter((q) => q.di === 'neve' && L.some((c) => this.distanza(c, q.m) < 0.06)); const J = (X.s.piano ? 3600 : X.s.scoperto === 'palo' && X.s.alto > 1.6 ? 5200 : 2400) * tra(0.85, 1.15), dx = X.ux, dz = X.uz, fondo = (e) => limita(0.05 + 0.2 * Math.sqrt(e / J), 0, 0.42), gobba = (x, y, z, f) => { const s = -(x - X.px) * dz + (z - X.pz) * dx, h = y - X.y0; return f * Math.exp(-s * s * 3.2 - (h - 0.8) ** 2 * 1.6) }
     for (const q of neve) { this.togli(X, q); this.sfarina(q) }
     if (X.E < J) { const f = fondo(X.E), pende = 0.5 * X.E / J; this.deforma(X, L, (x, y, z) => gobba(x, y, z, f) + pende * Math.max(0, y - X.y0), X.E > 250 ? 0.8 : 0, dx, dz); this.spende(X, X.E * 0.5); this.conti.storti++; return true }
     this.spende(X, J); const v = this.corsa(X), f = fondo(X.E); for (const c of L) this.togli(X, c); this.insieme(X, L, v, (x, y, z) => gobba(x, y, z, f), 19); X.passa = true; this.minuto(X, 'ferro'); this.U.suona('metallo', limita(0.5 + X.vn / 22, 0, 1), X.px, X.pz, true); this.U.conti.staccati++; return true
   }
+  serve(s) { return arredo(s) ? this.arredi(s)[0] : null }
+  /** Quanti joule per un arredo, e quanto pesa: lampione, cartello di legno, cassonetto (su ruote: si spinge), sbarra. */
+  arredi(s) { const g = s.giro; return s.alto > 4 ? [24000, 120] : s.tipo === 'legno' ? [1300, 24] : g.w > 0.5 ? [260, 48] : [7000, 60] }
+  /** Un arredo che sta nella maglia di un edificio (il piazzale a valle): i suoi triangoli si staccano come quelli dei tavoli (mobili.js) e diventa un corpo vero. */
+  stacca(X, kg) {
+    const s = X.s, L = this.M.mobili, B = this.M.brecce; if (!L || !B) return false; const suoi = this.M.barriere.lista.filter((q) => q.giro === s.giro), g = s.giro, y = this.U.h(g.x, g.z)
+    for (const E of B.vicini(g.x, g.z, 2.5)) {
+      if (E.R === s.dentro || !E.R.userData.terra) continue; const R = E.R, inv = R.matrixWorld.clone().invert(), p = new THREE.Vector3(g.x, y, g.z).applyMatrix4(inv); let a = 0, b = 0; for (const q of suoi) { V.set(q.ax, y, q.az).applyMatrix4(inv); a = Math.max(a, Math.abs(V.x - p.x)); b = Math.max(b, Math.abs(V.z - p.z)) }
+      const alto = s.alto > 4, e = new THREE.Matrix4().makeTranslation(p.x, p.y, p.z), m = R.matrixWorld.clone().multiply(e), T = { massa: () => kg, di: s.tipo === 'legno' ? 'legno' : 'metallo', alto: s.alto, dentro: () => (v) => v.y > -0.6 && v.y < 7 && (Math.abs(v.x) < a + 0.16 && Math.abs(v.z) < b + 0.16 || alto && v.y > 3 && Math.hypot(v.x, v.z) < 2.6) }
+      const o = { tipo: 'arredo', e: e.toArray(), massa: kg }, q = { o, T, R, m, inv: m.clone().invert(), locale: e.clone().invert(), x: g.x, y, z: g.z, a, b, alto: s.alto, raggio: Math.hypot(a, b), via: null }, v = this.corsa(X), k = Math.min(1, X.massa / (X.massa + kg)) * v * (X.massa > 1000 ? 1 : 0.8), u = [X.ux * k, 0.2, X.uz * k]; this.salva(X, u)
+      const nati = L.stacca(q, { J: u.map((w) => w * kg), K: [g.x, y + Math.min(0.9, s.alto * 0.6), g.z], forte: 0 }); if (!nati.length) continue
+      q.via.t = -1e9; for (const c of nati) this.nostri.add(c); X.ripristina.push(() => { for (const c of nati) this.nostri.delete(c); L.rimetti(q) }); return true // lo rimette la storia degli urti, quando sei lontano: non si rialza da solo
+    } return false
+  }
   /** Gli arredi attorno alla stazione: cartello di legno, sbarra, lampione, cassonetto. Pesano, e servono joule veri. */
   arredo(X, tutti) {
-    const g = X.s.giro, L = tutti.filter((c) => c.di !== 'neve' && c.di !== 'ombra' && Math.abs(c.m[0] - g.x) < Math.max(g.w, g.d) + 1.3 && Math.abs(c.m[2] - g.z) < Math.max(g.w, g.d) + 1.3 && c.max[1] > X.y0 - 0.2); if (!L.length) return false
-    const alto = X.s.alto > 4, [J, kg] = alto ? [30000, 120] : X.s.tipo === 'legno' ? [1300, 24] : g.w > 0.5 ? [260, 48] : [7000, 60]; if (X.E < J) { this.deforma(X, L, (x, y) => 0.06 * Math.max(0, y - X.y0) * X.E / J, 0.2, X.ux, X.uz); return true }
+    const g = X.s.giro, L = tutti.filter((c) => c.di !== 'neve' && c.di !== 'ombra' && Math.abs(c.m[0] - g.x) < Math.max(g.w, g.d) + 0.12 && Math.abs(c.m[2] - g.z) < Math.max(g.w, g.d) + 0.12 && c.max[1] > X.y0 - 0.2 && !c.K.via); const [J, kg] = this.arredi(X.s), fuori = () => { X.passa = true; for (const q of this.M.barriere.lista) if (q.giro === g) { (q.varchi ??= []).push([g.x, g.z]); X.ripristina.push(() => { q.varchi = null }) } }
+    if (X.E >= J && this.stacca(X, kg)) { this.spende(X, J); fuori(); this.U.suona(X.s.tipo === 'legno' ? 'legno' : 'metallo', 1, X.px, X.pz, true); this.U.conti.staccati++; return true }
+    if (!L.length) return false; if (X.E < J) { this.deforma(X, L, (x, y) => 0.06 * Math.max(0, y - X.y0) * X.E / J, 0.2, X.ux, X.uz); return true }
     this.spende(X, J); for (const c of L) this.togli(X, c); this.insieme(X, L, this.corsa(X), null, kg); X.passa = true; this.minuto(X, X.s.tipo); this.U.suona(X.s.tipo === 'legno' ? 'legno' : 'metallo', 0.9, X.px, X.pz, true); this.U.conti.staccati++; return true
   }
   tocca(c, x, z, r) { return x > c.min[0] - r && x < c.max[0] + r && z > c.min[2] - r && z < c.max[2] + r && this.lungo({ px: x, pz: z }, c)[1] < r + 0.5 * c.largo }
