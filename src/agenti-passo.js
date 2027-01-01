@@ -29,7 +29,7 @@ export class PassoAgente {
   passo(dt, p, guarda) {
     const n = this.n, o = this.o, t = p?.t ?? 9, rotta = Math.PI - n.yaw; this.t += dt; this.guarda = guarda; this.p = p
     this.m = !p ? 0 : p.fase === 'scende' ? liscio(0.18, 1, t / PIEDE.togli) : p.fase === 'sale' ? 1 - liscio(0.1, 0.86, t / PIEDE.metti) : 1
-    this.chino = !p ? 0 : p.fase === 'scende' ? Math.sin(Math.PI * limita(t / PIEDE.togli, 0, 1)) : p.fase === 'sale' ? Math.sin(Math.PI * limita(t / PIEDE.metti, 0, 1)) : 0
+    this.chino = !p ? 0 : p.fase === 'scende' ? Math.sin(Math.PI * limita(t / PIEDE.togli, 0, 1)) : p.fase === 'sale' ? Math.sin(Math.PI * limita(t / PIEDE.metti, 0, 1)) : p.fase === 'butta' ? 0.9 * Math.sin(Math.PI * limita((t - 0.9) / 1, 0, 1)) : 0
     const primo = this.da === undefined, k = 1 - Math.exp(-dt * 14), vx = primo || !dt ? 0 : (n.x - this.da[0]) / dt, vz = primo || !dt ? 0 : (n.z - this.da[1]) / dt, tanto = Math.hypot(vx, vz) > 9, g = primo || !dt ? 0 : Math.atan2(Math.sin(rotta - o.rotta), Math.cos(rotta - o.rotta)) / dt
     if (!tanto) { o.vx += (vx - o.vx) * k; o.vz += (vz - o.vz) * k; o.w += (limita(g, -6, 6) - o.w) * k } o.manca = o.w * 0.12; o.x = n.x; o.z = n.z; o.rotta = rotta; o.v = Math.min(5.4, Math.hypot(o.vx, o.vz)); if (o.v < 0.1) { o.vx = o.vz = o.v = 0 } this.da = [n.x, n.z]
     if (primo || tanto) this.passi.metti(o); avanzaScarponi(this.finto, dt, o, (i, f, v) => { if (this.m > 0.9) this.orma?.(f.x, f.z, f.r, v) }, cadenza, aTerraPer)
@@ -55,6 +55,12 @@ export class PassoAgente {
       gira(21 + i * 3, F.gi[i], Y[0], Y[1], Y[2]); const Q = F.fissi?.[i]; if (Q) r.set(-Q.x, Q.y, -Q.z, Q.w); else r.identity(); r.normalize().toArray(Y, 33 + i * 4)
       gira(27 + i * 3, F.p[i]); a.set(0, SUOLA - CAVIGLIA, 0).applyQuaternion(r); for (let j = 0; j < 3; j++) Y[27 + i * 3 + j] += a.getComponent(j)
       if (this.chino > 0) Y[28 + i * 3] += 0.07 * m * (1 - m) * 4 * 0.5 // esce dall'attacco verso l'alto
+    }
+    // si butta: lungo disteso con le mani avanti, poi si rialza passando dalle ginocchia
+    const tb = this.p?.fase === 'butta' ? this.p.t : 9, giu = liscio(0.02, 0.26, tb) * (1 - liscio(0.95, 1.7, tb)); if (giu > 0) {
+      const volo = Math.sin(Math.PI * limita(tb / 0.34, 0, 1)) * 0.22, va = (i, x, y_, z) => { Y[i] += (x - Y[i]) * giu; Y[i + 1] += (y_ - Y[i + 1]) * giu; Y[i + 2] += (z - Y[i + 2]) * giu }, piede = this.butta ??= new THREE.Quaternion().setFromAxisAngle(a.set(1, 0, 0), 1.25)
+      va(0, 0, 0.2 + volo, 0); va(3, 0, 0.16, 0.98); va(6, 0, -0.98, 0.16)
+      for (const i of [0, 1]) { const l = i ? -1 : 1; va(9 + i * 3, l * 0.24, 0.13 + volo, 0.98); va(15 + i * 3, l * 0.4, 0.18 + volo, 0.66); va(21 + i * 3, l * 0.12, Y[1] - 0.5, Y[2] - 0.2); r.fromArray(Y, 33 + i * 4).slerp(piede, giu).toArray(Y, 33 + i * 4); a.set(0, SUOLA, 0).applyQuaternion(r); va(27 + i * 3, l * (0.13 + 0.03 * i) + a.x, 0.1 + volo + a.y, -0.78 - 0.08 * i + a.z) }
     }
     // ti è addosso: allunga una mano verso la tua spalla, l'altra segue
     const D = this.guarda, lx = D ? D.x - o.x : 9, lz = D ? D.z - o.z : 9, ld = Math.hypot(lx, lz), cy = Math.cos(this.n.yaw), sy = Math.sin(this.n.yaw), av = lx * sy + lz * cy, sx0 = lx * cy - lz * sy, vuole = this.p?.fase === 'corre' && this.caccia && av > 0.2 ? 1 - liscio(1.5, 2.3, ld) : 0; this.presa = (this.presa ?? 0) + (vuole - (this.presa ?? 0)) * 0.16

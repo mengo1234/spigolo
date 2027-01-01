@@ -99,7 +99,7 @@ export class Caccia {
     if (u.tipo === 'eli') { // gira largo attorno a dove sei, o dove ti ha visto
       const c = this.visto || u.vede ? d : this.ultimo, a = u.t * 0.22 + u.fase, R = u.vede ? 26 : 34 + this.raggio * 0.4, px = c.x + Math.sin(a) * R, pz = c.z + Math.cos(a) * R, dx = px - u.x, dz = pz - u.z, q = Math.hypot(dx, dz) || 1, vv = Math.min(34, q * 0.8); u.vx = (u.vx ?? 0) + (dx / q * vv - (u.vx ?? 0)) * Math.min(1, dt * 0.9); u.vz = (u.vz ?? 0) + (dz / q * vv - (u.vz ?? 0)) * Math.min(1, dt * 0.9); u.x += u.vx * dt; u.z += u.vz * dt; u.v = Math.hypot(u.vx, u.vz); u.yaw += verso(u.yaw, Math.atan2(c.x - u.x, c.z - u.z)) * Math.min(1, dt * 1.6); return
     }
-    if (aPiedi(this, u, dt, d)) return // ha lasciato gli sci: src/agenti-piede.js
+    if (aPiedi(this, u, dt, d, L)) return // ha lasciato gli sci: src/agenti-piede.js
     // il traguardo: te, un punto davanti a te, o un pezzo della zona da battere
     let px, pz, spinta = false; const fx = Math.sin(d.rotta), fz = -Math.cos(d.rotta)
     if (this.stato === 'insegue') {
