@@ -17,16 +17,19 @@ export class Scavalca {
     if (f < 0) return null; let b = f; for (let s = f; s < f + FONDO + .1; s += .04) { const c = cima(s); if (c > BASSO * .8) { b = s; h = Math.max(h, c) } else if (s > b + .12) break }
     if (!this.libero(d.x + sx * f, d.z + sz * f, y + h, [.42, .85])) return null // sopra ci deve passare il corpo
     if (b - f < FONDO) {
-      const s = b + .52, x = d.x + sx * s, z = d.z + sz * s, y1 = P.terreno(x, z, y), giu = y - y1; if (giu < 1.3 && giu > -.35 && this.libero(x, z, y1, [.68, 1.08, 1.5]) && !P.muro(x, z)) return { che: 'oltre', r, f, b, h, y1, lungo: s }
+      const s = b + .52, x = d.x + sx * s, z = d.z + sz * s, y1 = P.terreno(x, z, y), giu = y - y1; if (giu < 1.3 && giu > -.35 && this.libero(x, z, y1, [.68, 1.08, 1.5]) && !C.spingi({ x, z }, y1) && !P.muro(x, z)) return { che: 'oltre', r, f, b, h, y1, lungo: s }
     }
-    const s = f + .36, x = d.x + sx * s, z = d.z + sz * s, q = C.piano(x, z, y, ALTO + .05); if (q && Math.abs(q.y - y - h) < .12 && cima(s + .2) > h - .12) { const y1 = q.y; if (this.libero(x, z, y1, [.68, 1.08, 1.5]) && !P.muro(x, z)) return { che: 'sopra', r, f, b, h, y1, lungo: s } }
+    for (const o of [.36, .5, .26]) { // dove si sta in piedi sopra: se lì c'è qualcosa accanto, un palmo più in là o più in qua
+      const s = f + o, x = d.x + sx * s, z = d.z + sz * s, q = C.piano(x, z, y, ALTO + .05); if (!q || Math.abs(q.y - y - h) > .12 || cima(s + .2) < h - .12) continue
+      const y1 = q.y; if (this.libero(x, z, y1, [.68, 1.08, 1.5]) && !C.spingi({ x, z }, y1) && !P.muro(x, z)) return { che: 'sopra', r, f, b, h, y1, lungo: s }
+    }
     return null
   }
   libero(x, z, y, alt) { const C = this.P.calp; return !alt.some((a) => C.tocca(x, y + a, z, .2)) }
   /** Chi preme il salto passa prima di qui. Torna vero se si scavalca. */
   prova(v) {
     const P = this.P, d = P.d; if (this.via || P.volo || P.porta || P.legato > 0 || d.caduta || d.scena || P.semplice?.()) return false
-    const r = v > .6 ? Math.atan2(P.vx, -P.vz) : d.rotta, q = this.trova(r, v); if (!q) return false
+    const r = v > .6 ? Math.atan2(P.vx, -P.vz) : d.rotta, q = this.trova(r, v) ?? this.trova(r, v + 1.2) ?? this.trova(r + .13, v) ?? this.trova(r - .13, v); if (!q) return false // un bordo preso di striscio non deve far fallire il gesto
     const forza = 1 - .3 * (P.fiacco ?? 0); q.t = 0; q.v = v; q.x = d.x; q.z = d.z; q.y = d.y; q.lato = (P.passi.fase ?? 0) < .5 ? 1 : -1
     q.T = (q.che === 'oltre' ? limita(q.lungo / Math.max(2.3, v * .92), .46, .85) + .12 * q.h : .62 + .38 * q.h) / forza; this.via = q; this.fatti++; P.vx = P.vz = P.vy = 0; P.suoni?.('salto', .4); return true
   }
