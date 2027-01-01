@@ -75,4 +75,13 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Chi sente passi e non vede chi e: gesto `scruta` (mano sopra gli occhi). Quando ti riconosce la mano scende e ti fa un cenno.
 - La lampada frontale si accende solo nelle missioni di notte: niente reazione alla luce negli occhi, non si vedrebbe quasi mai.
 - Primo giro in partita (Mac 53195031298): nessuno scrutava camminando, ti sentivano solo da 4 metri; e la mano finiva sulla bocca. Corretti tutti e due, prove rosse col codice di prima.
-- Prova nei conti `prove/krampus-buio.mjs`; in partita scena «notte» di `prove/krampus-pubblico-partita.mjs`. Ancora da vedere in partita.
+- Prova nei conti `prove/krampus-buio.mjs`; in partita scena «notte» di `prove/krampus-pubblico-partita.mjs`.
+- Visto in partita (Mac 53197807473 tutto verde, codice 8ba124987): Vroni sente Bomba, mette la mano sulla fronte, lo riconosce e alza il mento. Nuvola 53198054578 verde. Nella bufera non visto in partita.
+- Nella scena Gidi ha un'asse in spalla: lavorava, e la prova lo ha spostato di forza. Non e un difetto del gioco.
+
+## Ti fermi al fuoco con loro (1 gennaio 2027)
+- Nuovo `krampus-falo.js`, gesti `posto` e `scansati` in `krampus-vicino.js`, tutti e due da seduti.
+- Se resti fermo qualche secondo nel giro delle sedute, uno solo si stringe e batte la mano accanto a se. A volte nessuno; dopo una lite mai.
+- Se ti pianti fra uno seduto e le fiamme, lui si sporge e ti fa segno di spostarti. Se ti levi subito non dice niente. Dopo due volte puo mandarti via; coi bambini vicini lo chiede per piacere.
+- Bomba non puo ancora sedersi: l'invito per ora e solo un gesto.
+- Prova nei conti `prove/krampus-falo.mjs`; in partita scena «fuoco» di `prove/krampus-pubblico-partita.mjs`, col dado fermo. Ancora da vedere in partita.
