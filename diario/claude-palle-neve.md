@@ -37,5 +37,6 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 - `tronco()` di `armi.js` non vede niente nel primo mezzo metro: si parte da 70 cm più indietro.
 - Prove: `node prove/palle-battaglia.mjs` (veloce), `prove/spigolo-palle-gesto.mjs` e `prove/spigolo-palle-battaglia.mjs` (gioco vero).
 - Consegna del 1° gennaio: giro Mac 53143172691 verde. Visti in foto: gesto a piedi e sugli sci, albero, battaglia. **Non visti nel gioco:** muro, lancio corto e lungo, lancio a chi si muove, raccolta svelta sotto tiro (quest'ultima senza prova).
-- Aperto: in battaglia rispondono poco, 1 palla contro 13 delle mie in quella prova; dopo un po' le tre persone se ne vanno.
+- La prima consegna (c8c35823) è stata ritirata: chi schivava senza un `posto` suo finiva con una posizione che non è un numero (`panico.js`, `calmato`), spariva, e tirargli bloccava il gioco in `ostacolo()`. Chiuso con `radica()` e con una protezione; la prova lunga in `palle-battaglia.mjs` fallisce senza.
+- Ora chi gioca resta finché tiri. Simulazione: 62 palle loro contro 120 mie. Gioco vero (giro Mac 53146967882): 2 contro 9, nessuno perso.
 - Unione con `claude/spigolo-zaino`: si toccano `lancio.js` e `lancio-pista.js`; il terzo argomento di `lancia()` deve accettare sia il numero (forza) sia l'oggetto. Le istruzioni sono in `diario/claude-zaino.md` del loro ramo.
