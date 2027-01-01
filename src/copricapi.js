@@ -12,14 +12,17 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), F = () => forma('
 /** Tante superfici in una geometria sola: pelle(nu, nv, p(u, v) → [x, y, z], uv(u, v), tinta(u, v)). Le normali vengono dalla forma. */
 export class Pelle {
   constructor() { this.P = []; this.U = []; this.C = []; this.N = []; this.I = [] }
-  stendi(nu, nv, p, uv = (u, v) => [u, v], tinta = null, { giro = false, rovescia = false } = {}) {
-    const da = this.P.length / 3, W = nu + 1, Q = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) Q.push(p(i / nu, j / nv))
+  stendi(...a) { const g = this.stendiPiano(...a); while (!g.next().done); return this }
+  /** Lo stesso a passi, per chi veste la gente mentre si gioca: si ferma ogni duemila punti circa. */
+  * stendiPiano(nu, nv, p, uv = (u, v) => [u, v], tinta = null, { giro = false, rovescia = false } = {}) {
+    const ogni = Math.max(1, Math.floor(2000 / (nu + 1)))
+    const da = this.P.length / 3, W = nu + 1, Q = []; for (let j = 0; j <= nv; j++) { if (j && j % ogni === 0) yield; for (let i = 0; i <= nu; i++) Q.push(p(i / nu, j / nv)) }
     const s = rovescia ? -1 : 1, a = V(), b = V()
-    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    for (let j = 0; j <= nv; j++) { if (j % ogni === 0) yield; for (let i = 0; i <= nu; i++) {
       const q = Q[j * W + i], l = Q[j * W + (i ? i - 1 : giro ? nu - 1 : 0)], r = Q[j * W + (i < nu ? i + 1 : giro ? 1 : nu)], g = Q[Math.max(0, j - 1) * W + i], h = Q[Math.min(nv, j + 1) * W + i]
       a.set(r[0] - l[0], r[1] - l[1], r[2] - l[2]); if (a.lengthSq() < 1e-13) { const m = (j < nv ? j + 1 : j - 1) * W, l1 = Q[m + (i ? i - 1 : giro ? nu - 1 : 0)], r1 = Q[m + (i < nu ? i + 1 : giro ? 1 : nu)]; a.set(r1[0] - l1[0], r1[1] - l1[1], r1[2] - l1[2]) }
       b.set(h[0] - g[0], h[1] - g[1], h[2] - g[2]); a.cross(b).normalize().multiplyScalar(s); this.P.push(...q); this.N.push(a.x, a.y, a.z); this.U.push(...uv(i / nu, j / nv)); this.C.push(...(tinta ? tinta(i / nu, j / nv) : [1, 1, 1]))
-    }
+    } }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = da + j * W + i; rovescia ? this.I.push(k, k + W, k + W + 1, k, k + W + 1, k + 1) : this.I.push(k, k + 1, k + W + 1, k, k + W + 1, k + W) }
     return this
   }

@@ -1,3 +1,4 @@
+import { boccoli, RICCI } from './ricci.js'
 import { radiciFini, sfila, pesoBarba, dietroOrecchio, liberaOrecchio, piegaFascio, cadutaLunga } from './filamenti.js'
 import { BARBE, tagliBarba } from './barbe.js'
 import { posaSuTesta, guida, ricampiona, vesti as vestiTesta, FOLTO } from './chiome.js'
@@ -206,11 +207,11 @@ export const TAGLI = {
   *ricci(N, liv, c, seme, testa) {
     if (!liv) teloCorto(N, 1, c, seme, .1, { alto: () => .0024, orlo: (g) => attaccatura(Math.abs(g), .1) + .006 }, { raggio, attaccatura }, 2) // fondo scuro: fra i ricci non si vede la pelle del cranio
     else teloCorto(N, liv, c, seme, .1, { alto: (u) => .0155 * (1 + .22 * Math.sin(u[0] * 31 + u[2] * 17) * Math.sin(u[1] * 27 + u[2] * 23)), orlo: (g) => attaccatura(Math.abs(g), .1) - .004 }, { raggio, attaccatura })
-    if (!liv) yield* riccioli(N, c, seme)
+    if (!liv) yield* boccoli(N, c, seme, RICCI.uomo, { radici, sopraLinea, normaleCranio, raggio, attaccatura, angolo, onda, caso })
     else { const [n, , , lar] = FITTO[liv], g = [15, 6, 3, 3][liv]; let fatti = 0; for (const [p, i] of radici([745, 46, 14, 6][liv], c, sopraLinea(.1, .001))) { if (++fatti % 25 === 0) yield; const nn = normaleCranio(p, c), a = caso(i, 1), on = caso(i, 2), L = (liv ? .035 + .018 * a : .030 + .018 * a) * mis(.6, 1, S(1.66, 1.76, p[1])), tg = uni(cro(nn, [Math.sin(i * 2.1), Math.cos(i * 1.3), Math.sin(i * .7 + 1)])), d = uni([0, 1, 2].map((j) => nn[j] * (.40 + .24 * on) + tg[j] * .95 - (j === 1 ? .25 : 0))), s1 = uni(cro(d, [.3, 1, .2])), s2 = cro(d, s1), ph = a * 7, gi = liv ? 1.5 + .7 * on : 1.6 + .8 * on, R = liv > 1 ? .002 : (liv ? .0060 : .0044) * (.7 + .6 * on), alto = liv ? .004 + .019 * caso(i, 8) : .003 + .019 * caso(i, 8), pt = [], no = []
       for (let k = 0; k < g; k++) { const t = k / (g - 1), q = ph + t * gi * 2 * PI, r = R * S(0, .25, t), x = L * t, cad = .020 * t * t; pt.push([0, 1, 2].map((j) => p[j] + nn[j] * alto * S(0, .4, t) + d[j] * x + (s1[j] * Math.cos(q) + s2[j] * Math.sin(q)) * r - (j === 1 ? cad : 0))); no.push(uni([0, 1, 2].map((j) => s1[j] * Math.cos(q) + s2[j] * Math.sin(q) + d[j] * .5 + nn[j] * (liv ? 0 : 1.1)))) }
       const w = .0044 * lar * (.7 + .5 * on); N.ciocca(pt, no, (t) => w * (.65 + .35 * Math.sin(t * PI)) * (1 - .4 * t), { tinta: a < .25 ? 3 : on < .25 ? 2 : 0, seme: Math.floor(caso(i, 6) * 31.9), molle: 3 }) } }
-    yield* semina(N, liv, c, sopraLinea(.1, .003), (p, i, a) => ({ libera: 2, lungo: .036, largo: liv ? .0074 : .0013, alza: (t) => .016 * Math.pow(t, .5), corrente: (q, t) => [onda(q[0] * 2, q[1], q[2]), Math.sin(a * 9 + t * 6), onda(q[2], q[0], q[1] * 2)], tinta: 2, molle: 1 }), seme, false, liv ? .5 : 2.0); yield* orlo(N, liv, c, .1, (q, t, n, i) => [Math.sin(i * 3), .5, .4], .014, seme); yield* nuca(N, liv, testa, false, seme)
+    yield* semina(N, liv, c, sopraLinea(.1, .003), (p, i, a) => ({ libera: 2, lungo: .036, largo: liv ? .0074 : .0013, alza: (t) => .016 * Math.pow(t, .5), corrente: (q, t) => [onda(q[0] * 2, q[1], q[2]), Math.sin(a * 9 + t * 6), onda(q[2], q[0], q[1] * 2)], tinta: 2, molle: 1 }), seme, false, liv ? .5 : .8); yield* orlo(N, liv, c, .1, (q, t, n, i) => [Math.sin(i * 3), .5, .4], .014, seme); yield* nuca(N, liv, testa, false, seme)
   },
   /** Lunghi sciolti, con la riga di lato o in mezzo. */
   *lunghi(N, liv, c, seme, testa) { yield* sciolti(N, liv, c, seme, { fine: 1.405 - .03 * (seme % 3), riga: seme % 3 === 1 ? 0 : lato(seme) * .024, mossi: seme % 2 ? .7 : 1.6 }) },
