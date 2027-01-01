@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Nono controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare in pubblico/ |
+|---|---|---|
+| [Vroni scruta nel buio](https://github.com/mengo1234/spigolo/actions/runs/53197807473) | 5/10 | In notte-scruta-vroni-22 alza il braccio alla fronte. La mano si confonde col pelo della maschera. In notte-mento-vroni-24 il braccio è già più basso e la direzione dello sguardo resta poco chiara. |
+| [Perchta fa posto al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53201019743) | 3/10 | In fuoco-posto-perchta-45 la camera riprende Perchta di schiena. Il mantello copre le braccia e la seduta. Lo sciatore resta in piedi. Spostamento per liberare il posto non visto. |
+| [Murl chiede spazio al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53201019743) | 6/10 | In fuoco-scansati-murl-71 si vede il busto inclinato indietro e un braccio verso lo sciatore a un metro. Lo sciatore gli volta le spalle e il guanto si confonde con lo zaino. |
+| [Zottel tende la mano dopo la botta](https://github.com/mengo1234/spigolo/actions/runs/53201019743) | 4/10 | In botta-porge-zottel-44 il giocatore è già in piedi, di spalle. La mano di Zottel arriva all’altezza della coscia, sotto il guanto. Contatto non visto. |
+
+Il giro di Vroni passa. Nel giro successivo passano le scene notturna e al fuoco, ma al controllo iniziale del villaggio ci sono 5 Krampus attivi sui 6 richiesti.
+
 ## Ottavo controllo delle foto del 1° gennaio
 
 | Gesto | Voto | Fotogramma da controllare in pubblico/ |
