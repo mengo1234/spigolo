@@ -59,7 +59,7 @@ class Addosso {
   get vivo() { return this.C.vivo || !!this.tiro || this.fino > 0 || this.rk > 0.002 }
   /** Il riparo sale in fretta e scende con calma: una molla, mai uno scatto. */
   ripara(dt) { this.fino = Math.max(0, this.fino - dt); const m = this.fino > 0 && !this.n.azione?.terra ? 1 : 0, w = m ? 17 : 7, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { this.rv += (w * w * (m - this.rk) - 2 * w * this.rv) * h; this.rk += this.rv * h } }
-  scrivi(P, k = 1) { if (this.n.azione?.terra) return; posaRiparo(P, this.rk, this.lato, k); if (this.tiro) posaTiro(P, this.tiro.t, this.tiro.ferma, k, this.mano); if (this.palla) { const m = this.mano; this.palla.position.set(m[0], m[1], m[2]); this.palla.scale.setScalar(Math.max(0.001, 0.078 * m[3])) } if (this.C.vivo) sulCorpo(P, this.C, k) }
+  scrivi(P, k = 1) { if (this.n.azione?.terra) return; posaRiparo(P, this.rk, this.lato, k); if (this.tiro) posaTiro(P, this.tiro.t, this.tiro.ferma, k, this.mano); if (this.palla) { const m = this.mano; this.palla.position.set(m[0], m[1], m[2]); this.palla.scale.setScalar(Math.max(0.001, 0.066 * m[3])) } if (this.C.vivo) sulCorpo(P, this.C, k) }
   viso(F) { const C = this.C; if (C.t < 0.5 && C.esito !== 'ride') { const q = 1 - C.t / 0.5; F.stupore = Math.max(F.stupore ?? 0, 0.8 * q); F.bocca = Math.max(F.bocca ?? 0, 0.5 * q); if (C.gesto === 'occhi') F.occhi = 1 } else if (C.gesto === 'occhi') F.occhi = 1; if (C.ri > 0.02) { F.sorriso = Math.max(F.sorriso ?? 0, C.ri); F.broncio = 0; F.bocca = Math.max(F.bocca ?? 0, C.ri * (0.35 + 0.25 * Math.sin(C.T * 21))) } }
 }
 
@@ -139,7 +139,7 @@ export class PalleCorpo {
   reagisci(n, { caduto }) {
     if (!n.vivo || n.azione?.terra || n.giu > 0) return; const d = this.S.d, r = this.ricordo(n), dist = Math.hypot(d.x - n.x, d.z - n.z), ang = Math.abs(verso(n.yaw ?? 0, Math.atan2(d.x - n.x, d.z - n.z))), fermo = n.stato === 'fermo', seduto = n.fai === 'seduto', prot = protetto(n)
     const mio = (r.da ?? 'tu') === 'tu', puoTirare = mio && !seduto && dist < 26 && this.puo(n)
-    let che = scegliReazione(n, { volte: r.volte, fatte: r.fatte, ultima: this.ultima, puoTirare, scia: mio && n.stato === 'scia', caduto: mio && caduto }); r.fatte.push(che); if (r.fatte.length > 3) r.fatte.shift(); this.ultima = che
+    let che = scegliReazione(n, { volte: r.volte, fatte: r.fatte, ultima: this.ultima, puoTirare, scia: mio && n.stato === 'scia', caduto: mio && caduto }); if (puoTirare && this.lite.size && !protetto(n) && (che === 'niente' || che === 'protesta') && Math.random() < 0.5) che = 'vendetta' /* quando si gioca in più d'uno si risponde più volentieri */; r.fatte.push(che); if (r.fatte.length > 3) r.fatte.shift(); this.ultima = che
     const parla = (k, s = 2.8) => { const L = sue(n, VOCI[k]).filter((t) => !parlata.detta(t, true)); return dice(n, L[Math.random() * L.length | 0], s, 2.35, 3, 'una palla di neve addosso') }, a = (n.addosso ??= new Addosso(n)); this.attivi.add(n)
     if (che === 'ride') { a.C.ride = tra(1.3, 2.2); if (!n.bimbo || Math.random() < 0.7) parla(prot && n.bimbo ? 'bimbo' : 'ride') }
     else if (che === 'protesta') { parla(caduto ? 'caduta' : r.viso ? 'viso' : r.volte > 1 && Math.random() < 0.6 ? 'ancora' : 'protesta'); if (fermo && !prot && !seduto && this.puoGirare(n) && Math.random() < 0.6) this.gira(n, tra(2.2, 3.4)) }
@@ -187,7 +187,7 @@ export class PalleCorpo {
   /** Il tratto di questo quadro delle palle tirate a mano, prima che cubi.js le muova: tronchi, muri, la gente dei rifugi, e chi si trova in mezzo a una palla che non era per lui. */
   fermano(dt) {
     const P = this.cubi.palle; for (let i = P.length - 1; i >= 0; i--) {
-      const q = P[i]; if (q.rotola) continue; const a = [q.x, q.y, q.z], b = [q.x + q.vx * dt, q.y + (q.vy - 7.2 * dt) * dt, q.z + q.vz * dt], v = [q.vx, q.vy, q.vz], m = this.trova(a, b, 0.05, q.da), via = () => P.splice(i, 1)
+      const q = P[i]; if (q.rotola) continue; q.r = 0.068 + 0.05 * Math.min(1, q.t) /* grande come quella in mano; lontano un filo di più, che si veda */; const a = [q.x, q.y, q.z], b = [q.x + q.vx * dt, q.y + (q.vy - 7.2 * dt) * dt, q.z + q.vz * dt], v = [q.vx, q.vy, q.vz], m = this.trova(a, b, 0.05, q.da), via = () => P.splice(i, 1)
       if (m) { if (!q.da) continue; if (protetto(m.n)) this.spacca(m.h, v); else this.prendi(m.n, m.h, v, { da: 'gente' }); via(); continue } // le tue le conta cubi.js, coi punti
       const o = this.ostacolo(a, b); if (o) { this.spacca(o, v, true); via(); if (q.da) this.mancata(q.da); continue }
       const piccolo = this.piccoli((p) => Math.hypot(p.x - b[0], p.z - b[2]) < 0.45 && b[1] > p.y && b[1] < p.y + (p.alto ?? 1.3)); if (piccolo) { this.spacca({ x: a[0], y: a[1], z: a[2], nx: 0, ny: 1, nz: 0 }, v); via(); continue } // gli scoppia davanti e basta
