@@ -178,7 +178,7 @@ export class PalleCorpo {
   // ───────── Quello che ferma la palla prima di una persona
   /** Il primo tronco o muro fra a e b: { x, y, z, nx, ny, nz } o null. */
   ostacolo(a, b, ogni = 0.15) {
-    const M = this.cubi.mondo, armi = this.S?.R?.extra?.azione?.armi, X = b[0] - a[0], Y_ = b[1] - a[1], Z_ = b[2] - a[2], l = Math.hypot(X, Y_, Z_); if (l < 1e-5) return null; const u = [X / l, Y_ / l, Z_ / l]
+    const M = this.cubi.mondo, armi = this.S?.R?.extra?.azione?.armi, X = b[0] - a[0], Y_ = b[1] - a[1], Z_ = b[2] - a[2], l = Math.hypot(X, Y_, Z_); if (!(l > 1e-5 && l < 200)) return null /* anche se non è un numero: se no il giro qui sotto non finisce mai e il gioco si blocca */; const u = [X / l, Y_ / l, Z_ / l]
     const T = M?.foreste && M.min ? armi?.tronco?.({ x: a[0] - u[0] * 0.7, y: a[1] - u[1] * 0.7, z: a[2] - u[2] * 0.7 }, { x: u[0], y: u[1], z: u[2] }, l + 0.9) : null /* si parte da 70 cm più indietro: tronco() non vede niente nel primo mezzo metro */, n = { nx: -u[0], ny: 0.1, nz: -u[2] }
     if (T && T.t > 0.6 && T.t - 0.9 <= l) { const t = Math.max(0, T.t - 0.9); /* sulla corteccia, 20 cm prima del mezzo */ return { x: a[0] + X / l * t, y: a[1] + Y_ / l * t, z: a[2] + Z_ / l * t, ...n } }
     if (!M?.urto) return null; const F = M.foreste; M.foreste = NIENTE
@@ -187,7 +187,8 @@ export class PalleCorpo {
   /** Il tratto di questo quadro delle palle tirate a mano, prima che cubi.js le muova: tronchi, muri, la gente dei rifugi, e chi si trova in mezzo a una palla che non era per lui. */
   fermano(dt) {
     const P = this.cubi.palle; for (let i = P.length - 1; i >= 0; i--) {
-      const q = P[i]; if (q.rotola) continue; q.r = 0.068 + 0.05 * Math.min(1, q.t) /* grande come quella in mano; lontano un filo di più, che si veda */; const a = [q.x, q.y, q.z], b = [q.x + q.vx * dt, q.y + (q.vy - 7.2 * dt) * dt, q.z + q.vz * dt], v = [q.vx, q.vy, q.vz], m = this.trova(a, b, 0.05, q.da), via = () => P.splice(i, 1)
+      const q = P[i]; if (q.rotola) continue; q.r = 0.068 + 0.05 * Math.min(1, q.t) /* grande come quella in mano; lontano un filo di più, che si veda */; const a = [q.x, q.y, q.z], b = [q.x + q.vx * dt, q.y + (q.vy - 7.2 * dt) * dt, q.z + q.vz * dt], v = [q.vx, q.vy, q.vz], via = () => P.splice(i, 1); if (!Number.isFinite(b[0] + b[1] + b[2])) { via(); continue }
+      const m = this.trova(a, b, 0.05, q.da)
       if (m) { if (!q.da) continue; if (protetto(m.n)) this.spacca(m.h, v); else this.prendi(m.n, m.h, v, { da: 'gente' }); via(); continue } // le tue le conta cubi.js, coi punti
       const o = this.ostacolo(a, b); if (o) { this.spacca(o, v, true); via(); if (q.da) this.mancata(q.da); continue }
       const piccolo = this.piccoli((p) => Math.hypot(p.x - b[0], p.z - b[2]) < 0.45 && b[1] > p.y && b[1] < p.y + (p.alto ?? 1.3)); if (piccolo) { this.spacca({ x: a[0], y: a[1], z: a[2], nx: 0, ny: 1, nz: 0 }, v); via(); continue } // gli scoppia davanti e basta
@@ -215,7 +216,7 @@ export class PalleCorpo {
   evita(n, b, u, l, resta) {
     if (!n.vivo || n.giu || n.azione) return; const P = this.panico, s = Math.sign(l) || (Math.random() < 0.5 ? 1 : -1), manca = 0.95 - Math.abs(l), x = -u[1] * s, z = u[0] * s, px = n.x + x * (manca + 0.3), pz = n.z + z * (manca + 0.3)
     const spazio = () => !this.cubi.mondo?.urto?.(px, pz) && ![...this.cubi.gente()].some((q) => q !== n && q.vivo && Math.hypot(q.x - px, q.z - pz) < 0.85) && Math.hypot(this.S.d.x - px, this.S.d.z - pz) > 1
-    if (n.stato === 'fermo' && n.fai !== 'seduto' && !n.addosso?.tiro && resta > 0.24 && Math.random() < 0.75 && P?.schiva && spazio() && P.schiva(n, { x, z, manca, passo: limita(manca / Math.max(0.15, resta - 0.05), 1.8, 4), forte: 0 })) {
+    this.radica(n); if (n.stato === 'fermo' && n.fai !== 'seduto' && !n.addosso?.tiro && resta > 0.24 && Math.random() < 0.75 && P?.schiva && spazio() && P.schiva(n, { x, z, manca, passo: limita(manca / Math.max(0.15, resta - 0.05), 1.8, 4), forte: 0 })) {
       const A = n.azione; A.palla = true; A.dura = Math.min(A.dura, 1.5); if (b.b?.o === n) b.b = null // chi si è spostato in tempo non attira più la palla
       this.schivano.add(n); return
     }
@@ -224,7 +225,9 @@ export class PalleCorpo {
   /** Finita la schivata torna com'era, senza la scenata di chi ha rischiato con un'auto. Qualcuno ci ride su, qualcuno risponde. */
   schivate() { const P = this.panico; for (const n of this.schivano) { const A = n.azione; if (!n.vivo || !A?.palla || A.fa !== 'schiva') { this.schivano.delete(n); continue } if (A.t < A.dura - 0.06) continue; this.schivano.delete(n); P.calmato(n, A); if (Math.random() < 0.5) this.parla(n, 'schivata'); if (this.puo(n) && Math.random() < 0.45) { this.lite.set(n, 1); this.inFila(n, tra(0.3, 1.2)) } } }
   puoGirare(n) { return !!this.panico?.haForma(n) && !n.servizio && !protetto(n) }
-  gira(n, dura) { const P = this.panico; P.comincia(n, 'sgrida', { urto: { palla: true, parte: null, male: 0 }, dura, pianta: true, muto: true, v: 0 }) }
+  /** Prima di dargli una mossa: dev'avere un posto suo a cui tornare. Senza, panico.js lo faceva ripartire da un numero che non c'è, e spariva. */
+  radica(n) { if (!Number.isFinite(n.scarto)) n.scarto = 0; if (n.stato === 'fermo' && !n.posto && n.q) this.S.gente?.postoQui?.(n) }
+  gira(n, dura) { this.radica(n); const P = this.panico; P.comincia(n, 'sgrida', { urto: { palla: true, parte: null, male: 0 }, dura, pianta: true, muto: true, v: 0 }) }
   /** Chi ti corre dietro spinge un po' di più, e quando ti è vicino te la tira. */
   inseguono(dt) {
     const d = this.S.d; for (const n of this.caccia ?? []) {
