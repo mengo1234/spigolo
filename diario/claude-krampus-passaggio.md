@@ -53,3 +53,8 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Giro 53179324899: passa, 7 colpi su 8 toccano (6 su 6 camminando), nessuna caduta. Un giro prima (53178000384) Bomba era finito a terra dopo un secondo senza essere toccato: causa non trovata, ora la prova la scrive.
 - In due ti camminavano accanto girati di lato senza caricare (nei conti 17-22 secondi su 30). Ora chi ha il turno ed è a un passo cammina di fianco guardandoti (`fianco` in krampus-lite.js, `fianco: true` in `Mosse.vai`): meno di 2 secondi su 30. Giro 53181753556: un Krampus solo, 10 cariche e 10 colpi in 45 secondi (9 toccano), sempre girato verso Bomba; in due non ancora visto in partita.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
+
+## Cadi o salti davanti a loro (1 gennaio 2027)
+- Prima, se cadevi con gli sci in mezzo al villaggio o atterravi da un salto, nessuno faceva una piega. Ora `krampus-pubblico.js` decide e `krampus-vicino.js` ha i gesti: `smorfia`, `sganascia`, `applaude`, `porge`.
+- Regole: dopo una botta forte nessuno ride finche non ti rialzi; le risate durano finche sei per terra; uno solo viene a porgerti la mano, e si ferma se ti rialzi da solo; al quarto salto di fila si sono abituati; coi bambini vicini nessuno ride di te; dopo una lite nessuno ti aiuta.
+- Prova nei conti: `prove/krampus-pubblico.mjs`. In partita: `prove/krampus-pubblico-partita.mjs` (pezzo `pubblico` del giro krampus-online). Ancora da vedere in partita.

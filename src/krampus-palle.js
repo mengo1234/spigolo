@@ -21,7 +21,7 @@ export class Palle {
   get accesa() { return this.K.L.some((k) => k.palle?.su) }
   tra(a, b) { return a + (b - a) * this.caso() }
   /** Chi può starci: sveglio, fuori di casa, non sugli sci e non già in un'altra faccenda. */
-  puo(k) { return !k.fase && !k.lite && (!k.fermo || k.fermo === 'passa' || k.fermo === 'palle') && !k.nascosto && !k.capanna && !k.salta_ && !k.volo && k.stato !== 'dorme' && k.stato !== 'scia' && k.stato !== 'stordito' && !(k.sci && k.v > 1.9) }
+  puo(k) { return !k.fase && !k.lite && (!k.fermo || k.fermo === 'passa' || k.fermo === 'palle' || k.fermo === 'aiuto') && !k.nascosto && !k.capanna && !k.salta_ && !k.volo && k.stato !== 'dorme' && k.stato !== 'scia' && k.stato !== 'stordito' && !(k.sci && k.v > 1.9) }
   seduto(k) { return (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !!k.sta && !k.sta.piedi && !(k.palle?.su && k.palle.inPiedi) }
 
   /** Una palla l'ha preso. Torna true se resta un gioco, null se è di troppo e da qui in poi è una lite (krampus-lite.js). botta: { dove, x, z, da, a }. */

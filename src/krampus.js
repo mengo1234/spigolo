@@ -7,6 +7,7 @@ import { durata } from './comparse.js'
 import { Lite, fredda } from './krampus-lite.js'
 import { Accorge } from './krampus-accorge.js'
 import { Palle } from './krampus-palle.js'
+import { Pubblico } from './krampus-pubblico.js'
 import { FRASI_LITE, TONO_LITE } from './krampus-lite-battute.js'
 import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-nuovi.js'
 
@@ -114,7 +115,7 @@ export class Krampus {
     this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, chi: mondo.chi, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
     for (const k of this.L) Object.assign(k, { fase: null, visto_: 0, pausa: 0, detto: null, berretto: false, campane: true, faccia: {}, gesto: null, // le stesse mani di una Comparsa: così il dialogo del gioco li fa parlare senza saperne niente
       dice: (testo, dura) => { k.detto = { testo, t: 0, dura } }, fai: (nome, dura = 1.6, v = 0) => { k.gesto = { nome, t: 0, dura, v } }, senti: (u = {}) => { k.faccia = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }, siGira: (x, z) => { k.gira = Math.atan2(x - k.x, -(z - k.z)) } })
-    this.lite = new Lite(this); this.accorge = new Accorge(this); this.palle = new Palle(this)
+    this.lite = new Lite(this); this.accorge = new Accorge(this); this.palle = new Palle(this); this.pubblico = new Pubblico(this)
   }
   get L() { return this.banda.L }
   b(k) { return this.G.b(k.id) ?? 0 }
@@ -124,7 +125,7 @@ export class Krampus {
   passo(dt, tu, occhio, aria, occupato = false) {
     this.t += dt; this.tu = this.banda.tu = tu; this.banda.passo(dt, aria); for (const k of this.L) { k.pausa = Math.max(0, k.pausa - dt); if (k.detto && (k.detto.t += dt) > k.detto.dura) k.detto = null; if (k.gesto && (k.gesto.t += dt) > k.gesto.dura) k.gesto = null }
     this.guarda(dt, occhio, occupato || this.lite.accesa || this.palle.accesa); this.lite.passo(dt); if (this.con && !this.lite.accesa) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true; if (k.casaDopo) { k.casaDopo = false; this.lite.torna(k, false) } }
-    this.accorge.passo(dt, occupato || this.lite.accesa || !!this.con && this.con.fase !== 'fissa'); this.palle.passo(dt, occupato || this.lite.accesa); this.ascolta(); this.parlano(dt)
+    this.accorge.passo(dt, occupato || this.lite.accesa || !!this.con && this.con.fase !== 'fissa'); this.palle.passo(dt, occupato || this.lite.accesa); this.pubblico.passo(dt, occupato || this.lite.accesa || !!this.con && this.con.fase !== 'fissa'); this.ascolta(); this.parlano(dt)
   }
 
   // ───────── lo sguardo di un secondo
