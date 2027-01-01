@@ -49,6 +49,12 @@ try {
       for (const [t, n, id, che] of r.nuovi) if (n === 'reazione' && (viste[che] = (viste[che] ?? 0) + 1) <= 3) coda.push({ c: che, id, t: t + (che === 'saluta' ? .8 : .3) })
       for (const q of coda.filter((q) => r.t >= q.t - .08)) await scrivi(`congedo-${q.c}-${q.id}-${i}`, q.id); coda = coda.filter((q) => r.t < q.t - .08); if (i === 30 || i === 60) { console.log('lontano', r.l); await scrivi(`congedo-tutti-${i}`, null) } await dorme(0) }
     console.log('storia congedo', JSON.stringify(storia), 'voltato', volto); dice('te ne vai: se ne accorgono', storia.some((q) => q[1] === 'congedo') && (viste.saluta ?? 0) + (viste.mento ?? 0) >= 1, viste) }
+  { // di notte: arrivi piano dal buio, da quindici metri fino a quattro
+    const chi = await ev(() => { window.VA = 0; const d = S.d, C = sc.ap.cielo; C.ora(21.5); const L = platea(); d.caduta = null; d.immune = 0; d.aria = 0; d.x = Q.x - 15.5 * Math.sin(Q.a); d.z = Q.z + 15.5 * Math.cos(Q.a); d.y = null; d.rotta = Q.a; d.v = 0; for (let i = 0; i < 120; i++) muovi(); for (const k of K().K.L) { k.nota.poi = 0; k.nota.uso = 0; k.nota.att = 0 } EV.length = 0; return L }); console.log('══ scena notte', chi.join(' ')); let letti = 0, coda = []; const storia = [], viste = {}
+    for (let i = 0; i < 70; i++) { const r = await ev(({ letti, i }) => { window.VA = i < 30 ? 2.6 : 0; for (let j = 0; j < 10; j++) muovi(); sc.ritrae(); return { nuovi: EV.slice(letti), t: +K().K.t.toFixed(2), luce: K().K.banda.aria.luce, vedi: +K().K.accorge.vedi.toFixed(1) } }, { letti, i }); letti += r.nuovi.length; storia.push(...r.nuovi); if (!i) console.log('buio', JSON.stringify(r))
+      for (const [t, n, id, che] of r.nuovi) if (n === 'reazione' && (viste[che] = (viste[che] ?? 0) + 1) <= 2) coda.push({ c: che, id, t: t + (che === 'scruta' ? .9 : .35) })
+      for (const q of coda.filter((q) => r.t >= q.t - .08)) await scrivi(`notte-${q.c}-${q.id}-${i}`, q.id); coda = coda.filter((q) => r.t < q.t - .08); if (i === 20) await scrivi(`notte-tutti-${i}`, null); await dorme(0) }
+    console.log('storia notte', JSON.stringify(storia)); dice('di notte qualcuno scruta', (viste.scruta ?? 0) >= 1, viste) }
   dice('foto', fatte.length >= 8, fatte.join(' '))
 } catch (e) { errori.push(String(e.stack ?? e).slice(0, 500)) } finally { await b.close().catch(() => {}) }
 dice('nessun errore', !errori.length, errori.slice(0, 2).join(' | ')); console.log(sec(), ko ? 'DA RIFARE' : 'tutto a posto'); process.exit(ko ? 1 : 0)
