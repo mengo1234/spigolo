@@ -137,3 +137,4 @@ body.leva[data-leva=tocco] #leve .bottoni .tasto.rifiuta > em { display: block; 
 /* ───── Coi carabinieri addosso: corri, buttati, scavalca, arrenditi. Il resto si fa da parte ───── */
 body.leva[data-leva=tocco] #leve .bottoni .t-resa { display: none } body.leva[data-leva=tocco] #leve.braccato .bottoni .t-resa { display: grid; right: calc(var(--b) * 1.05); bottom: calc(var(--b) * 2.58); border-color: #8db8ff } body.leva[data-leva=tocco] #leve.braccato.armato .bottoni .t-resa { right: calc(var(--b) * 1.30); bottom: calc(var(--b) * 2.86) }
 body.leva[data-leva=tocco] #leve.braccato .bottoni :is(.t-parla, .t-zaino), body.leva[data-leva=tocco] #leve.braccato:not(.armato) .bottoni .t-usa { display: none } body.leva[data-leva=tocco] #leve.armato.miro .bottoni .t-resa { opacity: .14; pointer-events: none }
+body:has(#guidaBox.su) #saltaOra { bottom: calc(146px + var(--giu, 0px)) } /* accanto a un mezzo c'è già il cartellino per salire: uno sopra l'altro, mai addosso */
