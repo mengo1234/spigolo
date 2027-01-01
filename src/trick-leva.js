@@ -90,6 +90,15 @@ export function spazioVolo(q, d, dt) {
   if (M?.urto && Number.isFinite(d.z)) {
     const x = d.x + dx * v * .1, z = d.z - ds * v * .1
     stretto = !!(M.urto(x + ds * .82, z + dx * .82) || M.urto(x - ds * .82, z - dx * .82))
+    const U = M.urti
+    // Le braccia sporgono lateralmente. Se il salto è già sopra
+    // l'ostacolo non occorre interrompere la figura.
+    for (const q of U?.partita?.R?.extra?.giochi?.cubi?.lista ?? []) {
+      if (!q.rotto && Math.abs(q.x-x) < 1.65 && Math.abs(q.z-z) < 1.65 && d.y < q.y + 1.25) { stretto = true; break }
+    }
+    for (const q of U?.gente?.lista ?? []) {
+      if (q.vivo && Math.abs(q.x-x) < 1.4 && Math.abs(q.z-z) < 1.4 && Math.abs(d.y - (q.y ?? M.altezza(q.x,q.z))) < 1.95) { stretto = true; break }
+    }
   }
   // Basta una gobba nel tratto di rientro per dover mollare la presa.
   // Non riaprirla se la gobba sparisce sotto gli sci subito dopo.

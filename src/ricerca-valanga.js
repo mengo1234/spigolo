@@ -25,7 +25,15 @@ export class Ricerca {
     }
     const L = this.lavoro; if (L) {
       L.t += dt
-      if (L.che === 'scava' || L.che === 'viso') { this.scavato = L.che === 'scava' ? 0.8 * Math.min(1, L.t / L.dura) : 0.8 + 0.2 * Math.min(1, L.t / L.dura) }
+      if (L.che === 'scava' || L.che === 'viso') {
+        // La neve si sposta nella risalita della pala o della mano.
+        // Il modello senza schermo usa lo stesso arco della posa in scena.
+        const pala = L.che === 'scava', n = pala ? 9 : 5
+        const ciclo = Math.min(1, L.t / L.dura) * n, giro = Math.floor(ciclo)
+        const solleva = limita((ciclo - giro - .4) / .32, 0, 1)
+        const tolto = (giro + solleva * solleva * (3 - 2 * solleva)) / n
+        this.scavato = pala ? .8 * tolto : .8 + .2 * tolto
+      }
       if (L.t >= L.dura) { this.lavoro = null; this[L.che + 'Fatto'](L, E) }
     }
     if (this.t > TEMPI.aiuto && this.stato !== 'salva' && !this.aiutati) { this.aiutati = true; this.lavoro = null; this.stato = 'aiutata'; this.scavato = 1; E.push({ tipo: 'aiutata' }) }
