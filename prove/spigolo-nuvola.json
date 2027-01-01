@@ -1,0 +1,1 @@
+[{"dove":"ubuntu","nome":"sicurezza","fai":"node prove/protetti-urti.mjs && node prove/bambini-salvi.mjs && echo SICUREZZA_VERDE"},{"dove":"ubuntu","nome":"movimenti","fai":"node prove/trick-misure.mjs && node prove/saluto-arrivo.mjs && node prove/valanga.mjs && node prove/valanga-via.mjs && npx vite build && echo MOVIMENTI_VERDI"}]
