@@ -5,10 +5,10 @@ import { liscio, misto } from './posa-piedi.js'
 
 /** u in secondi. mano: 0 sinistra, 1 destra, 2 tutte e due. gap: a che distanza dal punto colpito si arriva, col braccio quasi disteso (nel gancio ad angolo retto). tieni: quanto resta incollato. */
 export const MOSSE = {
-  jab: { arriva: 0.12, resta: 0.17, fine: 0.33, gap: 1.02, tieni: 0.05, dove: 'testa', forza: 1 },
-  diretto: { arriva: 0.18, resta: 0.25, fine: 0.48, gap: 1.2, tieni: 0.075, dove: 'testa', forza: 1 },
-  gancio: { arriva: 0.21, resta: 0.28, fine: 0.54, gap: 0.75, tieni: 0.09, dove: 'testa', forza: 1 },
-  corpo: { arriva: 0.2, resta: 0.28, fine: 0.52, gap: 1.14, tieni: 0.085, dove: 'pancia', forza: 1 },
+  jab: { arriva: 0.21, resta: 0.28, fine: 0.46, gap: 1.02, tieni: 0.05, dove: 'testa', forza: 1 },
+  diretto: { arriva: 0.24, resta: 0.31, fine: 0.52, gap: 1.2, tieni: 0.075, dove: 'testa', forza: 1 },
+  gancio: { arriva: 0.27, resta: 0.34, fine: 0.58, gap: 0.75, tieni: 0.09, dove: 'testa', forza: 1 },
+  corpo: { arriva: 0.25, resta: 0.33, fine: 0.56, gap: 1.14, tieni: 0.085, dove: 'pancia', forza: 1 },
   spinta: { arriva: 0.22, resta: 0.34, fine: 0.6, gap: 1.0, tieni: 0.06, dove: 'petto', forza: 1 },
   calcio: { arriva: 0.25, resta: 0.31, fine: 0.62, gap: 0.62, tieni: 0.05, dove: 'pancia', forza: 1 },
 }
@@ -43,7 +43,15 @@ export function polso(C, T, grosso, i, o) {
 const P = [0, 0, 0], G = [0, 0, 0]
 /** Il corpo di chi tira. u: secondi del colpo; T: il bersaglio nel corpo (o null, a vuoto); segue: quanto accompagna dopo il contatto. */
 export function tira(F, C, u, T, grosso) {
-  if (C.che === 'calcio') return calcia(F, C, u, T, grosso); const { M } = C, a = M.arriva * 0.42, c = liscio(0, a, u) * (1 - liscio(a, M.arriva * 0.8, u)), anca = liscio(a * 0.75, M.arriva * 0.86, u), spalla = liscio(a, M.arriva, u), torna = liscio(M.resta, M.fine, u), via = (liscio(a * 1.15, M.arriva, u) ** 1.7) * (1 - torna), dopo = 1 - torna, due = C.mano === 2, s = due ? 0 : C.mano ? 1 : -1, forte = C.che === 'jab' ? 0.5 : 1, k = liscio(0, 0.05, u) * (1 - liscio(M.fine - 0.12, M.fine, u) * 0.6)
+  if (C.che === 'calcio') return calcia(F, C, u, T, grosso)
+  const { M } = C, due = C.mano === 2, s = due ? 0 : C.mano ? 1 : -1, forte = C.che === 'jab' ? 0.5 : 1
+  // Il gomito si apre dopo la spalla. Anche nel jab ci sono quattro fotogrammi di estensione a 30 fps.
+  const a = M.arriva * (due ? 0.42 : C.che === 'gancio' ? 0.36 : 0.3)
+  const c = liscio(0, a, u) * (1 - liscio(a, M.arriva * 0.8, u))
+  const anca = liscio(a * 0.75, M.arriva * 0.86, u), spalla = liscio(a, M.arriva, u)
+  const torna = liscio(M.resta, M.fine, u), dopo = 1 - torna
+  const stendi = liscio(a * 1.15, M.arriva, u) ** (due ? 1.7 : 1.12)
+  const via = stendi * dopo, k = liscio(0, 0.05, u) * (1 - liscio(M.fine - 0.12, M.fine, u) * (due ? 0.6 : 1))
   // il peso: dal piede dietro a quello davanti
   F.a[2] += 0.055 * c * forte - 0.115 * anca * dopo * (forte + 0.2); F.a[1] -= 0.035 * c + (C.che === 'corpo' ? 0.13 : 0.04) * anca * dopo; F.a[0] -= s * 0.035 * anca * dopo * forte - s * 0.03 * c
   const gira = due ? 0 : -s * ((C.che === 'jab' ? 0.55 : C.che === 'gancio' ? 1.0 : 0.88) * spalla * dopo - (C.che === 'gancio' ? 0.6 : 0.34) * c), base = Math.atan2(F.fr[0], -F.fr[2]), g = base + (gira - base * 0.6) * k // la spalla che tira va avanti, l'altra torna; il busto resta dritto, è il braccio che si distende
@@ -52,10 +60,20 @@ export function tira(F, C, u, T, grosso) {
   F.te[1] += (g / RAD) * -0.85 * k; F.te[0] += (p / RAD) * 0.75 * k - 5 * spalla * dopo // il mento resta giù, gli occhi sull'altro
   // il piede dietro spinge: tallone su, punta che gira
   const dietro = F.p[0][2] > F.p[1][2] ? 0 : 1, su = anca * dopo * (C.che === 'jab' ? 0.35 : 1); F.p[dietro][1] += 0.062 * su; F.p[dietro][2] -= 0.03 * su; misto(F.sc[dietro], [-0.18 * (dietro ? 1 : -1) * su, -0.55 * su, -1], 0.9 * su); F.gi[dietro][0] -= (dietro ? 1 : -1) * 0.25 * su
-  const y0 = F.a[1] + 0.44, bersaglio = T ?? [0, y0 + (M.dove === 'testa' ? 0.12 : M.dove === 'petto' ? -0.05 : -0.24), -0.86]
+  // A vuoto il bersaglio virtuale comprende anche le nocche. Il limite
+  // anatomico del gomito è calcolato sul braccio del personaggio.
+  const disteso = !T && !grosso && (C.che === 'jab' || C.che === 'diretto')
+  const y0 = F.a[1] + 0.44, bersaglio = T ?? [0, y0 + (M.dove === 'testa' ? 0.12 : M.dove === 'petto' ? -0.05 : -0.24), disteso ? -1.02 : -0.86]
   for (const i of due ? [0, 1] : [C.mano]) {
     const q = i ? 1 : -1; polso(C, bersaglio, grosso ?? 0.1, i, P); if (!T && C.che === 'gancio') P[0] -= q * 0.12; const sotto = C.che === 'corpo' ? -0.32 : C.che === 'gancio' ? -0.02 : -0.13
-    misto(F.m[i], due ? [q * 0.17, y0 - 0.08, -0.15] : [q * (C.che === 'gancio' ? 0.42 : 0.23), y0 + sotto, C.che === 'gancio' ? -0.02 : 0.02], c * 0.9 + (C.che === 'gancio' ? 0 : 0)); if (C.che === 'gancio') { const arco = Math.sin(Math.PI * Math.min(1, via)) * 0.10; P[0] += q * arco } misto(F.m[i], P, via)
+    // La mano parte dalla carica e rientra direttamente in guardia, senza rifare la carica all'indietro.
+    if (due) misto(F.m[i], [q * 0.17, y0 - 0.08, -0.15], c * 0.9)
+    else {
+      const gancio = C.che === 'gancio'
+      misto(F.m[i], [q * (gancio ? 0.42 : 0.26), y0 + sotto, gancio ? -0.02 : -0.07], liscio(0, a, u) * (1 - liscio(M.arriva, M.resta, u)) * 0.95)
+      if (gancio) P[0] += q * Math.sin(Math.PI * stendi) * 0.14
+    }
+    misto(F.m[i], P, via)
     G[0] = q * (C.che === 'gancio' ? 1 : due ? 0.8 : 0.55); G[1] = C.che === 'gancio' ? 0.12 : -0.7; G[2] = C.che === 'gancio' ? 0.25 : 0.45; misto(F.g[i], G, Math.max(c, via) * 0.95)
   }
   if (!due) { const i = 1 - C.mano, q = i ? 1 : -1; misto(F.m[i], [q * 0.09, y0 + 0.03, F.a[2] - 0.36 - 0.16 * spalla * dopo], 0.85 * k); misto(F.g[i], [q * 0.45, -0.95, 0.1], 0.85 * k) } // l'altra resta a coprire il viso

@@ -202,11 +202,74 @@ export class Lotta {
   }
   /** La camera sente il colpo: un cenno nel verso del pugno, che torna da solo. */
   scossa(e, tuo = 0) { const k = tuo ? 1.15 : { jab: 0.35, diretto: 0.75, gancio: 0.85, corpo: 0.6, spinta: 0.5, calcio: 0.65 }[e.che] ?? 0.5; this.spintaV.x += (e.x + (e.latoCam ?? 0) * -e.z) * k * 0.9; this.spintaV.z += (e.z + (e.latoCam ?? 0) * e.x) * k * 0.9; this.spintaV.y -= (e.giu ? 1.2 : 0.3) * k }
-  /** Durante la lite la camera si sposta di fianco: si vedono tutti e due, le mani e dove arrivano. Se la giri tu, ti lascia fare. */
+  /** Tratto libero dal petto fino alla camera. Anche il punto finale
+   * conta, specie se ci si sta spostando di lato accanto a uno spigolo. */
+  vistaLibera(centro, occhio) {
+    const P = this.P, M = P.M, D = centro.distanceTo(occhio)
+    const n = Math.ceil(D / .18)
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, x = centro.x + (occhio.x - centro.x) * t, z = centro.z + (occhio.z - centro.z) * t
+      const y = centro.y + (occhio.y - centro.y) * t
+      if (P.calp?.pronto
+        ? P.calp.tocca(x, y, z) || M.paesaggio?.sagome?.cima(x, z) > y - .2
+        : P.muro?.(x, z) && y < M.altezza(x, z) + 3.5) return Math.max(0, t * D - .24)
+    }
+    return D
+  }
+  /** La spalla che parte detta il lato anche a vuoto. Durante la serie
+   * tieni il lato scelto finché il muro non toglie la visuale. */
   regia(pos, mira, dt = 1 / 60) {
-    const P = this.P, d = P.d, v = this.chi && !this.chi.morto ? this.chi : null, q = v?.punto('pancia', this.q ??= {}), l = q ? Math.hypot(q.x - d.x, q.z - d.z) : 9, si = q && l < 3.4 && v.R.fase !== 'scappa' && v.R.fase !== 'vattene' ? Math.min(1, 0.25 + 0.75 * P.quiete) : 0; this.lato = (this.lato ?? 0) + (si - (this.lato ?? 0)) * (1 - Math.exp(-dt * (si ? 3.6 : 1.8))); if (q) { const e = 1 - Math.exp(-dt * 7), M = this.mezzo; if (this.lato < 0.02 || !M) this.mezzo = { x: (q.x + d.x) / 2, z: (q.z + d.z) / 2 }; else { M.x += ((q.x + d.x) / 2 - M.x) * e; M.z += ((q.z + d.z) / 2 - M.z) * e } }
-    const k = this.lato * this.lato * (3 - 2 * this.lato); if (k > 0.003 && this.mezzo) { const alto = P.scena.verticale, g = P.yaw - (alto ? 0.72 : 0.85) * k, D = (alto ? 4.1 : 3.3) + 0.5 * Math.max(0, l - 1), y = (P.corpoY ?? P.d.y), X = this.mezzo.x - Math.sin(g) * D, Z = this.mezzo.z + Math.cos(g) * D, Y = Math.max(y + 1.62 - 0.5 * D * Math.sin(P.alza ?? 0), P.M.altezza(X, Z) + 0.7); a.set(X, Y, Z); pos.lerp(a, k); a.set(this.mezzo.x, y + 1.08, this.mezzo.z); mira.lerp(a, k) }
-    pos.addScaledVector(this.spinta, 0.7); mira.add(this.spinta); if (this.bassa > 0.01) { mira.y -= 0.45 * this.bassa; pos.y -= 0.22 * this.bassa }
+    const P = this.P, d = P.d, pugni = P.pugni, C = pugni?.C
+    const tiro = C && pugni.u < C.M.fine && !d.caduta && !this.tu.giu
+    const v = tiro ? pugni.chi?.v : this.chi
+    const q = v && !v.morto && v.R.fase !== 'scappa' && v.R.fase !== 'vattene' ? v.punto('pancia', this.q ??= {}) : null
+    const l = q ? Math.hypot(q.x - d.x, q.z - d.z) : Infinity, vicino = l < 3.4
+    const si = tiro || vicino ? Math.min(1, (P.quiete ?? 1) * 2.5) : 0
+    const prima = this.lato ?? 0
+    const ritmo = tiro ? 3.6 / Math.max(.15, C.M.arriva ?? .22) : si ? 4 : 4.8
+    this.lato = prima + (si - prima) * (1 - Math.exp(-dt * ritmo))
+    const k = this.lato * this.lato * (3 - 2 * this.lato)
+    const y = P.corpoY ?? d.y ?? 0
+    const centro = (this.centroCam ??= V()).set(d.x, y + 1.26, d.z)
+    if (k > .003) {
+      const alto = P.scena.verticale, yaw = P.yaw, g = alto ? .92 : 1.28
+      const D = (alto ? 4.1 : 3.25) + (vicino ? .5 * Math.max(0, l - 1) : 0)
+      const x = vicino ? (q.x + d.x) / 2 : d.x + .46 * Math.sin(d.rotta)
+      const z = vicino ? (q.z + d.z) / 2 : d.z - .46 * Math.cos(d.rotta)
+      const mezzo = this.mezzo ??= V()
+      a.set(x, y + 1.13, z)
+      if (prima < .04 || mezzo.distanceToSquared(a) > 16) mezzo.copy(a)
+      else mezzo.lerp(a, 1 - Math.exp(-dt * 10))
+      const metti = lato => {
+        const r = yaw - lato * g, X = mezzo.x - Math.sin(r) * D, Z = mezzo.z + Math.cos(r) * D
+        return a.set(X, Math.max(y + 1.62 - .5 * D * Math.sin(P.alza ?? 0), P.M.altezza(X, Z) + .7), Z)
+      }
+      const inizio = prima < .04 || !this.fianco
+      let lato = inizio ? (tiro && C.mano === 0 ? -1 : 1) : this.fianco
+      const libero = this.vistaLibera(centro, metti(lato))
+      if (libero < D - .15 && this.vistaLibera(centro, metti(-lato)) > libero + (inizio ? .1 : .65)) lato *= -1
+      this.fianco = lato
+      this.orbita = inizio ? lato : this.orbita + (lato - this.orbita) * (1 - Math.exp(-dt * 7))
+      pos.lerp(metti(this.orbita), k)
+      mira.lerp(mezzo, k)
+    }
+    pos.addScaledVector(this.spinta, .7); mira.add(this.spinta)
+    if (this.bassa > .01) { mira.y -= .45 * this.bassa; pos.y -= .22 * this.bassa }
+    // Controlla la posizione già miscelata, compresa la scossa al contatto.
+    if (k > .003 || this.spinta.lengthSq() > .000001 || this.bassa > .01) {
+      const D = centro.distanceTo(pos), libero = this.vistaLibera(centro, pos)
+      const prima = this.limiteCam ?? D
+      this.limiteCam = Math.min(libero, prima + (D - prima) * (1 - Math.exp(-dt * 7)))
+      if (this.limiteCam < D) pos.lerp(centro, 1 - this.limiteCam / D)
+      // Scena.inquadra interpola dalla posizione precedente. Se quel tratto
+      // taglia l'angolo del muro, riparti sullo stesso raggio già verificato.
+      const precedente = P.scena?.pos
+      if (precedente?.isVector3 && !P.scena.salta && precedente.distanceToSquared(pos) > .01) {
+        const tratto = precedente.distanceTo(pos)
+        const disponibile = this.vistaLibera(pos, precedente)
+        if (disponibile < tratto) precedente.lerp(pos, 1 - disponibile / tratto)
+      }
+    } else this.limiteCam = null
   }
   trema(f, ms) { this.comandi?.trema?.(f, ms) }
   /** Cade: la neve si alza dove arriva il peso, e si sente. */
