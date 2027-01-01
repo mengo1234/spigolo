@@ -27,7 +27,7 @@ try {
       const F = document.createElement('canvas'), c = F.getContext('2d'), w = 640, h = 360; F.width = 4 * w; F.height = (lato < 0.5 ? 4 : 2) * (h + 26); c.fillStyle = '#111'; c.fillRect(0, 0, 9999, 9999); c.font = '18px sans-serif'; let foto = 0
       const scatta = async (che) => { if (foto > 15) return; const E = await T.scatto(), X = (foto % 4) * w, Y = (foto >> 2) * (h + 26); c.drawImage(E, X, Y + 26, w, h); c.fillStyle = '#fff'; c.fillText(che, X + 8, Y + 19); foto++ }
       const R = { nome, lato, entra: null, siede: null, muri: [], saltoTu: 0, saltoCam: 0, seduta: null, perche: null }; const A_PIEDI = imp.tipo === 'cabinovia'; let t = 0, tp = null, cp = null, q = null, ultima = -9, fatti = new Set()
-      R.fuori = 0; const vede = () => { const v = sc.tu.gruppo.position.clone(); v.y += 1; sc.c.updateMatrixWorld(); v.project(sc.c); if (Math.abs(v.x) > 0.88 || Math.abs(v.y) > 0.95 || v.z > 1) { R.fuori++; R.quandoFuori ??= +t.toFixed(1) } }
+      R.fuori = R.coperto = 0; const vede = () => { const v = sc.tu.gruppo.position.clone(); v.y += 1; sc.c.updateMatrixWorld(); v.project(sc.c); if (Math.abs(v.x) > 0.88 || Math.abs(v.y) > 0.95 || v.z > 1) { R.fuori++; R.quandoFuori ??= +t.toFixed(1) } const o = sc.tu.gruppo.position, m = M.barriere.tocca(sc.c.position.x, sc.c.position.z, o.x, o.z); if (m && (m.s.alto ?? 0) > 1.5 && !m.s.maglia) { R.coperto++; R.quandoCoperto ??= +t.toFixed(1) } }
       const una = async (chiave, che) => { if (fatti.has(chiave)) return; fatti.add(chiave); await scatta(che) }
       for (let i = 0; i < 30 * 60; i++) {
         await T.muto(1); t += 1 / 30; const s = G.salita; if (!s) { if (q) { R.perche = 'finita'; break } if (t > 8) { R.perche = 'non entra'; break } continue }
@@ -45,7 +45,7 @@ try {
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
     }, [nome, lato, v, 11 + n * 31 + k * 7, lontano]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
     writeFileSync(join(dove, `${nome.toLowerCase().replace(/\W+/g, '-')}-${k}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg
-    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
+    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && r.coperto < 15 && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
   }
 } catch (e) { ko++; console.log('ERR', String(e.stack ?? e).slice(0, 800)) } finally { await b.close().catch(() => {}) }
 for (const e of errori) console.log('ERR', e); console.log(ko || errori.size ? `non passa: ${ko} arrivi, ${errori.size} errori` : 'passa'); process.exit(quando === 'dopo' && (ko || errori.size) ? 1 : 0)
