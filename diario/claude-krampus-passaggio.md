@@ -57,4 +57,12 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 ## Cadi o salti davanti a loro (1 gennaio 2027)
 - Prima, se cadevi con gli sci in mezzo al villaggio o atterravi da un salto, nessuno faceva una piega. Ora `krampus-pubblico.js` decide e `krampus-vicino.js` ha i gesti: `smorfia`, `sganascia`, `applaude`, `porge`.
 - Regole: dopo una botta forte nessuno ride finche non ti rialzi; le risate durano finche sei per terra; uno solo viene a porgerti la mano, e si ferma se ti rialzi da solo; al quarto salto di fila si sono abituati; coi bambini vicini nessuno ride di te; dopo una lite nessuno ti aiuta.
-- Prova nei conti: `prove/krampus-pubblico.mjs`. In partita: `prove/krampus-pubblico-partita.mjs` (pezzo `pubblico` del giro krampus-online). Ancora da vedere in partita.
+- Prova nei conti: `prove/krampus-pubblico.mjs`. In partita: `prove/krampus-pubblico-partita.mjs` (pezzo `pubblico` del giro krampus-online).
+- Visto in partita (Mac, giro 53188199706, codice f138154e8): botta 4 smorfie e poi 4 risate solo da rialzato; cadutella 4 risate e uno che parte ad aiutare; salto di 1,8 s: 3 applausi, 3 menti. Nuvola 53188366163 tutta verde.
+- Quel giro Mac resta ROSSO in un punto: «almeno sei Krampus» all'inizio, erano 4 coi corpi pronti dopo 520 s (Mac lento); nelle scene dopo erano 5, 6 e 7. Soglia non toccata.
+- Difetti aperti: la mano porta a te che sei ancora per terra non e mai stata vista in partita (al giro 53184522562 e arrivato mentre Bomba si rialzava; dopo ho accelerato il passo); la piega grande della risata vista solo nello studio; manata sulla coscia alzata, non rivista da vicino; suoni non sentiti; costo sulla Radeon da misurare sul PC.
+
+## Te ne vai dal villaggio (1 gennaio 2027)
+- Quando arrivi ti notavano, quando te ne andavi niente. Ora decide `krampus-congedo.js`, gesto `saluta` in `krampus-vicino.js` (mano in alto, o due dita al corno).
+- Regole: solo se sei rimasto almeno 12 secondi e te ne vai davvero; da nessuno a tre, chi e da lui; uno comincia e gli altri gli vanno dietro; se torni indietro smettono; se ti fermi e ti volti uno ti risponde una volta; dopo una lite nessuno saluta e al massimo un duro ti manda via, mai coi bambini vicini.
+- Prova nei conti `prove/krampus-congedo.mjs`. In partita: scena «congedo» di `prove/krampus-pubblico-partita.mjs`, col dado fermo per avere le foto. Ancora da vedere in partita.

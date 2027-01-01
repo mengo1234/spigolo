@@ -8,6 +8,11 @@ const { sin, min, max, abs } = Math
 const finche = (K, m, u, minimo, resta) => { if (u > minimo && !resta) K.finisci(m) }
 
 export const GESTI_VICINO = {
+  /** Te ne vai (krampus-congedo.js): un braccio in alto e la mano che va e viene; chi è più asciutto si tocca il corno con due dita e le stacca verso di te. forza: quanto largo, quante volte. */
+  saluta: { dura: 4.2, entra: .25, lascia: .5, seduto: true, varia: true, segue(K, dt, u, m) { const f = m.forza ?? .6; m.tipo ??= f < .85 && (K.seme % 3) === 0 ? 1 : 0; m.P ??= .52 + .16 * (1 - f) + .06 * K.dado(3); m.tot ??= 2 + Math.round(2 * f) + K.dado(2); if (!m.n) { m.n = 1; K.colpetto(.2) } if (u > (m.tipo ? 1.7 : .45 + m.tot * m.P)) K.finisci(m); if (K.stare === 'piedi') K.voltaVerso(K.tu, .6) }, posa(K, c, u, k, m) {
+    const f = m.forza ?? .6, i = m.i ??= K.seme >> 1 & 1, s = i ? 1 : -1, P = m.P ?? .6; K.occhiSu(K.tu, k * .9); verso(c, k, { sorriso: .3 + .4 * f, broncio: 0, bocca: .1 * f })
+    if (m.tipo) { const su = gobba(.05, .40, .80, 1.05, u) * k, via = gobba(.78, 1.0, 1.25, 1.7, u) * k; c.presto = max(c.presto || 0, .6 * via); arto(c, i, su, [.15, 1.74, .16], [-.35, .9, .2], [-.6, 0, -.8], .25, [1, -.3, .1]); arto(c, i, via, [.30, 1.66, .46], [.1, .75, .65], [-.3, -.3, 1], .15, [1, -.5, 0]); piu(c, su, { tx: 7, tz: 5 * s, sx: 2 }); piu(c, via, { tx: -9, sx: -3 }); return }
+    const o = sin((u - .3) / P * Math.PI * 2) * liscio(.25, .5, u); c.presto = max(c.presto || 0, .8 * k); arto(c, i, k, [.34 + (.07 + .08 * f) * o, 1.72 + .12 * f, .20], [.28 * o, 1, .05], [0, 0, 1], .05, [1, -.35, -.1]); piu(c, k, { tx: -5, sx: -2, sz: -3 * s * f, tz: 3 * o * f, [i ? 'spR' : 'spL']: 9 }) } },
   // ───────── Cadi, o salti, davanti a loro (krampus-pubblico.js). K.tu.giu: sei ancora per terra.
   /** Gli fa male solo a guardarti: spalle su, la testa si gira di lato, una mano alla maschera. Poi torna a guardare, un occhio alla volta. */
   smorfia: { dura: 2.0, entra: .08, seduto: true, varia: true, segue(K, dt, u, m) { if (!m.n) { m.n = 1; K.colpetto(.5) } if (u > .9 && K.stare === 'piedi') K.voltaVerso(K.tu, .6) }, posa(K, c, u, k, m) {
