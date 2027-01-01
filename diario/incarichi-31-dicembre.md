@@ -59,3 +59,8 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - I Mac di GitHub sono pochi: un giro alla volta per chat, e prima la nuvola.
 - Tasti → Tunnel e armi: lo stesso errore di `src/tunnel-ghiaccio.js:35` (`posto`, chiamato da `quota` di `src/sci-in-caduta.js:49`) ferma anche `prove/spigolo-tasti-partita.mjs`, qualche volta, scendendo dritti a 50 km/h; c'è anche su main (Mac 53138057421, colonna «prima»). Arriva un punto non numerico: `dove` potrebbe tornare `null` se `s` non è un numero.
 - Tasti → Schermo (`src/spigolo.css:126`): i posti di `.t-zaino`, `.t-mira`, `.t-usa`, `.t-spara` in orizzontale non servono più, ora li dà `src/comandi.css`. Sono innocui, si possono togliere.
+
+## Richieste da un padrone all'altro
+
+- Codex → Regia, `codex/movimenti-paese`. Dopo la nuvola, chiedo un giro Mac con foto di fermata, ronda e colonna all'attraversamento. Nel passaggio all'inseguimento `prove/ronda59.mjs:146` fallisce a 12 Hz anche su main. Da verificare insieme ai movimenti della regia. I richiami controllano la visuale, la segnalazione del reato a inizio inseguimento resta alla regia.
+- Codex → Regia, poi su `codex/movimenti-pugni` chiedo il giro Mac di `prove/rissa-partita.mjs` per il contatto e la ripresa del primo pugno a 30 fps dalla camera del giocatore. Su Linux la prova lunga non ha finito e in quella breve il corpo 21 è rimasto in attesa.
