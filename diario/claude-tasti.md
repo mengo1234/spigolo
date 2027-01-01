@@ -44,5 +44,5 @@ Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, m
 ## Non visto, e difetti rimasti
 - Non visto: un telefono vero (la vibrazione) e un pad vero; il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
 - A piedi il gesto dello zaino è misurato ma nelle foto lo copre una scritta.
-- Bastone e sguardo agli attacchi, da dietro e a tutta velocità, restano piccoli: sono cenni.
+- Lo sguardo agli attacchi, da dietro, resta un cenno piccolo.
 - Chi sale su un mezzo usa ancora i pulsanti come prima: non li ho fotografati alla guida.
