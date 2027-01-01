@@ -119,3 +119,4 @@ Conducenti, stoffe strette, arredi dei tunnel, paese a voci separate, festa e di
 - Scavalcare nel gioco vero: cinque ostacoli veri su cinque attorno a tre case (Linux, senza foto). Le foto le fa il Mac. Dopo la scivolata chi corre ancora si rialza da solo.
 - Il gioco vero gira anche su Linux qui: `--enable-unsafe-swiftshader`, `s.disegna` spento. Vale per i movimenti, non per le foto né per la fluidità.
 - iPhone simulato sulla versione del 6°: entra in pista e scia, nessun ricaricamento (53141794503). Android simulato: la pagina si apre senza errori, ma con la grafica via programma non arriva in pista (53143764387).
+- Settimo aggiornamento: scavalcare, animali e discesa di Codex, tasti, mira che salta i protetti, riparo nel tunnel di ghiaccio. Verdi: nuvola 53146186680, partita Mac 53143194994 (fatta prima degli ultimi ritocchi a scavalca.js, provati qui nel gioco vero).
