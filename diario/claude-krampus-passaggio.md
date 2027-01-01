@@ -51,5 +51,5 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Giro 53174527061: passa, 8 colpi su 8, 6 su 6 con Bomba che cammina. Nuvola 53174658287 verde.
 - Chi insegue ti perdeva per qualche secondo quando aveva attorno cinque o sei curiosi fermi: per scansarli deviava di 40-50 gradi (giro 53176141690). Ora in una lite si fa largo (`foga` in `scansa`, krampus-giornata.js): nei conti, con la folla sulla strada, i secondi persi scendono da 73 a 47. Provato e buttato: far andare i curiosi dietro alla lite, finivano fra i piedi.
 - Giro 53179324899: passa, 7 colpi su 8 toccano (6 su 6 camminando), nessuna caduta. Un giro prima (53178000384) Bomba era finito a terra dopo un secondo senza essere toccato: causa non trovata, ora la prova la scrive.
-- Da fare: in due ti camminano accanto girati di lato e per qualche secondo non caricano.
+- In due ti camminavano accanto girati di lato senza caricare (nei conti 17-22 secondi su 30). Ora chi ha il turno ed è a un passo cammina di fianco guardandoti (`fianco` in krampus-lite.js, `fianco: true` in `Mosse.vai`): meno di 2 secondi su 30. Da vedere in partita.
 - Difetti che restano: nella mischia si accalcano e si coprono a vicenda; coi colpi di mazza da vicino Ploff sta molto chino. Non misurata la catena. Non visti in partita: verghe, pala, slittino, catena, fucile.
