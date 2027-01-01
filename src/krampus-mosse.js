@@ -34,7 +34,7 @@ export const GESTI = {
     piu(c, k, { sx: 4 }); K.occhiSu(K.tu, k); piu(c, k, { tx: 8 }); for (const i of [0, 1]) { const o = i ? B.R : B.L; c.T[o] += (i ? -1 : 1) * .05 * k; c.T[o + 12] += (.55 - c.T[o + 12]) * k } verso(c, k, { broncio: .8, sorriso: .1 }) } },
   /** Due mani al petto. Prima il peso va sulla gamba dietro e le mani si raccolgono, poi spinge la gamba e le braccia arrivano per ultime. */
   spintone: { dura: 1.75, serve: .88, cattiva: true, segue(K, dt, u, m) {
-    K.voltaVerso(K.tu, .9); K.impulso(gobba(.24, .36, .46, .62, u) * (K.lontano() > .72 ? .85 : .2)); if (u > .37 && !m.dato) { const h = K.mani(K.petto(QUI)); if (h < .20 || u > .60) { m.dato = true; const l = K.lontano(); K.esce(l < 1.05 ? 'spintone' : 'manca', { ...K.direzione(), forza: l < 1.05 ? 1 : 0 }) } }
+    K.voltaVerso(m.tempo ? K.scarto() : K.tu, .9); if (m.tempo) K.affonda(.66, u, m.tempo); else K.impulso(gobba(.24, .36, .46, .62, u) * (K.lontano() > .72 ? .85 : .2)); if (u > .37 && !m.dato) { const h = K.mani(K.petto(QUI)); if (h < .20 || u > .60) { m.dato = true; const l = K.lontano(); K.esce(l < 1.05 ? 'spintone' : 'manca', { ...K.direzione(), forza: l < 1.05 ? 1 : 0 }) } }
   }, posa(K, c, u, k, m) {
     const carica = gobba(0, .29, .30, .46, u) * k, via = gobba(.30, .47, .64, .98, u) * k, dopo = gobba(.85, 1.15, 1.45, 1.75, u) * k, p = c.locale(QUA, ...K.xyz(K.petto(QUI))), z = stringi(p.z - .13, .30, .62)
     piu(c, carica, { bz: -.085, sx: -11, tx: 6, ginocchia: .06, by: -.01 }); piu(c, via, { bz: .05, brx: 3, sx: 9, tx: -9, ginocchia: .05 }); K.peso(carica * .8)
@@ -221,6 +221,10 @@ export class Mosse {
   volta(g, presto = .7) { this.verso_ = g; this.svolta = max(this.svolta, presto) }
   voltaVerso(q, presto) { if (q) this.volta(Math.atan2(q.x - this.c.x, q.z - this.c.z), presto) }
   versoTu(fermo, v, lato, gioco = .30) { const d = this.direzione(), l = this.lontano(); this.voltaVerso(this.tu, .7); if (l > fermo + (this.v > .05 || this.partenza > 0 ? .02 : gioco)) this.meta = { x: this.tu.x - d.x * fermo + d.z * lato, z: this.tu.z - d.z * fermo - d.x * lato, v: min(v, .35 + (l - fermo) * 1.1), giro: Math.atan2(d.x, d.z), entro: .05, segue: true }; else if (this.meta?.segue) this.meta = null }
+  /** Quanto corri, visto da lui: chiesto a ogni quadro di un colpo. x, z: dove sarai fra un attimo, così si volta lì e non dov'eri. */
+  scarto() { const q = this.tu, m = this.mira_ ??= { t: -9, vx: 0, vz: 0 }, dt = this.t - m.t; if (dt > 0) { const ok = dt < .1, e = ok ? 1 - exp(-dt * 18) : 1, lim = (v) => stringi(v, -4, 4); m.vx += ((ok ? lim((q.x - m.px) / dt) : 0) - m.vx) * e; m.vz += ((ok ? lim((q.z - m.pz) / dt) : 0) - m.vz) * e; m.px = q.x; m.pz = q.z; m.t = this.t } m.x = q.x + m.vx * .24; m.z = q.z + m.vz * .24; return m }
+  /** L'affondo: il passo con cui il colpo arriva addosso. Si regola su dove sei adesso: se ti scosti allunga, se sei sotto arretra. arrivo: a che distanza mano o arma toccano; T: quando. */
+  affonda(arrivo, u, T, prima = .36) { if (!this.tu || u < T - prima || u > T + .06) return; const q = this.scarto(), l = this.lontano(), d = this.direzione(), via = q.vx * d.x + q.vz * d.z; if (abs(l - arrivo) < .05 && abs(via) < .1) return; this.impulso(stringi((l - arrivo) / max(.09, T - u) + stringi(via, -2, 2), -1.2, 3.2)) }
   impulso(v) { this.imp += v } diLato(v) { this.lat += v }
   /** Il peso sulla gamba che regge, prima che l'altra si stacchi. */
   peso(k) { this.caricoLato = max(this.caricoLato, k) }
@@ -241,7 +245,7 @@ export class Mosse {
     this.imp = this.lat = this.svolta = this.caricoLato = this.zitte = 0; this.verso_ = null
     // un bambino che si avvicina ferma tutto, a qualunque punto fosse il gesto
     if (this.strati.some((s) => !s.via && s.G.cattiva)) { const p = this.bimbo(); if (p) { this.tu = p; this.altro = null; this.inchina() } }
-    for (const s of this.strati) { const G = s.G, serve = G.serve && !s.via && !s.vicino; if (serve) { const l = this.lontano(); if (l > G.serve + .15) { this.versoTu(G.serve, .95, 0, .06); s.k = min(s.k, 0); s.attende = (s.attende ?? 0) + dt; if (s.attende > 9) s.via = true; continue } if (this.v > .25) { this.meta = null; continue } s.vicino = true; this.meta = null }
+    for (const s of this.strati) { const G = s.G, serve = G.serve && !s.via && !s.vicino && !s.m.tempo /* in una lite non aspetta di esserti addosso: l'affondo lo porta lì, in tempo */; if (serve) { const l = this.lontano(); if (l > G.serve + .15) { this.versoTu(G.serve, .95, 0, .06); s.k = min(s.k, 0); s.attende = (s.attende ?? 0) + dt; if (s.attende > 9) s.via = true; continue } if (this.v > .25) { this.meta = null; continue } s.vicino = true; this.meta = null }
       s.u += dt * (s.ritmo ?? 1); s.k = stringi(s.k + (s.via ? -dt / (G.lascia ?? .42) : dt / (G.entra ?? .22)), 0, 1); if (!s.via) { G.segue?.(this, dt, s.u, s.m); if (s.u > (s.m.dura ?? G.dura)) s.via = true } if (s.via && !s.finito) { s.finito = true; G.fine?.(this, s.m) } }
     this.strati = this.strati.filter((s) => !(s.via && s.k <= 0)); if (this.meta?.segue && !this.strati.some((s) => !s.via && (s.G.serve || s.nome === 'avanza'))) this.meta = null; if (this.stare === 'piedi' && this.dopo && !this.posto) { const [n, m] = this.dopo; this.dopo = null; n === 'zuffa' ? this.zuffa(m) : this.chiedi(n, m) }
     if (this.torna && (this.torna.t -= dt) <= 0) { const q = this.torna; this.torna = null; if (!this.fa && q.altro.stare === 'piedi') this.chiedi(q.nome, { altro: q.altro, risposta: true }) }

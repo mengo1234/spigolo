@@ -8,15 +8,15 @@ const { hypot, sin, cos, atan2, PI, min, max } = Math, lim = (x, a, b) => min(b,
 export const GRADI = ['calmo', 'sguardo', 'parola', 'spallata', 'zuffa', 'armi', 'rinforzi']
 /** Quanto è corta la miccia: moltiplica tutto quello che fa arrabbiare. */
 export const MICCIA = { murl: 0.8, vroni: 0.45, zottel: 1.1, zack: 1.2, perchta: 0.9, ploff: 0.7, lumpi: 1.8, gidi: 1, urschl: 0.85, hias: 1.3, hois: 0.75, burga: 1.15, vigil: 0.6, nandl: 0.8 }
-/** raggio in metri, carica: quanto si vede arrivare il colpo, dopo: quanto resta scoperto, danno su 100 di fiato, porta: dove sta prima della lite. */
+/** tocca: fin dove mano o arma toccano davvero, fra i due corpi. raggio in metri, carica: quanto si vede arrivare il colpo, dopo: quanto resta scoperto, danno su 100 di fiato, porta: dove sta prima della lite. */
 export const ARMA = {
-  mani: { raggio: 1.25, carica: 0.55, dopo: 1.3, danno: 7, porta: 'mani' },
-  mazza: { raggio: 1.7, carica: 0.95, dopo: 1.9, danno: 17, porta: 'cintura' }, // un campanaccio su un manico di frassino
-  verghe: { raggio: 1.6, carica: 0.5, dopo: 1.1, danno: 9, porta: 'schiena' },
-  forcone: { raggio: 2.1, carica: 0.85, dopo: 1.7, danno: 14, porta: 'accanto' }, // si usa di manico e di piatto, mai di punta
-  catena: { raggio: 2.2, carica: 0.9, dopo: 1.8, danno: 13, porta: 'spalla' },
-  pala: { raggio: 1.8, carica: 0.8, dopo: 1.6, danno: 15, porta: 'accanto' },
-  slittino: { raggio: 1.3, carica: 0.65, dopo: 1.4, danno: 10, porta: 'schiena', scudo: 0.7 }, // para sette colpi su dieci di quelli che arrivano da davanti
+  mani: { tocca: .92, raggio: 1.25, carica: 0.55, dopo: 1.3, danno: 7, porta: 'mani' },
+  mazza: { tocca: 1.1, raggio: 1.7, carica: 0.95, dopo: 1.9, danno: 17, porta: 'cintura' }, // un campanaccio su un manico di frassino
+  verghe: { tocca: 1.2, raggio: 1.6, carica: 0.5, dopo: 1.1, danno: 9, porta: 'schiena' },
+  forcone: { tocca: 1.3, raggio: 2.1, carica: 0.85, dopo: 1.7, danno: 14, porta: 'accanto' }, // si usa di manico e di piatto, mai di punta
+  catena: { tocca: 1.9, raggio: 2.2, carica: 0.9, dopo: 1.8, danno: 13, porta: 'spalla' },
+  pala: { tocca: 1, raggio: 1.8, carica: 0.8, dopo: 1.6, danno: 15, porta: 'accanto' },
+  slittino: { tocca: .92, raggio: 1.3, carica: 0.65, dopo: 1.4, danno: 10, porta: 'schiena', scudo: 0.7 }, // para sette colpi su dieci di quelli che arrivano da davanti
   fionda: { raggio: 15, sta: 9.5, carica: 1.1, dopo: 2.6, danno: 8, porta: 'cintura', lontano: true }, // palle di ghiaccio
   fucile: { raggio: 42, sta: 17, carica: 2, dopo: 5.5, danno: 30, porta: 'schiena', lontano: true },
 }
@@ -166,16 +166,16 @@ export class Lite {
     if (q.ruolo === 'aiuta' && q.aiuta?.lite) { const g = q.aiuta; if (dist(k, g) > 1.15) { q.su = 0; const a = atan2(k.x - g.x, k.z - g.z); B.verso(k, { x: g.x + 0.8 * sin(a), z: g.z + 0.8 * cos(a) }, dt, 2) } else { B.frena(k, dt); B.volta(k, atan2(g.x - k.x, -(g.z - k.z)), dt, 2.4); if (!q.su_) { q.su_ = true; K.manda('aiuta', k, { di: g.id }); if (!S.zitto) { S.zitto = 3; K.frase(k, 'aiuta') } } if ((q.su += dt) > LITE.aiuta) { q.su = 0; q.su_ = false; q.aiuta = null; this.rialza(g, 40) } } return }
     if (q.ruolo === 'copre' && q.copre) { const g = q.copre, a = atan2(tu.x - g.x, tu.z - g.z), m = min(1.4, dist(g, tu) / 2); this.vai(k, { x: g.x + m * sin(a), z: g.z + m * cos(a) }, dt, 1.9); if (l < A.raggio && !q.dopo && !tu.terra) this.carica(k, A); return }
     const lontano = q.ruolo === 'lontano', r = lontano ? A.sta : q.token > 0 ? A.raggio * 0.82 : LITE.cerchio + 0.5 * (k.i % 2); this.attornoA(k, r, dt, l)
-    if (q.dopo || tu.giu || tu.terra /* chi è a terra non si mena: aspettano che si rialzi */ || S.sfiora || Math.abs(gira(this.verso(k) - k.rotta)) > 0.45) return; if (lontano ? l < A.raggio && l > 4 && this.pulita(k) : q.token > 0 && l < A.raggio) this.carica(k, A)
+    if (q.dopo || tu.giu || tu.terra /* chi è a terra non si mena: aspettano che si rialzi */ || S.sfiora || Math.abs(gira(this.verso(k) - k.rotta)) > 0.45) return; if (lontano ? l < A.raggio && l > 4 && this.pulita(k) : q.token > 0 && l < A.raggio + ((tu.v ?? 0) > .3 ? .2 : 0)) this.carica(k, A)
   }
   dentro(k) { return this.B.P.muri.some((m) => m.id && this.B.dentro(m, k)) }
   /** Un posto attorno a te; se lì c'è un muro o il fuoco si prova un po' più in là. */
   posto(tu, a, r) { for (const [d, f] of [[0, 1], [0.35, 1], [-0.35, 1], [0.7, 1], [-0.7, 1], [0, 0.7], [1.2, 1], [-1.2, 1]]) { const p = { x: tu.x + r * f * sin(a + d), z: tu.z + r * f * cos(a + d) }; if (this.B.libero(p.x, p.z, 0.3)) return p } return { x: tu.x + r * sin(a), z: tu.z + r * cos(a) } }
   /** Verso il suo angolo girandoti attorno, mai attraverso di te. */
   attornoA(k, r, dt, l) {
-    const tu = this.K.tu, a = atan2(k.x - tu.x, k.z - tu.z), d = gira(k.lite.angolo - a), stretto = Math.abs(d) > 0.7, R = stretto ? max(r, min(l, 3.2)) : r; const q = k.lite; if (!q.meta_ || (q.metaT -= dt) < 0) { q.metaT = 0.2; q.meta_ = this.posto(tu, a + lim(d, -0.7, 0.7), R) } this.vai(k, q.meta_, dt, l > 7 ? 2.4 : 1.75)
+    const tu = this.K.tu, a = atan2(k.x - tu.x, k.z - tu.z), d = gira(k.lite.angolo - a), stretto = Math.abs(d) > 0.7, R = stretto ? max(r, min(l, 3.2)) : r; const q = k.lite; if (!q.meta_ || (q.metaT -= dt) < 0) { q.metaT = 0.2; q.meta_ = this.posto(tu, a + lim(d, -0.7, 0.7), R) } this.vai(k, q.meta_, dt, l > 7 ? 2.4 : 1.75, k.lite.token > 0 && (this.K.tu.v ?? 0) > .3 ? .15 : .4 /* se cammini ti sta al passo: fermandosi 40 cm prima non arrivava mai a menare */)
   }
-  vai(k, p, dt, fretta) { if (dist(k, p) < 0.4) { this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 2.6) } else this.B.verso(k, p, dt, fretta) }
+  vai(k, p, dt, fretta, entro = 0.4) { if (dist(k, p) < entro) { this.B.frena(k, dt); this.B.volta(k, this.verso(k), dt, 2.6) } else this.B.verso(k, p, dt, fretta) }
   /** La linea di tiro: niente muri e nessuno dei suoi in mezzo. Se c'è qualcuno si sposta di lato. */
   pulita(k) {
     const tu = this.K.tu, dx = tu.x - k.x, dz = tu.z - k.z, l = hypot(dx, dz); for (const q of this.K.L) { if (q === k || q.nascosto) continue; const u = ((q.x - k.x) * dx + (q.z - k.z) * dz) / l; if (u > 0.3 && u < l + 1 && Math.abs((q.x - k.x) * dz - (q.z - k.z) * dx) / l < 0.75) { k.lite.angolo = gira(k.lite.angolo + 0.3); return false } } return this.K.M.libera(k.x, k.z, tu.x, tu.z)
@@ -184,10 +184,10 @@ export class Lite {
   /** lato: +1 la sinistra di chi prende. Quasi tutti menano di destro; se gli dai le spalle si rovescia. */
   botta(k, arma) { const tu = this.K.tu, mano = this.K.caso() < 0.75 ? 1 : -1, spalle = tu.rotta != null && Math.sin(tu.rotta) * (tu.x - k.x) - Math.cos(tu.rotta) * (tu.z - k.z) > 0, D = BOTTA[arma].dove, l = dist(k, tu) || 1; return { che: arma, dove: D[Math.floor(this.K.caso() * D.length)], x: (tu.x - k.x) / l, z: (tu.z - k.z) / l, lato: spalle ? -mano : mano, forza: 1, da: k.id } }
   carica(k, A) {
-    if (k.scosso === 'terra' || k.scosso && k.lite.tiene > 1.3) return /* per terra, o la botta gli brucia ancora: krampus-botte.js */; const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
+    const c = k.lite.corpo; if (c && !c.pronto && Math.abs(this.B.t - c.t) < .2) return /* il corpo si sta ancora alzando o voltando: il colpo partirebbe senza gesto, o di lato */; if (k.scosso === 'terra' || k.scosso && k.lite.tiene > 1.3) return /* per terra, o la botta gli brucia ancora: krampus-botte.js */; const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {
-    const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : l < A.raggio + 0.3 && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
+    const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * (tu.v ?? 0), 0.12, 0.78) : (q.corpo && Math.abs(this.B.t - q.corpo.t) < .2 ? q.corpo.l < A.tocca && q.corpo.storto < (A.tocca < .95 ? .5 : .17) : l < A.raggio + 0.3) && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
     const botta = preso ? this.botta(k, arma) : null, difesa = botta && K.M.difesa?.(botta.x, botta.z) || null, danno = difesa === 'schiva' ? 0 : difesa === 'para' ? A.danno * LITE.parato : A.danno, segno = preso && difesa !== 'schiva' // la schivata e la parata le fa il corpo di chi gioca (difesa.js)
     if (segno) { S.fiato -= danno; if (!difesa) S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno, preso: segno, difesa, tx: tu.x, tz: tu.z, botta }); this.offende(k, segno ? 0.05 : 0.12)
   }
