@@ -27,6 +27,8 @@ export class Falo {
     if (this.chi) { const C = this.chi; if (v < .5) C.t += dt; this.attento(C.k); if (C.t > C.basta && this.t > this.poi) this.protesta(C.k, tu); return }
     if (!this.invitato && this.sta > this.basta) this.invita(L, tu)
   }
+  /** Una seduta libera di fianco a lui, la più vicina a te. */
+  accanto(k, tu) { const S = this.K.siediti; return S?.su ? null : S?.B.P.fuoco.filter((s) => hypot(s.x - k.x, s.z - k.z) < 2.2 && hypot(s.x - tu.x, s.z - tu.z) < 2.6 && S.libera(s)).sort((a, b) => hypot(a.x - tu.x, a.z - tu.z) - hypot(b.x - tu.x, b.z - tu.z))[0] ?? null }
   attento(k) { const q = k.nota; q.att = max(q.att, .7); q.su = true; q.guarda = max(q.guarda, .5); q.poi = max(q.poi, 1.2) }
   /** Chi non vede più le fiamme per colpa tua: gli sei sulla linea, non gli sei seduto accanto. */
   copre(L, a, tu) {
@@ -38,7 +40,7 @@ export class Falo {
   }
   invita(L, tu) {
     const K = this.K; this.basta = this.sta + this.tra(5, 11); if (K.lite.freddo > 0) return // se nessuno se la sente, magari più tardi
-    const V = L.filter((k) => hypot(tu.x - k.x, tu.z - k.z) < FALO.tocca && (k.nota.sente || hypot(tu.x - k.x, tu.z - k.z) < 2.2 /* di fianco, un po’ dietro: sa che sei lì */)).map((k) => ({ k, v: hypot(tu.x - k.x, tu.z - k.z) / 4 - (ACCOGLIE[k.id] ?? .5) + .8 * this.caso() })).sort((a, b) => a.v - b.v), si = (k) => { if (!this.detto.has(k)) this.detto.set(k, this.caso() < .85 * (ACCOGLIE[k.id] ?? .5) + .12 * K.b(k)); return this.detto.get(k) } /* chi non ne ha voglia stasera non cambia idea ogni dieci secondi */, w = V.find(({ k }) => si(k)); if (!w) return
-    this.attento(w.k); if (this.A.fa(w.k, 'posto', { lato: this.lato(w.k, tu) }, true)) { this.invitato = true; K.manda('posto', w.k, {}) }
+    const V = L.filter((k) => hypot(tu.x - k.x, tu.z - k.z) < FALO.tocca && (k.nota.sente || hypot(tu.x - k.x, tu.z - k.z) < 2.2 /* di fianco, un po’ dietro: sa che sei lì */)).map((k) => ({ k, s: this.accanto(k, tu), v: hypot(tu.x - k.x, tu.z - k.z) / 4 - (this.accanto(k, tu) ? .5 : 0) /* accanto a lui c’è un posto vero */ - (ACCOGLIE[k.id] ?? .5) + .8 * this.caso() })).sort((a, b) => a.v - b.v), si = (k) => { if (!this.detto.has(k)) this.detto.set(k, this.caso() < .85 * (ACCOGLIE[k.id] ?? .5) + .12 * K.b(k)); return this.detto.get(k) } /* chi non ne ha voglia stasera non cambia idea ogni dieci secondi */, w = V.find(({ k }) => si(k)); if (!w) return
+    this.attento(w.k); if (this.A.fa(w.k, 'posto', { lato: this.lato(w.k, w.s ?? tu) }, true)) { this.invitato = true; K.manda('posto', w.k, {}) }
   }
 }
