@@ -9,7 +9,7 @@ const misto = (a, b, k) => a + (b - a) * k, peso = (v) => { const t = limita(v, 
 const PESO = 4, B = 5, GIRO = 10, SU = 11, BUSTO = 12, GIU = 13, N = 14
 /** Da una direzione all'altra girando, non tagliando dritto: a metà strada il braccio non corre e non si accorcia. */
 const gira = (a, b, w) => { const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1, c = limita((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (la * lb), -0.999, 1), t = Math.acos(c), s = Math.sin(t), x = s < 1e-4 ? 1 - w : Math.sin((1 - w) * t) / s, y = s < 1e-4 ? w : Math.sin(w * t) / s; return a.map((v, i) => v / la * x + b[i] / lb * y) }
-const BRACCIO = { chiama: forma([0.58, 0.02, 0.5], [0.14, 0.97, 0.2]), cenno: forma([0.72, -0.2, 0.42], [0.3, 0.92, 0.2]), cinghia: forma([0.42, -0.84, 0.34], [-0.56, 0.7, 0.44]), fianco: forma([0.42, -0.86, -0.28], [-0.24, -0.78, 0.56]), pianta: forma([0.28, -0.5, 0.82], [0.03, 0.14, 0.99]) }
+const BRACCIO = { chiama: forma([0.58, 0.02, 0.5], [0.14, 0.97, 0.2]), cenno: forma([0.72, -0.2, 0.42], [0.3, 0.92, 0.2]), cinghia: forma([0.42, -0.84, 0.34], [-0.56, 0.7, 0.44]), fianco: forma([0.42, -0.86, -0.28], [-0.24, -0.78, 0.56]), pianta: forma([0.62, -0.18, 0.76], [0.2, 0.34, 0.92]) }
 const caso = Math.random, tra = (a, b) => a + (b - a) * caso()
 
 export class Risposte {
@@ -31,9 +31,9 @@ export class Risposte {
     const gira = (gradi, su, ms = T) => { K.va(GIRO, gradi, ms); K.va(SU, su, ms) }; if (this.che && l !== this.mano) this.va(this.mano * B + PESO, 0, 0.2)
     if (che === 'parla') { if (l < 0) gira(tra(-14, 14), 4); else { this.braccio(l, caso() < 0.65 ? 'chiama' : 'cenno', T); gira(s * tra(6, 20), tra(2, 7)); this.va(BUSTO, tra(-4, -1), T) } this.dura = tra(0.6, 0.85) }
     else if (che === 'zaino') { if (l < 0) gira(tra(-20, 20), -10); else { this.braccio(l, caso() < 0.5 ? 'cinghia' : 'fianco', T); gira(s * tra(14, 26), -tra(10, 18)) } this.dura = tra(0.35, 0.5) }
-    else if (che === 'attacchi') { gira(tra(-12, 12), -tra(20, 30)); this.va(BUSTO, tra(4, 8), T); this.va(GIU, tra(7, 11), T * 0.8); this.dura = tra(0.28, 0.42) }
-    else if (che === 'pianta') { if (l < 0) return false; this.braccio(l, 'pianta', 0.16, 0.85); this.va(GIU, tra(5, 8), 0.14); this.va(BUSTO, tra(2, 4), 0.16); gira(s * tra(2, 7), 0, 0.16); this.dura = 0.17 }
-    else if (che === 'molla') { this.va(GIU, tra(9, 13), 0.13); this.va(BUSTO, tra(2, 5), 0.15); this.dura = 0.14 }
+    else if (che === 'attacchi') { gira(tra(-14, 14), -tra(26, 36)); this.va(BUSTO, tra(13, 19), T); this.va(GIU, tra(13, 19), T); this.dura = tra(0.28, 0.42) }
+    else if (che === 'pianta') { if (l < 0) return false; this.braccio(l, 'pianta', 0.16, 0.85); this.va(GIU, tra(9, 13), 0.15); this.va(BUSTO, tra(4, 7), 0.16); gira(s * tra(2, 7), 0, 0.16); this.dura = 0.17 }
+    else if (che === 'molla') { this.va(GIU, tra(20, 27), 0.17); this.va(BUSTO, tra(5, 9), 0.17); this.dura = 0.17 }
     else if (che === 'si') { const a = tra(8, 12); this.va(SU, -a, 0.15); this.K.dopo(SU, a * 0.25, 0.16, 0.15); this.K.dopo(SU, -a * 0.6, 0.15, 0.31); this.dura = 0.42 }
     else if (che === 'no') { const a = tra(11, 16) * (caso() < 0.5 ? -1 : 1); this.va(GIRO, a, 0.15); this.K.dopo(GIRO, -a, 0.22, 0.15); this.K.dopo(GIRO, a * 0.5, 0.18, 0.37); this.dura = 0.5 }
     else return false
