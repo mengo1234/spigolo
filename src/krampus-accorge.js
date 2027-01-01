@@ -35,7 +35,7 @@ export class Accorge {
   /** occupato: un dialogo, un filmato, una lite. Allora la parte è di altri. */
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu; if (!tu) return; this.t += dt; const e = this.era, u = this.v; if (e && dt > 0) { const f = 1 - exp(-dt * 9), vx = (tu.x - e.x) / dt, vz = (tu.z - e.z) / dt; if (hypot(vx, vz) < 45) { u.x += (vx - u.x) * f; u.z += (vz - u.z) * f } else u.x = u.z = 0 } u.v = hypot(u.x, u.z); this.era = { x: tu.x, z: tu.z }
-    this.attivi = this.attivi.filter((t) => t > this.t); this.vedi = ACCORGE.vista * this.chiaro(tu); this.orecchie = (1 + .25 * (1 - lim(this.B.aria?.luce ?? 1, 0, 1))) * (1 - .4 * (this.B.aria?.bufera ?? 0)) /* di notte c'è silenzio, nella bufera no */
+    this.attivi = this.attivi.filter((t) => t > this.t); this.vedi = ACCORGE.vista * this.chiaro(tu); this.orecchie = (1 + 1.3 * (1 - lim(this.B.aria?.luce ?? 1, 0, 1))) * (1 - .4 * (this.B.aria?.bufera ?? 0)) /* di notte c’è silenzio: la neve che scricchiola si sente prima di vederti. Nella bufera no */
     for (const k of K.L) {
       if (k.fermo === 'palle' || k.fermo === 'aiuto') continue // ci pensano krampus-palle.js e krampus-pubblico.js
       const l = hypot(tu.x - k.x, tu.z - k.z); if (occupato || l > 34 || !this.libero(k)) { if (k.cura > .01 || k.nota.att > 0 || k.fermo === 'passa') this.lascia(k, dt); continue } this.uno(k, dt, l, tu)
