@@ -26,4 +26,5 @@ const via = (v) => (d) => { d.v = v; d.x += Math.sin(d.rotta) * v * dt; d.z -= M
   assert(tornato, 'non torna agli sci'); const p = posti[tornato.i]; assert(Math.hypot(p.x - tornato.x, p.z - tornato.z) < 0.02 && Math.abs(Math.sin(p.yaw - tornato.yaw)) < 0.01); assert(U.every((u) => !u.piede || u.finito), 'qualcuno resta a piedi'); console.log('riparti: hanno rimesso gli sci') }
 { const S = avvia(); gira(S, 3.4, via(3)); S.C.stelle = 0; S.C.calore = 0; S.C.stato = 'quieto'; gira(S, 40); assert(S.C.unita.every((u) => !u.piede), 'chiusa la faccenda riprendono gli sci'); console.log('chiusa la faccenda: via sugli sci') }
 { const S = avvia(); for (const u of S.C.unita) u.corpo = false; gira(S, 4); assert(S.C.unita.every((u) => !u.piede), 'da lontano restano sugli sci') }
+{ const C = new Caccia({ altezza: () => 0, coperto: () => 0, urto: () => null }); C.t = 300; C.placcato = 299; C.azzera(); if (C.t - C.placcato < 11) { console.log('NO  nuovo inseguimento: il placcaggio resta bloccato dal vecchio'); process.exit(1) } console.log('ok  nuovo inseguimento: si può placcare da capo') }
 console.log('carabinieri a piedi OK')
