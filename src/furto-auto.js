@@ -162,7 +162,7 @@ function ladro(t, M, V, T, lui, off = [0, 0, 0]) {
 
 /** Il bacino segue mani e piedi senza scatti: si guarda tutta la scena una volta, si ammorbidisce quanto deve spostarsi, e al momento giusto si è già lì. */
 const HZ = 60, NUCLEO = Array.from({ length: 23 }, (_, i) => Math.exp(-(((i - 11) / 5) ** 2) / 2)), SOMMA = NUCLEO.reduce((a, b) => a + b, 0)
-function* ammorbidisci(fa, dura) {
+export function* ammorbidisci(fa, dura) {
   const n = Math.ceil(dura * HZ) + 2, off = new Float32Array(n * 3), c = new Float32Array(n * 3)
   for (let giro = 0; giro < 6; giro++) { for (let i = 0; i < n; i++) { if (i % 20 === 19) yield; const b = fa(i / HZ, [off[i * 3], off[i * 3 + 1], off[i * 3 + 2]]); for (let k = 0; k < 3; k++) c[i * 3 + k] = b.p[k] - b.voluto[k] } for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { let v = 0; for (let j = 0; j < 23; j++) v += NUCLEO[j] * c[limita(i + j - 11, 0, n - 1) * 3 + k]; off[i * 3 + k] += v / SOMMA * 1.35 } }
   return (t) => { const x = limita(t * HZ, 0, n - 1.001), i = x | 0, u = x - i; return [0, 1, 2].map((k) => tra(off[i * 3 + k], off[i * 3 + 3 + k], u)) }
