@@ -154,7 +154,7 @@ export class Lite {
     }
   }
   uno(k, dt) {
-    const S = this.ora, K = this.K, B = this.B, tu = K.tu, q = k.lite, l = dist(k, tu), A = ARMA[q.armata ? k.arma : 'mani']; q.dopo = max(0, q.dopo - dt); q.tiene = max(0, q.tiene - dt)
+    const S = this.ora, K = this.K, B = this.B, tu = K.tu, q = k.lite, l = dist(k, tu); if (!q.att) q.mani = q.armata && ARMA[k.arma].lontano && q.ruolo !== 'lontano' && l < (q.mani ? 3.4 : 2.6) /* fionda e fucile da un passo non si usano: ti spinge via */; const A = ARMA[q.armata && !q.mani ? k.arma : 'mani']; q.dopo = max(0, q.dopo - dt); q.tiene = max(0, q.tiene - dt)
     if (q.token > 0 && (q.token -= dt) <= 0) q.ultimo = S.t
     if (q.giu > 0) { B.frena(k, dt); if ((q.giu -= dt) <= 0) this.rialza(k, 45); return }
     if (q.attesa > 0) { q.attesa -= dt; B.frena(k, dt); return } // si alza, si infila gli scarponi
@@ -186,10 +186,10 @@ export class Lite {
   /** lato: +1 la sinistra di chi prende. Quasi tutti menano di destro; se gli dai le spalle si rovescia. */
   botta(k, arma) { const tu = this.K.tu, mano = this.K.caso() < 0.75 ? 1 : -1, spalle = tu.rotta != null && Math.sin(tu.rotta) * (tu.x - k.x) - Math.cos(tu.rotta) * (tu.z - k.z) > 0, D = BOTTA[arma].dove, l = dist(k, tu) || 1; return { che: arma, dove: D[Math.floor(this.K.caso() * D.length)], x: (tu.x - k.x) / l, z: (tu.z - k.z) / l, lato: spalle ? -mano : mano, forza: 1, da: k.id } }
   carica(k, A) {
-    const c = k.lite.corpo; if (c && !c.pronto && Math.abs(this.B.t - c.t) < .2) return /* il corpo si sta ancora alzando o voltando: il colpo partirebbe senza gesto, o di lato */; if (k.scosso === 'terra' || k.scosso && k.lite.tiene > 1.3) return /* per terra, o la botta gli brucia ancora: krampus-botte.js */; const S = this.ora, arma = k.lite.armata ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
+    const c = k.lite.corpo; if (c && !c.pronto && Math.abs(this.B.t - c.t) < .2) return /* il corpo si sta ancora alzando o voltando: il colpo partirebbe senza gesto, o di lato */; if (k.scosso === 'terra' || k.scosso && k.lite.tiene > 1.3) return /* per terra, o la botta gli brucia ancora: krampus-botte.js */; const S = this.ora, arma = k.lite.armata && !k.lite.mani ? k.arma : 'mani'; S.sfiora = 0.5; k.lite.att = { t: A.carica }; this.K.manda('carica', k, { arma, tempo: A.carica }) }
   /** Il colpo parte. Se nel frattempo ti sei spostato va a vuoto, e lui resta scoperto più a lungo. */
   mena(k, A, l) {
-    const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * this.corre, 0.12, 0.78) : (q.corpo && Math.abs(this.B.t - q.corpo.t) < .2 ? q.corpo.l < A.tocca && q.corpo.storto < (A.tocca < .95 ? .5 : .17) : l < A.raggio + 0.3) && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
+    const S = this.ora, K = this.K, tu = K.tu, q = k.lite, arma = q.armata && !q.mani ? k.arma : 'mani'; q.att = null; const preso = !tu.terra && (A.lontano ? l < A.raggio && this.pulita(k) && K.caso() < lim(0.78 - 0.07 * this.corre, 0.12, 0.78) : (q.corpo && Math.abs(this.B.t - q.corpo.t) < .2 ? q.corpo.l < A.tocca && q.corpo.storto < (A.tocca < .95 ? .5 : .17) : l < A.raggio + 0.3) && Math.abs(gira(this.verso(k) - k.rotta)) < 0.6); q.dopo = A.dopo * (preso ? 1 : 1.5) * (0.85 + 0.3 * K.caso())
     const botta = preso ? this.botta(k, arma) : null, difesa = botta && K.M.difesa?.(botta.x, botta.z) || null, danno = difesa === 'schiva' ? 0 : difesa === 'para' ? A.danno * LITE.parato : A.danno, segno = preso && difesa !== 'schiva' // la schivata e la parata le fa il corpo di chi gioca (difesa.js)
     if (segno) { S.fiato -= danno; if (!difesa) S.presi = (S.presi ?? 0) + 1 } K.manda('colpo', k, { arma, danno, preso: segno, difesa, tx: tu.x, tz: tu.z, botta }); this.offende(k, segno ? 0.05 : 0.12)
   }
