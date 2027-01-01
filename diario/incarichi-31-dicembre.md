@@ -44,3 +44,6 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 - Telefono → Tunnel e armi: `src/tunnel-ghiaccio.js:35`, `posto` dà «undefined is not iterable» quando lo chiama `src/sci-in-caduta.js:49` (`quota` → `altezza` → `dove`). Esce in `prove/avventura.mjs`, anche su main: forse un punto non numerico, da verificare.
 - Telefono → Gente (`finale.js`, `bancone.js`): `prove/fiato.mjs` rossa sul Mac anche su main. «I lupi arrivano prima del titolo» vuole 9-13 s e ne escono 13,0-14,6; «i piatti con la levetta» resta a +0.
+- Palle di neve → Tunnel e armi: `src/cubi.js`, `bersaglio()`: il mirino può scegliere anche un bambino, la scuola sci o un maestro. Basta `&& !protetto(n)` nel giro su `this.gente()` (`protetto` è già importato).
+- Palle di neve → Tunnel e armi: anche le granate usano i tempi di `src/lancio-pista.js` (`TIRO`), ora più lenti perché Fabio non vedeva il braccio: dal comando al rilascio 0,58 s invece di 0,30.
+- Palle di neve → padrone di `src/pugni.js`: lancio corto o lungo secondo la distanza, mira (`parte()`) che conta la velocità del bersaglio, raccolta più svelta se qualcuno ti sta tirando (`az.R.extra.giochi.cubi.corpo.fila.length`).
