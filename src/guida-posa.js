@@ -27,6 +27,10 @@ function muoviLeva(q, L, dt, t) {
 export function posaMezzo(G, sc, dt, posaIdeale) {
   const q = G.q, f = q.f, tu = sc.tu, d = sc.d, gatto = q.T.di === 'gatto', P = POSTI[q.T.di], R = REGOLE_GUIDA; tu.chi = d; sc.saliva = false; sc.trAp.ult = null
   q.visto.segui(f, dt); if (gatto) G.lama.mostra(q, dt)
+  if (gatto && G.salita.attiva) { const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: 0, bustoAvanti: P.busto, giroSpalle: 0, base: P.base, larghi: [0, 0], scalzo: 1, passi: [0, 0], piega: 98, sede: { w: 1, y: P.sede.y, z: P.sede.z, appesi: false }, sparisce: [1, 1], tempo: sc.t, vento: 0 }
+    return G.salita.posa(sc, dt, p, P.y, P.z, (p, k) => { if (!tu.dita?.pronte) return; const g = q.guida ??= new Guida({ ...VOLANTE }, { leva: { ...LEVA, a: 0, b: 0 }, posto: 94 }); muoviLeva(q, g.leva, dt, sc.t); g.passo(dt, 0); p.tiene = (t, petto, assS, su) => g.posa(t, petto, assS, su, k, (v) => { v.y -= P.y; v.z += P.z }) }) }
+  if (!gatto && G.salita.attiva) { const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: 0, bustoAvanti: P.busto, giroSpalle: 0, base: P.base, larghi: [P.larghi, P.larghi], scalzo: 1, passi: [0, 0], piega: 98, sede: { w: 1, y: P.sede.y, z: P.sede.z, appesi: false }, sparisce: [1, 1], tempo: sc.t, vento: 0 }
+    return G.salita.posa(sc, dt, p, P.y, P.z, (p, k) => { if (tu.dita?.pronte) p.tiene = (t, petto, assS, su) => sulManubrio(t, P, 0, petto, assS, su, k, (v) => { v.y -= P.y; v.z += P.z }) }) }
   const w = G.fase === 'raddrizza' ? 0 : G.fase === 'sale' ? sfuma(0, 1, G.t / R.sale) : G.fase === 'scende' ? 1 - sfuma(0, 1, G.t / R.scende) : 1, siede = sfuma(0.45, 1, w), lato = -G.lato // il lato della rotta: + a destra; nel modello x va a sinistra
   const corpo = q.visto.telaio; corpo.updateWorldMatrix(true, false)
   // la strada: da terra alla pedana (sul gatto prima si monta sul cingolo), poi in sella
@@ -38,9 +42,10 @@ export function posaMezzo(G, sc, dt, posaIdeale) {
   const p = { ...posaIdeale(0), rotta: 0, spigolo: 0, angolazione: gatto ? 0 : curva * 17, bustoAvanti: 14 + (P.busto + sforzo - 14) * siede + trema, giroSpalle: gatto ? 0 : curva * 8, base: 1 + (P.base - 1) * siede, larghi: [P.larghi * siede, P.larghi * siede], scalzo: 1, passi: [0, 0], piega: 26 + 72 * siede - (f.aria && !gatto ? 26 : 0) - Math.abs(f.molla) * 60, sede: { w: siede * (f.aria && !gatto ? 0.55 : 1), y: P.sede.y, z: P.sede.z, appesi: false }, sparisce: [1, 1], tempo: sc.t, vento: limita(Math.abs(v) / 18, 0, 1) }
   if (tu.dita?.pronte && siede > 0.02) { const casa = (v) => { v.y -= P.y; v.z += P.z } // il corpo ha l'origine sulla pedana
     if (gatto) { const g = q.guida ??= new Guida({ ...VOLANTE }, { leva: { ...LEVA, a: 0, b: 0 }, posto: 94 }); muoviLeva(q, g.leva, dt, sc.t); g.passo(dt, gira); p.tiene = (t, petto, assS, su) => g.posa(t, petto, assS, su, siede, casa) } else p.tiene = (t, petto, assS, su) => sulManubrio(t, P, gira, petto, assS, su, siede, casa) }
-  tu.gruppo.rotation.order = 'XYZ'; tu.applica(p); sciLegati(tu, P, gatto, w); tu.gruppo.position.copy(DOVE); tu.gruppo.quaternion.copy(GIRO); tu.gruppo.updateMatrixWorld(); tu.gruppo.visible = true; sc.posaPrima = tu.posa
+  tu.gruppo.rotation.order = 'XYZ'; tu.applica(p); if (q.sci && G.salita.tavola) { G.salita.q = q; G.salita.posaTavola(tu, null, P.y, P.z, 1, q.sci) } else if (gatto && q.sci) G.salita.sci(tu, null, P.y, P.z, 1, q.sci); else if (!gatto && !q.sci && G.fase === 'guida') { /* salito a piedi: gli sci sono rimasti dove li aveva lasciati */ G.M.pedone?.spoglia?.(tu, true) } else sciLegati(tu, P, gatto, w); tu.gruppo.position.copy(DOVE); tu.gruppo.quaternion.copy(GIRO); tu.gruppo.updateMatrixWorld(); tu.gruppo.visible = true; sc.posaPrima = tu.posa
 }
 export function inquadraMezzo(G, sc, dt) {
+  if (G.salita.attiva) return G.salita.inquadra(sc, dt)
   const q = G.q, f = q.f, M = sc.ap, gatto = q.T.di === 'gatto', v = Math.hypot(f.vx, f.vz), va = v > 2 && !gatto ? Math.atan2(f.vx, -f.vz) : f.rotta, d1 = Math.atan2(Math.sin(va - f.rotta), Math.cos(va - f.rotta)), vai = Math.abs(d1) < 1.6 ? f.rotta + d1 * 0.6 : f.rotta
   if (sc.salta) sc.yaw = f.rotta; sc.yaw += Math.atan2(Math.sin(vai - sc.yaw), Math.cos(vai - sc.yaw)) * (1 - Math.exp(-dt * (gatto ? 1.9 : 3.2)))
   const s = Math.sin(sc.yaw), c = -Math.cos(sc.yaw), k = sc.verticale ? 1.18 : 1, die = (gatto ? 9.8 : 5.3 + 0.03 * v) * k, alt = (gatto ? 4.7 : 2.0) * k, suolo = M.altezza(f.x, f.z), av = (M.altezza(f.x + s * 14, f.z + c * 14) - suolo) / 14
