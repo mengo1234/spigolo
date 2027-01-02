@@ -78,3 +78,5 @@
 - Prova: `cambio-arma.mjs`, 90 controlli: al massimo 18-20 cm a fotogramma, 24 di fretta. `arma-corpo.mjs` era rossa prima e lo è ancora: i casi rossi cambiano col punto della curva in cui si misura, e spostando la misura escono anche col codice di prima.
 - Foto dell'urlo e della palla viste sul Mac (giro 53304082537): braccia larghe, viso libero, due mani sulla palla.
 - Primo giro di foto (53307045097): in tavola la canna passava davanti al viso mentre tornava sulla schiena. Ora passa di fianco con la canna in alto, e si misura: petto da 41-67 mm a 0. Il fucile grosso non affonda più nello zaino.
+- Secondo giro di foto (53309967318, 13 tappe su 13, 0 errori): viso libero in tavola, arma posata sullo zaino in tutti e tre i modi; nel gioco vero arma e mano fanno al massimo 12-17 cm a fotogramma.
+- Resta: dietro la spalla la mano lascia l'arma circa un decimo di secondo prima che tocchi lo zaino. Non visto: cambio col destro davanti, di fretta e mentre si mira (provati solo in Node).
