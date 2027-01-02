@@ -8,6 +8,9 @@ const { sin, min, max, abs } = Math
 const finche = (K, m, u, minimo, resta) => { if (u > minimo && !resta) K.finisci(m) }
 
 export const GESTI_VICINO = {
+  /** Ti viene dietro di nascosto (krampus-dietro.js): basso, le mani raccolte davanti, la testa avanti. fino.via: basta, si tira su. */
+  quatto: { dura: 1e9, entra: .55, lascia: .22, cammina: true, varia: true, segue(K, dt, u, m) { finche(K, m, u, 0, !m.fino?.via && u < 60) }, posa(K, c, u, k, m) {
+    const w = sin(u * 1.7 + K.seme); piu(c, k, { sx: 24, tx: -14, bz: -.05, ginocchia: .17, spL: 9, spR: 9, tz: 6 * w }); for (const i of [0, 1]) arto(c, i, k * .9, [.13 + .02 * i, 1.12 + .03 * sin(u * 2.3 + i * 2), .30], [.55, -.75, .1], [0, -.5, .9], .55, [.9, -.5, -.3], .8); verso(c, k, { sorriso: .55, stupore: .1, broncio: 0 }) } },
   /** I tuoi sci nella neve (krampus-curiosa.js): mani sulle ginocchia, si piega e li guarda da una punta all'altra. q: { x, z, r } dove sono; resta: quanto ci mette. */
   sbircia: { dura: 9, entra: .3, lascia: .55, varia: true, segue(K, dt, u, m) { K.peso(.25); if (u > (m.resta ?? 3) + .3) K.finisci(m) }, posa(K, c, u, k, m) {
     const g = liscio(.1, .8, u) * k, R = m.resta ?? 3, w = sin((u - .6) / R * Math.PI * 1.6), q = m.q; piu(c, g, { sx: 43, tx: -6, bz: -.15, ginocchia: .17, largo: .05, tz: 9 * sin(u * 1.1 + K.seme) }); for (const i of [0, 1]) arto(c, i, g, [.19, .66, .30], [.10, -.55, .8], [0, -.9, -.4], .25, [1, .25, -.5], .85)
