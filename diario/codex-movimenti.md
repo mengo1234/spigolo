@@ -1,5 +1,17 @@
 # Movimenti degli animali
 
+## Krampus e neve sollevata dagli sci, 2 gennaio
+
+Passano i giri [53235684536](https://github.com/mengo1234/spigolo/actions/runs/53235684536) e [53237300244](https://github.com/mengo1234/spigolo/actions/runs/53237300244). I voti riguardano le foto in partita del secondo giro, cartella `spruzzo/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Hias si scrolla la neve | 8/10 | In forte-addosso la neve copre le gambe. Fra forte-scrolla e forte-scrolla-2 Hias piega testa e busto e in forte-pulito riappare il pelo rosso. Il valore bianco scende da 0,85 a 0,24. Le braccia restano poco distinguibili dal busto e non si vedono i fiocchi staccarsi nella piega. |
+| Risposta di Hias con la palla di neve | 4/10 | In forte-rende e forte-rende-gioco si vede quasi la stessa posa, con le braccia raccolte davanti al corpo. La prova registra due lanci. Distacco della palla dalla mano non visto. Nel diario della prova compaiono due scatti forte-ride-hias e nella cartella ne resta uno solo. |
+| Spazzaneve davanti a Vroni | 3/10 | In spazzaneve-gioco il giocatore copre parte di Vroni. In spazzaneve-addosso e spazzaneve-scrolla si distinguono a fatica due sagome sovrapposte. La prova registra il gesto cintura e il valore bianco resta a zero fino a spazzaneve-pulito. Gesto di scrollarsi la neve non visto. |
+
+Nei primi due giri erano attivi [tre](https://github.com/mengo1234/spigolo/actions/runs/53232630441) e [quattro](https://github.com/mengo1234/spigolo/actions/runs/53233869221) Krampus sui sei richiesti. Nel primo mancava Hias. Nel secondo lo spruzzo non arrivava a Vroni, distante 6,3 m.
+
 ## Krampus e sci lasciati nella neve, 2 gennaio
 
 [Primo giro](https://github.com/mengo1234/spigolo/actions/runs/53227978462) in partita, non visto. La prova si interrompe prima delle foto. Passano entrambi i giri successivi, con nove foto ciascuno. I tempi sotto si riferiscono al [giro 53229852676](https://github.com/mengo1234/spigolo/actions/runs/53229852676), cartella `curiosa/`.
