@@ -137,8 +137,8 @@ export class KrampusScena {
   }
   /** I tuoi sci lasciati nella neve, se sono qui attorno e fermi: { x, z, r, tavola }. */
   sciTuoi(S) { const q = S?.R?.extra?.inGiro?.lasciati?.miei; if (!q?.paio || q.paio.divisi || q.paio.pezzi.some((p) => p.mano)) return null; const c = q.paio.centro(); return Math.hypot(c.x - OX, c.z - OZ) > 90 ? null : Object.assign(this.sciMiei ??= {}, { x: c.x, z: c.z, r: c.rotta, tavola: q.tipo === 'tavola' }) }
-  /** Il colpetto di un curioso: lo sci più vicino alla sua mano si sposta di un dito. */
-  toccaSci(v) { const q = this.H.S?.R?.extra?.inGiro?.lasciati?.miei; let m = null, l = 1.2; const x = v.k.x + Math.sin(v.k.rotta) * .5, z = v.k.z - Math.cos(v.k.rotta) * .5; for (const p of q?.paio?.pezzi ?? []) { const d = Math.hypot(p.x - x, p.z - z); if (!p.mano && d < l) { l = d; m = p } } m?.colpo(Math.sin(v.k.rotta) * .55, -Math.cos(v.k.rotta) * .55, x + Math.cos(v.k.rotta) * .25, z + Math.sin(v.k.rotta) * .25, 0) }
+  /** Il colpetto di un curioso: lo sci più vicino alla sua mano si sposta di qualche dito. */
+  toccaSci(v) { const q = this.H.S?.R?.extra?.inGiro?.lasciati?.miei; let m = null, l = 1.2; const x = v.k.x + Math.sin(v.k.rotta) * .5, z = v.k.z - Math.cos(v.k.rotta) * .5; for (const p of q?.paio?.pezzi ?? []) { const d = Math.hypot(p.x - x, p.z - z); if (!p.mano && d < l) { l = d; m = p } } m?.colpo(Math.sin(v.k.rotta) * 1.5, -Math.cos(v.k.rotta) * 1.5, x + Math.cos(v.k.rotta) * .25, z + Math.sin(v.k.rotta) * .25, 0) }
   /** L'arma vera che hai addosso, in spalla o in mano (sparaneve e lanciavernice sono giochi), e dove va la canna quando miri. */
   armaTua(S) { const A = S?.R?.extra?.azione?.armi; if (!A?.arma || A.uso !== 'arma' || A.arma.id === 'neve' || A.arma.id === 'vernice') return null; const mira = A.miraOra && (A.k ?? 0) > .5; const v = A.punta?.libera && A.punta.G ? A.punta.verso : A.dir; return Object.assign(this.armaMia ??= {}, { mira: mira && !!v, dx: v?.x ?? 0, dy: v?.y ?? 0, dz: v?.z ?? 0 }) }
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
