@@ -120,7 +120,7 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Difetto non mio (`sci-lasciati.js`): nel villaggio gli sci posati sono quasi sepolti nella neve, spuntano solo gli attacchi.
 
 ## Freni accanto a loro e li riempi di neve (`krampus-spruzzo.js`)
-- `getto(d)` dice la neve che stai buttando: dove va, quanta, fin dove (di traverso in avanti, in curva verso l'esterno; meno sul ghiaccio). Chi è sotto la prende davvero: chiazze sul pelo (`imbianca` in `krampus-scena.js`) e sbuffo.
+- `getto(d)` dice la neve che stai buttando: dove va, quanta, fin dove (di traverso in avanti, in curva verso l'esterno; meno sul ghiaccio). Chi è sotto la prende davvero: il pelo si imbianca ciocca per ciocca dalla parte da cui arriva (`uNeve` in `krampus-corpo.js`, `imbianca` e `sciogli` in `krampus-scena.js`; nessuna immagine in più), e se ne va scrollandosi. Foto nello studio: `ANGOLO=swiftshader CHROME=… node prove/krampus-corpo.mjs cartella hias neve`, gira anche senza scheda video.
 - Poca: se la spolvera. Tanta: se la scrolla, cerca chi è stato e spesso la rende con una palla (`krampus-palle.js`); uno ride o batte le mani.
 - Frenare non fa mai scoppiare una lite: arrivato al limite della pazienza sta a braccia conserte. Coi bambini vicini o dopo una lite nessuno la rende.
 - Prove: `prove/krampus-spruzzo.mjs` (16), in partita `prove/krampus-spruzzo-partita.mjs`. In partita ancora da vedere.
