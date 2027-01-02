@@ -3,8 +3,8 @@
 // Qui c'è chi decide, senza grafica (prove/krampus-dietro.mjs). Il passo quatto è il gesto `quatto` in krampus-vicino.js.
 const { hypot, min, max, atan2, sin, cos, abs, exp } = Math, gira = (a) => atan2(sin(a), cos(a))
 
-/** passo: da quanti metri al secondo stai camminando (nella neve fonda, piano, se ne fanno 0,4); dopo: secondi che devi camminare; pensa: quanto ci pensano al massimo, da quando hai superato il primo; da: entro quanti metri; dietro e lato: dove ti sta (di lato, così non copre la visuale); vede: l'angolo, dalla tua faccia, entro cui lo vedi; casa: quanto si allontana; perso: oltre questi metri lascia stare. */
-export const DIETRO = { passo: .28, dopo: 1.5, pensa: 3.6, da: 7, dietro: 2.9, lato: 1.5, vede: 1.15, casa: 24, perso: 10, incontro: 2.1 }
+/** passo: da quanti metri al secondo stai camminando (nella neve fonda, piano, se ne fanno 0,4); dopo: secondi che devi camminare; pensa: quanto ci pensano al massimo, da quando hai superato il primo; da: entro quanti metri; dietro e lato: dove ti sta, a sinistra e a destra: la camera è a 3,7 metri, un poco a destra, e lui deve stare fra te e lei, di fianco, così chi gioca lo vede e Bomba no; vede: l'angolo, dalla tua faccia, entro cui lo vedi; casa: quanto si allontana; perso: oltre questi metri lascia stare. */
+export const DIETRO = { passo: .28, dopo: 1.5, pensa: 3.6, da: 7, dietro: 1.7, lato: [1.15, 1.5], vede: 1.15, casa: 24, perso: 10, incontro: 1.9 }
 /** Quanto è da lui, da 0 a 1. Il capo non segue nessuno. */
 export const OMBRA = { murl: 0, vroni: .6, zottel: .3, zack: .95, perchta: .1, ploff: .5, lumpi: .9, gidi: .15, urschl: .05, hias: 1, hois: .8, burga: .35, vigil: .2, nandl: .9 }
 const NIENTE = ['cintura', 'gratta', 'spalle', 'annusa', 'asciuga']
@@ -33,14 +33,14 @@ export class Dietro {
     if (S.fase === 'colto') { B.frena(k, dt); B.volta(k, dove, dt, 2.6); if (S.t > S.resta) this.lascia(); return }
     if (S.fase === 'finge') { // c'entra niente, lui. Guarda di là, si gratta
       B.frena(k, dt); B.volta(k, S.altrove, dt, 3); if (!S.fatto && S.t > .25) { S.fatto = true; this.A.fa(k, S.che, {}, true) }
-      if (visto && l < DIETRO.incontro && viene > .3) return this.colto(l); if (visto) S.quiete = this.tra(.5, 1.6); else if ((S.quiete -= dt) < 0) { if (S.volte >= S.regge) return this.lascia(); if (u.v > DIETRO.passo && l > 2.4) { S.fase = 'segue'; S.t = 0; k.via_ = null } else if (S.t > 14) return this.lascia() } return
+      if (visto && l < DIETRO.incontro && viene > .3) return this.colto(l); if (visto) S.quiete = this.tra(.5, 1.6); else if ((S.quiete -= dt) < 0) { if (S.volte >= S.regge) return this.lascia(); if (u.v > DIETRO.passo && l > 1.9) { S.fase = 'segue'; S.t = 0; k.via_ = null } else if (S.t > 14) return this.lascia() } return
     }
     if (S.vista > (S.pronto ??= this.tra(.10, .38))) { S.pronto = null; S.volte++; this.quatto(false); if (l < DIETRO.incontro && viene > .3) return this.colto(l); S.fase = 'finge'; S.t = 0; S.fatto = false; S.quiete = 1; S.altrove = gira(dove + (this.caso() < .5 ? -1 : 1) * this.tra(1.3, 2.3)); S.che = NIENTE.filter((n) => n !== S.era)[Math.floor(this.caso() * (NIENTE.length - (S.era ? 1 : 0)))]; S.era = S.che; K.manda('finge', k, { volte: S.volte }); return }
     if (S.tot > S.stufo || l > DIETRO.perso || hypot(k.x - S.da.x, k.z - S.da.z) > DIETRO.casa) { this.quatto(false); if (l < 6 && !visto && this.caso() < .6) this.A.fa(k, this.caso() < .5 ? 'corna' : 'smorfia', {}, true); return this.lascia() }
     // il posto dietro di te, di lato. Se ti fermi si ferma anche lui, un attimo dopo
-    if (u.v > DIETRO.passo) S.g = atan2(u.x, -u.z); S.piano = u.v > DIETRO.passo ? 0 : (S.piano ?? 0) + dt; const g = S.g ?? tu.rotta ?? 0, p = { x: tu.x - sin(g) * DIETRO.dietro + cos(g) * DIETRO.lato * S.lato, z: tu.z + cos(g) * DIETRO.dietro + sin(g) * DIETRO.lato * S.lato }, d = hypot(p.x - k.x, p.z - k.z); S.attesa ??= this.tra(.15, .6)
-    if (S.piano > S.attesa || l < 1.9 || d < .5 || !B.libero(p.x, p.z)) { B.frena(k, dt); B.volta(k, dove, dt, 2); if (S.piano > 9) return this.lascia(); return }
-    if (S.piano === 0) S.attesa = null; this.quatto(true); k.via_ = null; B.verso(k, p, dt, min(1.9, .75 + .45 * d))
+    if (u.v > DIETRO.passo) S.g = atan2(u.x, -u.z); S.piano = u.v > DIETRO.passo ? 0 : (S.piano ?? 0) + dt; const g = S.g ?? tu.rotta ?? 0, w = DIETRO.lato[S.lato > 0 ? 1 : 0] * S.lato, r = DIETRO.dietro - .6 /* mira un po' più avanti di dove vuole stare: così tiene il tuo passo senza fermarsi e ripartire */, p = { x: tu.x - sin(g) * r + cos(g) * w, z: tu.z + cos(g) * r + sin(g) * w }, d = hypot(p.x - k.x, p.z - k.z); S.attesa ??= this.tra(.15, .6)
+    if (S.piano > S.attesa || l < 1.55 || d < .36 || !B.libero(p.x, p.z)) { B.frena(k, dt); B.volta(k, dove, dt, 2); if (S.piano > 9) return this.lascia(); return }
+    if (S.piano === 0) S.attesa = null; this.quatto(true); k.via_ = null; B.verso(k, p, dt, min(2.2, max(.1, u.v + .9 * (d - .6)) / (k.chi.passo || 1)))
   }
   /** Gli sei andato incontro: un salto, o ride, e la pianta lì. */
   colto(l) { const S = this.S, k = S.k, che = l < 1.7 || this.caso() < .5 ? 'sussulto' : this.caso() < .6 ? 'ride' : 'prego'; this.quatto(false); S.fase = 'colto'; S.t = 0; S.resta = this.tra(1.5, 2.6); this.A.fa(k, che, che === 'sussulto' ? { amp: .8 } : {}, true); this.K.manda('colto', k, { come: che }) }
