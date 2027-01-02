@@ -20,6 +20,7 @@ import { Botte } from './krampus-botte.js'
 import { compilaPrima } from './ombre.js'
 import { vivo } from './vivo.js'
 import { GRANELLO } from './spruzzi.js'
+import { getto } from './krampus-spruzzo.js'
 import { materiaNeve, pallaPigiata } from './palle-neve.js'
 import { mira } from './impatto-neve.js'
 import { dovePalla } from './krampus-neve-gesti.js'
@@ -64,7 +65,14 @@ class Vivo {
   /** Una palla di neve l'ha preso: il corpo la sente, e la neve resta nel pelo finché non si scrolla. */
   palla(d, tu) {
     const { M } = this, b = d.botta; M.urto(d.x_, d.z_, .5); M.chiedi(d.dove === 'testa' ? 'neveTesta' : 'neveCorpo', { tu, x_: d.x_, z_: d.z_, dietro: d.dietro, dove: d.dove }); const N = this.S.H.S?.R?.extra?.giochi?.cubi?.corpo?.neve, osso = d.dove === 'testa' ? 'Head' : d.dove === 'coscia' ? 'Hips' : 'Spine2'; if (!N || !b?.a) return
-    const o = this.osso(V(), osso, 0, 0), p = { x: o.x - d.x_ * (osso === 'Head' ? .19 : .24), y: lim(b.a.y, o.y - .15, o.y + .25), z: o.z - d.z_ * (osso === 'Head' ? .19 : .24) }, X = V(), Y = V(), Z = V(), telaio = (m) => { if (!this.corpo.gruppo.visible || !this.c.posa) return false; this.osso(o, osso, 0, 0); this.osso(Y, osso, 1, 0).sub(o).normalize(); this.osso(Z, osso, 0, 1).sub(o).normalize(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z).setPosition(o); return true }; N.attacca(this, telaio, p, { x: -d.x_, y: .15, z: -d.z_ }, [d.x_ * 14, 0, d.z_ * 14], osso === 'Head' ? .5 : 1)
+    if (b.getto) this.imbianca(N, d, b.getto); const o = this.osso(V(), osso, 0, 0), p = { x: o.x - d.x_ * (osso === 'Head' ? .19 : .24), y: lim(b.a.y, o.y - .15, o.y + .25), z: o.z - d.z_ * (osso === 'Head' ? .19 : .24) }, X = V(), Y = V(), Z = V(), telaio = (m) => { if (!this.corpo.gruppo.visible || !this.c.posa) return false; this.osso(o, osso, 0, 0); this.osso(Y, osso, 1, 0).sub(o).normalize(); this.osso(Z, osso, 0, 1).sub(o).normalize(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z).setPosition(o); return true }; N.attacca(this, telaio, p, { x: -d.x_, y: .15, z: -d.z_ }, [d.x_ * 14, 0, d.z_ * 14], osso === 'Head' ? .5 : 1)
+  }
+  /** La neve di una frenata: non una palla sola, tante chiazze dalle ginocchia al petto, dalla parte da cui è arrivata, e uno sbuffo. */
+  imbianca(N, d, quanto) {
+    const r = (a, b) => a + (b - a) * Math.random(), fx = this.S.M.fx, lx = -d.z_, lz = d.x_; for (const [osso, su] of [['Hips', 0], ['Spine2', -.1], ['Hips', -.12], ['Spine2', .1], ['Hips', .1]].slice(0, 2 + Math.round(3 * quanto))) {
+      const X = V(), Y = V(), Z = V(), o = V(), telaio = (m) => { if (!this.corpo.gruppo.visible || !this.c.posa) return false; this.osso(o, osso, 0, 0); this.osso(Y, osso, 1, 0).sub(o).normalize(); this.osso(Z, osso, 0, 1).sub(o).normalize(); X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); m.makeBasis(X, Y, Z).setPosition(o); return true }
+      this.osso(o, osso, 0, 0); const s = r(-.17, .17); N.attacca(this, telaio, { x: o.x - d.x_ * .23 + lx * s, y: o.y + su + r(-.05, .05), z: o.z - d.z_ * .23 + lz * s }, { x: -d.x_ + lx * s * 2, y: .2, z: -d.z_ + lz * s * 2 }, [d.x_ * 9, 3, d.z_ * 9], r(.6, 1.2)) }
+    if (!fx || this.S.lontanoDa(this) > 40) return; this.osso(A, 'Hips', 0, 0); for (let i = 26 * quanto; i > 0; i--) { const s = r(-.3, .3); fx.sp.lancia(A.x - d.x_ * .25 + lx * s, A.y + r(-.5, .45), A.z - d.z_ * .25 + lz * s, d.x_ * r(-1.2, .8) + lx * s * 4, r(.4, 2.2), d.z_ * r(-1.2, .8) + lz * s * 4, r(.008, .024), GRANELLO, this.c.y) }
   }
   /** A piedi lo porta la guida (krampus-guida.js); quando scivola la posizione è quella della giornata e la posa la fanno le mosse. */
   passo(dt, lontano, tu) {
@@ -137,8 +145,8 @@ export class KrampusScena {
   }
   /** I tuoi sci lasciati nella neve, se sono qui attorno e fermi: { x, z, r, tavola }. */
   sciTuoi(S) { const q = S?.R?.extra?.inGiro?.lasciati?.miei; if (!q?.paio || q.paio.divisi || q.paio.pezzi.some((p) => p.mano)) return null; const c = q.paio.centro(); return Math.hypot(c.x - OX, c.z - OZ) > 90 ? null : Object.assign(this.sciMiei ??= {}, { x: c.x, z: c.z, r: c.rotta, tavola: q.tipo === 'tavola' }) }
-  /** Il colpetto di un curioso: lo sci più vicino alla sua mano si sposta di un dito. */
-  toccaSci(v) { const q = this.H.S?.R?.extra?.inGiro?.lasciati?.miei; let m = null, l = 1.2; const x = v.k.x + Math.sin(v.k.rotta) * .5, z = v.k.z - Math.cos(v.k.rotta) * .5; for (const p of q?.paio?.pezzi ?? []) { const d = Math.hypot(p.x - x, p.z - z); if (!p.mano && d < l) { l = d; m = p } } m?.colpo(Math.sin(v.k.rotta) * .55, -Math.cos(v.k.rotta) * .55, x + Math.cos(v.k.rotta) * .25, z + Math.sin(v.k.rotta) * .25, 0) }
+  /** Il colpetto di un curioso: lo sci più vicino alla sua mano si sposta di qualche dito. */
+  toccaSci(v) { const q = this.H.S?.R?.extra?.inGiro?.lasciati?.miei; let m = null, l = 1.2; const x = v.k.x + Math.sin(v.k.rotta) * .5, z = v.k.z - Math.cos(v.k.rotta) * .5; for (const p of q?.paio?.pezzi ?? []) { const d = Math.hypot(p.x - x, p.z - z); if (!p.mano && d < l) { l = d; m = p } } m?.colpo(Math.sin(v.k.rotta) * 1.5, -Math.cos(v.k.rotta) * 1.5, x + Math.cos(v.k.rotta) * .25, z + Math.sin(v.k.rotta) * .25, 0) }
   /** L'arma vera che hai addosso, in spalla o in mano (sparaneve e lanciavernice sono giochi), e dove va la canna quando miri. */
   armaTua(S) { const A = S?.R?.extra?.azione?.armi; if (!A?.arma || A.uso !== 'arma' || A.arma.id === 'neve' || A.arma.id === 'vernice') return null; const mira = A.miraOra && (A.k ?? 0) > .5; const v = A.punta?.libera && A.punta.G ? A.punta.verso : A.dir; return Object.assign(this.armaMia ??= {}, { mira: mira && !!v, dx: v?.x ?? 0, dy: v?.y ?? 0, dz: v?.z ?? 0 }) }
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
@@ -164,7 +172,7 @@ export class KrampusScena {
     if (this.dopo && (this.dopo[0] -= dt) < 0) { const f = this.dopo[1]; this.dopo = null; f() } const con = this.K.con; if (con?.fase === 'faccia' && !this.dopo && !(this.mio && H.dialogo === this.mio)) { if ((this.solo = (this.solo ?? 0) + dt) > .6) { this.solo = 0; this.mio = null; this.K.fa(con, 'pace', { n: 0 }) } } else this.solo = 0
     this.bimbiQui.length = 0; if (lont < 1100) for (const q of protetti(this.M, this.gente(), d.x, d.z, 24)) this.bimbiQui.push({ x: q.x - OX, z: q.z - OZ, y: this.tuM.y, bimbo: true })
     if (this.tirata && (this.tirata.t -= dt) < 0) { const q = this.tirata; this.tirata = null; this.K.palle.esito(q.k, false) }
-    tu.arma = this.armaTua(S); tu.sci = this.sciTuoi(S); this.tuM.sotto = this.K.armato.sotto; this.intorno.passo(dt, tu); this.K.siediti.aggancia(this.M.pedone); this.K.passo(dt, tu, lont < 1100 ? { x: p.x, y: p.y, z: p.z, dx: DIR.x, dy: DIR.y, dz: DIR.z } : null, { luce, freddo: .3 + .5 * (1 - luce), bufera }, !!H.dialogo || !!H.storia.ora || !!S?.giro?.salita || !!S?.demo)
+    tu.arma = this.armaTua(S); tu.sci = this.sciTuoi(S); tu.getto = getto(d, this.gettoMio ??= {}); this.tuM.sotto = this.K.armato.sotto; this.intorno.passo(dt, tu); this.K.siediti.aggancia(this.M.pedone); this.K.passo(dt, tu, lont < 1100 ? { x: p.x, y: p.y, z: p.z, dx: DIR.x, dy: DIR.y, dz: DIR.z } : null, { luce, freddo: .3 + .5 * (1 - luce), bufera }, !!H.dialogo || !!H.storia.ora || !!S?.giro?.salita || !!S?.demo)
     this.campo(dt, lont, luce); this.corpi(dt, camera); if ((this.salvato += dt) > 45 && H.io.trama) { this.salvato = 0; H.io.trama.krampus = { ...this.K.banda.esporta(), freddo: Math.round(this.K.lite.freddo) } }
   }
   /** Una volta al secondo dice a krampus-musica.js com'è il campo: di sera Burga suona, forte se sono in tanti attorno al fuoco, piano se restano in pochi. */
