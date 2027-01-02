@@ -132,3 +132,8 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Quando nevica la neve si posa su testa e spalle (un paio di minuti per coprirsi), nella neve fonda si imbiancano le gambe fin dove affondano. Al fuoco e in casa si scioglie. È `uNeveG` in `krampus-corpo.js`, nessuna immagine in più.
 - Chi ne ha troppa si scrolla (`scrollata`), la neve vola, e spesso chi è accanto lo imita. Niente durante liti e dialoghi.
 - Prove: `prove/krampus-imbianca.mjs` (11), in partita `prove/krampus-imbianca-partita.mjs`, studio `krampus-corpo.mjs … neve`. Vista in partita (giro Mac 53239667709, verde): si scrolla Hias, lo imitano Murl, Vroni e Zack.
+
+## Ti vengono dietro (`krampus-dietro.js`)
+- A piedi, passi accanto a uno in piedi e cammini via: a volte ti segue quatto (gesto `quatto`), dietro e di lato così non copre la visuale. Ti fermi, si ferma; ti volti, si tira su e guarda altrove; gli vai incontro, sobbalza o ride. Poi torna al suo posto.
+- Mai Murl, mai sugli sci, con un'arma in mano, dopo una lite o coi bambini vicino. Chi non ne ha voglia lascia perdere per 20-50 secondi, chi l'ha fatto per 45-120.
+- Prove: `prove/krampus-dietro.mjs` (10), in partita `prove/krampus-dietro-partita.mjs`. In partita ancora da vedere.
