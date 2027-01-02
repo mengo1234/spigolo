@@ -1,10 +1,10 @@
 // Salti sul posto, o ti accovacci, davanti a loro: uno ti guarda, e ti fa il verso. Tre salti tuoi, tre suoi (a volte uno di più, per farsi bello); tu giù, lui giù; ti rialzi, si rialza un attimo dopo. Capita che ci si metta anche un altro.
 // Niente è a tempo: risponde quando hai finito, sta giù quanto stai giù tu, e se cambi idea a metà cambia anche lui. Quando smetti, o si è stufato, la chiude con una risata.
 // Qui c'è chi decide, senza grafica (prove/krampus-verso.mjs). I gesti `saltello` e `accuccia` sono in krampus-vicino.js.
-const { hypot, min, max, atan2, exp } = Math
+const { hypot, min, max, atan2, exp, sin, cos, abs } = Math
 
 /** vista: metri; salti: quanti salti, in quanti secondi, perché sia un invito; giu: secondi che devi stare accovacciato; lento: oltre questa velocità stai andando da qualche parte; lascia: metri; ciclo: secondi di un saltello (krampus-vicino.js). */
-export const VERSO = { vista: 9, salti: 2, entro: 4, giu: 1, lento: 1.6, lascia: 11, massimo: 5, ciclo: .86 }
+export const VERSO = { vista: 9, salti: 2, entro: 4, giu: 1, lento: 1.6, lascia: 11, massimo: 5, ciclo: 1.02 }
 /** Quanto è da lui, da 0 a 1. Il capo non fa il verso a nessuno. */
 export const SCIMMIA = { murl: 0, vroni: .7, zottel: .4, zack: .95, perchta: .1, ploff: .9, lumpi: .85, gidi: .15, urschl: .2, hias: .95, hois: .9, burga: .6, vigil: .25, nandl: .95 }
 
@@ -20,8 +20,10 @@ export class Verso {
     if ((this.poi -= dt) > 0 || no || u.v > VERSO.lento || volo || this.salti.length < VERSO.salti && this.giuDa < VERSO.giu) return; this.parte(tu)
   }
   vede(k, tu) { return hypot(k.x - tu.x, k.z - tu.z) < VERSO.vista && SCIMMIA[k.id] > 0 && this.A.libero(k) && !k.fermo && k.stato !== 'siede' && k.stato !== 'mangia' && !this.A.scavalca(k) && this.K.pubblico.visto(k) }
+  /** Bomba lo copre, visto dalla camera (3,7 metri dietro, mezzo metro a destra)? */
+  coperto(k, tu) { const s = sin(tu.rotta ?? 0), c = -cos(tu.rotta ?? 0), x = tu.x - s * 3.7 - c * .46, z = tu.z - c * 3.7 + s * .46, a = atan2(k.x - x, k.z - z) - atan2(tu.x - x, tu.z - z); return abs(atan2(sin(a), cos(a))) < .11 }
   parte(tu) {
-    const L = this.K.L.filter((k) => this.vede(k, tu)).map((k) => ({ k, v: SCIMMIA[k.id] + .6 * this.caso() - (k === this.gia ? .5 : 0) - .04 * hypot(k.x - tu.x, k.z - tu.z) })).sort((a, b) => b.v - a.v), k = L[0]?.k; if (!k) { this.poi = .5; return }
+    const L = this.K.L.filter((k) => this.vede(k, tu)).map((k) => ({ k, v: SCIMMIA[k.id] + .6 * this.caso() - (k === this.gia ? .5 : 0) - .04 * hypot(k.x - tu.x, k.z - tu.z) - (this.coperto(k, tu) ? .7 : 0) })).sort((a, b) => b.v - a.v), k = L[0]?.k; if (!k) { this.poi = .5; return }
     if (this.caso() > .2 + .7 * SCIMMIA[k.id]) { this.salti = []; this.giuDa = 0; this.poi = this.tra(4, 12); return } // oggi no: riprovaci
     this.gia = k; this.S = { L: [], tot: 0, terra: 0, quiete: 0, basta: this.tra(2.4, 4.6), turni: 2 + (this.caso() < .7 ? 1 : 0) + (this.caso() < .4 ? 1 : 0) + (this.caso() < .25 ? 2 : 0), altro: this.caso() < .45, fine: 0 }; this.entra(k, this.salti.length); this.salti = []
   }
