@@ -17,7 +17,7 @@ export class Gara {
   }
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu, L = K.L; if (!tu || !(dt > 0)) return; const u = K.accorge.v; let vicini = false
-    this.turno = (this.turno ?? 0) + 1; for (const k of L) { k.scansa = null; if (k.stato !== 'scia' || k.nascosto) k.scudo = null; else if ((this.turno + k.i) % 6 === 0) k.scudo = hypot(k.x - tu.x, k.z - tu.z) < 110 ? K.M.protetti(k.x, k.z, 26) : null; if (k.stato === 'scia' && !k.nascosto && !k.perso && hypot(k.x - tu.x, k.z - tu.z) < GARA.perso + 15) vicini = true; else if (k.gara && !k.gara.segue) this.smette(k) }
+    this.turno = (this.turno ?? 0) + 1; for (const k of L) { k.scansa = null; if (k.stato !== 'scia' || k.nascosto) k.scudo = null; else if ((this.turno + k.i) % 6 === 0) k.scudo = hypot(k.x - tu.x, k.z - tu.z) < 500 ? K.M.protetti(k.x, k.z, 26) : null; if (k.stato === 'scia' && !k.nascosto && !k.perso && hypot(k.x - tu.x, k.z - tu.z) < GARA.perso + 15) vicini = true; else if (k.gara && !k.gara.segue) this.smette(k) }
     const q = vicini ? this.dove(tu, u) : this.qui = null
     for (const k of L) {
       if (k.stato !== 'scia' || k.nascosto || k.perso) continue
