@@ -4,7 +4,7 @@
 const { hypot, min, max, atan2, sin, cos, abs, exp } = Math, gira = (a) => atan2(sin(a), cos(a))
 
 /** da: quanto lontano sta al massimo chi ci va; tuo: metri fra te e gli sci perché si fidi; accanto: dove si mette; becca: a quanti metri, se gli vai incontro, se ne accorge; volte: per ogni volta che li lasci. */
-export const CURIOSA = { da: 15, tuo: 4.5, accanto: .62, becca: 6, volte: 2, passo: 1.25 }
+export const CURIOSA = { da: 15, tuo: 4.5, accanto: .50, becca: 6, volte: 2, passo: 1.25 }
 /** Quanto è da lui, da 0 a 1. */
 export const NASO = { murl: .1, vroni: .9, zottel: .5, zack: .7, perchta: .25, ploff: .75, lumpi: .85, gidi: .2, urschl: .2, hias: .85, hois: .85, burga: .6, vigil: .45, nandl: .95 }
 
