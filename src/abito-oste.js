@@ -82,7 +82,7 @@ export class Abito {
     const { forma: f, capi, donna } = this.spec, pezzi = [], sk = scheletro(f), giunti = Object.fromEntries(GIUNTI.map((n) => [n, [...sk.slice(INDICE[n] * 3, INDICE[n] * 3 + 3)]]))
     for (const [n, extra] of [['busto'], ['braccia'], [capi.find((c) => c.n.startsWith('testa')).n], donna ? ['dirndl'] : ['cuoio', { ...capi.find((c) => c.n === 'cuoio'), posto: 0, disegno: 0 }]]) { pezzi.push(pezzo1(n, f, extra)); yield }
     const g = yield* tagliaFuori({ donna: !!donna, st: this.st, giunti, pezzi }); yield
-    this.mesh = new THREE.Mesh(g, panno(0)); this.mesh.customDepthMaterial = buio(0); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.name = 'abito'; leggero(this)
+    this.mesh = new THREE.Mesh(g, panno(0)); this.mesh.customDepthMaterial = buio(0); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.name = 'abito'; this.mesh.userData.primo = true /* passa avanti subito: aspettava di avere chi lo porta, e intanto era già in fondo alla coda dietro a tutta la montagna */; leggero(this)
   }
   /** La persona è nata: da vicino il vestito è questo. Del vecchio resta la gonna, e la pelle non porta i laccetti del costume da bagno. */
   indossa(p) {

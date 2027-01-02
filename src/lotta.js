@@ -2,7 +2,7 @@
 // la neve, i muri, chi c'è vicino, dove stai tu. Le regole restano fuori: chi è `protetto` non arriva mai qui.
 import * as THREE from 'three'
 import { disegnabile } from './guardia.js'
-import { AZIONI, Corpo } from './movimenti.js'
+import { AZIONI, B, Corpo } from './movimenti.js'
 import { Posa } from './persone-ossa.js'
 import { INDICE as I } from './persone-corpo.js'
 import { misuraCapo } from './persone.js'
@@ -10,6 +10,8 @@ import { protetto } from './armi.js'
 import { ferisci } from './male.js'
 import { dice } from './gente-pista.js'
 import { passa } from './reazione-punti.js'
+import { P as PAURA } from './figure-azione.js'
+import { SS, SD, MS, MD } from './corpo-attivo.js'
 import { Reazione } from './reazione.js'
 import { ZONA, dove as sullaPelle, tocca } from './punti-corpo.js'
 import { perLivello } from './qualita.js'
@@ -30,9 +32,96 @@ const VOCI = { affronta: ['Vuoi le botte?', 'Adesso ti sistemo!', 'Fatti sotto!'
 const OSSO = { testa: ['Head', 0.09], petto: ['Spine2', 0.06], pancia: ['Spine1', 0.03] }, GROSSO = { testa: 0.105, petto: 0.135, pancia: 0.13 }
 function dove(P, nome, o) { const [n, su] = OSSO[nome]; P.punto(o, I[n], 0, su, 0); return o }
 
+// Il colpo ha già dato velocità alle ossa. Qui cambiamo solo la posa
+// che i muscoli cercano, finché la persona non ritrova l'equilibrio.
+export class ReazioneLotta extends Reazione {
+  prende(e) {
+    const cade = super.prende(e)
+    this.urto = !this.giu && ['jab', 'diretto', 'gancio', 'corpo'].includes(e.che)
+      ? { x: e.x, z: e.z, testa: this.dove === 'testa' } : null
+    return cade
+  }
+
+  passo(dt) {
+    const fine = super.passo(dt)
+    if (fine || !this.urto || this.giu || this.c.leva) return fine
+    if (this.fase !== 'preso' && this.fase !== 'tiene') {
+      this.urto = null
+      return fine
+    }
+    const c = this.c, T = c.T, u = this.urto
+    const s = Math.sin(c.giro), q = Math.cos(c.giro)
+    const lato = u.x*q - u.z*s, avanti = u.x*s + u.z*q
+    const peso = Math.min(1, this.barcolla * (1 + .3*this.molla))
+    const collo = peso * (u.testa ? 1 : .38)
+    T[B.ty] += 16 * lato * collo
+    T[B.tz] -= 7 * lato * collo
+    T[B.tx] += 9 * avanti * collo
+    T[B.sz] -= 8 * lato * peso
+    T[B.sy] += (7*lato - 5*avanti*this.parte) * peso
+    T[B.sx] += 6 * avanti * peso
+    this.recupera()
+    return fine
+  }
+
+  terra(dt, A) {
+    // Il corpo cerca già la neve con entrambe le mani. Anticipa con
+    // quella che rischia di toccare per prima, seguendo la spalla.
+    if (this.urto && A?.giu && !A.a && !A.dorme && !this.c.leva && !this.morto && A.come !== 'floscio') {
+      const p = A.p, c = this.c, k = c.k
+      let presa, prima = Infinity
+      for (const i of [0, 1]) {
+        const spalla = i ? SD : SS, mano = i ? MD : MS, j = 3*spalla, m = 3*mano
+        const v = A.velocita(spalla)
+        if (v.y >= -.12 || p[m+1] <= c.terra(p[m], p[m+2]) + k*(A.spesso(mano)+.02)) continue
+        const x = p[j] + Math.max(-.32*k, Math.min(.32*k, v.x*.12))
+        const z = p[j+2] + Math.max(-.32*k, Math.min(.32*k, v.z*.12))
+        const y = c.terra(x,z) + A.spesso(mano)*k
+        const tempo = (p[j+1]-y-.45*k) / -v.y
+        if (tempo > .32 || tempo >= prima || this.casa.muro?.(x,z)) continue
+        prima = tempo
+        presa = { mano, x: x-p[m], y: y-p[m+1], z: z-p[m+2] }
+      }
+      if (presa) {
+        const { mano, x, y, z } = presa
+        const forza = Math.min(1, .5*k/(Math.hypot(x,y,z) || 1)) * 32 * Math.min(.05, dt)
+        A.spinge(mano, x*forza, y*forza, z*forza)
+      }
+    }
+    return super.terra(dt, A)
+  }
+
+  // Proietta il peso sul segmento tra le due suole. Se il busto esce
+  // dalla base, anticipa un solo passo. Di corsa decide già Corpo.bilancia.
+  recupera() {
+    const c = this.c, p = this.A?.p
+    if (!p || this.cede || c.nuovo || c.fermi || c.aria || c.seduta || this.barcolla < .16 ||
+        Math.hypot(c.vx, c.vz) > 1.5 || c.piedi.some(f => f.t < 1)) return
+    const [a, b] = c.piedi, dx = b.x-a.x, dz = b.z-a.z
+    const x = .6*c.x + .2*(p[3*SS]+p[3*SD]) + .13*c.vx
+    const z = .6*c.z + .2*(p[3*SS+2]+p[3*SD+2]) + .13*c.vz
+    const t = Math.max(0, Math.min(1, ((x-a.x)*dx + (z-a.z)*dz) / (dx*dx + dz*dz || 1)))
+    const u = x-a.x-t*dx, v = z-a.z-t*dz, fuori = Math.hypot(u,v)
+    if (fuori < .11*c.k) return
+    const i = t < .2 ? 0 : t > .8 ? 1 : c.turno, f = c.piedi[i], altro = c.piedi[1-i]
+    const h = c.casa(i, {}, 0), k = Math.min(1, .22*c.k/fuori)
+    for (const scala of [1, .55]) {
+      const X = h.x + u*k*scala, Z = h.z + v*k*scala
+      const d = Math.hypot(X-f.x, Z-f.z)
+      if (d < .09*c.k || d > .58*c.k || Math.hypot(X-altro.x, Z-altro.z) < .17*c.k) continue
+      const y = c.terra(X, Z)
+      if (Math.abs(y-f.y) > .18*c.k || this.casa.muro?.(X,Z) ||
+          this.casa.muro?.((X+f.x)/2, (Z+f.z)/2)) continue
+      c.passo(i, X, Z, h.g, .16 + d*.19, .055*c.k + Math.max(0, y-f.y)*.4, y)
+      c.turno = 1-i
+      return
+    }
+  }
+}
+
 /** Uno che le prende. Le classi sotto dicono solo com'è fatto il suo posto nel mondo. */
 class Colpito {
-  constructor(L, c, indole) { this.L = L; this.c = c; this.R = new Reazione(c, this, indole); this.N = { x: 0, y: 0, z: 0, testa: {}, petto: {}, pancia: {} }; this.ostacoli = [] }
+  constructor(L, c, indole) { this.L = L; this.c = c; this.R = new ReazioneLotta(c, this, indole); this.N = { x: 0, y: 0, z: 0, testa: {}, petto: {}, pancia: {} }; this.ostacoli = [] }
   mondo(o) { return o }
   /** Dov'è chi lo picchia, nel suo sistema. */
   nemico() { const N = this.N, P = this.L.P, d = P.d, G = this.L.tu; this.dentro(d.x, P.corpoY ?? P.y ?? 0, d.z, N); N.giu = !!(d.caduta || G.giu); N.schiva = !!this.L.difesa?.via; N.guardia = !!this.L.difesa?.su; for (const k in GROSSO) { const h = G.punto(k); this.dentro(h.x, h.y, h.z, N[k]) } return N }
@@ -179,7 +268,7 @@ export class Lotta {
   get scena() { return this.P.M.scena } get scena3() { return this.P.scena }
   /** Prende in mano una persona già sulla mira. Torna null se da lontano non ha ancora un corpo: allora vale la caduta di sempre. */
   prendi(tipo, q, az) {
-    if (!q || protetto(q) || q.bimbo || q.bambino) return null; preparaBotte(this.S?.suono ?? az?.S?.suono); const L = this.vivi.filter((v) => !v.R.morto && !v.grave), G = this.gente = az?.S?.gente ?? this.S?.gente; this.az = az; const n = tipo === 'carabiniere' ? q.f : q; if (n?.lotta && !n.lotta.morto) return n.lotta
+    if (!q || protetto(q) || q.classe) return null; preparaBotte(this.S?.suono ?? az?.S?.suono); const L = this.vivi.filter((v) => !v.R.morto && !v.grave), G = this.gente = az?.S?.gente ?? this.S?.gente; this.az = az; const n = tipo === 'carabiniere' ? q.f : q; if (n?.lotta && !n.lotta.morto) return n.lotta
     if (tipo === 'festa') { const K = this.P.M.persone, p = K?.di(q); if (!p) return null; if (p.lotta && !p.lotta.morto) return p.lotta; if (q.stato === 'giu' || q.stato === 'via' || p.liv > 2) return null; this.aggancia(K); if (L.length >= MIE.insieme) return null; const v = new AlRifugio(this, p, K); this.vivi.push(v); return v }
     if (tipo !== 'gente' && tipo !== 'carabiniere' || !n || !G || L.length >= MIE.insieme) return null; this.agganciaPista(G, az); const C = G.corpi; let o = null
     if (tipo === 'carabiniere') { if (q.terra || q.tipo !== 'sci' || !(o = n.ossuto) || o.mix < 0.9) return null } else { if (n.azione && !n.azione.terra) { const p = C.pronti.get(n); if (!p || !disegnabile(p.g)) return null; if (n.ossuto) az.veri.lascia(n); n.azione = null; if (n.tel) n.tel.visible = false; n.corpo.scale.x = 1; n.corpo.position.set(0, 0, 0); if (!n.corpoVero) { n.corpoVero = p; p.mix = 1; p.esce = false; C.usati++; n.corpo.add(p.g); C.anima(n, p, 1, 0) } } else if (n.azione) return null; o = n.corpoVero; if (!o || o.esce) return null; o.mix = 1; C.anima(n, o, 1, 0) }
@@ -188,15 +277,105 @@ export class Lotta {
   /** Una riga sola negli altri: chi è in una lotta non lo muove nessun altro. */
   agganciaPista(G, az) { if (this.presoG === G) return; this.presoG = G; const veste = G.corpi.veste.bind(G.corpi), azione = G.azione; G.corpi.veste = (n, ...r) => (n.lotta ? undefined : veste(n, ...r)); G.azione = (n, dt, ...r) => (n.lotta ? undefined : azione(n, dt, ...r)); const p = az.panico, V_ = az.veri, B = G.butta.bind(G); G.butta = (n, ...r) => { n.lotta?.stacca(); return B(n, ...r) }; if (p) { const C = p.colpito.bind(p); p.colpito = (n, ...r) => { n.lotta?.stacca(); return C(n, ...r) }; const t = p.aTerra.bind(p); p.aTerra = (n, ...r) => (n.lotta ? 1 : t(n, ...r)) } if (V_) { const v = V_.veste.bind(V_), l = V_.lascia.bind(V_); V_.veste = (n, ...r) => (n.lotta ? undefined : v(n, ...r)); V_.lascia = (n) => { if (n.lotta) n.lotta.stacca(); l(n) } } }
   aggancia(K) { if (this.presoK === K) return; this.presoK = K; const s = K.scappa.bind(K), t = K.terra.bind(K); K.scappa = (p, dt) => (p.lotta ? p.lotta.passo(dt) : s(p, dt)); K.terra = (p, dt) => (p.lotta ? p.lotta.passo(dt) : t(p, dt)) }
-  azzera() { for (const v of this.vivi) if (!v.morto) v.n ? v.via() : v.lascia('fugge'); this.vivi.length = 0; this.turno = null; if (this.tu.attivo) this.tu.smetti(); this.testaMia.azzera() }
+  azzera() { if (this.presenti?.size) this.seguiTestimoni(true); for (const v of this.vivi) if (!v.morto) v.n ? v.via() : v.lascia('fugge'); this.vivi.length = 0; this.turno = null; if (this.tu.attivo) this.tu.smetti(); this.testaMia.azzera() }
+
+  // La gente del rifugio riceve già «paura». Qui reagiscono solo gli
+  // adulti fermi in pista, senza interrompere un soccorso o un'altra scena.
+  testimoni(v) {
+    const P = this.az?.panico, lista = this.gente?.lista
+    if (!P?.haForma || !lista || P.livello > .1) return
+    const centro = v.punto('petto', {}), d = this.P.d
+    let telefono = null, migliore = Infinity, riprende = false, chiama = false, filmaQui = null
+    const vicini = []
+    for (const n of lista) {
+      if (!n.vivo || n === v.n || protetto(n) || n.classe || n.serve || n.servizio || n.lotta || n.giu || n.recita) continue
+      const x = n.x - centro.x, z = n.z - centro.z, l = Math.hypot(x, z)
+      if (!(l < 15)) continue
+      const rec = n.azione?.fa === 'filma'
+      riprende ||= rec
+      chiama ||= n.azione?.fa === 'telefona'
+      if (n.azione && !(rec && this.presenti?.get(n)?.v === v)) continue
+      if (n.stato !== 'fermo' || n.fai === 'seduto' || n.diverbio || n.addosso?.tiro || !P.haForma(n)) continue
+      const vicino = Math.min(l, Math.hypot(n.x - d.x, n.z - d.z)) < 3.2
+      const fronte = -(x * Math.sin(n.yaw) + z * Math.cos(n.yaw)) / (l || 1)
+      if (!vicino && fronte < .1) continue
+      const occhi = V().set(n.x, (n.y ?? this.P.M.altezza(n.x, n.z)) + 1.6, n.z)
+      if (this.vistaLibera(occhi, centro) < occhi.distanceTo(centro)) continue
+      if (rec) filmaQui = n
+      else if (vicino) vicini.push({ n, l })
+      else {
+        const costo = l - 3 * fronte + Math.random()
+        if (costo < migliore) { migliore = costo; telefono = n }
+      }
+    }
+    const attivi = this.presenti ??= new Map()
+    for (const { n } of vicini.sort((a, b) => a.l - b.l).slice(0, 2)) {
+      const via = this.scostati(n, centro)
+      if (via && P.schiva(n, via)) attivi.set(n, { a: n.azione, v, centro })
+    }
+    const avvisa = v.R.giu || v.R.cede || v.R.presi > 1
+    if (avvisa) telefono ??= filmaQui
+    if (!telefono || chiama || v.segnalato || (!avvisa && (v.filmato || riprende))) return
+    // Non usare la posizione dell'ultimo sparo di Panico né le sue battute.
+    const a = P.comincia(telefono, avvisa ? 'telefona' : 'filma', { muto: true, chiamato: true, senza: telefono.azione?.senza })
+    if (!a) return
+    if (!avvisa) v.filmato = true
+    attivi.set(telefono, { a, v, centro })
+  }
+
+  scostati(n, centro) {
+    const d = this.P.d
+    const da = Math.atan2(n.x - (centro.x + d.x)/2, n.z - (centro.z + d.z)/2)
+    const lato = Math.sin(n.yaw - da) > 0 ? 1 : -1
+    for (const delta of [0, .7, -.7, 1.2, -1.2]) {
+      const x = Math.sin(da + lato*delta), z = Math.cos(da + lato*delta)
+      const manca = tra(.75, 1.15)
+      if (this.spazio(n, x, z, manca)) return { x, z, manca, passo: tra(1.9, 2.8), forte: 0 }
+    }
+  }
+
+  spazio(n, x, z, manca) {
+    const M = this.P.M, d = this.P.d, X = n.x + x*manca, Z = n.z + z*manca
+    if (M.barriere?.tocca(n.x, n.z, X, Z) || Math.hypot(X-d.x, Z-d.z) < 1) return false
+    for (const o of this.gente.lista) if (o !== n && o.vivo) {
+      const t = Math.max(0, Math.min(manca, (o.x-n.x)*x + (o.z-n.z)*z))
+      if (t > 0 && Math.hypot(o.x-n.x-x*t, o.z-n.z-z*t) < .95) return false
+    }
+    for (const q of this.az.giochi?.cubi?.lista ?? []) if (!q.rotto && Math.hypot(X-q.x, Z-q.z) < 1.5) return false
+    for (const t of [.5, 1]) {
+      const u = n.x + x*manca*t, w = n.z + z*manca*t
+      if (M.urto?.(u, w) || this.P.muro?.(u, w) || Math.abs(M.altezza(u, w)-n.y) > .45) return false
+    }
+    return true
+  }
+
+  seguiTestimoni(fine = false) {
+    for (const [n, { a, v, centro }] of this.presenti) {
+      if (!n.vivo || n.azione !== a || protetto(n) || n.classe || n.lotta) { this.presenti.delete(n); continue }
+      const J = a.salta
+      if (J && J.manca > J.fatto && !this.spazio(n, J.x, J.z, J.manca - J.fatto)) J.manca = J.fatto
+      // Un telefono all'orecchio, una sola segnalazione sul punto visto.
+      if (!fine && a.fa === 'telefona' && !v.segnalato && n.tel?.visible && a.w[PAURA.telA] + a.w[PAURA.telB] > .9) {
+        this.az.carabinieri?.chiamata?.([centro.x, centro.z])
+        v.segnalato = true
+      }
+      const smette = a.fa === 'filma' && (v.morto || v.R.fase === 'scappa' || Math.hypot(n.x-this.P.d.x, n.z-this.P.d.z) < 2)
+      if (!fine && !smette && a.t < a.dura - .12) continue
+      this.presenti.delete(n)
+      if (J && n.q) this.gente.postoQui?.(n)
+      this.az.panico.calmato(n, a)
+    }
+  }
 
   /** Un colpo andato a segno su v: il sangue, e se era l'ultimo. */
   pesta(v, C, w, d, zona = C.dove) {
+    this.testimoni(v)
     v.capo ??= new Testa(v); if (zona === 'testa') v.capo.colpo(C.che, d.x, d.z)
     if (v.R.presi > 6 && v.botte?.morto && C.che !== 'calcio') return false; const B = v.botte ??= new Pestaggio(v, this.az); if (!B.colpo(C.che, zona, d.x, d.z)) return false
     B.muore(); v.R.muore(w[0], w[1]); v.spento(); if (this.turno === v) this.turno = null; this.suoni('rantolo', 1, v); return true
   }
   passo(S, dt) {
+    if (this.presenti?.size) this.seguiTestimoni()
     this.S = S; this.gente = S.gente; const L = this.vivi; { let n = 0; for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; v.botte?.passo(dt); if ((v.R.morto || v.grave) && v.n && !v.morto) { n++; const l = Math.hypot(v.n.x - this.P.d.x, v.n.z - this.P.d.z); if (l > 150 || (l > 9 && n > MIE.morti && v.dietro())) v.via() } } } for (let i = L.length - 1; i >= 0; i--) { const v = L[i]; if (!v.morto && v.n) { if (!v.n.vivo) v.stacca(); else { v.passo(dt); if (!v.R.giu && v.c?.piedi) this.P.M.persone?.orme?.piedi(v.c, (o) => v.fuori(o), dt) } } else if (!v.morto && v.p && !v.R.giu) this.P.M.persone?.orme?.piedi(v.c, (o) => v.fuori(o), dt); if (v.morto) L.splice(i, 1) } this.tu.passo(dt); this.testaMia.passo(dt)
     const s = this.spinta, q = this.spintaV; q.addScaledVector(s, -210 * dt).multiplyScalar(Math.exp(-dt * 17)); s.addScaledVector(q, dt); const giu = this.tu.giu ? 1 : this.chi && !this.chi.morto && this.chi.R.giu && this.lato > 0.3 ? 0.6 : 0; this.bassa = (this.bassa ?? 0) + (giu - (this.bassa ?? 0)) * (1 - Math.exp(-dt * (giu ? 4 : 2)))
   }
