@@ -34,12 +34,15 @@ export class Armato {
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu; if (!tu || !(dt > 0)) return; this.t += dt; if (occupato || tu.giu) { this.smette(); return }
     const a = tu.arma; if (!a) { this.posata(); this.fuori = 0; this.fine(); return } this.fuori += dt
-    const k = a.mira ? this.mirato() : null; if (k !== (this.S?.k ?? null)) { this.fine(); if (k) this.S = { k, t: 0, n: 0, da: this.t, presto: this.tra(.18, .4) + .3 * k.nota.indole.lento, calmo: this.tra(1.8, 3.4) } }
+    const k = a.mira ? this.mirato() : null; if (k !== (this.S?.k ?? null)) { this.fine(); if (k) this.S = this.riprende(k) ?? { k, t: 0, n: 0, da: this.t, presto: this.tra(.18, .4) + .3 * k.nota.indole.lento, calmo: this.tra(1.8, 3.4) } }
     if (this.S) this.sottoMira(dt); else if (!a.mira) this.inMano(dt); this.scostati()
   }
+  /** La canna gli era già addosso un momento fa: riprende da dove era. Le mani però, se sono già scese, le rialza. */
+  riprende(k) { const e = k.nota.mirato, da = this.t - (e?.fino ?? -9); if (!e || da > 2.5) return null; const p = PAURA[k.id] ?? .5; if (da > .5) { if (p >= .35) e.n = 0; else if (e.n) this.urta(k, .3 * (1 - p)) } e.fermo = false; return e }
+  urta(k, n) { this.K.lite.offende(k, n); if (k.rabbia > 2) k.rabbia = 2 }
   /** Hai abbassato, o la canna è andata altrove. Chi ti fissava senza muoversi te lo dice adesso. */
   fine() {
-    const S = this.S; if (S) { this.molla(S, this.tra(.5, 1.4)); this.S = null; const k = S.k; if (S.visto && this.A.libero(k) && this.lontano(k) < ARMATO.vede && this.K.tu.arma && !this.chiesto) this.chi = { k, poi: this.tra(.7, 1.5), t: 0 } }
+    const S = this.S; if (S) { this.molla(S, this.tra(.5, 1.4)); this.S = null; const k = S.k; S.fino = this.t; k.nota.mirato = S; if (S.visto && this.A.libero(k) && this.lontano(k) < ARMATO.vede && this.K.tu.arma && !this.chiesto) this.chi = { k, poi: this.tra(.7, 1.5), t: 0 } }
     for (const w of this.L) this.molla(w, this.tra(.4, 1.6)); this.L = []
   }
   sottoMira(dt) {
@@ -48,7 +51,7 @@ export class Armato {
     if (S.t < S.presto || (S.riprova ?? 0) > this.t) return
     if (!S.n) { // il primo gesto: le mani, o niente mani
       const ok = p >= .35 ? this.A.fa(k, 'mani', { id: k.id, forza: lim(p + .25 * (this.caso() - .5) + (this.lontano(k) < 2.5 ? .15 : 0), .3, 1) }, true) : bimbi || this.seduto(k) ? this.A.fa(k, 'giu', { forza: .5 }, true) : this.A.fa(k, 'braccia', {}, true)
-      if (!ok) { S.riprova = this.t + .3; return } S.n = 1; K.manda('minaccia', k, { mani: p >= .35 }); K.lite.offende(k, .45 * (1 - p)); if (k.rabbia > 2) k.rabbia = 2; return }
+      if (!ok) { S.riprova = this.t + .3; return } S.n = 1; K.manda('minaccia', k, { mani: p >= .35 }); this.urta(k, .45 * (1 - p)); return }
     if (S.n === 1 && p < .35 && S.t > S.calmo) { if (this.A.fa(k, 'giu', { forza: 1 }, true)) { S.n = 2; this.chiesto = this.t } else S.riprova = this.t + .5 }
   }
   /** Chi è in piedi dietro, o appena di fianco, fa un passo fuori dalla linea. Uno dopo l'altro, e solo chi se n'è accorto. */
