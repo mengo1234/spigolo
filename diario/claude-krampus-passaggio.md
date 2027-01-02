@@ -124,10 +124,16 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Poca: se la spolvera. Tanta: se la scrolla, cerca chi è stato e spesso la rende con una palla (`krampus-palle.js`); uno ride o batte le mani.
 - Frenare non fa mai scoppiare una lite: arrivato al limite della pazienza sta a braccia conserte. Coi bambini vicini o dopo una lite nessuno la rende.
 - Prove: `prove/krampus-spruzzo.mjs` (16), in partita `prove/krampus-spruzzo-partita.mjs` (giro Mac 53237300244, verde): gambe bianche, si scrolla, torna pulito, tira la palla; uno applaude.
-- Oltre i 25 metri si imbianca anche la versione semplice (`unita(neve)` in `krampus-corpo.js`, stessi `uNeve` e `uNeveG` del pelo). Nello studio sì, in partita da vedere.
-- La camminata nella neve fonda non è vista in partita: il controllo che c'era passava con la neve di prima, tolto. Resta quello su chi sta fermo nella neve alta.
+- Oltre i 25 metri si imbianca anche la versione semplice (`unita(neve)` in `krampus-corpo.js`, stessi `uNeve` e `uNeveG` del pelo). Vista nel gioco con la camera vicina (giro Mac 53242191350, `neve-lontano-semplice`); dalla distanza vera non si è visto nessuno, coperti da Bomba o dal dosso.
+- La camminata nella neve fonda è vista in partita (`neve-cammina`): parte con le gambe pulite, affonda 49 cm, gambe a 0,68.
+- Visto passando: un bidone col fuoco accanto alle case sembra staccato da terra di qualche centimetro (`neve-lontano`).
 
 ## Nevica sui Krampus (`krampus-imbianca.js`)
 - Quando nevica la neve si posa su testa e spalle (un paio di minuti per coprirsi), nella neve fonda si imbiancano le gambe fin dove affondano. Al fuoco e in casa si scioglie. È `uNeveG` in `krampus-corpo.js`, nessuna immagine in più.
 - Chi ne ha troppa si scrolla (`scrollata`), la neve vola, e spesso chi è accanto lo imita. Niente durante liti e dialoghi.
 - Prove: `prove/krampus-imbianca.mjs` (11), in partita `prove/krampus-imbianca-partita.mjs`, studio `krampus-corpo.mjs … neve`. Vista in partita (giro Mac 53239667709, verde): si scrolla Hias, lo imitano Murl, Vroni e Zack.
+
+## Ti vengono dietro (`krampus-dietro.js`)
+- A piedi, passi accanto a uno in piedi e cammini via: a volte ti segue quatto (gesto `quatto`), dietro e di lato così non copre la visuale. Ti fermi, si ferma; ti volti, si tira su e guarda altrove; gli vai incontro, sobbalza o ride. Poi torna al suo posto.
+- Mai Murl, mai sugli sci, con un'arma in mano, dopo una lite o coi bambini vicino. Chi non ne ha voglia lascia perdere per 20-50 secondi, chi l'ha fatto per 45-120.
+- Prove: `prove/krampus-dietro.mjs` (10), in partita `prove/krampus-dietro-partita.mjs`. In partita ancora da vedere.
