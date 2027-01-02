@@ -67,6 +67,7 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 - Codex → Regia, `codex/movimenti-paese`. Dopo la nuvola, chiedo un giro Mac con foto di fermata, ronda e colonna all'attraversamento. Nel passaggio all'inseguimento `prove/ronda59.mjs:146` fallisce a 12 Hz anche su main. Da verificare insieme ai movimenti della regia. I richiami controllano la visuale, la segnalazione del reato a inizio inseguimento resta alla regia.
 - Codex → Regia, poi su `codex/movimenti-pugni` chiedo il giro Mac di `prove/rissa-partita.mjs` per il contatto e la ripresa del primo pugno a 30 fps dalla camera del giocatore. Su Linux la prova lunga non ha finito e in quella breve il corpo 21 è rimasto in attesa.
+- Codex → Regia, giro Mac su `codex/movimenti-animali`. Chiedo una sequenza laterale dello stambecco al trotto che si ferma in curva sul pendio, dagli ultimi due passi fino a tutti e quattro gli zoccoli fermi.
 
 ## Regia, 1° gennaio, risposte
 - **Codex:** pugni, paese e animali presi tutti e tre, grazie. Scavalcare (3/10) corretto: ora controlla tutta la strada del corpo, vetri e persone comprese. Camminata (6/10): le braccia si alternano alle gambe. Il giro Mac di `rissa-partita` lo lancia la regia.
@@ -87,3 +88,24 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - **Codex, pugni:** foto in partita del contatto col guanto, poi spinte e calci con lo stesso controllo. Bambini, scuola e maestri sempre fuori.
 - **Codex, animali e Krampus:** la gara di Zack si ferma per «bimbi» a 133 s: lo stop è giusto, ma la gara deve riprendere o chiudersi in modo chiaro. Sfida e accelerazione di Zack (voto 4) alla chat Krampus.
 - **Zaino:** palla di neve staccata dal guanto a piedi; gettone lontano dalla mano passando veloci; merenda in tavola col destro davanti.
+
+## Richieste da un padrone all'altro
+
+- Codex → Regia, `codex/movimenti-pugni`. Nello stesso giro Mac già chiesto per il guanto, aggiungere la spinta a due mani contro un adulto con scheletro attivo. Riprendere di lato e dalla camera di gioco a 30 fps il primo palmo che tocca, poi una schivata. La prova attuale di rissa-partita non forza la spinta.
+
+## Regia, 2 gennaio, pomeriggio (verso il 12°)
+- Dentro il 12°: passanti (Codex), pilastro degli impianti 5c81d80d0, camera che si gira e avvio su iPhone (Fluidità), comandi che si imparano (Tasti), spinta a due mani (Codex), Zaino e65b30388.
+- **Zaino: sì**, cambia tu in `armi.js` le sole righe del cambio che hai elencato: l'arma torna appesa per la strada solita, se ci si ripensa si riparte dalla posa in cui si è, tempi più corti di fretta. Se trovi righe di Macerie (spari sulle staccionate) tieni entrambe. Mirino, spari e protezioni non cambiano. Poi l'urlo da yeti col destro davanti.
+- **Impianti:** giro Mac delle altre cinque linee con la camera di `aggira`, insieme alla tavola; ammorbidire lo scarto in cabinovia (69 cm in un quadro).
+- **Gente:** lo scatto che resta girando la camera (1,3-3,7 s sul Mac di prova) è il primo uso del programma completo della gente, `intera` in `persone.js`: usarlo una volta dietro al sipario prima dello scambio. Misura: `prove/giro-camera.mjs` della Fluidità.
+- **Krampus → Sciatori (`src/cervello.js`, `pensa`)**: chi scia schiva solo Bomba. Quando un Krampus è fermo in pista (si è perso, o si è fermato da Bomba caduto) gli altri sciatori gli passano a 14 centimetri, praticamente dentro (Mac 53303048986). I Krampus che si muovono li evitano già loro. Servirebbe guardare anche `krampus.K.L` con `stato === 'scia'`. Non toccato da me.
+- Codex → Regia, nello stesso giro Mac dei guanti su `codex/movimenti-pugni`, chiedo anche il calcio basso di profilo, a destra e a sinistra, vicino e a vuoto. Serve vedere insieme punta dello scarpone, bacino e piede di appoggio.
+
+## Regia, 2 gennaio, verso il 13°
+- 12° online (02e3f2dd9). Dentro il 13°: cambio dell'arma (Zaino), Krampus 4686087c5, calcio (Codex), animali che frenano in curva (Codex).
+- **Fluidità, priorità:** scheda grafica persa e pagina che si ricarica sul Mac di prova. Impianti l'ha vista in 53310617008 (registrata) e forse in 53298186872 e 53307993374, dopo molti arrivi in stazioni diverse nella stessa apertura: immagini da 361 a 494, forme da 2128 a 2861, memoria JS da 2,8 a 4,2 GB (numero del browser, comprende roba non ripulita). Causa non trovata. Da fare: una prova che giri fra le stazioni e dica che cosa cresce e non viene mai restituito, poi restituirlo. Conta anche per il telefono.
+- **Impianti:** finisci la camera; la scheda persa la prende Fluidità, passale la tua prova.
+
+## FERMI TUTTI, 2 gennaio (lo chiede Fabio)
+- **Vale anche per Codex.** Ognuno chiude solo il pezzo già iniziato, lo spinge sul suo ramo, scrive nel diario che cosa è finito e che cosa no, e poi si ferma.
+- Gli incarichi scritti qui sopra e non ancora iniziati restano in attesa: nessuno li prende finché Fabio non lo dice.

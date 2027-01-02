@@ -1,10 +1,5 @@
-# tredicesimo giro: il processore posto per posto, con le rocce a righe e senza riletture; ogni posto tre volte, conta l'ultima
-# apre ultra
-G="node prove/giro-fluido.mjs"; export PORTA=5410 MISURA=1920x1080 LIVELLO=ultra APRE=ultra
-due() { "$@" || { echo "■ seconda prova"; POSTI=nessuno $G ricarica x; "$@"; }; }
-case $GRUPPO in
-1) POSTI=festa,festa,festa due $G conti x;;
-2) POSTI=stazione,stazione,stazione due $G conti x;;
-3) POSTI=bosco,bosco,bosco due $G conti x;;
-4) POSTI=veloce,veloce,veloce due $G conti x;;
-esac
+# girando la camera di colpo, quinto giro: codice definitivo; prima (2, 4) e adesso (1, 3)
+# apre media
+pkill -f giro-fluido.mjs; pkill -f "Google Chrome"; sleep 3; export ANGOLO=metal PORTA=5410 QUANTI=12 PRIMA=60; mkdir -p prove/uscite/fluido
+case $GRUPPO in 2|4) git fetch -q --depth 1 origin 4e1d6973b3fa2bd8ab988377a5ff80c9496591b5 && git worktree add -q /tmp/prima 4e1d6973b3fa2bd8ab988377a5ff80c9496591b5 && ln -s "$PWD/node_modules" /tmp/prima/node_modules && cp prove/giro-camera.mjs /tmp/prima/prove/; (cd /tmp/prima && nohup npx vite --port 5411 --strictPort > /tmp/vite2.log 2>&1 &); sleep 8; export PORTA=5411;; esac
+for n in 1 2; do FOTO=prove/uscite/fluido/girato-$GRUPPO-$n.jpg node prove/giro-camera.mjs piedi 2>&1 | grep -v "GIRA   [ft]" | sed 's/^/■ /'; done
