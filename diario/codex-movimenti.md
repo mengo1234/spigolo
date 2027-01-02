@@ -387,3 +387,11 @@ La direzione del colpo orienta il collo e le spalle. Il peso previsto oltre le s
 Su `codex/movimenti-pugni` il jab, il diretto, il gancio e il pugno al corpo contro un adulto con scheletro usano il percorso del guanto dopo la posa. Prima il gioco poteva far reagire chi era stato mirato anche quando il controllo del contatto non trovava nulla. Ora, durante l’estensione, il gioco controlla il tratto fra due fotogrammi e la visuale dal petto al contatto. Se il guanto manca, rientra senza provocare una reazione. Restano invariati spinte, calci e personaggi senza scheletro attivo.
 
 [Giro GitHub 53284747857](https://github.com/mengo1234/spigolo/actions/runs/53284747857). Verdi costruzione, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti e piedi-affondo. [Controllo del guanto](https://github.com/mengo1234/spigolo/actions/runs/53284747857/job/165015561173) con scheletro e guanti del gioco a 30, 60 e 120 fotogrammi al secondo. In 60 simulazioni il controllo ha autorizzato 12 contatti singoli e nessuno nei 48 casi di spostamento laterale, muro, maestro o interruzione. Il controllo conta gli impatti prima degli effetti. Foto del nuovo contatto in partita, non visto. Resta la richiesta alla regia per rissa-partita.
+
+## Spinta a due mani, 2 gennaio
+
+Contro un adulto con scheletro attivo, ogni palmo segue il proprio percorso fra due fotogrammi. Il primo che tocca con visuale libera autorizza una sola reazione. Se entrambi mancano, la spinta rientra a vuoto. Calci e persone senza scheletro attivo restano invariati.
+
+[Giro 53293701908](https://github.com/mengo1234/spigolo/actions/runs/53293701908) su main 483ef52c. Verdi protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione. Su 75 simulazioni a 30, 60 e 120 fps, 15 contatti singoli e zero nei 60 casi di schivata, muro, maestro o interruzione. Si conta il contatto prima degli effetti.
+
+Guanto e spinta in partita, non visto. Il [giro 53290768231](https://github.com/mengo1234/spigolo/actions/runs/53290768231) mostra sette panoramiche. Chiesta alla regia anche la ripresa della spinta.
