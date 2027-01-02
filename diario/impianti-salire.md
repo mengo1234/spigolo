@@ -40,3 +40,27 @@ Partendo, un palo della stazione ti copriva per circa 0,9 s. Ora la camera guard
 Giro Mac 53291904014, 6 arrivi su 6: Blosegg da 27 quadri coperti a 0, Racines-Giovo da 25 a 4. La prova ora ne ammette 8 (prima 30).
 Difetti che restano: in cabinovia, per scansare il palo, la camera si sposta svelta, 69 cm in un quadro (il limite della prova è 70). Arrivando a Blosegg da un lato, un furgone parcheggiato ti nasconde nel primo mezzo secondo: la prova non lo conta, perché i mezzi non sono fra gli ostacoli che guarda.
 Le altre cinque linee non sono state rifatte sul Mac con questa camera.
+
+## Tavola da snowboard e camera in fila (2 gennaio): NON FINITO
+Ultimo codice provato: c52f79407. Mac 53321215590 (sci, sette linee) e 53321222242 (tavola, tre linee), nuvola 53321231774 (11 verdi su 11).
+Arrivi verdi: 24 su 30. Le sei seggiovie 24 su 24 (18 con gli sci, 6 con la tavola: Saxner e Blosegg). La cabinovia 0 su 6.
+
+Finito:
+- con la tavola si sale e ci si siede, in seggiovia e in cabinovia (foto: prove/fogli/impianti-tavola.jpg);
+- chi è in fila ti copre di meno: la camera prevede dove va la gente, si scosta di lato o sale, e ti passa davanti solo quando chi è prima di te è partito (`src/camera-aggira.js`, `quandoGira` e `sopraLaFila` in `src/verso-impianto.js`). Al massimo 13 quadri coperti in quest'ultimo giro;
+- sulle seggiovie la camera non entra più in steccati, pali e casotti (`sopraSteccati`).
+
+Non finito:
+- cabinovia: fra il varco e la banchina la camera passa per 2 quadri a meno di 35 cm dal muro di un casotto. È il motivo dei sei rossi;
+- cabinovia, partendo: la camera si sposta ancora di 67 cm in un quadro (limite 70);
+- Malga Calice, arrivando dritti: una seggiola che passa ti nasconde del tutto mentre vai sul tappeto. La prova NON lo conta, quindi quella linea risulta verde lo stesso. Si vede nelle foto da quando la camera aspetta che parta chi è prima di te: probabile conseguenza di quella modifica, non verificato;
+- Blosegg da un lato, primo mezzo secondo: un furgone ti nasconde. La prova non lo conta. La prova ti mette lì di colpo: non è verificato che capiti arrivando sciando;
+- cabinovia da un lato, all'ingresso: una colonna gialla e i cancelletti ti nascondono. La prova non lo conta.
+
+La prova è cambiata, e non tutta nella stessa direzione:
+- più severa: conta la camera dentro o a ridosso di steccati, reti e muri (`dentro`, limite 0);
+- più larga: `coperto` ammette 2 quadri (prima 0), perché in cabinovia un palo ne copriva 1. Nell'ultimo giro è 0 ovunque, quindi la soglia si può riportare a 0;
+- con la tavola la prova tiene la linea verso la coda: lasciata andare da sola, a Saxner la tavola si fermava a 29 metri;
+- apre il gioco tre volte invece di una, per il difetto qui sotto.
+
+Scheda grafica persa (riguarda tutto il gioco, non è stata presa): nel giro 53310617008, dopo 15 arrivi in una sola apertura, il Mac ha perso la scheda grafica e il gioco si è ricaricato. Altre due ricariche senza motivo registrato (53298186872, 53307993374). Memoria JS fra 2,3 e 4,2 GB. Causa non trovata; da misurare sul PC e sul telefono.
