@@ -68,3 +68,4 @@ Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, m
 - La prova delle lezioni falliva a volte perché gli altri avvisi vanno a tempo vero e la prova a tempo finto: ora li lascia finire.
 - Prove: `node prove/si-impara.mjs`; nel gioco `CASI=impara,braccato node prove/spigolo-tasti-partita.mjs`.
 - Non visto dal vivo: le lezioni «scavalca», «buttati» e «giù» (solo nella prova di logica), e tutte le lezioni su PC e pad; un telefono e un pad veri.
+- Sul codice finale, unito a main: `impara` verde quattro volte di fila, `braccato` verde, studio dei pulsanti 25 scene per 5 formati con 0 difetti. Il giro sui Mac è precedente agli ultimi ritocchi delle lezioni. Lì resta rossa «i lupi arrivano prima del titolo» (13,4 secondi, limite 13): è del finale, non dei tasti.
