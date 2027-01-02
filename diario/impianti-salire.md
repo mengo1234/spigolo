@@ -27,3 +27,7 @@ Difetti che restano:
 
 Non visti in foto: la tavola da snowboard, il telefono in verticale, lasciare la fila a metà, il bottone «salta» durante l'avvicinamento, l'impianto chiuso per vento mentre si aspetta.
 Da misurare sul PC: niente di nuovo che pesi; nessun materiale e nessuna immagine in più.
+
+## La mano sugli sci, al portasci della cabinovia
+`ritorno-cabina` e `sci-portasci` erano rosse anche su main, e avevano ragione: la presa riconosceva la manica da un numero fisso di punti (98). Da quando la manica ha un anello in più (105) si spegneva in silenzio, e gli sci passavano dal portasci alla spalla senza che la mano li toccasse. Era rossa per questo anche `imbarco-npc`, che non era nei giri.
+Ora la manica si riconosce dagli anelli, e il braccio gira dalla spalla: il primo anello è nascosto nel busto e resta fermo (`src/presa-portasci.js`). Nessuna soglia è cambiata. In `imbarco-npc` la lunghezza del braccio si misura dal secondo anello, perché il primo non è più la spalla.
