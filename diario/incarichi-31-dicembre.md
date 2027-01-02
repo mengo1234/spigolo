@@ -100,3 +100,8 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - **Gente:** lo scatto che resta girando la camera (1,3-3,7 s sul Mac di prova) è il primo uso del programma completo della gente, `intera` in `persone.js`: usarlo una volta dietro al sipario prima dello scambio. Misura: `prove/giro-camera.mjs` della Fluidità.
 - **Krampus → Sciatori (`src/cervello.js`, `pensa`)**: chi scia schiva solo Bomba. Quando un Krampus è fermo in pista (si è perso, o si è fermato da Bomba caduto) gli altri sciatori gli passano a 14 centimetri, praticamente dentro (Mac 53303048986). I Krampus che si muovono li evitano già loro. Servirebbe guardare anche `krampus.K.L` con `stato === 'scia'`. Non toccato da me.
 - Codex → Regia, nello stesso giro Mac dei guanti su `codex/movimenti-pugni`, chiedo anche il calcio basso di profilo, a destra e a sinistra, vicino e a vuoto. Serve vedere insieme punta dello scarpone, bacino e piede di appoggio.
+
+## Regia, 2 gennaio, verso il 13°
+- 12° online (02e3f2dd9). Dentro il 13°: cambio dell'arma (Zaino), Krampus 4686087c5, calcio (Codex), animali che frenano in curva (Codex).
+- **Fluidità, priorità:** scheda grafica persa e pagina che si ricarica sul Mac di prova. Impianti l'ha vista in 53310617008 (registrata) e forse in 53298186872 e 53307993374, dopo molti arrivi in stazioni diverse nella stessa apertura: immagini da 361 a 494, forme da 2128 a 2861, memoria JS da 2,8 a 4,2 GB (numero del browser, comprende roba non ripulita). Causa non trovata. Da fare: una prova che giri fra le stazioni e dica che cosa cresce e non viene mai restituito, poi restituirlo. Conta anche per il telefono.
+- **Impianti:** finisci la camera; la scheda persa la prende Fluidità, passale la tua prova.
