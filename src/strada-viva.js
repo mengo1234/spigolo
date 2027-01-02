@@ -90,6 +90,8 @@ export const LARGO = 0.9, DA = 5.4 // metri fra due busti che si incrociano · d
  * (ex, ez): dov'è l'altro, da qui · (dx, dz): dove vado · v: la mia velocità · (ox, oz): la sua · passa(lato): da quella parte c'è posto. N.stretto: 0 … 1, quanto serve girare la spalla.
  */
 export function devia(N, ex, ez, dx, dz, v, ox, oz, passa) {
+  // La velocità del passo non include la spinta laterale rimasta dal quadro prima.
+  N.andatura = v
   const av = ex * dx + ez * dz, fi = ex * dz - ez * dx, chiude = v - (ox * dx + oz * dz); if (av < -0.35 || av > DA + 1 || chiude < 0.15) { N.lato = 0; N.stretto = 0; return 0 }
   if (av > DA) return 0; const tempo = Math.min(4, Math.max(0, av) / chiude), poi = fi + (ox * dz - oz * dx) * tempo
   if (!N.lato) {
@@ -112,12 +114,43 @@ export function devia(N, ex, ez, dx, dz, v, ox, oz, passa) {
  * (ex, ez): dove sei, da qui · (vx, vz): come vado · (ox, oz): come vai · passa(x, z): lì si può stare. Lascia in M i metri al secondo di lato.
  */
 export function mezzoPasso(M, N, ex, ez, vx, vz, ox, oz, dt, passa) {
+  // Da fermo il corpo non anima i piedi. Non trascinarlo di lato quando
+  // il giocatore gli passa davanti, per esempio mentre aspetta sulle strisce.
+  const andatura = N.andatura ?? Math.hypot(vx, vz)
+  if (andatura <= .08) {
+    M.x = M.z = M.lato = 0
+    return M
+  }
   const rx = ox - vx, rz = oz - vz, vv = rx * rx + rz * rz, t = vv > 0.04 ? -(ex * rx + ez * rz) / vv : 0, l = Math.hypot(ex, ez); let ux = 0, uz = 0
   if (l < 3.4 && t > 0 && t < 1.5) {
     let mx = ex + rx * t, mz = ez + rz * t, m = Math.hypot(mx, mz); const w = Math.sqrt(vv), p = (-rz * mx + rx * mz) / w; if (M.lato && p * M.lato < -0.35) M.lato = 0; const s = M.lato || (m < 0.12 && N.lato ? Math.sign(rx * vx + rz * vz) * N.lato : Math.sign(p)) || 1; M.lato = s // da che parte, rispetto a come ci si avvicina: una volta scelta non si cambia
-    const fuori = p * s, manca = LARGO - fuori; if (manca > 0) { const v = Math.min(0.85, manca / Math.max(0.3, t)); for (const g of [1, -1]) { mx = rz / w * s * g; mz = -rx / w * s * g; if (passa(mx, mz)) { ux = mx * v; uz = mz * v; if (g < 0) M.lato = -s; break } if (fuori > 0.25) break } }
+    const fuori = p * s, manca = LARGO - fuori
+    if (manca > 0) {
+      for (const g of [1, -1]) {
+        mx = rz / w * s * g; mz = -rx / w * s * g
+        if (passa(mx, mz) && passa(mx * .5, mz * .5)) {
+          // Se cambia lato, misura lo spazio dal nuovo lato, non dal vecchio.
+          const passo = Math.min(.85, (LARGO - fuori * g) / Math.max(.3, t))
+          ux = mx * passo; uz = mz * passo
+          M.lato = s * g
+          break
+        }
+        if (fuori > .25) break
+      }
+    }
   } else M.lato = 0
-  const k = Math.min(1, dt * 7); M.x = (M.x ?? 0) + (ux - (M.x ?? 0)) * k; M.z = (M.z ?? 0) + (uz - (M.z ?? 0)) * k; if (Math.abs(M.x) + Math.abs(M.z) < 0.004) M.x = M.z = 0; return M
+  const k = 1 - Math.exp(-7 * dt)
+  M.x = (M.x ?? 0) * (1 - k) + ux * k
+  M.z = (M.z ?? 0) * (1 - k) + uz * k
+  // La direzione addolcita può ancora puntare verso il lato appena chiuso.
+  const lM = Math.hypot(M.x, M.z)
+  if (lM < .004 || !passa(M.x / lM, M.z / lM) || !passa(.5 * M.x / lM, .5 * M.z / lM)) {
+    M.x = M.z = 0
+  } else {
+    const scala = Math.min(1, (andatura - .08) / lM)
+    M.x *= scala; M.z *= scala
+  }
+  return M
 }
 /** La spalla dalla parte di chi passa va indietro: il busto si mette di taglio e i piedi continuano. (ex, ez): dov'è chi passa; resta di taglio finché non l'ha passato, prima tornava dritto proprio mentre ci si affiancava. */
 export function spalla(p, N, dt, ex = 9, ez = 9) {
