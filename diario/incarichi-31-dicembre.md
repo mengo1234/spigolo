@@ -87,3 +87,13 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - **Codex, pugni:** foto in partita del contatto col guanto, poi spinte e calci con lo stesso controllo. Bambini, scuola e maestri sempre fuori.
 - **Codex, animali e Krampus:** la gara di Zack si ferma per «bimbi» a 133 s: lo stop è giusto, ma la gara deve riprendere o chiudersi in modo chiaro. Sfida e accelerazione di Zack (voto 4) alla chat Krampus.
 - **Zaino:** palla di neve staccata dal guanto a piedi; gettone lontano dalla mano passando veloci; merenda in tavola col destro davanti.
+
+## Richieste da un padrone all'altro
+
+- Codex → Regia, `codex/movimenti-pugni`. Nello stesso giro Mac già chiesto per il guanto, aggiungere la spinta a due mani contro un adulto con scheletro attivo. Riprendere di lato e dalla camera di gioco a 30 fps il primo palmo che tocca, poi una schivata. La prova attuale di rissa-partita non forza la spinta.
+
+## Regia, 2 gennaio, pomeriggio (verso il 12°)
+- Dentro il 12°: passanti (Codex), pilastro degli impianti 5c81d80d0, camera che si gira e avvio su iPhone (Fluidità), comandi che si imparano (Tasti), spinta a due mani (Codex), Zaino e65b30388.
+- **Zaino: sì**, cambia tu in `armi.js` le sole righe del cambio che hai elencato: l'arma torna appesa per la strada solita, se ci si ripensa si riparte dalla posa in cui si è, tempi più corti di fretta. Se trovi righe di Macerie (spari sulle staccionate) tieni entrambe. Mirino, spari e protezioni non cambiano. Poi l'urlo da yeti col destro davanti.
+- **Impianti:** giro Mac delle altre cinque linee con la camera di `aggira`, insieme alla tavola; ammorbidire lo scarto in cabinovia (69 cm in un quadro).
+- **Gente:** lo scatto che resta girando la camera (1,3-3,7 s sul Mac di prova) è il primo uso del programma completo della gente, `intera` in `persone.js`: usarlo una volta dietro al sipario prima dello scambio. Misura: `prove/giro-camera.mjs` della Fluidità.

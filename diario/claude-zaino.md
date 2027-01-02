@@ -60,3 +60,12 @@
 - Dalle foto: nel fotogramma del lancio si vedevano due palle, quella in mano e quella già partita. Ora la prima sparisce subito; lo stesso per la granata.
 - Aperto: `prove/cambio-arma.mjs` rossa, a fine cambio arma e mano saltano di 64-96 cm in un fotogramma. La correzione sta in `armi.js`, chiesta alla regia.
 - Giro Mac 53298755211: dieci pose su dieci, una palla sola quando parte. Il disegno rifiutato è l'erba nelle conche delle esplosioni (`incendio.js`): il posto era preparato a «leggera» (144) e a «ultra» ne servivano 160 dalla quarta conca. Succedeva anche a chi gioca, quando la qualità sale da sola. Ora il posto vale per ogni livello; prova `ciuffi-livello.mjs`, rossa prima e verde dopo.
+- Giro Mac 53301651143 verde, dieci pose su dieci, nessun errore grafico, sul codice di 848f193d9. Lette le foto di lancio e merenda in tavola, nei due versi.
+- Difetti che restano: cambio dell'arma (`cambio-arma.mjs` rossa, serve `armi.js`); in tavola col destro davanti, nell'urlo da yeti il braccio copre il viso; chi manda il numero rotto al tunnel non è trovato, e in questi giri non è ricapitato.
+- Non visto: gettone oltre 7 m/s, cubo e gettone in tavola.
+
+## Terzo pezzo del 2 gennaio: premi in mano, sugli sci e in tavola
+- Le braccia dei premi erano scritte per chi guarda avanti: in tavola il petto sta di fianco, e nell'urlo una mano passava a 21 cm dal viso. Ora girano col petto (`petto()` in `cubi.js`): mani aperte ai due lati, 37-47 cm dal viso.
+- Quando un premio arrivava in mano il braccio cambiava posa in un fotogramma: 28 cm sugli sci, 67-72 in tavola con la palla. Ora il peso cresce e cala piano e si riparte da dove sta il braccio: 3-6 cm con la palla, 8-13 nell'urlo.
+- In tavola le due mani ora si trovano sulla palla mentre la pigiano (polsi a 17 cm, prima 29-36).
+- Prova: `urlo-tavola.mjs`. Da vedere nelle foto del prossimo giro.
