@@ -20,7 +20,6 @@ In quel giro 6 arrivi sono rossi: tutti e soli quelli di Racines-Giovo e Blosegg
 Foto: prove/fogli/impianti-seggiovia.jpg (le prime quattro sono «prima»), prove/fogli/impianti-cabinovia.jpg. Prova: prove/spigolo-impianti.mjs.
 
 Difetti che restano:
-- il pilastro che passa davanti alla partenza, a Racines-Giovo e a Blosegg;
 - cabinovia in cima: uno steccato passa davanti alle gambe per circa un secondo;
 - all'ingresso della cabinovia un pilastro occupa un quarto dell'inquadratura;
 - ogni salita dura di più di prima, perché ora l'avvicinamento si vede.
@@ -35,3 +34,9 @@ Mentre ruotano verso la spalla gli sci attraversavano la testa: ora si scostano 
 Foto: prove/fogli/portasci-mano.jpg (studio: quattro persone, per ognuna valle e poi monte). In foto nessun paio attraversa più un casco.
 Difetto che resta: la misura (punti della testa dentro la scatola che contiene il paio, attacchi e aria compresi) trova ancora contatti ravvicinati. Il caso peggiore scende da 147 a 119 punti e da 30 a 20 campioni; un posto a valle sparisce; un posto a monte peggiora, da 14 a 44 punti e da 10 a 18 campioni.
 Nel gioco intero, sul Mac, questa presa non è ancora stata vista.
+
+## Il palo alla partenza (2 gennaio)
+Partendo, un palo della stazione ti copriva per circa 0,9 s. Ora la camera guarda avanti un secondo e mezzo e gli gira attorno, o si avvicina prima (`aggira` in `src/salita.js`).
+Giro Mac 53291904014, 6 arrivi su 6: Blosegg da 27 quadri coperti a 0, Racines-Giovo da 25 a 4. La prova ora ne ammette 8 (prima 30).
+Difetti che restano: in cabinovia, per scansare il palo, la camera si sposta svelta, 69 cm in un quadro (il limite della prova è 70). Arrivando a Blosegg da un lato, un furgone parcheggiato ti nasconde nel primo mezzo secondo: la prova non lo conta, perché i mezzi non sono fra gli ostacoli che guarda.
+Le altre cinque linee non sono state rifatte sul Mac con questa camera.
