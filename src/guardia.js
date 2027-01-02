@@ -116,7 +116,8 @@ export class Guardia {
     if (!ombra && m.userData?.stadi && this.ora) { const U = (S.usi ??= new Map()), q = k + ' ' + this.ora.id; if (!U.has(q)) U.set(q, { k, o: sagoma(o), camera, scena: this.ora, via: altrove(dove) }) } // cambierà programma tutto insieme: vedi cambiaInsieme
     if (s === 2 && !ombra && this.immagini(m, this.r.properties.get(m)).length) s = 0 // il programma c'è, ma le sue immagini sono arrivate dopo
     if (s === 2) { if (!ombra) { const via = altrove(dove); (via ? this.fuori : this.ultimo).set(o, m); this.giri[+via].set(o, S.giro); this.forma.set(o, o.geometry) } return true }
-    if (!s) { S.set(k, 1); const u = o.userData ?? {}, q = { m, k, o, camera, scena: this.ora, dove: ombra || altrove(dove) ? dove : null, lato: ombra ? m.side : null }; q.primo = !!(u.veste || u.corpi || u.mani); if (q.primo) this.fila.unshift(q); else this.fila.push(q) /* chi serve al banco passa davanti: in coda a boschi e rocce il servizio finiva senza nessuno */ }
+    const u = o.userData ?? {}; if (s === 1 && !ombra && (u.primo || u.veste || u.corpi || u.mani)) { const i = this.fila.findIndex((q) => q.m === m && q.k === k); if (i > 0 && !this.fila[i].primo) { const [q] = this.fila.splice(i, 1); q.primo = true; this.fila.unshift(q) } } // era già in coda per qualcun altro: adesso serve a te
+    if (!s) { S.set(k, 1); const q = { m, k, o, camera, scena: this.ora, dove: ombra || altrove(dove) ? dove : null, lato: ombra ? m.side : null }; q.primo = !!(u.primo || u.veste || u.corpi || u.mani); if (q.primo) this.fila.unshift(q); else this.fila.push(q) /* chi serve al banco passa davanti: in coda a boschi e rocce il servizio finiva senza nessuno */ }
     return false
   }
   /** Fa partire il programma di m per un oggetto già visto disegnare, senza aspettarlo. Su qualunque immagine il programma è lo stesso: ne basta una piccola. */

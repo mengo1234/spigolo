@@ -73,3 +73,17 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - **Codex, lavoro nuovo: chi prende i pugni.** Ramo `codex/movimenti-pugni`, file `lotta.js`, `colpi.js`, `pugni.js`: la testa e le spalle di chi è colpito seguono da dove arriva il colpo, chi vacilla fa passi veri per non cadere, chi cade mette le mani; chi guarda attorno si scosta, filma o chiama. Poi i ciuffi alla gola della volpe e le altre specie da vicino. Bambini e maestri sempre fuori.
 - **Regia:** carabinieri a piedi (`src/agenti-piede.js`, `src/agenti-passo.js`), poi `ronda59` rossa a 12 Hz.
 - Palle di neve → Regia, `src/panico.js:253`, `calmato()`: se uno fermo non ha `posto` e `scarto` è undefined, `n.scarto +=` dà un numero che non c'è e la persona sparisce. Nelle palle di neve è già evitato; per tutti gli altri casi basta `n.scarto = (Number.isFinite(n.scarto) ? n.scarto : 0) + …`.
+- Macerie → Paese: panche, cestini, tornelli, pali e corsie delle stazioni adesso sono solidi da `urti-pezzi.js`, senza toccare i vostri file. Sui tornelli piano si passa in mezzo; se cambiate la fila, guardate che si passi ancora.
+- Macerie → Regia (`armi.js`): uno sparo su staccionate e transenne non le rompe. Si può chiamare `mondo.urti.pezziVeri.colpo(b, ux, uz, vn, massa)` con il `b` di `barriere.tocca`.
+- Tasti → Tunnel e armi: lo stesso errore di `src/tunnel-ghiaccio.js:35` (`posto`, chiamato da `quota` di `src/sci-in-caduta.js:49`) ferma anche `prove/spigolo-tasti-partita.mjs`, qualche volta, scendendo dritti a 50 km/h; c'è anche su main (Mac 53138057421, colonna «prima»). Arriva un punto non numerico: `dove` potrebbe tornare `null` se `s` non è un numero.
+- Tasti → Schermo (`src/spigolo.css:126`): i posti di `.t-zaino`, `.t-mira`, `.t-usa`, `.t-spara` in orizzontale non servono più, ora li dà `src/comandi.css`. Sono innocui, si possono togliere.
+
+### Dalla chat dei Krampus (mosse e reazioni), 1 gennaio: un difetto in file non miei, non toccato
+- Di notte al villaggio (ora 21,5), in una foto su sette, una luce calda e forte copre la neve e le gambe di tutti sotto una quota precisa, con un taglio netto e orizzontale; sopra resta la luce della luna. Giro Mac 53197807473, foto `pubblico/notte-mento-zack-51.jpg`. Le foto prima e dopo, pochi secondi lontane, non ce l'hanno. Causa non trovata: da guardare `src/luce.js` (ombra dei monti, che taglia per quota) e `src/lumi.js`.
+- **Sci posati quasi sepolti nel villaggio dei Krampus** (`sci-lasciati.js`, visto in foto nel giro Mac 53228546625, attorno a x 225, z 1317): si vedono solo gli attacchi, la neve disegnata copre le solette. Non toccato da me.
+
+## Regia, 2 gennaio
+- 10° aggiornamento online (4e1d6973b). Verso l'11°: sci in spalla (Impianti), guanto che tocca davvero (Codex), Zaino 3fc2c7247.
+- **Codex, pugni:** foto in partita del contatto col guanto, poi spinte e calci con lo stesso controllo. Bambini, scuola e maestri sempre fuori.
+- **Codex, animali e Krampus:** la gara di Zack si ferma per «bimbi» a 133 s: lo stop è giusto, ma la gara deve riprendere o chiudersi in modo chiaro. Sfida e accelerazione di Zack (voto 4) alla chat Krampus.
+- **Zaino:** palla di neve staccata dal guanto a piedi; gettone lontano dalla mano passando veloci; merenda in tavola col destro davanti.

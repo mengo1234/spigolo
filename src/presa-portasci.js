@@ -13,6 +13,7 @@ const rotazione = new Quaternion(), torsione = new Quaternion()
 const polso = new Quaternion(), lamina = new Quaternion(), riposo = new Quaternion()
 const daSpalla = officina.euler(.22, -.04, 0).invert()
 const asse = new Vector3(), ruotato = new Vector3(), giro = new Matrix4()
+const COLMO = .075 // dove comincia la spalla, sulla stoffa: lo stesso anello del corpo da lontano
 const p = new Vector3(), n = new Vector3(), dp = new Vector3(), dn = new Vector3()
 
 function aggiorna(a, inizio, fine, appendi = false) {
@@ -21,22 +22,27 @@ function aggiorna(a, inizio, fine, appendi = false) {
   a.needsUpdate = true
 }
 
+// L'attaccatura nascosta nel busto resta ferma; dal colmo della spalla in giù
+// la manica segue il braccio. `t` corre lungo la stoffa, dalla spalla al polso.
+const segueSpalla = (t, colmo) => Math.max(0, Math.min(1, t / colmo))
+
 // La sagoma di riferimento resta identica per tutte le distanze. Solo
 // la seconda superficie visibile da vicino ha bisogno dei pesi aggiuntivi.
-export function manicaDestra(g) {
+export function manicaDestra(g, colmo = COLMO) {
   const z = g.userData.zone, uv = g.attributes.uv
   const destra = t => t >> 6 === officina.PARTE.imbottito && (t & 32)
   const inizio = z.findIndex(destra), fine = z.findLastIndex(destra)
   if (inizio < 0) return
-  const pesi = new Float32Array(fine - inizio + 1)
+  const pesi = new Float32Array(fine - inizio + 1), spalla = new Float32Array(pesi.length)
   const da = uv.getY(inizio), a = uv.getY(z.findIndex(t => destra(t) && (t & 31) > 4) - 1)
   for (let i = inizio; i <= fine; i++) {
     const t = (z[i] & 31) > 4 ? 1 : .92 * (uv.getY(i) - da) / (a - da)
     const k = Math.max(0, Math.min(1, (t - .33) / .34))
     pesi[i - inizio] = k * k * (3 - 2 * k)
+    spalla[i - inizio] = segueSpalla(t, colmo)
   }
   const ditaDa = z.findIndex(t => destra(t) && (t & 31) >= 9 && (t & 31) <= 12)
-  return { inizio, fine, pesi, ditaDa, base: g.attributes,
+  return { inizio, fine, pesi, spalla, ditaDa, base: g.attributes,
     posizioni: g.attributes.position.array.subarray(inizio * 3, (fine + 1) * 3),
     normali: g.attributes.normal.array.subarray(inizio * 3, (fine + 1) * 3) }
 }
@@ -57,17 +63,20 @@ export class PresaPaio {
     const fine = z.findLastIndex(t => t >> 6 === guanto)
     let inizio = ultimo
     while (inizio && z[inizio - 1] >> 6 === braccio) inizio--
-    // A dettaglio 1 la sfera del pugno ha 4 anelli di 7 vertici.
-    // Se l'officina cambia la topologia, rimane la posa di camminata.
-    if (ultimo - inizio !== 97 || fine - ultimo !== 63) return
+    // A dettaglio 1 la sfera del pugno ha 4 anelli di 7 vertici: da lì si
+    // misura il palmo. La manica può avere quanti anelli da 7 vuole, i pesi
+    // vengono dalla stoffa. Se cambia il pugno, rimane la posa di camminata.
+    const manica = ultimo + 1 - inizio
+    if (fine - ultimo !== 63 || manica < 98 || manica % 7) return
     this.inizio = inizio
     this.fine = fine
-    const pesi = this.pesi = new Float32Array(fine - inizio + 1)
-    const da = uv.getY(inizio), a = uv.getY(ultimo)
+    const pesi = this.pesi = new Float32Array(fine - inizio + 1), spalla = this.spalla = new Float32Array(pesi.length)
+    const da = uv.getY(inizio), a = uv.getY(ultimo), colmo = (uv.getY(inizio + 1) - da) / (a - da)
     for (let i = inizio; i <= fine; i++) {
       const t = i > ultimo ? 1 : (uv.getY(i) - da) / (a - da)
       const k = Math.max(0, Math.min(1, (t - .33) / .34))
       pesi[i - inizio] = k * k * (3 - 2 * k)
+      spalla[i - inizio] = segueSpalla(t, colmo)
     }
     this.base = g.attributes
     this.posizioni = g.attributes.position.array.subarray(inizio * 3, (fine + 1) * 3)
@@ -88,7 +97,11 @@ export class PresaPaio {
     this.attiva = o.geometry.attributes
     this.manica = o.geometry.userData.manica
     // Centri dell'attacco della manica e del guanto nella posa interpolata.
+    // Il primo anello è nascosto nel busto, il secondo sta già 4 cm lungo
+    // l'omero (maniche-sagome.js): la spalla è fra i due, vicino al secondo.
     o.getVertexPosition(inizio, attacco).lerp(o.getVertexPosition(inizio + 6, u), .5)
+    o.getVertexPosition(inizio + 1, mira).lerp(o.getVertexPosition(inizio + 7, u), .5)
+    attacco.lerp(mira, .7)
     o.getVertexPosition(fine - 27, mano).lerp(o.getVertexPosition(fine, u), .5)
     gomito.copy(mano).addScaledVector(u.sub(mano), -.302 / .062)
 
@@ -137,7 +150,7 @@ export class PresaPaio {
     if (this.manica) this.piega(o, this.manica, pugno, true)
   }
 
-  piega(o, { inizio, fine, pesi, base, ditaDa = -1 }, pugno, appendi) {
+  piega(o, { inizio, fine, pesi, spalla, base, ditaDa = -1 }, pugno, appendi) {
     const { attributes, morphAttributes } = o.geometry
     // Come nello shader di Three, prima il passo, poi la rotazione dei
     // due segmenti. Si carica solo la differenza, così il passo non raddoppia.
@@ -150,7 +163,9 @@ export class PresaPaio {
       }
       const piega = pesi[i - inizio]
       p.fromBufferAttribute(base.position, i).add(dp)
+      const segue = spalla[i - inizio]
       u.subVectors(p, attacco).applyQuaternion(sopra).add(attacco)
+      if (segue < 1) u.lerp(p, 1 - segue)
       v.subVectors(p, mano)
       const dita = appendi && piega === 1 ? Math.max(0, Math.min(1, (v.dot(asse) + .062) / .046)) : 0
       const falange = ditaDa >= 0 && i >= ditaDa
@@ -163,6 +178,7 @@ export class PresaPaio {
       p.copy(u.lerp(v, piega)).sub(dp)
       n.fromBufferAttribute(base.normal, i).add(dn)
       u.copy(n).applyQuaternion(sopra)
+      if (segue < 1) u.lerp(n, 1 - segue)
       v.copy(n).applyQuaternion(falange ? lamina : sotto)
       if (dita && !falange) v.lerp(ruotato.copy(n).applyQuaternion(polso), dita)
       n.copy(u.lerp(v, piega)).normalize().sub(dn)

@@ -17,10 +17,14 @@ const SEPOLTI = ['Ehi! Sono sepolto!', 'Aiuto, la neve!', 'Mi hai coperto tutto!
 export class Lama {
   constructor(G) { this.G = G; this.b = LAMA_GATTO.prima; this.carico = 0; this.inPala = 0; this.scrolla = 0; this.apre = 0; this.versato = 0; this.sepolti = []; this.fresaSu = false; this.cose = new CaricoLama(G); this.persone = new GenteLama(G); this.corpi = new CorpiLama(G); this.slitte = new SlitteLama(G) }
   get N() { return this.G.M.mossa }
+  /** Per il cartellino: giu, pronta (davanti c'è qualcuno o un bel mucchio: è il momento di alzare), su, carica. */
+  dice() { const gente = this.corpi.lista.length + this.persone.lista.length, cose = this.cose.pezzi; return (this.meta ?? this.b) > 0.6 ? (this.inPala > 0.4 || gente || cose ? 'carica' : 'su') : gente || this.carico > 2.5 || this.slitte.lista.length ? 'pronta' : 'giu' }
+  /** Un tocco: la lama va da sola fino in cima, o giù fino a terra col suo carico. Chi la muove a mano la ferma dov'è. */
   passo(q, dt, c, x0, z0) {
-    const f = q.f, L = LAMA_GATTO, N = this.N; if (!N || q !== this.G.q) return; if (this.di !== q) { this.di = q; this.b = q.lama ?? L.prima; this.carico = this.inPala = 0 }
-    const guida = this.G.fase === 'guida', s = Math.sin(f.rotta), k = Math.cos(f.rotta), v = f.v, prima = this.b; const peso = this.cose.massa + this.persone.massa + this.corpi.lista.length * 78, scarica = guida && c.giu && (this.inPala > 0.02 || this.cose.pezzi > 0 || this.persone.lista.length + this.corpi.lista.length > 0) && this.b > 0.45; if (!c.giu) this.vuota = false; if (scarica) this.vuota = true
-    if (guida && !scarica && !(this.vuota && c.giu)) this.b = limita(this.b + ((c.su ? 1 : 0) - (c.giu ? 1 : 0)) * L.svelta * (c.su ? limita(1.15 - peso / CARICO.regge, 0, 1) : 1) * dt, -0.18, L.su); q.lama = this.b; this.fresaSu = v < -0.2
+    const f = q.f, L = LAMA_GATTO, N = this.N; if (!N || q !== this.G.q) return; if (this.di !== q) { this.di = q; this.b = q.lama ?? L.prima; this.carico = this.inPala = 0; this.meta = null }
+    if (c.tocca) { this.meta = (this.meta ?? this.b) > 0.6 ? 0 : L.su; c.tocca = false } if (c.su || c.giu || c.scende) this.meta = null; if (this.meta !== null && Math.abs(this.meta - this.b) < 0.03) this.meta = null
+    const vuole = this.meta ?? NaN, alza = c.su || vuole > this.b, cala = c.giu || c.scende || vuole < this.b, guida = this.G.fase === 'guida', s = Math.sin(f.rotta), k = Math.cos(f.rotta), v = f.v, prima = this.b; const peso = this.cose.massa + this.persone.massa + this.corpi.lista.length * 78, scarica = guida && c.giu && (this.inPala > 0.02 || this.cose.pezzi > 0 || this.persone.lista.length + this.corpi.lista.length > 0) && this.b > 0.45; if (!c.giu) this.vuota = false; if (scarica) this.vuota = true
+    if (guida && !scarica && !(this.vuota && c.giu)) this.b = limita(this.b + ((alza ? 1 : 0) - (cala ? 1 : 0)) * L.svelta * (alza ? limita(1.15 - peso / CARICO.regge, 0, 1) : 1) * dt, -0.18, L.su); q.lama = this.b; this.fresaSu = v < -0.2
     const px = f.x + s * L.avanti, pz = f.z - k * L.avanti
     // alzandosi porta con sé quello che ha davanti
     if (this.b > prima && prima < 0.45 && this.b >= 0.45 && this.carico > 0.3) { const via = N.raschia(px + s * 0.75, pz - k * 0.75, s, -k, L.larga, 1.7, N.quotaBase ? this.G.M.altezza(f.x + s * 5.4, f.z - k * 5.4) + 0.04 : 0, 0, 0, -0.02, L.porta); this.inPala = Math.min(L.porta, via); this.carico = 0 }
@@ -43,7 +47,7 @@ export class Lama {
   }
   /** Le zolle che rotolano giù dal davanti del mucchio. */
   rotola(f, s, k, avanti, m) { const Z = this.G.sc?.fxAp?.zolle; if (!Z || m < 0.6 || Math.random() > 0.55) return; const la = caso(-2, 2), x = f.x + s * (avanti + 0.4) + k * la, z = f.z - k * (avanti + 0.4) + s * la; Z.lancia(x, this.G.M.altezza(x, z) + 0.12, z, s * caso(0.8, 2.2) + k * caso(-0.5, 0.5), caso(0.2, 0.9), -k * caso(0.8, 2.2) + s * caso(-0.5, 0.5), caso(0.04, 0.13), 12) }
-  mostra(q, dt = 0.016) { const mio = this.di === q; q.visto.alza(Math.max(0, mio ? this.b : q.lama ?? 0.15), mio ? this.scrolla : 0); (q.visto.neve ??= new NeveLama(q.visto.pala)).mostra(mio ? this.inPala : 0, mio && this.b < 0.3 ? this.carico : 0, this.v ?? 0, mio ? this.apre : 0, dt, mio && this.b > 0.25 && this.cose.pezzi ? 1 - this.apre : 0); if (mio) this.cose.passo(q, Math.min(dt, 0.05), this) }
+  mostra(q, dt = 0.016) { const mio = this.di === q; q.visto.alza(Math.max(0, mio ? this.b : q.lama ?? 0.15), mio ? this.scrolla : 0); (q.visto.neve ??= new NeveLama(q.visto.pala)).mostra(mio ? this.inPala : 0, mio && this.b < 0.3 ? this.carico : 0, this.v ?? 0, mio ? this.apre : 0, dt, mio && this.b > 0.25 && this.cose.pezzi ? 1 - this.apre : 0, mio ? this.corpi.lista : undefined); if (mio) this.cose.passo(q, Math.min(dt, 0.05), this) }
   sbuffa(x, y, z, n, k) { const sp = this.G.M.spruzzi; if (sp) for (let i = 0; i < n; i++) sp.lancia(x + caso(-0.3, 0.3), y, z + caso(-0.3, 0.3), caso(-0.8, 0.8), caso(0.3, 1.8) * k, caso(-0.8, 0.8), i % 2 ? 0.05 : caso(0.2, 0.5), i % 2 ? 0 : 1, y - 0.5) }
   /** Dall'orlo del carico ogni tanto si stacca qualcosa. */
   briciola(f, s, k) { const la = caso(-2.3, 2.3), av = LAMA_GATTO.avanti + 0.5, x = f.x + s * av + k * la, z = f.z - k * av + s * la, y = f.y + this.b + caso(0.1, 0.5); this.G.sc?.fxAp?.zolle.lancia(x, y, z, f.vx + s * 0.3, 0, f.vz - k * 0.3, caso(0.02, 0.06), 6); this.sbuffa(x, y, z, 2, 0.3) }
@@ -65,6 +69,8 @@ export class Lama {
   }
   /** Dopo che la gente ha fatto il suo passo: chi è sepolto sta fermo lì dentro, si dimena, poi si tira fuori. */
   gente(dt, S = this.G.S) {
+    // fermarsi un momento prima di alzare non fa scendere nessuno: a lama bassa aspettano sei secondi, e mentre sale restano dove sono
+    const su = this.meta > 0.6 || this.b > 0.2, f = this.di?.f; this.quiete = !f || su || Math.abs(f.v) > 0.4 ? 0 : (this.quiete ?? 0) + dt; if (this.quiete < 6) for (const L of [this.persone.lista, this.corpi.lista]) for (const p of L) { if (this.b > 0.6) p.alto = true; if (!p.alto) p.t = Math.min(p.t, 2) }
     if (this.persone.lista.length) this.persone.passo(dt, S, this); if (this.corpi.lista.length) this.corpi.passo(dt, S, this)
     for (let i = this.sepolti.length - 1; i >= 0; i--) {
       const q = this.sepolti[i], n = q.n; q.t += dt; const T = LAMA_GATTO.libera, u = q.t / T; if (!n.vivo || n.azione || u >= 1) { this.sepolti.splice(i, 1); n.tregua = Math.max(n.tregua ?? 0, 2); if (u >= 1) this.sbuffa(q.x, this.G.M.altezza(q.x, q.z) + 0.3, q.z, 14, 1); continue }
