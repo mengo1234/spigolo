@@ -145,4 +145,4 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Quando la strada si apre, per 14 secondi si scostano anche gli altri (`sbarra.aperta`): prima uno dietro restava in mezzo.
 - Chi ti lascia passare (`krampus-accorge.js`, vale sempre, non solo qui) ora fa un passo di fianco guardandoti e, nella neve fonda, parte prima. Prima si girava, poi con un compagno accanto gli cedeva la precedenza e restava in mezzo: 48 urti su 56 nei conti, ora 0.
 - Il passo di lato passa da `krampus-guida.js` (`k.passetto`), le braccia restano conserte mentre si spostano (`tieni`).
-- Prove: `prove/krampus-sbarra.mjs` (18), in partita `prove/krampus-sbarra-partita.mjs`. In partita ancora da vedere.
+- Prove: `prove/krampus-sbarra.mjs` (18), in partita `prove/krampus-sbarra-partita.mjs`. Vista in partita: giro Mac 53262146107 (nove foto), nuvola 53262363993. Difetto: dalla camera di gioco le braccia conserte si leggono poco, pelo scuro su pelo scuro.
