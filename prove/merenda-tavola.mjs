@@ -33,6 +33,7 @@ for (const [guardia, F] of [['regular', 1], ['goofy', -1]]) {
     tu.gruppo.updateMatrixWorld(true)
     if (primo === 89) disegna(-30 * F)
     assert.equal(zaino.apri('barretta'), 'barretta')
+    zaino.ora.v = 1; zaino.avanza = (O, t) => t // qui si guarda la mano alle labbra: il ritmo vario è in zaino-merenda.mjs
     let fotogrammi = 0, mano = 0, mano89 = 0
     const morsi = []
     for (let i = 1; i < 250; i++) {
