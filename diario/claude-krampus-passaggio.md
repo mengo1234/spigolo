@@ -129,4 +129,4 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 ## Nevica sui Krampus (`krampus-imbianca.js`)
 - Quando nevica la neve si posa su testa e spalle (un paio di minuti per coprirsi), nella neve fonda si imbiancano le gambe fin dove affondano. Al fuoco e in casa si scioglie. È `uNeveG` in `krampus-corpo.js`, nessuna immagine in più.
 - Chi ne ha troppa si scrolla (`scrollata`), la neve vola, e spesso chi è accanto lo imita. Niente durante liti e dialoghi.
-- Prove: `prove/krampus-imbianca.mjs` (11), in partita `prove/krampus-imbianca-partita.mjs`, studio `krampus-corpo.mjs … neve`. In partita ancora da vedere.
+- Prove: `prove/krampus-imbianca.mjs` (11), in partita `prove/krampus-imbianca-partita.mjs`, studio `krampus-corpo.mjs … neve`. Vista in partita (giro Mac 53239667709, verde): si scrolla Hias, lo imitano Murl, Vroni e Zack.
