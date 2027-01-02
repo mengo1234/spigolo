@@ -18,6 +18,16 @@ const FA = {
   vince(c, i, u, k) { const w = sin(u * 7); for (const j of DUE) arto(c, j, k, [.42, 1.72 + .06 * w * (j ? -1 : 1), .04], [.25, 1, .05], [0, .2, 1], .9, [1, -.2, 0]); piu(c, k, { sx: -20, tx: -6, tz: 11 * w, sz: 5 * w }); verso(c, k, { bocca: .7, broncio: 0 }) },
   /** Ha perso: le mani cadono, la testa giù, e un colpo sulla coscia. */
   perde(c, i, u, k) { const q = gobba(.55, .68, .75, 1.1, u); for (const j of DUE) arto(c, j, k, [.34, .80 - .06 * q + (j === i ? .16 * gobba(.25, .5, .55, .66, u) : 0), .22], [.1, -.9, .4], [-1, 0, 0], .5, [1, -.3, -.5]); piu(c, k, { tx: 22, tz: 9 * sin(u * 5) * (1 - q), sx: 4 + 6 * q }); verso(c, k, { broncio: 1 }) },
+  /** Si è perso: la mano sopra gli occhi, la testa che gira da una parte e dall'altra. */
+  cerca(c, i, u, k) { const g = 46 * sin(u * 1.5) * min(1, u); arto(c, i, k, [.17, 1.82, .22], [-.9, .1, .15], [0, -1, .15], .1, [1, .1, -.1], 0); piu(c, k, { sx: -16, tx: 2, sy: g * .4, ty: g * .6, ginocchia: -.05 }) },
+  /** Ti ha visto: fa finta di niente, si gratta sotto le corna e guarda le montagne. */
+  niente(c, i, u, k) { const w = sin(u * 17) * gobba(.5, .7, 1.9, 2.2, u); arto(c, i, k, [.20, 1.74 + .025 * w, .02], [-.8, .4, -.2], [-.2, -.6, -.6], .55, [1, .35, 0]); piu(c, k, { sx: -15, tx: -9, tz: (i ? -1 : 1) * 9, ty: (i ? 1 : -1) * 20 }); verso(c, k, { bocca: .25, broncio: 0 }) },
+  /** Va bene, vengo: due colpi di testa. */
+  cenno(c, i, u, k) { piu(c, k, { tx: 15 * sin(max(0, u - .25) * 9), sx: -9 }) },
+  /** Aspettami: un braccio su, largo, che sventola. */
+  aspetta(c, i, u, k) { const w = sin(u * 9); arto(c, i, k, [.38 + .22 * w, 1.80, .06], [.45 * w, 1, .1], [0, 0, 1], 0, [1, -.2, 0]); piu(c, k, { sx: -16, tz: 5 * w }); verso(c, k, { bocca: .6 }) },
+  /** Ho capito dove sono, grazie: la mano sul petto e un mezzo inchino, poi la strada. */
+  grazie(c, i, u, k) { const a = gobba(0, .1, 1.35, 1.7, u), b = gobba(1.5, 1.9, 2.9, 3, u), q = gobba(.5, .8, 1.1, 1.4, u); arto(c, i, k * a, [-.02, 1.40, .20], [-1, .1, .1], [0, 0, -1], .15, [1, -.5, -.1]); arto(c, i, k * b, [.34, 1.50, .52], [.1, .1, 1], [0, -1, 0], .1, [1, -.3, -.3]); piu(c, k, { sx: -12 + 24 * q, tx: 14 * q }); verso(c, k, { broncio: 0, sorriso: .6 }) },
   guarda() {},
 }
 /** K: il corpo (krampus-mosse.js). m: quanto è già sugli sci; G: { uovo, sguardo, gesto: { nome, t, dura, lato } }. */

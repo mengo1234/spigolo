@@ -17,12 +17,13 @@ export class Gara {
   }
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu, L = K.L; if (!tu || !(dt > 0)) return; const u = K.accorge.v; let vicini = false
-    this.turno = (this.turno ?? 0) + 1; for (const k of L) { k.scansa = null; if (k.stato !== 'scia' || k.nascosto) k.scudo = null; else if ((this.turno + k.i) % 6 === 0) k.scudo = hypot(k.x - tu.x, k.z - tu.z) < 110 ? K.M.protetti(k.x, k.z, 26) : null; if (k.stato === 'scia' && !k.nascosto && !k.perso && hypot(k.x - tu.x, k.z - tu.z) < GARA.perso + 15) vicini = true; else if (k.gara) this.smette(k) }
+    this.turno = (this.turno ?? 0) + 1; for (const k of L) { k.scansa = null; if (k.stato !== 'scia' || k.nascosto) k.scudo = null; else if ((this.turno + k.i) % 6 === 0) k.scudo = hypot(k.x - tu.x, k.z - tu.z) < 110 ? K.M.protetti(k.x, k.z, 26) : null; if (k.stato === 'scia' && !k.nascosto && !k.perso && hypot(k.x - tu.x, k.z - tu.z) < GARA.perso + 15) vicini = true; else if (k.gara && !k.gara.segue) this.smette(k) }
     const q = vicini ? this.dove(tu, u) : this.qui = null
     for (const k of L) {
       if (k.stato !== 'scia' || k.nascosto || k.perso) continue
       // chiunque scia ti gira al largo
-      const d = q ? q.s - k.s : 1e9; if (q && d > -3.5 && d < 11) k.scansa = { l: q.l, largo: GARA.largo }
+      const d = q ? q.s - k.s : 1e9; if (q && d > -3.5 && d < 11 && !k.gara?.segue) k.scansa = { l: q.l, largo: GARA.largo }
+      if (k.gara?.segue) continue // chi si era perso e ti viene dietro: krampus-smarrito.js
       if (k.gara) this.uno(k, dt, q, tu, occupato); else if (q && !occupato) this.nota(k, dt, q, d, tu)
       if (k.gara) this.posa(k, dt)
     }
