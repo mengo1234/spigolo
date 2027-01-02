@@ -43,7 +43,7 @@ export class Casa {
     }
     if (S.fase === 'scosta') { // ti fa uscire, e sta lì finché non sei fuori davvero
       K.sbarra.lato(k, this.posto(CASA.lato[1]), dt, 1.1); guarda(2.4); if (dentro && l > CASA.esce + .9) { S.fase = 'guarda'; S.t = 0; S.fa = this.tra(.4, 1.2); return }
-      const dx = tu.x - S.o.x, dz = tu.z - S.o.z; if (S.t > 30) return this.lascia(); if (!dentro && (dx * S.vx + dz * S.vz > .9 || Math.abs(dx * S.nx + dz * S.nz) > 2.5) /* l'hai passato davvero: non hai solo messo il naso fuori, e dalla palafitta si scende una scala lunga */) { S.fase = 'fuori'; S.t = 0; S.resta = this.tra(2.2, 3.6); this.A.fa(k, dolce ? 'prego' : this.caso() < .6 ? 'via' : 'mento', {}, true); K.manda('uscito', k, {}) } return
+      const dx = tu.x - S.o.x, dz = tu.z - S.o.z; if (S.t > 30) return this.lascia(); if (!dentro && (dx * S.vx + dz * S.vz > .9 || Math.abs(dx * S.nx + dz * S.nz) > 2.5) /* l'hai passato davvero: non hai solo messo il naso fuori, e dalla palafitta si scende una scala lunga */) { S.fase = 'fuori'; S.t = 0; S.resta = this.tra(2.2, 3.6); this.A.fa(k, dolce ? (S.era === 'prego' ? 'mento' : 'prego') : S.era !== 'via' && this.caso() < .6 ? 'via' : S.era === 'mento' ? 'corna' : 'mento', {}, true); K.manda('uscito', k, {}) } return
     }
     B.frena(k, dt); guarda(1.6); if (S.t > S.resta || dentro && S.t > .5) this.lascia(dentro ? 1 : null) // ci sei rientrato: si ricomincia subito
   }
