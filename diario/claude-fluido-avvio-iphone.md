@@ -15,13 +15,22 @@ Su iPhone i programmi della scheda grafica si preparano cinque alla volta, in un
 
 iPhone simulato (Mac di GitHub, `prove/iphone-nuvola.txt`: `qui` e `qui-prima`, cioè lo stesso ramo con l'ordine vecchio). I secondi del simulatore non sono quelli di un telefono vero: vale il confronto.
 
-Giro 53289900135: TABELLA
+Secondi da «Preparo Racines» alla pista, giri 53289900135 e 53293626349:
+
+| | prove arrivate in pista | non arrivate nel tempo della prova |
+| --- | --- | --- |
+| adesso | 238, 280, 431 | oltre 272 |
+| prima | 404, 475 | oltre 311, oltre 331 |
+
+Circa un terzo in meno (media 316 contro 440), ma i Mac in prestito vanno a velocità molto diverse: la prova da 431 ha anche perso la scheda una volta e ha impiegato 305 secondi per gli stessi programmi che un altro ha fatto in 116. Quello che è sicuro è l'ordine: gli urgenti aspettano 1 ms, prima stavano dietro alla gente fino a 43 secondi alla volta.
 
 ## Non visto e difetti
 
 - Un iPhone vero.
-- La gente compare qualche secondo dopo l'ingresso invece che insieme: nel simulatore ancora dietro al sipario.
+- La gente compare qualche secondo dopo l'ingresso invece che insieme: nel simulatore in due prove su tre quando si era ancora dietro al sipario.
 - Restano 432 pezzi da preparare prima di entrare, anche lontani. Si potrebbero preparare prima quelli vicini: da decidere, perché i lontani comparirebbero dopo.
-- Nel simulatore la scheda cade una volta prima della montagna, sia prima sia dopo questa modifica; il gioco riparte da solo.
+- Nel simulatore la scheda cade fino a due volte durante il caricamento, con l'ordine vecchio e con quello nuovo; il gioco riparte da solo.
 
 Prove: `prove/avvio-iphone.mjs` (nuova parte: la montagna passa davanti, la gente riparte), `prove/iphone-servi.mjs` racconta attese e lavori lunghi.
+
+Online (giro 53292090385): costruzione, protetti-urti, bambini-salvi, avvio-iphone, guardia, una-copia, gente-compila su Windows: verdi.
