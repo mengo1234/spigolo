@@ -13,7 +13,7 @@ import { Portasci } from './portasci-npc.js'
 import { caricoRitorno, uscitaValle } from './ritorno-cabina.js'
 import { MISURE } from './misure.js'
 import { uscita } from './salita.js'
-import { attesa, chiC, equipaggio, ORDINE_CABINA, punta } from './chi-sale.js'
+import { attesa, CANCELLO, chiC, equipaggio, NASTRO, ORDINE_CABINA, punta } from './chi-sale.js'
 import { vivo } from './vivo.js'
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -21,10 +21,9 @@ const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion
 // Inverso di numero() in chi-sale.js. Il gruppo ha un numero assoluto,
 // anche negativo. L'oscillazione è registrata sul veicolo fisico 0..n-1.
 const veicoloDi = (K, n) => ((-n % K.n) + K.n) % K.n
-const NASTRO = 1.05, RIGA = 1.7, RIGHE = 5, SCIVOLA = 17, ENTRA = 6.5 // velocità del nastro, distanza fra le file, quante file oltre a chi è sul nastro; chi arriva: da quanti metri e in quanti secondi
+const RIGA = 1.7, RIGHE = 5, SCIVOLA = 17, ENTRA = 6.5 // velocità del nastro, distanza fra le file, quante file oltre a chi è sul nastro; chi arriva: da quanti metri e in quanti secondi
 /** Quanto è alto, sopra la quota della stazione, il pavimento d'imbarco: prima il tappeto, poi il nastro (stazioni.js, imbarco). Gli sci ci salgono dolcemente. */
 const pavimento = ({ zN }, z) => Math.max(0.133 * smooth(zN + 0.95, zN + 0.25, z), 0.064 * smooth(zN + 2.6, zN + 1.9, z)) * smooth(-0.5, 0.1, z)
-const CANCELLO = { 'Malga Calice': 7.9, Blosegg: 2.4 } // dove aspetta la prima fila (z di stazione)
 
 // ───────── Una fila è una maglia sola, ma ognuno si muove per conto suo: ogni vertice sa di chi è («chi»: centro, normale seduta, numero e fine del nastro), ogni fila
 // porta gli scarti di tutti (fino a otto), e chi si siede o si alza piega le ginocchia. Passi corti e alternati finché si sta in coda.
@@ -168,6 +167,12 @@ export class Figuranti {
     for (const [j, p] of [[i, 1 - f], [(i + 1) % 6, f]]) if (j) w[j - 1] += p * (1 - fermo)
     w[5] = fermo
   }
+  /** L'addetto che va in un altro punto: cammina fin lì, si gira a guardare chi sale, e dopo torna al suo giro. */
+  scosta(W, dove, qui, ora, resta, guarda) {
+    const F = (this.fuori ??= { u: qui[0], v: qui[1], giro: guarda, strada: 0, va: 0, ora }), dt = Math.min(0.1, Math.max(0, ora - F.ora)), a = dove[0] - F.u, b = dove[1] - F.v, D = Math.hypot(a, b), cammina = D > (F.va > 0.1 ? 0.06 : 0.35); F.ora = ora
+    F.va += ((cammina ? Math.min(1.25, 0.3 + D * 1.6) : 0) - F.va) * (1 - Math.exp(-dt * 6)); const m = Math.min(D, F.va * dt); if (D > 0.01) { F.u += a / D * m; F.v += b / D * m } F.strada += m
+    const verso = cammina ? Math.atan2(a, b) : guarda; F.giro += Math.atan2(Math.sin(verso - F.giro), Math.cos(verso - F.giro)) * (1 - Math.exp(-dt * 7)); this.passo(this.addetto, W(F.u, F.v, 0.02), F.giro, F.strada, 1 - Math.min(1, F.va / 0.6)); if (!resta && D < 0.2) this.fuori = null
+  }
   nascondi() { if (this.n === 0) return; this.n = 0; this.filaVicina?.nascondi(); for (const o of this.gente) { o.count = 0; o.visible = false } this.nascondiBanchine(); this.addetto.visible = false }
   nascondiBanchine() {
     for (const o of this.piedi) o.visible = false
@@ -182,9 +187,11 @@ export class Figuranti {
     // l'addetto: fa tre passi, si ferma a guardare la linea, torna
     let [ax, az] = capo === 'valle' ? (this.cabine ? [-5.6, -3.9] : [-4.9, -0.6]) : (this.cabine ? [5.4, -3] : [5.3, 0.4]); const giro = 14, arrivi = capo === 'monte' && ((i.mia && i.mia.s > i.L - 9 ? (this.ospite = ora) : this.ospite ?? -99) > ora - 9), u = arrivi ? 0 : (ora % giro) / giro, va = smooth(0.08, 0.3, u) - smooth(0.58, 0.8, u), strada = va * 3.2, fase = u % .5
     const guarda = capo === 'valle' ? 1.15 : -1.15, dritto = u < 0.44 ? 0 : Math.PI, k = smooth(.08, .125, fase) * smooth(.3, .255, fase), svolta = smooth(0.02, 0.08, u) * (1 - smooth(0.3, 0.36, u)) + smooth(0.52, 0.58, u) * (1 - smooth(0.8, 0.86, u))
+    const tuo = capo === 'valle' && (i.tuoZ !== undefined || (i.mia && i.mia.s < 20)) // ci sei tu: ti lascia il posto, camminando
     if (arrivi) { if (this.cabine) ax = 8.4, az = -6; else ax = 5.8, az = -5.2 } // arrivi tu: ti lascia passare
     const fine = Math.min(dv, dm) < 22 && this.vesti[1]; this.addetto.geometry = fine || this.vesti[0]
-    this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, u < .44 ? strada : 6.4 - strada, 1 - k * svolta)
+    if (tuo || this.fuori) this.scosta(W, tuo ? (this.cabine ? [-6.2, -12] : [-5.1, 3.6]) : [ax, az + strada], [ax, az + strada], ora, tuo, guarda)
+    else this.passo(this.addetto, W(ax, az + strada, 0.02), guarda * (1 - svolta) + (dritto || 0) * svolta, u < .44 ? strada : 6.4 - strada, 1 - k * svolta)
     if (this.cabine) return this.conCabine(W, K, t, capo)
     const io = capo === 'valle' ? this.dentro(W, x, z) : null; let conta = 0; const N = this.posti.length
     const fune = i.quota(capo === 'valle' ? 3.4 : i.L - 3.4)
