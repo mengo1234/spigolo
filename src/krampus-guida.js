@@ -35,14 +35,14 @@ export class Guida {
     const { K, k, o } = this, c = K.c; if (k.nascosto || k.stato === 'scia' || k.salta_ || k.volo || k.sci && k.v > 1.9 && !k.fase) { this.fuori = true; return false }
     if (this.fuori) { this.fuori = false; this.torna() } if (this.colpi) { this.colpi = this.colpi.map((t) => t - dt).filter((t) => t > 0 || (K.scuote(3.2), K.colpetto(.8), false)); if (!this.colpi.length) this.colpi = null }
     const x = k.x - o.x, z = k.z - o.z, l = hypot(x - c.x, z - c.z), segue = k.fase === 'viene' || !!k.lite && !this.lite, scontro = !segue && (k.fase === 'faccia' || k.fase === 'rissa' || k.fase === 'stordito') || !!K.R
-    if (scontro || K.fa && k.fase !== 'viene' && K.fa !== 'vanto') this.dove = null // un gesto è in corso: lo finisce lui
+    const balzo = k.balzo > this.banda.t /* salta via (krampus-schiva.js): lo porta il gesto */; if (balzo) { this.dove = null; K.meta = null } else if (scontro || K.fa && k.fase !== 'viene' && K.fa !== 'vanto') this.dove = null // un gesto è in corso: lo finisce lui
     else if (l > PERSO && !this.vede(c.x + o.x, c.z + o.z) && !this.vede(k.x, k.z)) this.torna()
     else if (k.fase !== 'fissa') {
       const s = this.sede(); if (s) { const n = k.stato === 'dorme' || k.stato === 'mangia' ? k.stato : 'siede'; if (this.dove !== n) { this.dove = n; k.stato === 'dorme' ? K.sdraia(s) : K.siedi(s, k.stato === 'mangia' ? 'mangia' : 'stravacca') } } else {
         if (this.dove) { this.dove = null; K.alza() } if (K.stare === 'piedi') { const g = giroDa(k.rotta), v = max(0, k.v), a = v > .05 ? .25 + .55 * v : 0; const F = k.passetto?.punta > this.banda.t ? k.passetto : k.lite; if (F?.punta > this.banda.t) K.vai(x + F.px * .35, z + F.pz * .35, { v: min(2.2, v + .8 * l), giro: g, fianco: true }); else if (l > .35 || v > .15) K.vai(x + sin(g) * a, z + cos(g) * a, { v: min(segue ? 3.4 : 2.1, max(.55, v + .5 * max(0, l - .5))), giro: v > .15 ? null : g }); else if (!K.meta && abs(gira(g - c.giro)) > .35) K.vai(c.x, c.z, { giro: g }) } }
     }
     K.passo(dt, mondo); const storto = k.lite && mondo?.tu ? abs(gira(Math.atan2(mondo.tu.x - c.x, mondo.tu.z - c.z) - c.giro)) : 0; if (k.lite) k.lite.corpo = mondo?.tu ? { storto, arma: K.arma ?? null, l: hypot(mondo.tu.x - c.x, mondo.tu.z - c.z), t: this.banda.t, pronto: K.stare === 'piedi' && !K.dopo && (!!K.R || storto < .5) } : null // dove sta davvero il corpo: un colpo vale solo se arriva (krampus-lite.js)
-    if (scontro || K.fa && !(segue && K.fa === 'vanto')) { k.x = c.x + o.x; k.z = c.z + o.z; k.rotta = rottaDa(c.giro); if (scontro) k.v = 0 }
+    if (balzo) { k.x = c.x + o.x; k.z = c.z + o.z } else if (scontro || K.fa && !(segue && K.fa === 'vanto')) { k.x = c.x + o.x; k.z = c.z + o.z; k.rotta = rottaDa(c.giro); if (scontro) k.v = 0 }
     else if (segue) { const X = c.x + o.x, Z = c.z + o.z, e = hypot(k.x - X, k.z - Z); const m = k.lite ? .6 : .3; if (e > m && e < PERSO) { k.x = X + (k.x - X) * m / e; k.z = Z + (k.z - Z) * m / e } } // la giornata non corre più avanti di quanto il corpo sa camminare
     if (this.lite && !K.R && !K.dopo) { this.lite = false; this.finita?.(k.id, 'niente') } return true
   }
