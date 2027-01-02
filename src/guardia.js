@@ -159,13 +159,15 @@ export class Guardia {
     // quanto costa un programma nuovo su questa scheda: da meno di un millesimo a tre decimi di secondo. Da qui quanti insieme, dietro al sipario e mentre si gioca
     if (this.bevuto) { const n = this.bevuto, c = Math.max(0, ms - 1.5 * (this.solitoMs ?? ms) - 8); this.bevuto = 0; this.riposo = ora + Math.min(5000, c * 15); this.costo = (this.costo ?? 12) * 0.7 + 0.3 * Math.min(c / n, 500); this.perVolta = Math.min(12, Math.max(2, Math.round(24 / (this.costo + 2)))) } else this.solitoMs = (this.solitoMs ?? Math.min(ms, 60)) * 0.9 + Math.min(ms, 400) * 0.1
     if (!this.dietro && ora < (this.riposo ?? 0)) return () => {}
-    if (!(this.ordine > ora)) { this.ordine = ora + (this.dietro ? 2000 : 6000); this.assaggi = this.assaggi.filter(([o, m]) => !this.conta.get(m)?.has(specie(o)) && !this.giaUsato(m) && this.radice(o, scena))
-      const c = P.setFromMatrixPosition(camera.matrixWorld), d = new Map(); for (const q of this.assaggi) d.set(q[1], 1e9) // in lista c'è un oggetto solo per materiale, magari dall'altra parte della valle: conta il più vicino di tutti quelli che lo portano
-      scena.traverse((o) => { const L = o.material; if (!L || !o.geometry) return; for (const m of Array.isArray(L) ? L : [L]) if (d.has(m)) { const l = this.lontano(o, c); if (l < d.get(m)) d.set(m, l) } }); for (const q of this.assaggi) q[2] = d.get(q[1])
+    if (!(this.ordine > ora)) { this.ordine = ora + (this.dietro ? 2000 : 6000); this.assaggi = this.assaggi.filter(([o, m]) => !this.conta.get(m)?.has(specie(o)) && !this.giaUsato(m))
+      const c = P.setFromMatrixPosition(camera.matrixWorld), d = new Map(), qui = new Map(); for (const q of this.assaggi) d.set(q[1], 1e9) // in lista c'è un oggetto solo per materiale, magari dall'altra parte della valle: conta il più vicino di tutti quelli che lo portano
+      scena.traverse((o) => { const L = o.material; if (!L || !o.geometry) return; for (const m of Array.isArray(L) ? L : [L]) if (d.has(m)) { const l = this.lontano(o, c); if (l < d.get(m)) d.set(m, l); let v = qui.get(m); if (!v) qui.set(m, (v = new Map())); const k = specie(o); if (!v.has(k)) v.set(k, o) } })
+      // la gente si prepara su un modello che in scena non c'è: si assaggia su chi lo porta davvero, e finché non c'è nessuno si aspetta
+      this.assaggi = this.assaggi.filter((q) => { const vero = this.radice(q[0], scena) ? q[0] : qui.get(q[1])?.get(specie(q[0])); if (vero) q[0] = vero; q[2] = vero ? d.get(q[1]) : 1e9; return vero || (q[4] = (q[4] ?? 0) + 1) < 60 })
       this.assaggi.sort((a, b) => a[2] - b[2]) } // prima chi sta vicino: è quello che si vede girandosi
     if (this.dietro) quanti = this.assetato ? Math.min(12, Math.max(1, Math.round(300 / ((this.costo ?? 12) + 10)))) : 1
     else if (this.costo > 60 && this.assaggi[0]?.[2] > VICINO / 2) return () => {} // su una scheda così lenta, mentre si gioca, solo chi sta per comparire
-    while (this.assaggi.length && L.length < quanti) {
+    while (this.assaggi.length && this.assaggi[0][2] !== 1e9 && L.length < quanti) {
       const voce = this.assaggi.shift(), [o, m] = voce, g = o.geometry; if (this.conta.get(m)?.has(specie(o)) || this.giaUsato(m) || !g?.attributes?.position?.count || !this.radice(o, scena) || !o.layers.test(camera.layers)) continue
       const v = (value) => ({ value, writable: true }); prese.push(voce); L.push(Object.create(o, { assaggio: v(true), material: v(m), visible: v(true), frustumCulled: v(false), castShadow: v(false), children: v([]), userData: v({}), onBeforeRender: v(() => {}), onAfterRender: v(() => {}), ...(o.isInstancedMesh && { count: v(1) }) }))
     }
