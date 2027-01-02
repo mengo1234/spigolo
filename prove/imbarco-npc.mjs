@@ -212,7 +212,8 @@ function contatto(o, c, matrice) {
   o.getVertexPosition(fine, polo)
   vicino(palmo.distanceTo(polo), .124, .006)
   palmo.lerp(polo, .5)
-  o.getVertexPosition(inizio, spallaDestra).lerp(o.getVertexPosition(inizio + 6, polo), .5)
+  // il primo anello della manica sta nascosto nel busto: la spalla è il secondo
+  o.getVertexPosition(inizio + 1, spallaDestra).lerp(o.getVertexPosition(inizio + 7, polo), .5)
   assert.ok(spallaDestra.distanceTo(palmo) < .63, 'Braccio troppo lungo')
   palmo.applyMatrix4(o.matrix).applyMatrix4(nelPaio.copy(matrice).invert())
   const { index, attributes } = c.o.geometry

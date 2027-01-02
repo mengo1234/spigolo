@@ -2,6 +2,7 @@
 // I pezzi vengono dagli stessi disegni dei mezzi fermi (macchine.js, slitte.js, gatti.js) e si preparano a fette quando ci si avvicina: al momento di salire sono già pronti.
 import * as THREE from 'three'
 import { Banco } from './banco.js'
+import { Portiere, portiere } from './portiere-gatto.js'
 import { cingolo } from './cingoli.js'
 import { CINGOLO, gatto, LAMA, PUNTE, RUOTE, TINTE } from './gatti.js'
 import { motoslitta } from './macchine.js'
@@ -30,7 +31,8 @@ export function prepara(nome, numero = '4', grado = 2) {
   const k = `${nome}:${numero}:${grado}`; let p = pronti.get(k); if (p) return p
   const T = MEZZI[nome]; p = { nome, T, m: {}, manca: T.pezzi.length }; pronti.set(k, p)
   for (const q of T.pezzi) { const B = new Banco(q === 'costola' && grado > 1 ? 1 : grado); coda.push({ p, nome: q, B, g: T.fa(B, numero, q) }) }
-  const gatto = T.di === 'gatto', raggi = { neveRuota: RUOTE.r, neveMotrice: PUNTE.motrice.r, neveRullo: PUNTE.rullo.r }; for (const q of PEZZI_NEVE[T.di]) { const B = new Banco(q === 'neveLastra' ? Math.min(1, grado) : grado); p.manca++; coda.push({ p, nome: q, B, g: croste(B, q, { gatto, passo: T.passo, r: raggi[q] }) }) } return p
+  const gatto = T.di === 'gatto', raggi = { neveRuota: RUOTE.r, neveMotrice: PUNTE.motrice.r, neveRullo: PUNTE.rullo.r }; for (const q of PEZZI_NEVE[T.di]) { const B = new Banco(q === 'neveLastra' ? Math.min(1, grado) : grado); p.manca++; coda.push({ p, nome: q, B, g: croste(B, q, { gatto, passo: T.passo, r: raggi[q] }) }) }
+  if (gatto) { const B = { maglia: () => p.porte }; p.manca++; coda.push({ p, nome: 'portiere', B, g: (function* () { while (!p.m.corpo || !p.m.vetri) yield; p.porte = yield* portiere(p.m.corpo.geometry, p.m.vetri.geometry, Banco) })() }) } return p
 }
 /** Millisecondi da spendere; Infinity finisce tutto. */
 export function lavora(ms = 1.5, solo = null) {
@@ -51,8 +53,8 @@ export class MezzoVisto {
     const metti = (nome, x = 0, y = 0, z = 0, sx = 0) => { const o = maglia(nome), p = new THREE.Group(); o.position.set(sx - x, -y, -z); p.position.set(x, y, z); p.add(o); t.add(p); return p }
     const tante = (nome, n) => { const c = new THREE.InstancedMesh(pezzi.m[nome].geometry, pezzi.m[nome].material, n); c.castShadow = c.receiveShadow = true; c.frustumCulled = false; c.userData.senzaPiede = true; c.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.add(c); return c }
     const pelle = metti('corpo').children[0]; this.addosso = gattoso ? new THREE.Vector4(0.3, 1.35, -1.9, 1.9) : new THREE.Vector4(0.3, 0.62, -0.95, 0.62); this.pelle = sostanza({ addosso: this.addosso }); { const prova = new THREE.Mesh(pelle.geometry, this.pelle); prova.castShadow = prova.receiveShadow = true; Promise.resolve(compilaPrima(prova)).catch(() => {}).then(() => { pelle.material = this.pelle }) } /* finché la scheda grafica non l'ha pronto resta la vernice pulita */ this.lati = gattoso ? [-CINGOLO.x, CINGOLO.x] : [0]
-    if (gattoso) { const v = metti('vetri').children[0]; v.material = materiaVetro(); v.castShadow = false; v.renderOrder = 3; this.pala = metti('lama', ...LAMA.perno); if (pezzi.m.fresa) this.pennello = metti('fresa', 0, 0.75, -1.95); this.ruote = tante('ruota', RUOTE.z.length * 4); this.punte = [['motrice', PUNTE.motrice], ['rullo', PUNTE.rullo]].map(([n, P]) => ({ o: tante(n, 2), P })) } else { this.manubrio = metti('manubrio', 0, 1.0, 0.07); this.pattini = [metti('pattino', PATTINI, 0, 0.8), metti('pattino', -PATTINI, 0, 0.8, -2 * PATTINI)] }
-    this.costole = tante('costola', T.nastro.length * this.lati.length); this.incrosta = 0.3; this.mostrata = -1; this.lastre = tante('neveLastra', T.nastro.length * this.lati.length); this.lastre.castShadow = false; if (gattoso) { this.croste = tante('neveRuota', RUOTE.z.length * 4); for (const q of this.punte) q.neve = tante(q.P === PUNTE.motrice ? 'neveMotrice' : 'neveRullo', 2) } else this.sciNeve = this.pattini.map((p) => { const o = maglia('neveSci'); o.position.set(0, 0.044, 0); p.add(o); return o }); this.p = [0, 0, 0]; this.gira([0, 0], true); scena.add(g)
+    if (gattoso) { const v = metti('vetri').children[0]; v.material = materiaVetro(); v.castShadow = false; v.renderOrder = 3; if (pezzi.porte) this.portiere = [pelle, v, pezzi.porte]; this.pala = metti('lama', ...LAMA.perno); if (pezzi.m.fresa) this.pennello = metti('fresa', 0, 0.75, -1.95); this.ruote = tante('ruota', RUOTE.z.length * 4); this.punte = [['motrice', PUNTE.motrice], ['rullo', PUNTE.rullo]].map(([n, P]) => ({ o: tante(n, 2), P })) } else { this.manubrio = metti('manubrio', 0, 1.0, 0.07); this.pattini = [metti('pattino', PATTINI, 0, 0.8), metti('pattino', -PATTINI, 0, 0.8, -2 * PATTINI)] }
+    this.costole = tante('costola', T.nastro.length * this.lati.length); this.incrosta = 0.3; this.mostrata = -1; this.lastre = tante('neveLastra', T.nastro.length * this.lati.length); this.lastre.castShadow = false; if (gattoso) { this.croste = tante('neveRuota', RUOTE.z.length * 4); for (const q of this.punte) q.neve = tante(q.P === PUNTE.motrice ? 'neveMotrice' : 'neveRullo', 2) } else this.sciNeve = this.pattini.map((p) => { const o = maglia('neveSci'); o.position.set(0, 0.044, 0); p.add(o); return o }); this.p = [0, 0, 0]; if (this.portiere) this.portiere = new Portiere(t, ...this.portiere); this.gira([0, 0], true); scena.add(g)
   }
   /** Le costole avanzano di quanto ha fatto ogni cingolo: basta spostarle di una frazione di passo, sono tutte uguali. Le ruote girano di quanto corre il nastro. */
   gira(giri, subito = false) {
