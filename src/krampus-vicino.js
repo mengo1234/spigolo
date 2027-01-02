@@ -8,6 +8,14 @@ const { sin, min, max, abs } = Math
 const finche = (K, m, u, minimo, resta) => { if (u > minimo && !resta) K.finisci(m) }
 
 export const GESTI_VICINO = {
+  /** I tuoi sci nella neve (krampus-curiosa.js): mani sulle ginocchia, si piega e li guarda da una punta all'altra. q: { x, z, r } dove sono; resta: quanto ci mette. */
+  sbircia: { dura: 9, entra: .3, lascia: .55, varia: true, segue(K, dt, u, m) { K.peso(.25); if (u > (m.resta ?? 3) + .3) K.finisci(m) }, posa(K, c, u, k, m) {
+    const g = liscio(.1, .8, u) * k, R = m.resta ?? 3, w = sin((u - .6) / R * Math.PI * 1.6), q = m.q; piu(c, g, { sx: 43, tx: -6, bz: -.15, ginocchia: .17, largo: .05, tz: 9 * sin(u * 1.1 + K.seme) }); for (const i of [0, 1]) arto(c, i, g, [.19, .66, .30], [.10, -.55, .8], [0, -.9, -.4], .25, [1, .25, -.5], .85)
+    if (q) K.c.guarda(q.x + sin(q.r) * .75 * w, K.c.terra(q.x, q.z), q.z - Math.cos(q.r) * .75 * w, k * .9); verso(c, k, { stupore: .15 + .2 * max(0, w), broncio: 0, sorriso: .15 }) } },
+  /** Si accuccia e dà un colpetto allo sci con due dita, poi guarda se si muove. */
+  tocca: { dura: 2.7, entra: .2, lascia: .5, varia: true, segue(K, dt, u, m) { if (u > .98 && !m.n) { m.n = 1; K.esce('toccaSci', {}); K.colpetto(.15) } }, posa(K, c, u, k, m) {
+    const i = m.i ??= K.seme & 1, giu = gobba(.05, .62, 1.7, 2.4, u) * k, batte = gobba(.78, .96, 1.02, 1.28, u), poi = gobba(1.1, 1.35, 1.7, 2.1, u) * k; piu(c, giu, { sx: 74, tx: -24, bz: -.22, ginocchia: .56, largo: .05 }); c.presto = max(c.presto || 0, .7 * liscio(.5, .75, u) * k); piu(c, poi, { tz: i ? -13 : 13 })
+    arto(c, i, giu, [.06, .18 - .22 * batte, .54 + .04 * batte], [-.1, -.75, .65], [0, -.6, -.8], .1, [1, .35, -.3], 1); arto(c, 1 - i, giu, [.20, .50, .30], [-.25, -.35, .9], [0, -1, -.1], .25, [1, .1, -.5], .9); verso(c, k, { sorriso: .2 + .3 * poi, stupore: .2 * poi, broncio: 0 }) } },
   /** Gli punti un'arma addosso (krampus-armato.js): le mani su, i palmi verso di te, piano, senza scatti. Scendono quando abbassi, una alla volta. forza: quanto in alto. */
   mani: { dura: 1e9, entra: .16, lascia: .8, seduto: true, varia: true, segue(K, dt, u, m) { if (!m.n) { m.n = 1; K.colpetto(.35) } if (K.tu?.sotto === m.id) m.su = 0; else m.su = (m.su ?? 0) + dt; finche(K, m, u, 1.5, (m.su ?? 0) < (m.coda ??= .5 + .15 * K.dado(5)) && u < 40); if (K.stare === 'piedi') { K.voltaVerso(K.tu, .7); K.peso(.2) } }, posa(K, c, u, k, m) {
     const f = m.forza ?? .6, lento = .012 * sin(u * 1.7 + K.seme), i0 = K.seme & 1; c.presto = max(c.presto || 0, .5 * gobba(0, .1, .3, .6, u) * k); K.occhiSu(K.tu, k * .9); for (const i of [0, 1]) { const q = liscio(i === i0 ? .02 : .08, i === i0 ? .40 : .48, u) * k; arto(c, i, q, [.41 + .03 * f, 1.40 + .28 * f + lento * (i ? 1 : -1), .22], [.10, .97, .12], [0, -.08, 1], .05, [1, -.45, -.1], .6) }
