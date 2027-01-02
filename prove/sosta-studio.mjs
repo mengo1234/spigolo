@@ -1,0 +1,22 @@
+// La sosta al banco guardata da sola, a passo fisso: node prove/sosta-studio.mjs [bere] [brindisi passi siede seduto alza]   USCITE=… RIFUGIO=…
+import puppeteer from 'puppeteer-core'
+import { createServer } from 'vite'
+import { mkdirSync, writeFileSync } from 'node:fs'
+const E = process.env, dir = `${E.USCITE ?? 'prove/uscite'}/sosta`, [id = 'bombardino'] = process.argv.slice(2), porta = +(E.PORTA_STUDIO ?? 5481), errori = []; mkdirSync(dir, { recursive: true })
+const server = await createServer({ server: { port: porta, strictPort: true, host: '127.0.0.1', fs: { strict: false }, hmr: false, watch: null }, logLevel: 'error' }); await server.listen()
+const b = await puppeteer.launch({ executablePath: E.CHROME ?? '/opt/pw-browsers/chromium', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=' + (E.ANGOLO ?? 'swiftshader'), '--ignore-gpu-blocklist'] })
+try {
+  const p = await b.newPage(); await p.setViewport({ width: +(E.L ?? 800), height: +(E.A ?? 450) }); p.on('pageerror', (e) => errori.push(String(e.stack ?? e.message).slice(0, 700))); p.on('console', (m) => { if (/GL_INVALID|VALIDATE_STATUS|ERROR:|\[oste\]|\[chiosco\]/i.test(m.text())) errori.push(m.text().slice(0, 400)) })
+  await p.goto(`http://127.0.0.1:${porta}/prove/sosta-studio.html${E.RIFUGIO ? '?rifugio=' + encodeURIComponent(E.RIFUGIO) : ''}`); await p.waitForFunction('window.pronto', { timeout: 200000, polling: 200 }); console.log(await p.evaluate(() => arriva()))
+  // TAGLI=1: tutte le inquadrature da seduti e in piedi; i piedi da vicino mentre si cammina
+  let n = 0; const foto = async (nome, q) => writeFileSync(`${dir}/${String(n++).padStart(2, '0')}-${nome}.jpg`, Buffer.from(await p.evaluate((q) => foto(...(q ?? [])), q), 'base64')), LATO = [[1.9, 1.5, 3.3], [-0.5, 0.95, 0.7], 42]
+  if (E.TAGLI) { await p.evaluate((id) => { ordina(id); vai(12, () => L.fase === 'tavola'); vai(5, () => L.bere.puoi) }, id); const tutte = async (nome) => { for (let k = 0; k < 4; k++) { await p.evaluate(([nome, k]) => { L.tagli = {}; const m = Math.random; L.ultimoTaglio = {}; L.forzaTaglio = k; vai(0.02); Math.random = m }, [nome, k]); await foto(nome + k) } }
+    await tutte('beve'); await p.evaluate(() => { L.forzaTaglio = null; L.comando({ che: 'si', giu: true }) }); for (let i = 0; i < 6; i++) { await p.evaluate(() => vai(0.28)); await foto('passi', [[0.9, 0.35, 2.2], [-0.35, 0.3, 0.7], 34]) } await p.evaluate(() => vai(6, () => L.fermi.seduto)); await foto('piedi', [[0.9, 0.35, 2.2], [-0.6, 0.35, 0.7], 34]); await foto('piedi', [[-0.2, 0.6, 2.6], [-0.75, 0.5, 0.7], 34]); await tutte('sgabello'); process.exitCode = 0; await b.close(); await server.close(); for (const e of errori) console.log('ERR', e); process.exit() }
+  await p.evaluate(() => vai(0.5)); await foto('banco'); console.log(await p.evaluate((id) => ordina(id), id)); await p.evaluate(() => vai(12, () => L.fase === 'tavola')); if (!await p.evaluate(() => L.bere.attiva)) { for (let i = 0; i < 8; i++) { await p.evaluate(() => vai(0.6)); await foto('mangia') } } else {
+    await p.evaluate(() => vai(3, () => L.bere.inMano)); await foto('preso'); await p.evaluate(() => vai(3, () => L.bere.puoi)); await foto('brindisi'); await p.evaluate(() => vai(4, () => L.bere.k > 0)); await foto('sorso'); await p.evaluate(() => vai(0.5)); await foto('pausa')
+    await p.evaluate(() => L.comando({ che: 'si', giu: true })); for (let i = 0; i < 9; i++) { await p.evaluate(() => vai(0.36)); await foto('siede', LATO); if (i % 4 === 3) await foto('siede-gioco') }
+    console.log('seduto', await p.evaluate(() => [L.fermi.seduto, L.fermi.w, L.fermi.x, L.fermi.z])); await p.evaluate(() => vai(6, () => L.dita.viso.nome === 'beve')); await foto('seduto-beve', LATO); await foto('seduto-beve-gioco'); await p.evaluate(() => vai(3)); await foto('seduto'); await foto('seduto-lato', LATO)
+    await p.evaluate(() => L.comando({ che: 'no', giu: true })); for (let i = 0; i < 8; i++) { await p.evaluate(() => vai(0.42)); await foto('alza', LATO) } console.log('fine', await p.evaluate(() => vai(8, () => L.fase === 'menu')), await p.evaluate(() => L.fase)); await foto('menu')
+  }
+} catch (e) { errori.push(String(e.stack ?? e).slice(0, 700)) } finally { await b.close().catch(() => {}); await server.close() }
+for (const e of [...new Set(errori)].slice(0, 6)) console.log('ERR', e); process.exit(errori.length ? 1 : 0)
