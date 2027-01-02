@@ -146,3 +146,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Chi ti lascia passare (`krampus-accorge.js`, vale sempre, non solo qui) ora fa un passo di fianco guardandoti e, nella neve fonda, parte prima. Prima si girava, poi con un compagno accanto gli cedeva la precedenza e restava in mezzo: 48 urti su 56 nei conti, ora 0.
 - Il passo di lato passa da `krampus-guida.js` (`k.passetto`), le braccia restano conserte mentre si spostano (`tieni`).
 - Prove: `prove/krampus-sbarra.mjs` (18), in partita `prove/krampus-sbarra-partita.mjs`. Vista in partita: giro Mac 53262146107 (nove foto), nuvola 53262363993. Difetto: dalla camera di gioco le braccia conserte si leggono poco, pelo scuro su pelo scuro.
+
+## Ti fanno il verso (`krampus-verso.js`)
+- A piedi, fermo davanti a loro: salti due o più volte, o stai accovacciato un secondo, e uno ti imita. Salta quante volte hai saltato tu (a volte una di più), dopo che hai finito; sta giù finché stai giù tu. Ogni tanto si aggiunge un compare. Poi si stufa, o smetti tu, e la chiude con una risata. Il capo non lo fa mai.
+- Gesti `saltello` e `accuccia` in `krampus-vicino.js`. Il salto stacca davvero i piedi (`c.aria`, `B.su`); interrotto in aria, quel salto lo finisce.
+- `krampus-scena.js` passa `tu.volo` e `tu.basso`: prima i Krampus non sapevano né che salti a piedi né che ti accovacci.
+- Prove: `prove/krampus-verso.mjs` (13), `prove/krampus-mosse.mjs saltello`, in partita `prove/krampus-verso-partita.mjs`. Gesti visti nello studio (`verso_salta`, `verso_giu`); in partita ancora da vedere.

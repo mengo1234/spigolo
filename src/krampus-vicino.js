@@ -3,7 +3,7 @@
 import { B, liscio } from './movimenti.js'
 import { arto, gobba, piu, verso } from './krampus-attrezzi.js'
 
-const { sin, min, max, abs } = Math
+const { sin, min, max, abs } = Math, CICLO = .86 /* VERSO.ciclo in krampus-verso.js */, STACCO = .34, VOLO = .36
 /** Quanto resta un gesto che dura finché ci sei: gli tolgono il motivo e si scioglie. */
 const finche = (K, m, u, minimo, resta) => { if (u > minimo && !resta) K.finisci(m) }
 
@@ -11,6 +11,16 @@ export const GESTI_VICINO = {
   /** Ti viene dietro di nascosto (krampus-dietro.js): basso, le mani raccolte davanti, la testa avanti. fino.via: basta, si tira su. */
   quatto: { dura: 1e9, entra: .55, lascia: .22, cammina: true, varia: true, segue(K, dt, u, m) { finche(K, m, u, 0, !m.fino?.via && u < 60) }, posa(K, c, u, k, m) {
     const w = sin(u * 1.7 + K.seme); piu(c, k, { sx: 24, tx: -14, bz: -.05, ginocchia: .17, spL: 9, spR: 9, tz: 6 * w }); for (const i of [0, 1]) arto(c, i, k * .9, [.13 + .02 * i, 1.12 + .03 * sin(u * 2.3 + i * 2), .30], [.55, -.75, .1], [0, -.5, .9], .55, [.9, -.5, -.3], .8); verso(c, k, { sorriso: .55, stupore: .1, broncio: 0 }) } },
+  /** Ti fa il verso (krampus-verso.js): n salti sul posto, pesanti. Prima si carica, poi si stacca, poi i campanacci arrivano giù con lui. Se lo interrompono in aria quel salto lo finisce: la caduta non si ferma. */
+  saltello: { dura: 1e9, entra: .16, lascia: .55, varia: true, esatto: true, segue(K, dt, u, m) {
+    K.voltaVerso(K.tu, .4); const n = m.n ?? 2, i = Math.floor(u / CICLO), t = u - i * CICLO; if (i < n && t > STACCO && !(m.via > i)) { m.via = i + 1; K.colpetto(.45) } if ((m.via ?? 0) > (m.giu ?? 0) && u > (m.via - 1) * CICLO + STACCO + VOLO) { m.giu = m.via; K.colpetto(1); K.esce('atterra', { n: m.giu }) } if (u > n * CICLO + .2) K.finisci(m) }, posa(K, c, u, k, m) {
+    const n = m.n ?? 2, i = min(n - 1, Math.floor(u / CICLO)), t = u - i * CICLO, su = (m.via ?? 0) > i ? (t - STACCO) / VOLO : -1, vola = su > 0 && su < 1, alto = m.alto ?? 1, h = vola ? 4 * su * (1 - su) * 9.81 * VOLO * VOLO / 8 * alto / c.k : 0; c.T[B.su] = c.X[B.su] = h; c.V[B.su] = 0; c.aria = vola ? 1 : 0; if (vola) c.punte = 16 * sin(Math.PI * su)
+    const carica = gobba(.02, .26, .30, STACCO + .04, t) * k, aria = gobba(STACCO - .04, STACCO + .10, STACCO + VOLO - .10, STACCO + VOLO + .06, t) * k, botta = ((m.via ?? 0) > i ? gobba(STACCO + VOLO - .02, STACCO + VOLO + .07, STACCO + VOLO + .10, STACCO + VOLO + .34, t) : 0) * k; c.presto = max(c.presto || 0, .7 * k)
+    piu(c, carica, { sx: 21, tx: -13, bz: -.06, ginocchia: .13 }); piu(c, aria, { sx: -5, tx: -3, ginocchia: -.02, largo: .03 }); piu(c, botta, { sx: 17, tx: 9, bz: -.04, ginocchia: .12, largo: .03, spL: -5, spR: -5 })
+    for (const j of [0, 1]) { const s = .05 * sin(u * 3 + j * 2 + K.seme); arto(c, j, max(carica, botta * .6), [.34, .98 + s, -.06], [.2, -.9, -.2], [-1, 0, .2], .4, [.8, .1, -.7]); arto(c, j, aria, [.52 + s, 1.34, .14], [.75, .35, .35], [0, -.9, .3], .15, [.7, -.6, -.3]) } K.occhiSu(K.tu, k * .8); verso(c, k, { sorriso: .7, broncio: 0, bocca: .35 * aria }) } },
+  /** Ti sei accovacciato: giù anche lui, mani sulle ginocchia, e ti guarda dal basso finché resti giù. */
+  accuccia: { dura: 1e9, entra: .6, lascia: .6, varia: true, segue(K, dt, u, m) { if (u > .5 && !m.n) { m.n = 1; K.colpetto(.5) } K.peso(.2); finche(K, m, u, .7, !m.fino?.via && u < 50) }, posa(K, c, u, k, m) {
+    const w = sin(u * 1.3 + K.seme), s = K.seme & 1 ? 1 : -1; piu(c, k, { sx: 30, tx: -22, bz: -.16, ginocchia: .33, largo: .09, sz: 2 * w, tz: 9 * s * sin(u * .6) }); for (const i of [0, 1]) arto(c, i, k, [.24, .62, .36], [.05, -.35, .95], [0, -1, -.2], .3, [1, .1, -.4], .9); K.occhiSu(K.tu, k * .9); verso(c, k, { sorriso: .55, broncio: 0, stupore: .15 }) } },
   /** I tuoi sci nella neve (krampus-curiosa.js): mani sulle ginocchia, si piega e li guarda da una punta all'altra. q: { x, z, r } dove sono; resta: quanto ci mette. */
   sbircia: { dura: 9, entra: .3, lascia: .55, varia: true, segue(K, dt, u, m) { K.peso(.25); if (u > (m.resta ?? 3) + .3) K.finisci(m) }, posa(K, c, u, k, m) {
     const g = liscio(.1, .8, u) * k, R = m.resta ?? 3, w = sin((u - .6) / R * Math.PI * 1.6), q = m.q; piu(c, g, { sx: 43, tx: -6, bz: -.15, ginocchia: .17, largo: .05, tz: 9 * sin(u * 1.1 + K.seme) }); for (const i of [0, 1]) arto(c, i, g, [.19, .66, .30], [.10, -.55, .8], [0, -.9, -.4], .25, [1, .25, -.5], .85)
