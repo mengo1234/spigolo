@@ -3,6 +3,7 @@
 // partendo dalla posa e dalla velocità del momento: per questo si può cambiare idea a metà di qualunque cosa, anche con la mano già tesa.
 // Il peso si sposta sempre prima del passo. Le botte vere le fa reazione.js, la stessa di chi sta in pista e al rifugio.
 // Chi decide quando fare cosa sta altrove (krampus-giornata.js): da qui escono solo `chiedi`, `vai`, `siedi`, `sdraia`, `alza`, `urto`, `zuffa` e gli eventi.
+import { gareggia } from './krampus-gara-posa.js'
 import { AZIONI, B, liscio, ridi, vaga, vivo } from './movimenti.js'
 import { INDICE } from './persone-corpo.js'
 import { Reazione } from './reazione.js'
@@ -272,13 +273,14 @@ export class Mosse {
     const va = alto || S.aria ? (alto - S.aria) / dt : 0; if (alto) { S.va = S.volo ? lerp(S.va, va, e(30)) : va; S.volo += dt } else if (S.volo) { S.botta = S.volo > .12 ? min(1, .22 + abs(min(0, S.va)) * .13) : 0; if (S.botta) { /* il corpo continua a scendere da solo (Corpo.scende): lo fermano le gambe */ c.V[B.sx] += 22 * S.botta; this.colpetto(1.2 * S.botta); this.esce('atterra', { forza: S.botta }) } S.volo = 0; S.va = 0 } S.aria = alto; S.botta *= exp(-dt * 2.6)
     const manca = alto && S.va < 0 ? alto / -S.va : 9, raccolto = S.volo ? liscio(.03, .22, S.volo) * liscio(.12, .36, manca) : 0, disteso = S.volo ? 1 - raccolto : 0; S.su += (raccolto - S.su) * e(12)
     // la pendenza sotto gli sci; in aria le punte seguono la traiettoria
-    let pende = S.pende; if (alto) pende = stringi(-Math.atan2(S.va, max(4, S.v)) * .5, -.35, .5); else if (c.suolo) pende = Math.atan2(c.suolo(o.x - sin_ * .6, o.z - cos_ * .6) - c.suolo(o.x + sin_ * .6, o.z + cos_ * .6), 1.2); S.pende += (stringi(pende, -.7, .7) - S.pende) * e(11); const q = S.pende
+    let pende = S.pende; if (alto) pende = stringi(-Math.atan2(S.va, max(4, S.v)) * .5, -.35, .5); else if (c.suolo) pende = Math.atan2(c.suolo(o.x - sin_ * .85, o.z - cos_ * .85) - c.suolo(o.x + sin_ * .85, o.z + cos_ * .85), 1.7); S.pende += (stringi(pende, -.7, .7) - S.pende) * e(11 + 3 * S.v) /* più corre, prima la segue */; const q = S.pende
     c.x = o.x; c.z = o.z; c.giro = c.giroPrima = this.g = o.giro; c.voltato = true; c.y = neve + alto; c.vx = c.vz = 0; c.va = 0; c.fermi = true; c.siede = 0; c.fretta = 1.12; S.k = min(1, S.k + dt / .35); const m = liscio(0, 1, S.k)
     c.riposo(); vivo(c, this.t * .8); c.fermi = true; const P = this.pesante, passo = .125 + .035 * P + .05 * corre, basso = .085 + .05 * corre + .05 * ap, dentro = stringi(Math.sin(p) * .46, -.30, .30)
     T[B.ginocchia] += m * (basso + .15 * S.botta + .17 * S.su - .055 * disteso * (1 - S.su)); T[B.largo] = .03
     piu(c, m, { sx: 24 + 9 * corre + 16 * S.su + 14 * S.botta + 20 * q - 10 * disteso, tx: -15 - 8 * corre - 8 * S.su - 6 * S.botta - 8 * q, bz: -.010 - .03 * corre + .16 * sin(q) - .04 * S.su, bx: dentro, sz: -p * 16 + 2.5 * vaga(this.t * .5, this.seme), brz: -p * 13, tz: p * 20, ty: p * 24, sy: -p * 12, broncio: .15 })
     // le braccia: larghe e avanti, quella di fuori più bassa; in aria si aprono per stare in equilibrio, e ondeggiano come può farlo uno così pesante
     for (const i of [0, 1]) { const s = i ? -1 : 1, f = s * p, n = vaga(this.t * .7, 3 + i + this.seme), A = S.su; arto(c, i, m, [s * 0 + .36 + .05 * n + .10 * A + .03 * corre, 1.05 - .04 * corre - .10 * f + .04 * n + .16 * A - .08 * S.botta, .30 + .06 * corre - .08 * A + .03 * f], [-.15, -.15, 1], [-.2, -1, .1], .55, [.95, -.25, -.55], 0) }
+    if (o.gara) gareggia(this, dt, m, o.gara, this.S)
     if (this.tiene) { T[B.R + 12] = .85; T[B.R + 13] = .7 }
     // i piedi sulle tavole: quello interno va un po' avanti e più in alto rispetto al corpo, quello che porta il peso è fuori
     for (const i of [0, 1]) { const f = c.piedi[i], s = i ? -1 : 1, M = S.monta[i], av = s * p * .10 * k, a = s * passo * k, X = o.x + a * cos_ + av * sin_, Z = o.z - a * sin_ + av * cos_, terra = alto || !c.suolo ? neve + alto - av * Math.tan(q) : c.suolo(X, Z) + (o.y != null ? o.y - c.suolo(o.x, o.z) : 0), J = this.sci[i]

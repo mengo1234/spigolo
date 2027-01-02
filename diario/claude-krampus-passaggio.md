@@ -174,3 +174,36 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Giro Mac 53278300097 verde, spruzzo compreso; nuvola 53278533235 verde. Dalle foto: Hias e Murl atterravano nello stesso punto. Ora chi salta guarda dove atterrerà l'altro (`giu`); visto in partita, giro Mac 53280586469: uno per parte, 1,88 m fra loro.
 - Costo nei conti: 0,066 ms a quadro contro 0,048 di main (`krampus-sfida.mjs`): da misurare sul PC.
 - Prove: `prove/krampus-schiva.mjs` (17), `prove/krampus-schiva-partita.mjs`.
+
+## Salti in pista con loro accanto
+- `src/krampus-insalto.js`: ti seguono con gli occhi in volo; atterri in piedi e, al massimo in due, reagiscono: braccia al cielo per un gran salto (oltre 2 s: quello normale in discesa ne dura 1,5-1,9), testa che fa no per uno piccolo, o saltano anche loro e poi ti indicano. Nessun gesto nuovo. Mai salti coi bambini vicino, nemmeno i saltelli di Nandl.
+- Giro Mac 53307294390 (`prove/krampus-insalto-partita.mjs`, porta 5494): esulta, salta e il cenno quando ti rialzi visti. Corretti dopo: reagivano a 18 m di distanza e ogni saltello contava come un gran salto. Giro Mac 53309564363 verde: visti corretti, e anche la testa che fa no.
+- Prove: `prove/krampus-insalto.mjs` (14).
+
+## Cadi in pista mentre uno di loro scende
+- `src/krampus-caduto.js` (chi decide), gesti `mano` e `ridi` in `krampus-gara-posa.js`. Gancio della gara con `k.gara.segue` e `k.gara.caduto`.
+- Chi è ad almeno la sua frenata di distanza si ferma accanto a te e si gira. Ti rispetta: mano tesa. Ce l'ha con te: ride. Gli altri dipende dal carattere. Al massimo in due, uno per parte. Chi è troppo vicino ti gira al largo.
+- Una caduta dura pochi secondi: se ti sei già rialzato ma sei lì, arriva lo stesso.
+- Giro Mac 53298818790 (`prove/krampus-caduto-partita.mjs`, porta 5493) rosso: Vroni si ferma e tende la mano, ma dentro un cubo regalo che la copre (scena spostata); Zack non riusciva a frenare (ora frena di più). Trovato anche: oltre 110 m da Bomba i Krampus non giravano al largo dai bambini, ora entro 500 m.
+- Giro Mac 53303048986: la mano tesa e la risata viste in partita, bambini a 12 m. La prova finiva prima che se ne andassero (Bomba restava giù 25 secondi: era la prova, che col `trattieni` congela la caduta; nel gioco dura 4-8 s).
+- Giro Mac 53304766740 verde. Non visto in partita: il cenno quando ti rialzi.
+- Prove: `prove/krampus-caduto.mjs` (10).
+
+## Uno di loro si è perso in pista
+- `src/krampus-smarrito.js` (chi decide), gesti `cerca`, `niente`, `cenno`, `aspetta`, `grazie` in `krampus-gara-posa.js`. Usa il gancio della gara: `k.gara.segue = true`.
+- Chi si perde (succedeva già, ma restava fermo e basta) sta di traverso e cerca la strada. Arrivi: fa finta di niente. Ti fermi lì accanto: ci pensa e ti viene dietro nelle tue tracce, si ferma se ti fermi. Dopo 260 m sa dov'è, ringrazia, +1 rispetto. Se lo semini si perde di nuovo.
+- Giro Mac 53291441319 (`prove/krampus-smarrito-partita.mjs`, porta 5492): cerca, finge, segue e aspetta visti in partita. Ringraziava alle spalle di Bomba, non si vedeva: adesso affianca e si mette un po' avanti, visto nel giro Mac 53294509797 (verde). Difetto: di spalle la mano sul petto non si legge, serve un gesto più alto.
+- Prove: `prove/krampus-smarrito.mjs` (12).
+
+## Ti fanno la gara in pista
+
+Prima chi sciava non ti vedeva: era escluso da ogni reazione, e se lo guardavi si piantava in mezzo alla pista per litigare.
+- `src/krampus-gara.js` decide: ti nota, ti guarda, ci sta o scuote la testa (dipende da quanto gli piace sciare). In gara conta quanto correte davvero: ha un fiato che si consuma oltre il suo passo e torna quando molla, ti aspetta se resti indietro, si volta a cercarti.
+- Finisce se ti fermi, se cadi, se uno stacca l'altro o se finisce la sua discesa. Se lo batti dopo almeno 200 metri ti porta rispetto (+1).
+- `src/krampus-gara-posa.js`: accucciato, lo sguardo dietro la spalla, otto gesti fatti sciando. Strisce dello studio: `gara_*`.
+- Chiunque di loro scii ti gira al largo (`scansa`, in `krampus-giornata.js`). Bambini, allievi e maestri: la gara va in tregua (si tira su, rallenta) e riprende quando sono passati; chi scia, in gara o no, ci passa ad almeno tre metri e se non c'è posto frena (`k.scudo`, `cedi` di `bambini-salvi.js`). Prima ci passava attraverso.
+- Giro Mac 53283277434: la prima parte si vede bene, poi la gara finiva per sempre al primo bambino vicino. Corretti anche gli sci che affondavano in velocità, e ora lasciano la scia nella neve (`scie.js`).
+- Giro Mac 53285431598: sguardo, sfida, scia e braccia alzate visti in partita; dai bambini veri è passato a 6 m. Corretti dopo: il fiato non finiva mai e non lo si superava, la striscia larga in frenata, e si fermava troppo lontano.
+- Giro Mac 53287286685: frenata, scia e fermata a posto; il sorpasso arrivava solo dopo 15 secondi, fiato accorciato. Girano al largo anche dagli sciatori adulti.
+- Giro Mac 53289078772 verde: visti anche il sorpasso, il pugno di rabbia e quello in aria. Con gli adulti minimo 2,3 m, coi bambini 2,4 m nel giro prima.
+- Prove: `prove/krampus-gara.mjs` (17, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.

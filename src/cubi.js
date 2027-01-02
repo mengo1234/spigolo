@@ -267,16 +267,26 @@ export class Cubi {
   vesti(p, S) {
     const h = this.ho, i = this.inMano ?? 1, L = this.tiro, vola = L.partita && L.u != null && L.u < L.ore.parte + 0.3; if (h && !vola) p.mani = i ? [p.mani?.[0], PRESA[h.id]] : [PRESA[h.id], p.mani?.[1]]; else if (vola) p.mani = [p.mani?.[0], 'tesa']
     if (p.scalzo) return this.aPiedi(p, S); const T = tempi(L.u, L)
-    if (!S.m?.leva && !S.demo && !(h?.finita)) return; if (!h && !T && !(this.urlo > 0)) return
-    const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, j) => v + (b[j] - v) * u), via = (l, a, b, k) => { B['sopra' + l] = m(B['sopra' + l] ?? a, a, k); B['sotto' + l] = m(B['sotto' + l] ?? b, b, k) }; let kD = 0, kS = 0
+    if (!S.m?.leva && !S.demo && !(h?.finita)) return; const X = this.leva ??= { S: { k: 0, sopra: null, sotto: null }, D: { k: 0, sopra: null, sotto: null }, t: this.t }, dt = Math.min(0.1, Math.max(0, this.t - X.t)); X.t = this.t; if (!h && !T && !(this.urlo > 0) && X.S.k + X.D.k < 0.004) { X.S.k = X.D.k = 0; return }
+    const B = { ...(p.braccia ?? {}) }, m = (a, b, u) => a.map((v, j) => v + (b[j] - v) * u), g = this.petto(S), c = Math.cos(g), s = Math.sin(g), v = (x, y, z) => [x * c + z * s, y, z * c - x * s] /* nel verso del petto */, meta = {}, via = (l, a, b) => { meta[l] = [a, b] }; let kD = 0, kS = 0, kT = 0
     if (h?.id === 'tazza') { // dritta davanti al petto; quando bevi l'orlo arriva alle labbra e si piega man mano che finisce
-      const { su, k } = this.tazza(h), prima = p.tiene; kD = 0; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.testaS = (p.testaS ?? 0) + 15 * su; via('D', [0.3, -0.6, 0.74], [-0.45, 0.45, 0.77], k)
+      const { su, k } = this.tazza(h), prima = p.tiene; kD = 0; p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, k)]; p.testaS = (p.testaS ?? 0) + 15 * su; via('D', [0.3, -0.6, 0.74], [-0.45, 0.45, 0.77]); kT = k
       if (k > 0.001) p.tiene = (tu, ...a) => [prima?.(tu, ...a)?.[0] ?? { k: 0 }, this.porta(tu, su, k)] }
-    else if (h?.id === 'palla' || h?.id === 'pallone') { const u = this.palla.t / this.palla.dura, s = this.palla.stretta; kS = 1 - liscia(0.85, 1.12, u); kD = Math.max(kS, 0.55); via('D', [0.22, -0.72, 0.62], [-0.46 + 0.05 * s, 0.24, 0.86], kD); if (kS > 0.01) via('S', [-0.16, -0.72, 0.64], [0.66 + 0.12 * s, 0.24 + 0.04 * s, 0.72], kS) }
+    else if (h?.id === 'palla' || h?.id === 'pallone') { const u = this.palla.t / this.palla.dura, s = this.palla.stretta; kS = 1 - liscia(0.85, 1.12, u); kD = Math.max(kS, 0.55); via('D', v(0.22, -0.72, 0.62), v(-0.46 + 0.05 * s, 0.24, 0.86)); if (kS > 0.01) via('S', v(-0.16, -0.72, 0.64), v(0.66 + 0.12 * s, 0.24 + 0.04 * s, 0.72)) }
     else if (this.urlo > 0) {}
-    else if (h) { kD = 0.6; via('D', [0.25, -0.75, 0.6], [-0.15, 0.4, 0.9], kD) }
-    if (this.urlo > 0) { const k = liscia(0, 0.12, this.urlo) * (1 - liscia(0.8, 1.15, this.urlo)); kS = kD = k; via('S', [-0.8, 0.45, 0.3], [-0.3, 0.92, 0.22], k); via('D', [0.8, 0.45, 0.3], [0.3, 0.92, 0.22], k); p.bustoAvanti = (p.bustoAvanti ?? 0) - 16 * k; p.testaS = (p.testaS ?? 0) + 12 * k }
+    else if (h) { kD = 0.6; via('D', v(0.25, -0.75, 0.6), v(-0.15, 0.4, 0.9)) }
+    if (this.urlo > 0) { const k = liscia(0, 0.2, this.urlo) * (1 - liscia(0.8, 1.15, this.urlo)); kS = kD = this.urlo < 0.8 ? 1 : k; via('S', v(-0.8, 0.45, 0.3), v(-0.3, 0.92, 0.22)); via('D', v(0.8, 0.45, 0.3), v(0.3, 0.92, 0.22)); p.bustoAvanti = (p.bustoAvanti ?? 0) - 16 * k; p.testaS = (p.testaS ?? 0) + 12 * k }
+    for (const [l, k] of [['S', kS], ['D', Math.max(kD, kT)]]) { // ogni braccio parte da dove sta: il peso cresce e cala piano, e la strada vecchia si piega nella nuova
+      const q = X[l], M = meta[l]; if (M) { const u = q.k < 0.02 || !q.sopra ? 1 : 1 - Math.exp(-dt * 13); q.sopra = m(q.sopra ?? M[0], M[0], u); q.sotto = m(q.sotto ?? M[1], M[1], u) }
+      q.k += limita(k - q.k, -dt / 0.3, dt / 0.26); if (q.k > 0 && q.sopra) { const w = liscia(0, 1, q.k); B['sopra' + l] = m(B['sopra' + l] ?? q.sopra, q.sopra, w); B['sotto' + l] = m(B['sotto' + l] ?? q.sotto, q.sotto, w) }
+    }
+    kS = X.S.k; kD = kT > 0 ? kD : X.D.k // la tazza la porta la mano stessa: p.tiene
     p.braccia = B; p.appeso = [Math.max(kS, p.appeso?.[0] ?? 0), Math.max(kD, p.appeso?.[1] ?? 0)]; lanciaInPista(p, S.d, T)
+  }
+  /** In tavola il petto sta di fianco: di quanto è girato a destra rispetto a dove si va (radianti), dalle spalle com'erano disegnate. Sugli sci 0. */
+  petto(S) {
+    const b = S.d.attrezzo === 'tavola' && !S.d.piedi && this.coglie.tu?.atleta?.braccia; if (!b?.[1]) return 0
+    return Math.atan2(b[1].spalla.z - b[0].spalla.z, b[1].spalla.x - b[0].spalla.x)
   }
   /** su: 1 con l'orlo alle labbra; k: quanto il braccio è della tazza. */
   tazza(h) { const q = this.sorsi; return { su: q.attivo ? q.su : 0, k: liscia(0.05, 0.4, h.t) * (q.attivo ? 1 - liscia(q.fine - 0.16, q.fine, q.t) : 1) } }
