@@ -13,7 +13,7 @@ export class Smarrito {
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu; if (!tu || !(dt > 0)) return; let q
     for (const k of K.L) {
-      const G = k.gara?.segue ? k.gara : null; if (k.stato !== 'scia' || k.nascosto || !k.perso && !G) { if (G) k.gara = null; continue }
+      const G = k.gara?.segue && !k.gara.caduto ? k.gara : null; if (k.stato !== 'scia' || k.nascosto || !k.perso && !G) { if (G) k.gara = null; continue }
       const l = hypot(k.x - tu.x, k.z - tu.z); if (l > SMARRITO.guarda && !(G?.fase === 'segue')) { if (G) k.gara = null; continue }
       if (!G) { if (k.gara) K.gara.smette(k); k.gara = { segue: true, fase: 'solo', t: 0, v: 0, l: k.l, uovo: 0, sguardo: 0, gesto: null, poi: this.tra(.5, 2), vicino: 0, traccia: [], lontano: 0 } }
       if (q === undefined) { const via = K.banda.via; q = via && !tu.piedi ? lungo(via, tu.x, tu.z, this.da) : null; this.da = q?.s ?? null; if (q && abs(q.l) > 18) q = null }
