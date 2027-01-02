@@ -412,3 +412,20 @@ Contro un adulto con scheletro attivo, ogni palmo segue il proprio percorso fra 
 [Giro 53293701908](https://github.com/mengo1234/spigolo/actions/runs/53293701908) su main 483ef52c. Verdi protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione. Su 75 simulazioni a 30, 60 e 120 fps, 15 contatti singoli e zero nei 60 casi di schivata, muro, maestro o interruzione. Si conta il contatto prima degli effetti.
 
 Guanto e spinta in partita, non visto. Il [giro 53290768231](https://github.com/mengo1234/spigolo/actions/runs/53290768231) mostra sette panoramiche. Chiesta alla regia anche la ripresa della spinta.
+
+## Lumpi smarrito, 2 gennaio
+
+[Giro Krampus 53291441319](https://github.com/mengo1234/spigolo/actions/runs/53291441319). Il giro è rosso con «NO foto 14». I controlli delle distanze da protetti e adulti sono verdi.
+
+| Gesto | Voto | Difetto visibile |
+|---|---|---|
+| Cerca la strada | 5/10 | In smarrito/cerca-lui.jpg a 95,48 s l'avambraccio copre gli occhi e la mano si confonde con i ciuffi della fronte. Sembra coprirsi il viso. |
+| Ringrazia | 2/10 | In smarrito/grazie.jpg la mano si confonde col busto. In smarrito/grazie-gioco.jpg a 135,47 s Lumpi è già fuori campo, 7,5 metri dietro al giocatore. Gesto dalla camera di gioco, non visto. |
+
+## Contatto dello scarpone, 2 gennaio
+
+Per gli adulti con scheletro attivo conta il percorso della punta del piede che calcia dopo la posa. Controllo gli ostacoli all'altezza della gamba. Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53300218049) la posa portava il piede fino a un adulto a 1,5 metri. Ora la caviglia si ferma alla portata di coscia e tibia.
+
+[Giro finale 53300423863](https://github.com/mengo1234/spigolo/actions/runs/53300423863) con main 483ef52c. Su 120 simulazioni del calcio basso, 12 contatti singoli da vicino e nessuno negli altri 108 casi. Entrambi i piedi a 30, 60 e 120 fps, schivata, muro, maestro, bambino, allievo, classe, interruzione, caduta e distanza di 1,5 metri. Verdi anche le 75 simulazioni delle mani, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione.
+
+La prova conta le autorizzazioni al contatto prima degli effetti. Calcio in partita e variante con adulto a terra, non visto. Personaggi senza scheletro attivo invariati.
