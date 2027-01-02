@@ -214,7 +214,7 @@ export class Banda {
 
   /** In pista: si segue la linea con curve sue, non una sinusoide uguale per tutti. */
   inPista(k, dt) {
-    const via = this.via, fine = k.casa ? this.pista.esce : via.lunga - 25; if (k.perso) { this.frena(k, dt); return }
+    const via = this.via, fine = k.casa ? this.pista.esce : via.lunga - 25; if (k.perso) { this.frena(k, dt); if (k.traverso) { const T = posto(via, k.s); this.volta(k, Math.atan2(T.tx, -T.tz) + (k.i % 2 ? 1.3 : -1.3), dt, 1.1) } return }
     const v0 = k.v, g_ = this.accanto(k); k.v += lim((g_ ? g_.i < k.i ? lim(g_.v + 0.5 * (g_.s - k.s), 3, k.chi.scia + 3) : k.chi.scia * (0.9 + 0.1 * Math.sin(k.s / 47)) * lim(1 - (k.s - g_.s) / 25, 0.5, 1) : k.chi.scia * (0.9 + 0.1 * Math.sin(k.s / 47 + k.i))) - k.v, -4.5 * dt, 1.8 * dt); if (k.s > fine - 30 && !k.casa) k.v = Math.min(k.v, Math.max(1.2, Math.sqrt(2 * 2.4 * Math.max(0, fine - k.s)) + 0.6))
     const gara = k.gara; if (gara && k.s <= fine - 30) k.v = Math.max(0, v0 + lim(gara.v - v0, (gara.forte ? -7 : -4.5) * dt, 3.2 * dt)) /* krampus-gara.js */; else if (k.calma > this.t) k.v = Math.max(3, v0 - 3 * dt) // ci sono bambini: piano
     k.s = Math.min(fine, k.s + k.v * dt); const [amp, onda] = k.chi.curve ?? [3.5 + 2 * Math.sin(k.i * 2.3), 30 + 5 * k.i], G = this.accanto(k); let vuole = amp * Math.sin(k.s * 6.283 / onda + k.i) + 3 * Math.sin(k.s / 90 + k.i * 1.7); if (G && Math.abs(G.s - k.s) < 14) vuole = k.i < G.i ? 4.6 + amp * Math.sin(k.s * 6.283 / onda) : -G.l /* a specchio */; else for (const q of this.L) if (q !== k && q.stato === 'scia' && !q.perso && Math.abs(q.s - k.s) < 6 && Math.abs(q.l - k.l) < 2.2) vuole += (k.l > q.l || k.l === q.l && k.i > q.i ? 2.6 : -2.6) // non si passano attraverso
