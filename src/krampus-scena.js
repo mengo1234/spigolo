@@ -124,7 +124,7 @@ export class KrampusScena {
   /** Quello che decide krampus.js diventa un gesto; il resto (campane, voci) lo ascolta chi vuole da vivo.js. */
   sente(tipo, d) {
     vivo.manda(tipo, d); const v = this.vivi.get(d.chi), che = tipo.slice(8), tu = this.tuM; if (che === 'colpo' && d.botta) this.addosso(d) /* anche se schivato: è il corpo di chi gioca a saperlo */; if (!v?.vero) return; if (che === 'cornoRotto') { v.M.smetti(); return } if (che === 'preso') { v.botte.preso(d, tu); return } if (che === 'aTerra' && v.botte.aTerra(tu)) return
-    if (che === 'spruzzo') { v.imbianca(d); return } if (che === 'palla') { v.palla(d, tu); return } if (che === 'pallata') { if (!v.M.arma) v.M.chiedi('pallata', { mira: d.mira, neve: v.neve.giu, tu }); return }
+    if (che === 'basta') { for (const s of v.M.strati) if (s.nome === d.che) s.via = true; return } if (che === 'spruzzo') { v.imbianca(d); return } if (che === 'palla') { v.palla(d, tu); return } if (che === 'pallata') { if (!v.M.arma) v.M.chiedi('pallata', { mira: d.mira, neve: v.neve.giu, tu }); return }
     if (che === 'reazione') { if (!v.M.arma && !v.M.S) v.M.chiedi(d.che, { ...d, ...(d.q ? { q: { x: d.q.x - OX, z: d.q.z - OZ, r: d.q.r } } : null), tu }); return } if (che === 'urtato') { v.M.urto(d.x_, d.z_, d.forza); return }
     if (LITE_GESTI[che]) { const g = LITE_GESTI[che](d), m = g && { tu, ...g[1] }; if (g && !(che === 'stordito' && v.M.R) && !v.botte.dopo(g[0], m)) v.M.chiedi(g[0], m); return } if (che !== 'dice') v.guida.sente(che, { ...d, tu })
   }
