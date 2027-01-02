@@ -277,6 +277,23 @@ Le foto sono quelle delle altre chat. Sotto 9 il gesto resta aperto. Il voto rig
 
 I giri di impianti, zaino e Krampus hanno salvato materiale ma sono rossi nel complesso. Per le mosse della regia ho letto le foto in dopo.log. Il controllo [paese-11](https://github.com/mengo1234/spigolo/actions/runs/53143194994) mostra un tratto di neve e il giocatore sul margine. Ronda e fila alla fermata non viste in questa immagine.
 
+## Passanti, mezzo passo di lato del 2 gennaio
+
+Quando il giocatore passa davanti a chi aspetta, il mezzo passo non spinge più di lato i piedi fermi. Il passante controlla il terreno a metà e alla fine del passo, anche nella direzione in cui si sta ancora muovendo se il varco si chiude.
+
+Il [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53287441549) perdeva una lite e un ritrovo su tre. Il [confronto con main](https://github.com/mengo1234/spigolo/actions/runs/53288633799) e le [tre varianti](https://github.com/mengo1234/spigolo/actions/runs/53289054214) hanno isolato il problema. Ho tolto il limite laterale durante la marcia e mantenuto lo stop a piedi fermi.
+
+Nel [giro 53289410336](https://github.com/mengo1234/spigolo/actions/runs/53289410336) passano le prove sui due lati a 12, 30, 60 e 120 fotogrammi al secondo, con arresto, cambio del lato libero e ostacolo a metà passo. Verdi anche strada-viva, protetti-urti, bambini-salvi e compilazione. Nella giornata completa lite, ritrovo e guanto finiscono tre volte su tre. Alle 16,6 restano 62 fotogrammi dentro un muro, come su main. Mezzo passo in partita, non visto. Resta da controllare da vicino se i piedi scivolano durante la frenata del corpo.
+
+## Krampus, nuove foto del 2 gennaio
+
+Nel [giro 53285431598](https://github.com/mengo1234/spigolo/actions/runs/53285431598) la prova della gara fallisce. In passato.jpg e ripassa.jpg Zack è ancora davanti di 4 e poi 5,2 metri. Sorpasso non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Vroni festeggia | 7/10 | In gara/vince.jpg alza entrambe le braccia mentre il giocatore è a terra. In vince-gioco.jpg è già a 14,2 metri e le mani si distinguono appena. |
+| Zack richiama il giocatore | 2/10 | In gara/chiama.jpg la manica a vento gli copre la testa. In chiama-gioco.jpg a 32 metri il gesto è invisibile. |
+
 ## Fermo
 Il cervo controlla lo spazio davanti al muso prima di chinarsi. L'altezza della neve guida il collo. Un allarme interrompe il gesto. Da vedere nel gioco, specie sui pendii ripidi. Foto e voto della regia in attesa.
 
