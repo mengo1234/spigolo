@@ -85,6 +85,17 @@ function calcia(F, C, u, T, grosso) {
   const { M } = C, a = M.arriva * 0.5, c = liscio(0, a, u) * (1 - liscio(a, M.arriva, u)), via = liscio(a * 0.9, M.arriva, u) ** 1.5 * (1 - liscio(M.resta, M.fine, u)), k = Math.max(c, via), i = C.mano, s = i ? 1 : -1, t = T ?? [0, 0.15, -0.7], l = Math.hypot(t[0], t[2]) || 1, d = Math.max(0.3, l - (grosso ?? 0.12) - 0.17)
   F.a[0] -= s * 0.075 * k; F.a[1] -= 0.045 * k; F.a[2] += 0.05 * c - 0.03 * via; const n = Math.hypot(F.su[1], F.su[2]) || 1, p = Math.atan2(-F.su[2], F.su[1]) + 0.14 * c - 0.16 * via; F.su[1] = n * Math.cos(p); F.su[2] = -n * Math.sin(p); F.su[0] -= s * 0.07 * k; F.te[0] -= 24 * k // gli occhi in basso
   misto(F.p[i], [s * 0.12, 0.34, 0.46], c); misto(F.p[i], [t[0] / l * d + s * 0.02, Math.max(0.13, Math.min(C.basso ? 0.56 : 0.42, t[1])), t[2] / l * d], via); misto(F.sc[i], [t[0] / l, -0.75 * c + 0.12 * via, t[2] / l], k); misto(F.gi[i], [s * 0.12, 0.1, -1], k)
+  // Come in Sciatore.applica, anca a 9,5 cm dal centro e gamba di 44 + 43 cm.
+  // Se l'altro si allontana, fermiamo la caviglia prima che trascini il bacino.
+  const piede = F.p[i], ancaX = F.a[0] + s * .095
+  const dx = piede[0] - ancaX, dy = piede[1] - F.a[1], dz = piede[2] - F.a[2]
+  const lungo = Math.hypot(dx, dy, dz), limite = (.44 + .43) * .985
+  if (via > 0 && lungo > limite) {
+    const scala = limite / lungo
+    piede[0] = ancaX + dx * scala
+    piede[1] = F.a[1] + dy * scala
+    piede[2] = F.a[2] + dz * scala
+  }
   const y0 = F.a[1] + 0.44; misto(F.m[i], [s * 0.34, y0 - 0.28, 0.16 * via - 0.2 * c], 0.8 * k); misto(F.m[1 - i], [-s * 0.42, y0 - 0.2, -0.28 * via + 0.1 * c], 0.8 * k); return via
 }
 
