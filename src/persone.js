@@ -1,6 +1,6 @@
 // Le persone del mondo aperto: chi c'è, con quanto dettaglio, cosa fa e come reagisce. Contratto in MONDO_VIVO.md («Persone»).
 // Un gruppo = una festa o una terrazza. Ogni persona ha una riga nella texture delle ossa; i livelli di dettaglio si danno il cambio sfumando.
-import { inAnticipo, piuUrgente, tetto, LONTANO } from './turno-cucito.js'
+import { inAnticipo, piuUrgente, tetto, LONTANO, IN_VOLO } from './turno-cucito.js'
 import { accogli, invita, tornaAlPosto } from './saluto-arrivo.js'
 import { rientroTavola } from './posate-rientro.js'
 import * as Prossimo from './prossimita.js'
@@ -118,7 +118,7 @@ export class Gruppo {
     try {
       await K.carica(); if (this.via) return
       while (C.righe.length < this.dati.length) { if (!C.libera(this)) { this.monta = false; return } }
-      let t0 = performance.now(); const fiato = async () => { if (performance.now() - t0 > 5) { await respiro(); t0 = performance.now() } }
+      let t0 = performance.now(); const fiato = async () => { if (performance.now() - t0 > C.pezzo) { await respiro(); t0 = performance.now() } }
       for (let i = 0; i < this.dati.length; i++) { const p = new Persona(this, this.dati[i], this.dati[i].seme ?? this.seme * 131 + i * 17 + 3); p.riga = C.righe.pop(); tinteggia(p.spec, p.riga); spegni(p.riga); C.riparo.nasce(p); this.gente.push(p); await fiato(); if (this.via) return this.spegni() }
       for (const p of this.gente) { const m = p.m; if (p.d.davanti !== undefined) m.davanti = this.gente[p.d.davanti].corpo; if (p.d.vicini) m.vicini = p.d.vicini.map((k) => (k === null ? null : this.gente[k].corpo)); if (p.d.vicino !== undefined) m.vicino = this.gente[p.d.vicino].corpo }
       const tutti = this.gente.map((p) => ({ ...p.spec, riga: p.riga }))
@@ -126,7 +126,7 @@ export class Gruppo {
       await K.caricaTrame()
       { // berretti, zaini, occhiali e boccali: ogni forma nuova si modella adesso, un pezzo per volta. Presi tutti insieme dalle vasche fermavano il gioco anche un secondo
         const tipi = new Set(this.scene?.serve ?? []); for (const p of this.gente) { if (p.spec.lana) tipi.add(lanaDi(p)); for (const [t] of orpelliDi(p)) tipi.add(t); for (const [lato, t] of p.d.cose ?? []) if (lato !== 'T' || !t.startsWith('casco') || p.spec.casco) tipi.add(t) }
-        for (const t of tipi) { const g = C.cose.vascaPiano(t); while (!g.next().done) { await respiro(); t0 = performance.now() } await fiato(); if (this.via) return this.spegni() }
+        for (const t of tipi) { const g = C.cose.vascaPiano(t); while (!g.next().done) await fiato() /* a tempo, non a passi: un berretto ha una settantina di passi corti, e a quattro fotogrammi al secondo ognuno poteva costarne uno intero */; await fiato(); if (this.via) return this.spegni() }
       }
       for (const p of this.gente) { if (p.spec.lana) { const l = lanaDi(p), h = C.cose.prendi(l); if (h) p.cose.push({ h, lato: 'T', tipo: l }) } orpelli(p) } for (const p of this.gente) for (const [lato, tipo, dopo] of p.d.cose ?? []) { if (lato === 'T' && tipo.startsWith('casco') && !p.spec.casco) continue; const h = C.cose.prendi(tipo); if (h) p.cose.push({ h, lato, tipo, dopo }); if (h?.v.calza) { C.cose.calza(h, p, p.capo ??= misuraCapo(p.spec.forma)); await fiato() } } this.scene?.nasce?.(this, C); for (const p of this.gente) C.sfuse?.portaAddosso(p); this.pronto = true
     } catch (e) { console.warn('[persone]', e) } finally { this.monta = false }
@@ -155,9 +155,11 @@ export function corpoSiDisegna(p, chiede = siDisegna) {
 }
 /** Il cappello è addosso ma la scheda non lo sa ancora disegnare, e sotto i capelli sono già schiacciati. Per TARDI secondi resta il viso cucito; poi ci si pettina senza (senza = 1) e il cappello resta giù.
  *  Quando si può disegnare prima si ricuce la testa (senza = 2) e solo dopo il cappello compare: tutti e due insieme i capelli gonfi lo bucano. arriva: si può disegnare? cuce: la testa si sta ancora ricucendo? Torna true finché va pettinato senza. */
+/** Da vicino si aspetta poco: al banco, a due metri dalla camera, per otto secondi si vedeva un uomo col cranio dipinto (foto del giro Mac 53142288586). */
+export const TARDI_QUI = 2
 export const TARDI = 8; export function cappelloTardi(p, dt, arriva, cuce) {
   const T = p.cose.filter((q) => q.lato === 'T' && !q.via && COPRE.test(q.tipo))
-  if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > TARDI) p.senza = 1 }
+  if (!p.senza) { p.tarda = T.some((q) => q.h?.visto && q.h.v.tarda) ? (p.tarda ?? 0) + dt : 0; if (p.tarda > (p.dist < 9 ? TARDI_QUI : TARDI)) p.senza = 1 }
   else if (p.senza === 1) { if (T.every((q) => arriva(q.h))) p.senza = 2 } else if (!cuce(p)) p.senza = p.tarda = 0
   return p.senza === 1
 }
@@ -185,7 +187,7 @@ export class Persone {
   constructor(mondo, livello = livelloDi()) {
     sentePericolo() // spari e liti si sentono
     this.lanciNeve = new LanciNeve(); this.riparo = new AlRiparo(this)
-    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.medio = 1 / 60; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.t = 0; this.conti = [0, 0, 0, 0]
+    this.mondo = mondo; this.scena = mondo.scena; this.orme = new OrmeGente(mondo); this.Q = {}; this.qualita(livello); this.medio = 1 / 60; this.gruppi = []; this.righe = [...Array(K.PESO.posti).keys()].reverse(); this.mat = K.materiale(); this.provino = [new THREE.Mesh(K.provino(), this.mat.m)]; this.provino[0].receiveShadow = true; this.cose = new Cose(this.scena); this.cose.fini = this.Q.caschi; this.schizzi = new Schizzi(this.scena); this.fumo = new Fumo(this.scena); this.sfuse = new Sfuse({ mondo, cose: this.cose, schizzi: this.schizzi, gruppi: () => this.gruppi }); this.ordine = []; this.coda = []; this.fette = []; this.t = 0; this.conti = [0, 0, 0, 0]
     this.via = [vivo.su('sparo', (e) => this.spavento(e.x, e.z, 130, 'sparo')), vivo.su('paura', (e) => this.spavento(e.x, e.z, e.r ?? 60, e.perche)), vivo.su('colpito', (e) => { if (e.chi === 'gente' && e.rif) this.butta(e.rif, e) })]; const via = SCELTA?.suCambio?.(() => this.qualita(livelloDi())); if (typeof via === 'function') this.via.push(via)
   }
   /** Cambia livello mentre si gioca: un nome della tabella o dei numeri sciolti. Le trame si ricaricano solo se cambia la loro misura. */
@@ -208,6 +210,8 @@ export class Persone {
     this.livello = typeof q === 'string' ? q : this.livello ?? 'alta'; const Q = Object.assign(this.Q, QUALITA[this.livello] ?? QUALITA.alta, typeof q === 'object' ? q : null)
     K.misure(Q); if (this.cose) this.cose.fini = Q.caschi; for (const g of this.gruppi ?? []) for (const p of g.gente) for (const m of p.maglie) if (m) m.castShadow = Q.ombre > 0 && !g.senzaOmbra
   }
+  /** Millesimi di lavoro per volta mentre nasce un gruppo: un quarto del fotogramma medio; nel nero di quando si entra al banco pezzi grandi, nessuno vede uno scatto. */
+  get pezzo() { return this.fretta ? 150 : Math.min(30, Math.max(5, 250 * (this.medio || 0))) }
   gruppo(o) { const g = new Gruppo(this, o); this.gruppi.push(g); return g }
   /** Fa posto spegnendo il gruppo acceso più lontano (mai più vicino di chi chiede). */
   libera(chiede) { let peggio = null; for (const g of this.gruppi) if (g.pronto && g !== chiede && g.visto > (chiede.visto ?? 0) && (!peggio || g.visto > peggio.visto)) peggio = g; if (!peggio) return false; peggio.spegni(); return true }
@@ -250,17 +254,35 @@ export class Persone {
     this.costruisci(); this.orme.passo(cp); for (const p of O) { if (p.liv > 2 || p.lotta) continue; const g = p.gruppo; this.orme.piedi(p.corpo, g.ormaNelMondo ??= (o) => { V.set(o.x, o.y, o.z).applyMatrix4(g.G.matrixWorld); o.x = V.x; o.y = V.y; o.z = V.z }, dt) }
     if (this.sfuse.M.mobili?.pronti(this.sfuse.svegli) ?? true) this.sfuse.passo(dt, cp); this.schizzi.passo(dt); this.fumo.passo(dt)
   }
-  arriva = (h) => this.cose.siDisegna(h); cuce = (p) => this.fetta?.p === p || this.coda.some((q) => q.p === p && q.rifai)
-  chiedi(p, l, rifai = false) { for (const q of this.coda) if (q.p === p && q.l === l) { q.rifai ||= rifai; return } this.coda.push({ p, l, g: null, rifai }) }
+  arriva = (h) => this.cose.siDisegna(h); cuce = (p) => this.fette.some((q) => q.p === p) || this.coda.some((q) => q.p === p && q.rifai)
+  chiedi(p, l, rifai = false) { for (const q of this.coda) if (q.p === p && q.l === l) { q.rifai ||= rifai; return } if (!rifai) for (const q of this.fette) if (q.p === p && q.l === l) return; this.coda.push({ p, l, g: null, rifai }) }
   /** Il cappello è volato (o è tornato in testa): sotto ci sono i capelli, non il cranio dipinto. Si ricuce chi è vicino; finché non è pronto resta com'era. */
   scopre(p, via) { p.spec = via ? scoperta(p.spec) : p.spec.coperta; const q = p.spec.num.find(([s]) => s === K.POSTO.viso + 1); if (q) K.numeri(p.riga, q[0], q[1], q[2], q[3], via ? 0 : q[4]); for (const l of [0, 1]) if (p.maglie[l]) this.chiedi(p, l, true) }
+  /** Mette in lavoro il prossimo della coda: un intero alla volta, e fino a IN_VOLO medi. Falso se non c'è altro da cominciare. */
+  prossimo() {
+    const n = [0, 0]; for (const f of this.fette) n[f.l]++; const posto = [n[0] < 1, n[1] < IN_VOLO]
+    // chi non può cominciare adesso si salta: un intero in cima alla coda, con l'altro intero ancora dal sarto, teneva fermi tutti i medi dietro di lui, e in piazza restava gente senza il suo corpo per mezzo minuto
+    // il contrario no: coi quattro posti dei medi pieni non si comincia un intero meno urgente di chi aspetta. Il sarto è uno solo, un intero lo tiene mezzo secondo, e con gli sci i medi dei primi secondi calavano di un terzo
+    const libero = (q) => (q.l || posto[0]) && !this.fette.some((f) => f.p === q.p && f.l === q.l) /* si ricuce (rifai) solo quando è nato quello di prima */
+    while (this.coda.length && (posto[0] || posto[1])) {
+      const m = piuUrgente(this.coda, this.t, libero); if (m < 0 || !posto[this.coda[m].l]) return false; const q = this.coda[m]
+      this.coda.splice(m, 1); if (q.p.riga < 0 || q.p.dist > (q.p.diPassaggio < Infinity ? LONTANO : this.Q.d1 * 1.4) || q.p.maglie[q.l] && !q.rifai || !q.p.gruppo.pronto) continue
+      q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true); this.fette.push(q); return true
+    }
+    return false
+  }
   /** Cuce i corpi dettagliati a fettine da pochi millesimi, uno per volta, il più vicino per primo; butta quelli che non servono più. */
   costruisci() {
     // Il corpo medio si cuce in pochi quadri, quello intero in tanti: prima si dà il medio a chi è lì intorno. Prima ognuno aspettava il suo intero con la figura da lontano addosso, e in piazza restava così anche a quindici metri.
     // in auto e con gli sci si comincia da lontano da chi si sta per incontrare: un corpo intero costa mezzo secondo
-    if (this.Q.vicini >= 7) for (const g of this.gruppi) if (g.pronto && g.inOrdine) for (const [p, l] of inAnticipo(g, this.t, this.ordine, this.coda, this.fetta, this.Q)) if (l || (p.fasce ?? g.fasce ?? OVUNQUE)[0] > 0) this.chiedi(p, l)
-    const t0 = performance.now(); let nato = null, q = this.fetta; if (!q && this.coda.length) { const m = piuUrgente(this.coda, this.t); q = this.fetta = this.coda.splice(m, 1)[0]; if (q.p.riga < 0 || q.p.dist > (q.p.diPassaggio < Infinity ? LONTANO : this.Q.d1 * 1.4) || q.p.maglie[q.l] && !q.rifai || !q.p.gruppo.pronto) { this.fetta = null; return } q.g = cuciFuori([{ ...q.p.spec, riga: q.p.riga }], q.l, true) }
-    if (q) while (performance.now() - t0 < (this.fretta ? 200 : this.Q.ms)) { if (!q.p.gruppo.pronto) { this.fetta = null; break } const r = q.g.next(); if (r.value?.then) break; if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0 && !q.p.gruppo.senzaOmbra; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ const era = q.p.maglie[q.l]; if (era) { o.visible = era.visible; q.p.gruppo.G.remove(era); era.geometry.dispose() } q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); this.fetta = null; nato = q.p; break } }
+    if (this.Q.vicini >= 7) for (const g of this.gruppi) if (g.pronto && g.inOrdine) for (const [p, l] of inAnticipo(g, this.t, this.ordine, this.coda, this.fette, this.Q)) if (l || (p.fasce ?? g.fasce ?? OVUNQUE)[0] > 0) this.chiedi(p, l)
+    // Il sarto lavora su un altro filo e fa una cosa alla volta: chiedendogli un medio solo quando l'altro era tornato, fra andata, ritorno e la sua fila ogni persona aspettava due decimi per una decina di millesimi di lavoro.
+    const t0 = performance.now(), F = this.fette, tempo = () => performance.now() - t0 < (this.fretta ? 200 : this.Q.ms); let nato = null
+    for (let k = 0; !nato && tempo() && (k < F.length || this.prossimo());) {
+      const q = F[k]; let aspetta = false
+      while (tempo()) { if (!q.p.gruppo.pronto) { F.splice(k, 1); break } const r = q.g.next(); if (r.value?.then) { aspetta = true; break } if (r.done) { const o = new THREE.Mesh(r.value, this.mat.m), Q = this.Q; o.customDepthMaterial = this.mat.d; genteNelCampo(ombraCorta(o), pallaDi(q.p), () => this.mondo); o.castShadow = Q.ombre > 0 && !q.p.gruppo.senzaOmbra; o.receiveShadow = true; o.userData.condivisa = true; o.visible = false; /* la accende muovi() quando tocca a lei */ const era = q.p.maglie[q.l]; if (era) { o.visible = era.visible; q.p.gruppo.G.remove(era); era.geometry.dispose() } q.p.maglie[q.l] = o; q.p.gruppo.G.add(o); F.splice(k, 1); nato = q.p; break } }
+      if (aspetta) k++ // questo è dal sarto: intanto si porta avanti un altro
+    }
     if ((this.giro = (this.giro ?? 0) + 1) % 90 === 0 || nato) /* anche appena ne nasce uno: fra un controllo e l'altro il tetto si passava anche di una ventina */ for (const l of [0, 1]) { let n = 0; for (const p of this.ordine) if (p.maglie[l]) n++; const max = tetto(this.Q, l); for (const presto of [false, true]) /* chi si sta per incontrare è l'ultimo a perdere il suo */ for (let i = this.ordine.length - 1; i >= 0 && n > max; i--) { const p = this.ordine[i]; if (p !== nato && (p.diPassaggio < Infinity) === presto && p.maglie[l] && p.liv !== l && !(p.mix < 1)) { p.gruppo.G.remove(p.maglie[l]); p.maglie[l].geometry.dispose(); p.maglie[l] = null; n-- } } }
   }
   muovi(p, dt, b, coro, hey) {
