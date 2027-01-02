@@ -6,6 +6,8 @@ const limita = (v, a, b) => Math.min(b, Math.max(a, v)), sfuma = (a, b, v) => { 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), T1 = V(), T2 = V(), X = V(), Y = V(), Z = V(), Q = new THREE.Quaternion(), M = new THREE.Matrix4(), SU = V(0, 1, 0)
 /** Quanto si allunga un braccio dalla spalla, e quanto passa al massimo di lato una cosa che si prova a prendere. */
 const LUNGO = 0.56, LATO = 1.5
+/** Quanto svelta la mano insegue (1/s): chi corre le si guarda avanti di altrettanto, se no arriva sempre tardi. */
+const SEGUE = 22
 
 /** Quando una cosa è presa: non appena si entra nel cerchio, ma quando le si arriva accanto. dentro: si è nel cerchio; vicino: la mano ci arriva già. Se si esce passando in fretta vale lo stesso. */
 export function tocca(q, l, dentro, vicino = 0.85) {
@@ -26,13 +28,13 @@ export class PrendiPassando {
   constructor(dado = Math.random) { this.dado = dado; this.t = 0; this.ultimo = 1; this.b = [0, 1].map(() => ({ k: 0, cosa: null, presa: 9, p: V(), c: V(), pronto: false })); this.conca = 0; this.H = [0, 1].map((i) => ({ p: V(), q: new THREE.Quaternion(), polo: V(i ? 0.7 : -0.7, -0.7, 0.2), k: 0, presa: 'tesa' })) }
   /** cose: [{ q, x, y, z, presa }] vicine; occupate: [sinistra, destra] mani che hanno altro da fare; ferma: niente gesti (caduta, trick…); svelto: di fretta. */
   passo(dt, { d, vx, vz, cose, occupate = [false, false], ferma = false, svelto = false, baule = null }) {
-    this.t += dt; this.d = d; const anticipo = (d.piedi ? 0.55 : 0.4) * (svelto ? 0.8 : 1)
+    this.t += dt; this.d = d; this.vx = vx; this.vz = vz; const anticipo = (d.piedi ? 0.55 : 0.4) * (svelto ? 0.8 : 1)
     for (const i of [0, 1]) { const b = this.b[i]; b.presa += dt; if (b.cosa && (ferma || occupate[i])) b.cosa = null }
     if (!ferma) for (const c of cose) {
-      const mio = this.b.find((b) => b.cosa?.q === c.q); if (mio) { if (c.presa && mio.cosa && !mio.cosa.presa) { mio.cosa.presa = true; mio.presa = 0 } continue } if (c.presa) continue
+      const mio = this.b.find((b) => b.cosa?.q === c.q); if (mio) { if (!mio.cosa.presa && !c.presa) { mio.cosa.x = c.x; mio.cosa.y = c.y; mio.cosa.z = c.z } if (c.presa && mio.cosa && !mio.cosa.presa) { mio.cosa.presa = true; mio.presa = 0 } continue } if (c.presa) continue
       const { fra, lato } = passa(c.x - d.x, c.z - d.z, vx, vz); if (fra < -0.05 || Math.abs(lato) > LATO || fra > anticipo * (c.prima ??= 0.85 + 0.3 * this.dado())) continue
       let i = Math.abs(lato) > 0.18 ? +(lato > 0) : 1 - this.ultimo; const libero = (j) => !occupate[j] && (!this.b[j].cosa || this.b[j].cosa.presa); if (!libero(i)) { if (Math.abs(lato) > 0.55 || !libero(1 - i)) continue; i = 1 - i }
-      const b = this.b[i]; b.cosa = { q: c.q, x: c.x, y: c.y, z: c.z, presa: false }; b.storto = (this.dado() - 0.5) * 0.12; b.presa = 9; this.ultimo = i
+      const b = this.b[i]; b.cosa = { q: c.q, x: c.x, y: c.y, z: c.z, raggio: c.raggio ?? 0, presa: false }; b.storto = (this.dado() - 0.5) * 0.12; b.presa = 9; this.ultimo = i
     }
     for (const b of this.b) {
       if (b.cosa && !b.cosa.presa) { const { fra } = passa(b.cosa.x - d.x, b.cosa.z - d.z, vx, vz); if (fra < -0.12 || fra > 1.1) b.cosa = null } // passata, o si è cambiata strada
@@ -58,7 +60,7 @@ export class PrendiPassando {
       const k = sfuma(0, 1, this.conca); H.p.set(0.07 * l, spalla.y - 0.36 + 0.012 * Math.sin(this.t * 19 + i), spalla.z - 0.36); X.set(0.25, -l, 0).normalize(); Z.set(0.35 * l, 0.1, 1); Z.addScaledVector(X, -Z.dot(X)).normalize(); Y.crossVectors(Z, X); H.q.setFromRotationMatrix(M.makeBasis(X, Y, Z)); H.k = k; H.presa = 'sciolta'; return H
     }
     if (!(b.k > 0)) return H
-    if (b.cosa) { T2.set(b.cosa.x - d.x, b.cosa.y - (tu.gruppo?.position.y ?? d.y ?? 0), b.cosa.z - d.z).applyQuaternion(Q.copy(tu.gruppo.quaternion).invert()).sub(spalla); const lungo = T2.length(); T2.multiplyScalar(Math.min(1, LUNGO / lungo)); T2.z = Math.min(T2.z, 0.12); T2.x = l * Math.max(-0.12, l * T2.x); T2.x += b.storto; if (!b.pronto) { b.c.copy(T2); b.pronto = true } else b.c.lerp(T2, 1 - Math.exp(-(b.dt ?? 0.016) * 22)) }
+    if (b.cosa && !(b.cosa.presa && b.pronto)) { /* presa, viene via con la mano: non si insegue più */ T2.set(b.cosa.x - d.x - (this.vx ?? 0) / SEGUE, b.cosa.y - (tu.gruppo?.position.y ?? d.y ?? 0), b.cosa.z - d.z - (this.vz ?? 0) / SEGUE).applyQuaternion(Q.copy(tu.gruppo.quaternion).invert()).sub(spalla); const lungo = T2.length(), bordo = Math.max(0.2, lungo - b.cosa.raggio * 0.95) /* un gettone si prende per il bordo */; T2.multiplyScalar(Math.min(bordo, LUNGO) / lungo); T2.z = Math.min(T2.z, 0.12); T2.x = l * Math.max(-0.12, l * T2.x); T2.x += b.storto; if (!b.pronto) { b.c.copy(T2); b.pronto = true } else { const dt = b.dt ?? 0.016; T2.sub(b.c).multiplyScalar(1 - Math.exp(-dt * SEGUE)).clampLength(0, 6.5 * dt); b.c.add(T2) } /* nessun braccio va più svelto */ }
     H.p.copy(spalla).add(b.c); Z.copy(b.c).negate().normalize(); Y.copy(SU).addScaledVector(Z, -Z.y); if (Y.lengthSq() < 0.05) Y.set(0, 0, 1).addScaledVector(Z, -Z.z); Y.normalize(); X.crossVectors(Y, Z); H.q.setFromRotationMatrix(M.makeBasis(X, Y, Z))
     H.k = sfuma(0, 1, b.k); H.presa = b.presa < 0.3 ? 'pugno' : 'tesa'; return H
   }
