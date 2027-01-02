@@ -64,7 +64,7 @@ export class Sbarra {
     S.due.forEach((k, i) => { if (S.fase === 'apre' && S.t > (i === S.primo ? .5 : .95)) this.lato(k, this.posto(i, S.w, SBARRA.mezzo + SBARRA.apre * .8), dt, .9); else if (S.fase === 'apre') this.lato(k, this.posto(i), dt, .3); else B.frena(k, dt); faccia(k, 1.8); if (S.fase === 'apre' && S.t > 1.35 + .5 * i && !(S.detto?.[i])) { (S.detto ??= [])[i] = true; if (i === S.primo || this.caso() < .4) this.A.fa(k, 'prego', {}, true) } })
     if (S.t > S.resta || S.fase === 'apre' && S.t > 2.5 && manca < -1.6) this.lascia()
   }
-  aprono(subito) { const S = this.S; S.primo = this.caso() < .5 ? 0 : 1; S.fase = 'apre'; this.aperta = 14; S.t = subito ? .5 : 0; S.resta = this.tra(6, 8.5); this.sciogli(); if (!subito) this.A.fa(S.due[S.primo], 'gomito', { lato: S.primo ? -1 : 1, a: S.due[1 - S.primo].id }, true); this.K.manda('apre', S.due[S.primo], { subito }) }
+  aprono(subito) { const S = this.S; S.primo = this.caso() < .5 ? 0 : 1; S.fase = 'apre'; this.aperta = 14; for (const k of this.K.L) if (k.nota) k.nota.deciso = 0; /* chi prima non si spostava ci ripensa */ S.t = subito ? .5 : 0; S.resta = this.tra(6, 8.5); this.sciogli(); if (!subito) this.A.fa(S.due[S.primo], 'gomito', { lato: S.primo ? -1 : 1, a: S.due[1 - S.primo].id }, true); this.K.manda('apre', S.due[S.primo], { subito }) }
   ridono() { const S = this.S, i = this.caso() < .5 ? 0 : 1; S.fase = 'ride'; S.t = 0; S.resta = this.tra(2.4, 3.6); this.sciogli(); this.A.fa(S.due[i], 'ride', {}, true); if (this.caso() < .7) this.A.fa(S.due[1 - i], this.caso() < .5 ? 'corna' : 'mento', {}, true); this.K.manda('aggirati', S.due[i], {}) }
   /** Giù le braccia. */
   sciogli() { for (const k of this.S.due) this.K.manda('basta', k, { che: 'braccia' }) }
