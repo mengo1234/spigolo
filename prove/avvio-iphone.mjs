@@ -29,6 +29,17 @@ await Promise.all([prova(8), prova(7), prova(5)])
 assert.equal(massimo, 5)
 assert.equal(partite, 20)
 
+{ // mentre si carica la montagna chi la aspetta passa davanti alla gente, che riparte subito dopo
+  const ordine = [], era = r.compileAsync; let insieme = 0
+  r.compileAsync = async (q) => { assert.equal(insieme++, 0); q.traverse(f => ordine.push(f)); await attesa(); insieme-- }
+  const monte = A.subito(async () => { await A.prepara(Array(7).fill('monte'), {}, {}, true); await attesa(); await A.prepara(['monte'], {}, {}, true) })
+  const gente = A.prepara(Array(6).fill('gente'), {}, {})
+  await monte; assert(!ordine.includes('gente')); await gente
+  assert.equal(ordine.join(), [...Array(8).fill('monte'), ...Array(6).fill('gente')].join())
+  await A.subito(async () => { throw Error('rotto') }).catch(() => {}); await A.prepara(['gente'], {}, {}); assert.equal(ordine.length, 15) // se il caricamento sbaglia la gente non resta ferma
+  r.compileAsync = era
+}
+
 const figura = () => {
   const t = new Texture({ complete: true }), m = new MeshBasicMaterial({ map: t })
   r.properties.set(m, {}); r.properties.set(t, {})

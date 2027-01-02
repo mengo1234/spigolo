@@ -177,7 +177,7 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 
 ## Salti in pista con loro accanto
 - `src/krampus-insalto.js`: ti seguono con gli occhi in volo; atterri in piedi e, al massimo in due, reagiscono: braccia al cielo per un gran salto (oltre 2 s: quello normale in discesa ne dura 1,5-1,9), testa che fa no per uno piccolo, o saltano anche loro e poi ti indicano. Nessun gesto nuovo. Mai salti coi bambini vicino, nemmeno i saltelli di Nandl.
-- Giro Mac 53307294390 (`prove/krampus-insalto-partita.mjs`, porta 5494): esulta, salta e il cenno quando ti rialzi visti. Corretti dopo: reagivano a 18 m di distanza e ogni saltello contava come un gran salto.
+- Giro Mac 53307294390 (`prove/krampus-insalto-partita.mjs`, porta 5494): esulta, salta e il cenno quando ti rialzi visti. Corretti dopo: reagivano a 18 m di distanza e ogni saltello contava come un gran salto. Giro Mac 53309564363 verde: visti corretti, e anche la testa che fa no.
 - Prove: `prove/krampus-insalto.mjs` (14).
 
 ## Cadi in pista mentre uno di loro scende
@@ -205,5 +205,6 @@ Prima chi sciava non ti vedeva: era escluso da ogni reazione, e se lo guardavi s
 - Giro Mac 53283277434: la prima parte si vede bene, poi la gara finiva per sempre al primo bambino vicino. Corretti anche gli sci che affondavano in velocità, e ora lasciano la scia nella neve (`scie.js`).
 - Giro Mac 53285431598: sguardo, sfida, scia e braccia alzate visti in partita; dai bambini veri è passato a 6 m. Corretti dopo: il fiato non finiva mai e non lo si superava, la striscia larga in frenata, e si fermava troppo lontano.
 - Giro Mac 53287286685: frenata, scia e fermata a posto; il sorpasso arrivava solo dopo 15 secondi, fiato accorciato. Girano al largo anche dagli sciatori adulti.
+- 2 gennaio, dal giudizio di Codex (sfida 4, accelerazione 4): sfida rifatta con il braccio steso verso di te, alto, poi a valle; spinte con braccia e busto quando prende velocità (`k.gara.spinge`); accucciato più basso. Coi bambini in pista fa segno di andare piano, e poi o ti risfida o chiude con un no. Viste nello studio, in partita ancora da vedere.
 - Giro Mac 53289078772 verde: visti anche il sorpasso, il pugno di rabbia e quello in aria. Con gli adulti minimo 2,3 m, coi bambini 2,4 m nel giro prima.
 - Prove: `prove/krampus-gara.mjs` (17, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
