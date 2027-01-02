@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf8><base href="../"><style>body{margin:0;overflow:hidden;background:#222}#c{display:block;position:static!important}#locanda,#nero{display:none}</style><canvas id=c></canvas>
+<script type=module>
+// La sosta vera (src/locanda.js con chi serve, l'ospite, le mani e il corpo di chi gioca) su neve piana, senza la montagna attorno. Si usa con: node prove/sosta-studio.mjs
+import * as THREE from 'three'
+import '../src/scena.js'
+import { luceStudio } from '/prove/luce-studio.js'
+import { Sciatore, posaIdeale } from '../src/sciatore.js'
+import { Persone } from '../src/persone.js'
+import { Bancone } from '../src/bancone.js'
+import { Locanda } from '../src/locanda.js'
+import { Fiato } from '../src/fiato.js'
+import { menu } from '../src/dispensa.js'
+import { apriSarto } from '../src/sarto-fuori.js'
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.CustomToneMapping; r.toneMappingExposure = 0.76
+const A0 = { r, scena: new THREE.Scene() }; luceStudio(A0); const s = A0.scena, c = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 500), SOLE = new THREE.Vector3(0.62, 0.55, 0.5).normalize(), dormi = (ms) => new Promise((k) => setTimeout(k, ms))
+Object.assign(A0.sole.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); A0.sole.shadow.camera.updateProjectionMatrix(); A0.sole.position.copy(SOLE).multiplyScalar(80); A0.sole.shadow.normalBias = 0.01
+const neve = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe9eef6, roughness: 0.9 })); neve.receiveShadow = true; s.add(neve)
+apriSarto(); const V = (x, y, z) => new THREE.Vector3(x, y, z), muto = () => new Proxy(function () {}, { get: (o, k) => (k === Symbol.toPrimitive ? () => 0 : muto()), apply: () => 0, set: () => true })
+const mondo = { scena: s, altezza: () => 0, normale: (x, z, v) => (v?.set ? v.set(0, 1, 0) : V(0, 1, 0)), aggiorna() {}, urto: () => null, case: [] }; mondo.persone = new Persone(mondo)
+const nome = new URLSearchParams(location.search).get('rifugio') ?? "Ratschingser Stub'n", posto = { nome, c: {}, x: 0, z: 0, rot: 0, tu: [0, 0.86], rotta: 0, visto: 0, casa: 0, sodo: true, y: 0 }
+const banco = new Bancone(mondo, [posto]), tu = new Sciatore('tu'); await tu.pronto; s.add(tu.gruppo)
+const io = { monete: 400 }, fiato = new Fiato(io); fiato.v.energia = 0.4; const d = { x: 0, z: 0.86, v: 0 }, detti = [], A = { voce: { di: (t) => detti.push(t) }, suono: muto(), moneta: (n) => { io.monete += n }, avviso() {} }, scena = { tu, t: 0, salta: false, verticale: false, r, fxAp: null, trAp: null }
+const L = new Locanda({ fiato, zaino: { lascia() {} }, banco, mondo }); L.gioco = muto(); L.carte = () => { L.voci = menu(nome, { vita: fiato.v, monete: io.monete, energia: 0.4, zaino: {}, giro: L.giro }); L.i = 0 }
+const S = { d, fase: 'scia', m: null, R: { extra: {} }, giro: { vai(x, z, q) { d.x = x; d.z = z; d.rotta = q } } }, pos = V(0, 1.6, 4), mira = V(0, 1, 0); L.orme = true
+function passo(dt = 1 / 60) { scena.t += dt; L.orme = true; mondo.persone.passo(dt, c, { x: d.x, y: 0, z: d.z }); banco.passo(dt, d.x, d.z, { segno: false }); L.passo(dt, null); tu.applica(L.posa({ ...posaIdeale(0), tempo: scena.t })); tu.colloca(d.x, d.z, mondo, d.rotta ?? 0, -(d.affondo ?? 0)); tu.gruppo.updateMatrixWorld(true); L.segui(tu); L.ripresa(pos, mira) }
+window.L = L; window.detti = detti; window.tu = tu; window.THREE = THREE; window.S = S; window.banco = banco
+window.arriva = async () => { const q = Object.assign(banco, { }); void q; L.entra({ S, A, scena, io, posto }); for (const t = performance.now(); performance.now() - t < 200000;) { c.position.set(0, 1.6, 3); c.lookAt(0, 1.3, 0); c.updateMatrixWorld(); passo(1 / 30); if (L.fase === 'menu' && banco.oste.vicino && banco.finito) return L.fase; if (!banco.oste.vicino) { r.render(s, c); await dormi(20) } if (L.fase === 'menu') L.t = 0; await dormi(0) } return 'NON ARRIVATO ' + L.fase }
+window.vai = (sec, fino) => { for (let t = 0; t < sec; t += 1 / 60) { passo(); if (fino?.()) return t } return sec }
+window.ordina = (id) => { L.carte(); const v = L.voci.find((q) => q.id === id); v.caro = v.pieno = false; L.prendi(v); return L.fase }
+window.foto = (da, a, campo = 42) => { r.setSize(innerWidth, innerHeight, false); c.aspect = innerWidth / innerHeight; c.fov = campo; c.updateProjectionMatrix(); if (da) { c.position.set(...da); c.lookAt(...a) } else { c.position.copy(pos); c.lookAt(mira) } c.updateMatrixWorld(); A0.volta.position.copy(c.position); r.render(s, c); return r.domElement.toDataURL('image/jpeg', 0.88).split(',')[1] }
+window.pronto = true
+</script>

@@ -8,29 +8,18 @@ import { INDICE } from './persone-corpo.js'
 import { Reazione } from './reazione.js'
 import { protetto } from './armi.js'
 import { GESTI_ARMI, inGuardia, matrice } from './krampus-impugna.js'
+import { arto, gobba, piu, verso } from './krampus-attrezzi.js'
+import { GESTI_VICINO } from './krampus-vicino.js'
+import { GESTI_NEVE } from './krampus-neve-gesti.js'
 
 const { sin, cos, abs, PI, hypot, exp, min, max } = Math, GRADI = 180 / PI
 const lerp = (a, b, k) => a + (b - a) * k, stringi = (x, a, b) => max(a, min(b, x)), gira = (a) => Math.atan2(sin(a), cos(a))
-/** Una gobba: sale fra a e b, resta, scende fra c e d. */
-const gobba = (a, b, c, d, u) => liscio(a, b, u) * (1 - liscio(c, d, u))
 const QUI = { x: 0, y: 0, z: 0 }, QUA = { x: 0, y: 0, z: 0 }
 
 /** Quanto vicino deve esserci un bambino, un allievo o un maestro perché smettano di fare i bulli (metri). */
 export const CALMA = 14
 /** Quanto prima il bacino si prepara a un piede lontano (secondi). */
 const ANTICIPO = .16, SUOLA = .03 /* lo sci fra lo scarpone e la neve */, T_GIU = (c) => max(0, c.T[B.ginocchia] - c.T[B.by])
-
-// ───────── Gli attrezzi delle pose. x è «dalla sua parte»: + in fuori, − oltre il centro. Punti e versi seguono il busto, tranne quanto `m` li inchioda a un punto fermo.
-function arto(c, i, k, p, d, q, dita, g, m = 0) {
-  if (k <= 0) return
-  const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, a = (T[B.brx] * .5 + T[B.sx]) / GRADI * (1 - m), co = cos(a), si = sin(a), verso = (j, v) => { T[o + j] += (s * v[0] - T[o + j]) * k; T[o + j + 1] += (v[1] * co - v[2] * si - T[o + j + 1]) * k; T[o + j + 2] += (v[1] * si + v[2] * co - T[o + j + 2]) * k }
-  T[o] += (s * p[0] - T[o]) * k; T[o + 1] += (p[1] - T[o + 1]) * k; T[o + 2] += (p[2] - T[o + 2]) * k
-  verso(3, g); verso(6, d); verso(9, q); T[o + 12] += (dita - T[o + 12]) * k; T[o + 13] += (dita * .8 - T[o + 13]) * k; const h = i ? B.mR : B.mL; T[h] += (m - T[h]) * k
-}
-/** Somma gradi e metri ai bersagli: { sx: 4, bz: .03 }. */
-const piu = (c, k, o) => { for (const n in o) c.T[B[n]] += o[n] * k }
-/** Porta un canale verso un valore, qualunque cosa ci fosse. */
-const verso = (c, k, o) => { for (const n in o) c.T[B[n]] += (o[n] - c.T[B[n]]) * k }
 
 // ───────── I gesti. u = secondi dall'inizio, k = quanto conta adesso (entra ed esce piano), m = quello che gli serve, K = chi lo fa.
 // `serve`: distanza a cui bisogna essere per farlo; `cattiva`: mai con un protetto vicino. `segue` gira prima di posa e muove il corpo o fa partire gli eventi.
@@ -45,7 +34,7 @@ export const GESTI = {
     piu(c, k, { sx: 4 }); K.occhiSu(K.tu, k); piu(c, k, { tx: 8 }); for (const i of [0, 1]) { const o = i ? B.R : B.L; c.T[o] += (i ? -1 : 1) * .05 * k; c.T[o + 12] += (.55 - c.T[o + 12]) * k } verso(c, k, { broncio: .8, sorriso: .1 }) } },
   /** Due mani al petto. Prima il peso va sulla gamba dietro e le mani si raccolgono, poi spinge la gamba e le braccia arrivano per ultime. */
   spintone: { dura: 1.75, serve: .88, cattiva: true, segue(K, dt, u, m) {
-    K.voltaVerso(K.tu, .9); K.impulso(gobba(.24, .36, .46, .62, u) * (K.lontano() > .72 ? .85 : .2)); if (u > .37 && !m.dato) { const h = K.mani(K.petto(QUI)); if (h < .20 || u > .60) { m.dato = true; const l = K.lontano(); K.esce(l < 1.05 ? 'spintone' : 'manca', { ...K.direzione(), forza: l < 1.05 ? 1 : 0 }) } }
+    K.voltaVerso(m.tempo ? K.scarto() : K.tu, .9); if (m.tempo) K.affonda(.66, u, m.tempo); else K.impulso(gobba(.24, .36, .46, .62, u) * (K.lontano() > .72 ? .85 : .2)); if (u > .37 && !m.dato) { const h = K.mani(K.petto(QUI)); if (h < .20 || u > .60) { m.dato = true; const l = K.lontano(); K.esce(l < 1.05 ? 'spintone' : 'manca', { ...K.direzione(), forza: l < 1.05 ? 1 : 0 }) } }
   }, posa(K, c, u, k, m) {
     const carica = gobba(0, .29, .30, .46, u) * k, via = gobba(.30, .47, .64, .98, u) * k, dopo = gobba(.85, 1.15, 1.45, 1.75, u) * k, p = c.locale(QUA, ...K.xyz(K.petto(QUI))), z = stringi(p.z - .13, .30, .62)
     piu(c, carica, { bz: -.085, sx: -11, tx: 6, ginocchia: .06, by: -.01 }); piu(c, via, { bz: .05, brx: 3, sx: 9, tx: -9, ginocchia: .05 }); K.peso(carica * .8)
@@ -139,7 +128,7 @@ export const VIZI = {
   rutto: { dura: 1.8, seduto: true, segue(K, dt, u, m) { if (u > .5 && !m.n) { m.n = 1; K.esce('rutto', {}) } }, posa(K, c, u, k) { const g = gobba(0, .42, .8, 1.1, u) * k; piu(c, g, { sx: -7, tx: -13 }); verso(c, k * gobba(.42, .5, .95, 1.1, u), { bocca: .85 }); verso(c, k * liscio(1, 1.3, u), { sorriso: .9 }); arto(c, 0, g, [.02, 1.08, .19], [-.95, .1, 0], [0, 0, -1], .2, [1, -.6, 0]) } }
 }
 Object.assign(GESTI, GESTI_ARMI)
-const TUTTI = { ...GESTI, ...VIZI }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
+const TUTTI = { ...GESTI, ...VIZI, ...GESTI_VICINO, ...GESTI_NEVE }, DISPETTI = new Set(['spinta', 'pacca', 'spallata', 'corno', 'offeso'])
 
 export class Mosse {
   /** corpo: un Corpo di movimenti.js. evento(nome, dati): spintone, manca, testata, berretto, reso, pacca, spallata, passo, rintocco, resa, vinto, inchino…
@@ -170,7 +159,7 @@ export class Mosse {
   smetti() { for (const s of this.strati) s.via = true }
   get fa() { for (const s of this.strati) if (!s.via && GESTI[s.nome]) return s.nome; return this.R ? 'zuffa' : null }
   /** Cammina fin lì. giro: come girarsi all'arrivo. */
-  vai(x, z, { v = .95, giro = null, entro = .06 } = {}) { this.meta = { x, z, v, giro, entro }; if (this.stare !== 'piedi') this.alza() }
+  vai(x, z, { v = .95, giro = null, entro = .06, fianco = false /* cammina di lato, guardando dove dice giro */ } = {}) { this.meta = { x, z, v, giro, entro, fianco }; if (this.stare !== 'piedi') this.alza() }
   ferma() { this.meta = null }
   /** posto: { x, z, giro, quota, tavolo } col centro del sedile. come: 'stravacca' | 'mangia' | 'dorme'. */
   siedi(posto, come = 'stravacca') { if (this.R) return; this.posto = { quota: .46, y: this.c.y, ...posto }; this.voglia = 'siede'; this.come = come; this.meta = null; this.smetti() }
@@ -232,22 +221,31 @@ export class Mosse {
   volta(g, presto = .7) { this.verso_ = g; this.svolta = max(this.svolta, presto) }
   voltaVerso(q, presto) { if (q) this.volta(Math.atan2(q.x - this.c.x, q.z - this.c.z), presto) }
   versoTu(fermo, v, lato, gioco = .30) { const d = this.direzione(), l = this.lontano(); this.voltaVerso(this.tu, .7); if (l > fermo + (this.v > .05 || this.partenza > 0 ? .02 : gioco)) this.meta = { x: this.tu.x - d.x * fermo + d.z * lato, z: this.tu.z - d.z * fermo - d.x * lato, v: min(v, .35 + (l - fermo) * 1.1), giro: Math.atan2(d.x, d.z), entro: .05, segue: true }; else if (this.meta?.segue) this.meta = null }
+  /** Quanto corri, visto da lui: chiesto a ogni quadro di un colpo. x, z: dove sarai fra un attimo, così si volta lì e non dov'eri. */
+  scarto() { const q = this.tu, m = this.mira_ ??= { t: -9, vx: 0, vz: 0 }, dt = this.t - m.t; if (dt > 0) { const ok = dt < .1, e = ok ? 1 - exp(-dt * 18) : 1, lim = (v) => stringi(v, -4, 4); m.vx += ((ok ? lim((q.x - m.px) / dt) : 0) - m.vx) * e; m.vz += ((ok ? lim((q.z - m.pz) / dt) : 0) - m.vz) * e; m.px = q.x; m.pz = q.z; m.t = this.t } m.x = q.x + m.vx * .24; m.z = q.z + m.vz * .24; return m }
+  /** L'affondo: il passo con cui il colpo arriva addosso. Si regola su dove sei adesso: se ti scosti allunga, se sei sotto arretra. arrivo: a che distanza mano o arma toccano; T: quando. */
+  affonda(arrivo, u, T, prima = .36) { if (!this.tu || u > T + .06) return; if (this.meta) this.meta.giro = null /* l'ultimo ordine di cammino lo girava dov'era diretto prima, e il forcone passava di fianco; lo slancio invece resta */; const q = this.scarto(), l = this.lontano(), d = this.direzione(), via = q.vx * d.x + q.vz * d.z; if (u < T - prima) { if (via > .25 && l > arrivo) this.impulso(stringi(via + (l - arrivo - .35) * .8, 0, 2)) /* carica camminandoti dietro: piantato lì, te ne andavi */; return } if (abs(l - arrivo) < .05 && abs(via) < .1) return; this.impulso(stringi((l - arrivo) / max(.09, T - u) + stringi(via, -2, 2), -1.2, 3.2)) }
   impulso(v) { this.imp += v } diLato(v) { this.lat += v }
   /** Il peso sulla gamba che regge, prima che l'altra si stacchi. */
   peso(k) { this.caricoLato = max(this.caricoLato, k) }
   occhiSu(q, k) { if (!q || k <= .01) return; const h = q === this.tu ? this.testa(QUI) : { x: q.x, y: (q.y ?? 0) + 1.6, z: q.z }; this.c.guarda(h.x, h.y, h.z, k) }
+  /** Chi si avvicina lo si segue con gli occhi: `cura` (0..1) la decide krampus-accorge.js. La testa arriva fin dove arriva un collo; da seduti aiuta il busto. */
+  tieneDocchio(dt) {
+    const c = this.c, q = this.tu; let vuole = this.cura ?? 0; if (!q || this.altro || this.letto || this.come === 'dorme' && this.posto || c.cade) vuole = 0; const a = q ? gira(Math.atan2(q.x - c.x, q.z - c.z) - c.giro) : 0, lim = this.gira_ ? 1.75 : 1.95; this.gira_ = abs(a) > lim; if (this.gira_) vuole = 0
+    const w = this.occhi = lerp(this.occhi ?? 0, vuole, 1 - exp(-dt * (vuole > (this.occhi ?? 0) ? 5 : 2.6))); if (w < .02) return; if (this.stare !== 'piedi') piu(c, w, { sy: stringi(a * GRADI * .28, -20, 20), brx: -2 }); this.occhiSu(q, w * .92)
+  }
   risata(k) { if (k > .02) ridi(this.c, this.t, k) }
   colpetto(f) { this.campane.va += 2.6 * f * (this.caso() < .5 ? -1 : 1); this.campane.vl += 2.2 * f * (this.caso() < .5 ? -1 : 1); if (f > .1) this.esce('rintocco', { forza: min(1, f * this.libere()) }) }
   libere() { return 1 - .92 * this.muta }
 
   /** Un quadro. mondo: { tu, vicini } (chi c'è attorno, con bimbo / bambino / ruolo). */
   passo(dt, mondo) {
-    if (dt <= 0) return; dt = min(dt, .1); const c = this.c, T = c.T; this.t += dt; if (mondo) { if (mondo.tu && !this.altro) this.tu = mondo.tu; this.vicini = mondo.vicini ?? this.vicini }
+    if (dt <= 0) return; dt = min(dt, .1); const c = this.c, T = c.T; this.t += dt; if (mondo) { if (mondo.tu && !this.altro) this.tu = mondo.tu; this.vicini = mondo.vicini ?? this.vicini } if (c.aria && !this.strati.some((s) => s.G.vola)) c.aria = 0 // un salto lasciato a metà da una zuffa
     if (this.R) return this.lotta(dt); if (this.S) return this.scivola(dt)
     this.imp = this.lat = this.svolta = this.caricoLato = this.zitte = 0; this.verso_ = null
     // un bambino che si avvicina ferma tutto, a qualunque punto fosse il gesto
     if (this.strati.some((s) => !s.via && s.G.cattiva)) { const p = this.bimbo(); if (p) { this.tu = p; this.altro = null; this.inchina() } }
-    for (const s of this.strati) { const G = s.G, serve = G.serve && !s.via && !s.vicino; if (serve) { const l = this.lontano(); if (l > G.serve + .15) { this.versoTu(G.serve, .95, 0, .06); s.k = min(s.k, 0); s.attende = (s.attende ?? 0) + dt; if (s.attende > 9) s.via = true; continue } if (this.v > .25) { this.meta = null; continue } s.vicino = true; this.meta = null }
+    for (const s of this.strati) { const G = s.G, serve = G.serve && !s.via && !s.vicino && !s.m.tempo /* in una lite non aspetta di esserti addosso: l'affondo lo porta lì, in tempo */; if (serve) { const l = this.lontano(); if (l > G.serve + .15) { this.versoTu(G.serve, .95, 0, .06); s.k = min(s.k, 0); s.attende = (s.attende ?? 0) + dt; if (s.attende > 9) s.via = true; continue } if (this.v > .25) { this.meta = null; continue } s.vicino = true; this.meta = null }
       s.u += dt * (s.ritmo ?? 1); s.k = stringi(s.k + (s.via ? -dt / (G.lascia ?? .42) : dt / (G.entra ?? .22)), 0, 1); if (!s.via) { G.segue?.(this, dt, s.u, s.m); if (s.u > (s.m.dura ?? G.dura)) s.via = true } if (s.via && !s.finito) { s.finito = true; G.fine?.(this, s.m) } }
     this.strati = this.strati.filter((s) => !(s.via && s.k <= 0)); if (this.meta?.segue && !this.strati.some((s) => !s.via && (s.G.serve || s.nome === 'avanza'))) this.meta = null; if (this.stare === 'piedi' && this.dopo && !this.posto) { const [n, m] = this.dopo; this.dopo = null; n === 'zuffa' ? this.zuffa(m) : this.chiedi(n, m) }
     if (this.torna && (this.torna.t -= dt) <= 0) { const q = this.torna; this.torna = null; if (!this.fa && q.altro.stare === 'piedi') this.chiedi(q.nome, { altro: q.altro, risposta: true }) }
@@ -255,7 +253,7 @@ export class Mosse {
     // chi si alza si tira su con calma, anche se aveva una mano al viso: la sveltezza dei gesti torna quando è in piedi
     const sale = this.sale = this.stare !== 'piedi' ? (this.voglia === 'piedi' ? min(1, (this.sale ?? 0) + dt / .3) : max(0, (this.sale ?? 0) - dt / .3)) : max(0, (this.sale ?? 0) - dt / .9), calmo = liscio(0, .6, sale)
     c.fretta = lerp((this.stare === 'piedi' ? lerp(.90, 1.06, this.cam ?? 0) : .74) + .35 * min(1, this.strati.length), .80, calmo); this.base(dt)
-    inGuardia(this, dt); for (const s of this.strati) if (s.k > 0) s.G.posa?.(this, c, s.u, liscio(0, 1, s.k), s.m)
+    this.tieneDocchio(dt); inGuardia(this, dt); for (const s of this.strati) if (s.k > 0) s.G.posa?.(this, c, s.u, liscio(0, 1, s.k), s.m)
     inGuardia(this, dt, true)
     // dopo uno scherzo non si perdono di vista: si tengono d'occhio finché non ne parte un altro
     if (this.altro && this.stare === 'piedi') { const w = this.occhio = lerp(this.occhio ?? 0, this.fa || this.lontano() > 2.6 ? 0 : 1, 1 - exp(-dt * 4)); this.occhiSu(this.tu, w * .8 * (.8 + .2 * sin(this.t * .9 + this.seme))) }
@@ -303,7 +301,7 @@ export class Mosse {
   sposta(dt) {
     const c = this.c; if (this.stare !== 'piedi') { c.vx = c.vz = 0; this.v = 0; this.g = c.giro; return }
     let vuole = 0, g = this.verso_, presto = this.svolta, dx = 0, dz = 0; const M = this.meta
-    if (M) { dx = M.x - c.x; dz = M.z - c.z; const l = hypot(dx, dz); if (l < M.entro && this.v < .2) { if (M.giro != null) { g = M.giro; presto = .8 } if (M.giro == null || abs(gira(M.giro - c.giro)) < .06) { this.meta = null; this.arrivato = true } } else { g ??= Math.atan2(dx, dz); if (l < .45 && M.giro != null && abs(gira(M.giro - Math.atan2(dx, dz))) > .6) g = c.giro; presto = max(presto, .75); const storto = abs(gira(Math.atan2(dx, dz) - c.giro)); vuole = min(M.v, Math.sqrt(2 * .95 * l)) * (l < .5 ? 1 : 1 - .85 * liscio(.5, 1.5, storto)); dx /= l || 1; dz /= l || 1 } }
+    if (M) { dx = M.x - c.x; dz = M.z - c.z; const l = hypot(dx, dz); if (l < M.entro && this.v < .2) { if (M.giro != null) { g = M.giro; presto = .8 } if (M.giro == null || abs(gira(M.giro - c.giro)) < .06) { this.meta = null; this.arrivato = true } } else { if (M.fianco) { g ??= M.giro; presto = 1 } g ??= Math.atan2(dx, dz); if (!M.fianco && l < .45 && M.giro != null && abs(gira(M.giro - Math.atan2(dx, dz))) > .6) g = c.giro; presto = max(presto, .75); const storto = abs(gira(Math.atan2(dx, dz) - c.giro)); vuole = min(M.v, Math.sqrt(2 * .95 * l)) * (l < .5 || M.fianco ? 1 : 1 - .85 * liscio(.5, 1.5, storto)); dx /= l || 1; dz /= l || 1 } }
     // la partenza: prima il peso
     const voltare = g != null && abs(gira(g - c.giro)) > .25, muove = vuole > .08 || voltare; let aspetta = false
     if (muove && !this.partito && this.v < .06) { if (this.partenza <= 0) { this.partenza = .32; const G = c.giro, d = (i) => (c.piedi[i].x - c.x) * sin(G) + (c.piedi[i].z - c.z) * cos(G); if (abs(d(0) - d(1)) > .05) c.turno = d(0) < d(1) ? 0 : 1; else if (abs(c.X[B.bx]) > .015) c.turno = c.X[B.bx] > 0 ? 1 : 0 } this.partenza -= dt; this.peso(1); if (this.partenza > 0) { vuole = 0; aspetta = true } else this.partito = true } else if (this.v > .06) this.partito = true; else if (!muove) { this.partito = false; this.partenza = 0 } else if (this.v < .3) this.peso(.6)

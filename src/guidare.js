@@ -3,7 +3,7 @@
 // neve soffice, ghiaccio e acqua in peso.js, ammaccature e fuoco in danni.js.
 //   mondo.mezzi.lista   { nome, x, z, giro, f (fisica, se si è mosso), visto, chi (chi ci sta sopra), vita }
 //   giro.mezzo          = mondo.mezzi mentre si sale, si guida o si scende; null se no
-import { Salita } from './salita-viva.js'
+import { Salita, accantoTavola } from './salita-viva.js'
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { cadi } from './caduta.js'
@@ -18,6 +18,7 @@ import { Scansa } from './scansa-gente.js'
 import { Investire } from './investire.js'
 import { Lama } from './gatto.js'
 import { Peso } from './peso.js'
+import { Sgancio } from './sgancio.js'
 import { Danni } from './danni.js'
 import { SolchiMezzi } from './solchi-mezzi.js'
 import { SottoCingoli } from './sotto-cingoli.js'
@@ -31,6 +32,10 @@ export const REGOLE_GUIDA = { sale: 1.05, scende: 0.8, avvia: 0.55, vicino: { sl
 perLivello(REGOLE_GUIDA, { leggera: { vede: 200, grado: 1, neve: 0.5 }, media: { vede: 260, neve: 0.75 }, ultra: { vede: 420, neve: 1.4 } })
 const PAD = { xbox: 1, ps: 1 }
 /** Che cosa fa adesso il tasto della lama. */
+/** Con la tavola: sganciarsi fino a stare in piedi lì accanto, o riagganciarsi da lì (sgancio.js senza l'ultimo pezzo, dove la si ribalta). */
+class InPiedi extends Sgancio { constructor(...a) { super(...a); if (this.verso < 0) this.u = InPiedi.fin } passo(dt, d) { return super.passo(dt, d) || (this.verso > 0 && this.u >= InPiedi.fin) } }
+InPiedi.fin = 0.72
+const latoTavola = (d) => (d.guardia === 'goofy' ? -1 : 1), rimetti = (tu) => { const T = tu.tavola3d?.addosso ? tu.tavola3d : null; if (T) T.gruppo.visible = true; for (const P of tu.piedi) if (P.userData.sci) P.userData.sci.visible = !T }
 const LAMA_DICE = { giu: ['Alza la lama'], pronta: ['Alza la lama', 'forte'], su: ['Abbassa la lama'], carica: ['Abbassa la lama'] }
 const verso = (a) => Math.atan2(Math.sin(a), Math.cos(a)), caso = (a, b) => a + Math.random() * (b - a)
 const STILE = `#guidaBox{position:absolute;z-index:4;left:50%;bottom:calc(20px + var(--giu,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;gap:10px;align-items:center;transition:transform .25s,opacity .18s;font:700 clamp(17px,3.4vmin,25px)/1.15 var(--t,sans-serif);color:#fff;white-space:nowrap}
@@ -74,8 +79,9 @@ export class Mezzi {
     const G = this.giro, d = this.d; if (!d || G.salita || G.stacco || d.caduta || d.aria || q.perso) return false
     this.sveglia(q); const gatto = this.davvero(q); let l = 0; if (gatto && !q.f.giu && !(l = this.salita.lato(q, d.x, d.z))) { this.A?.avviso?.(q.T.di === 'gatto' ? 'Qui la portiera non si apre: non c’è posto' : 'Qui non c’è posto per salire', 'occhio', 1900); return false } if (q.corpo) this.lama.slitte.posa(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
     const furto = !!q.chi, aPiedi = !!d.piedi; if (q.chi && !gatto) this.autisti.scaccia(q, this.lato)
-    const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'; this.chiSale = gatto ? { x: d.x, z: d.z, rotta: d.rotta, aPiedi, sci: !this.M.pedone?.dentro && d.attrezzo !== 'tavola' } : null; if (gatto && !f.giu) this.monta(l)
+    const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'; const suoi = !this.M.pedone?.dentro, tav = suoi && d.attrezzo === 'tavola' ? latoTavola(d) : 0; this.chiSale = gatto ? { ...(tav ? accantoTavola(d.x, d.z, d.rotta, tav) : { x: d.x, z: d.z, rotta: d.rotta }), aPiedi, sci: suoi, tavola: tav } : null; if (gatto && !f.giu) this.monta(l)
       if (!q.mio) { q.mio = true; vivo.manda('reato', { tipo: 'furto', x: f.x, z: f.z, gravita: furto ? 1.5 : 0.7 }) } return null }
+    if (gatto && !d.piedi && d.attrezzo === 'tavola') { d.trick = null; d.uovo = 0; G.stacco = new InPiedi(1, d, via); return true } // ci si sgancia, in piedi accanto alla tavola; a prenderla pensa salita-viva.js
     if ((d.piedi || d.attrezzo !== 'tavola') && G.staccati(1, via)) return true; via(); return true
   }
   /** Sul gatto si sale davvero: salita-viva.js. */
@@ -91,13 +97,13 @@ export class Mezzi {
   }
   /** Giù dal mezzo: con le proprie gambe, o sbalzati (`sbalzato`: { v, dx, dz }). */
   fuori(sbalzato = null) {
-    const q = this.q, d = this.d, G = this.giro, U = this.salita.attiva && !sbalzato ? this.salita.qui() : null, [x, z] = U ? [U.x, U.z] : this.accanto(), rotta = U?.rotta ?? q.f.rotta; this.salita.finisci(); this.scendeVero = false; q.sci = 0; this.q = null; this.fase = ''; G.mezzo = null; document.body.classList.remove('guida'); q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta
-    d.metti(x, z, sbalzato ? Math.atan2(sbalzato.dx, -sbalzato.dz) : rotta); d.v = 0; d.immune = 0; d.mezzo = null; if (this.sc) { this.sc.posaPrima = null; for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true }
+    const q = this.q, d = this.d, G = this.giro, U = this.salita.attiva && !sbalzato ? this.salita.qui() : null, tav = U?.tavola ? accantoTavola(U.x, U.z, U.rotta, U.tavola, -1) : null, [x, z] = tav ? [tav.x, tav.z] : U ? [U.x, U.z] : this.accanto(), rotta = U?.rotta ?? q.f.rotta; this.salita.finisci(); this.scendeVero = false; q.sci = 0; this.q = null; this.fase = ''; G.mezzo = null; document.body.classList.remove('guida'); q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta
+    d.metti(x, z, sbalzato ? Math.atan2(sbalzato.dx, -sbalzato.dz) : rotta); d.v = 0; d.immune = 0; d.mezzo = null; if (this.sc) { this.sc.posaPrima = null; rimetti(this.sc.tu) }
     const aPiedi = this.M.pedone?.esce?.() // salito camminando: si scende camminando, gli sci restano dove li hai lasciati
-    if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && this.peso.lago.vale && this.peso.lago.aperta(x, z)) this.peso.lago.tuffa(d, { da: 'mezzo', giu: 1.2 }); else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
+    if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && this.peso.lago.vale && this.peso.lago.aperta(x, z)) this.peso.lago.tuffa(d, { da: 'mezzo', giu: 1.2 }); else if (!aPiedi && tav) { d.trick = null; G.stacco = new InPiedi(-1, d, () => null) } else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
   }
   /** Se qualcosa porta via chi guida (cartina, impianto): il mezzo resta dov'è. */
-  molla() { const q = this.q; if (!q) return; this.salita.finisci(); this.scendeVero = false; q.sci = 0; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
+  molla() { const q = this.q; if (!q) return; this.salita.finisci(); this.scendeVero = false; q.sci = 0; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) rimetti(this.sc.tu); if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
   /** Dove si lasciano restano, anche domani. */
   ricorda() { const io = this.A?.io ?? this.io; if (io) { io.mezzi = this.lista.filter((q) => q.mio && q.f && !q.perso).slice(-8).map((q) => [q.nome, q.id, Math.round(q.f.x * 10) / 10, Math.round(q.f.z * 10) / 10, Math.round(q.f.rotta * 100) / 100]); this.A?.salva?.() } }
   rimetti(io) { this.io = io; for (const [nome, id, x, z, r] of io?.mezzi ?? []) { const q = this.lista[id]; if (!q || q.nome !== nome || q.f || !Number.isFinite(x + z + r)) continue; q.x = x; q.z = z; q.giro = Math.PI - r; q.mio = true; q.guidato = false; q.spegni?.(); q.spegni = null; q.altrove = true } }
@@ -122,7 +128,7 @@ export class Mezzi {
     const x0 = f.x, z0 = f.z; let gas = 0, sterzo = 0, freno = true
     if (this.fase === 'raddrizza') { f.rollio *= Math.exp(-dt * 4.2); if (Math.abs(f.rollio) < 0.04) { f.giu = false; f.metti(f.x, f.z, f.rotta, 0); this.fase = 'sale'; this.t = 0; this.urti.tonfo(q, 0.5); if (this.chiSale) this.monta(this.salita.lato(q, this.chiSale.x, this.chiSale.z) || 1) } }
     else if (this.salita.attiva) { const e = this.salita.passo(dt, c); if (e === 'fuori') return this.fuori(); if (e === 'dentro') { this.salita.finisci(); this.fase = 'sale'; this.t = 1e3 } }
-    else if (this.scendeVero) { if (Math.hypot(f.vx, f.vz) < 0.08) { this.scendeVero = false; if (!this.salita.scendi(q, true)) { this.fase = 'guida'; this.t = 1; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; this.A?.avviso?.(G ? 'Qui la portiera non si apre: sposta il gatto' : 'Qui non c’è posto per scendere', 'occhio', 2200) } } }
+    else if (this.scendeVero) { if (Math.hypot(f.vx, f.vz) < 0.08) { this.scendeVero = false; if (!this.salita.scendi(q, true, this.d.attrezzo === 'tavola' ? latoTavola(this.d) : 0)) { this.fase = 'guida'; this.t = 1; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; this.A?.avviso?.(G ? 'Qui la portiera non si apre: sposta il gatto' : 'Qui non c’è posto per scendere', 'occhio', 2200) } } }
     if (this.salita.attiva || this.scendeVero || this.fase === 'raddrizza') void 0
     else if (this.fase === 'sale') { if (this.t > REGOLE_GUIDA.sale) { this.fase = 'guida'; this.t = 0; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; if (!q.motore) this.A?.avviso?.('Non parte più: è distrutto', 'occhio', 2200) } }
     else if (this.fase === 'scende') { if (this.t > REGOLE_GUIDA.scende) return this.fuori() }
@@ -200,7 +206,7 @@ export class Mezzi {
   casella() {
     if (this.box || typeof document === 'undefined') return; document.head.append(Object.assign(document.createElement('style'), { textContent: STILE })); const b = this.box = Object.assign(document.createElement('div'), { id: 'guidaBox' }); (document.getElementById('sci') ?? document.body).append(b); b.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-usa]')) { e.preventDefault(); e.stopPropagation(); this.usa() } })
   }
-  segno(k) { return this.A?.segno?.(k) ?? '' }
+  segno(k) { return (this.A?.segno?.(k) ?? '').replace('#i-cambia"', '#i-foto"') /* col dito «Da dentro» non ha un tasto suo: si disegna la macchina da presa */ }
   cartello() {
     if (this.cannone.e || (this.spara && !this.q && !this.puo)) { const su = !!this.cannone.e, cosa = `cannone${su}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.add('su'); const t = (k, n, f = '') => `<button type="button" ${k === 'usa' ? 'data-usa' : 'tabindex="-1"'} class="${f}">${this.segno(k)}${n}</button>`; this.box.innerHTML = su ? t('usa', 'Lascia') + t('salto', 'Spara neve', 'forte') : t('usa', 'Comanda <small>Cannone sparaneve</small>', 'forte'); return }
     const q = this.q ?? this.puo, cosa = !q ? '' : `${this.q ? this.fase : 'fuori'}${q.id}${q.chi ? 'c' : ''}${q.f?.giu ? 'g' : ''}${this.q && q.T.di === 'gatto' ? this.lama.dice() : ''}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.toggle('su', !!q && (!this.q || this.fase === 'guida')); if (!q) return
