@@ -5,6 +5,9 @@ const [, , D, P] = process.argv, t0 = Date.now(), T = { '.html': 'text/html', '.
 const SPIA = () => {
   const di = (...q) => { try { navigator.sendBeacon('/__spia', q.join(' ').slice(0, 1500)) } catch {} }; di('APERTA', navigator.userAgent, innerWidth + 'x' + innerHeight, 'dpr', devicePixelRatio)
   addEventListener('error', (e) => di('ERRORE', e.message ?? '', e.filename ?? '', e.lineno ?? '', e.error?.stack ?? e.target?.src ?? ''), true); addEventListener('unhandledrejection', (e) => di('RIFIUTO', e.reason?.stack ?? '', String(e.reason)))
+  // chi prepara programmi sulla scheda, quanto ha aspettato il suo turno e quanto ci ha messo (src/avvio-iphone.js)
+  const A = { subito: [0, 0, 0, 0], dopo: [0, 0, 0, 0] }; let dette = 0; window.__attese = (u, n, a, d) => { const q = A[u ? 'subito' : 'dopo']; q[0]++; q[1] += n; q[2] = Math.max(q[2], a); q[3] += d; if (d > 1500) di('LENTO', u ? 'subito' : 'dopo', n, 'pezzi', Math.round(d), 'ms') }
+  setInterval(() => { const n = A.subito[0] + A.dopo[0]; if (n === dette) return; dette = n; di('ATTESE', ...Object.entries(A).map(([k, [g, p, a, d]]) => `${k}: ${g} gruppi ${p} pezzi, attesa al massimo ${Math.round(a)} ms, lavoro ${Math.round(d)} ms ·`)) }, 4000)
   addEventListener('webglcontextlost', () => di('SCHEDA PERSA'), true); addEventListener('pagehide', () => di('PAGINA VIA'))
   for (const k of ['error', 'warn']) { const v = console[k]; console[k] = (...q) => { di('CONSOLE', k, ...q.map((o) => o?.stack ?? String(o))); v.apply(console, q) } }
   // quanto si chiede alla scheda, voce per voce: vertici, immagini, fogli su cui si disegna. Su un iPhone sta tutto nella stessa memoria della pagina
