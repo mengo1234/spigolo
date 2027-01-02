@@ -277,6 +277,25 @@ Le foto sono quelle delle altre chat. Sotto 9 il gesto resta aperto. Il voto rig
 
 I giri di impianti, zaino e Krampus hanno salvato materiale ma sono rossi nel complesso. Per le mosse della regia ho letto le foto in dopo.log. Il controllo [paese-11](https://github.com/mengo1234/spigolo/actions/runs/53143194994) mostra un tratto di neve e il giocatore sul margine. Ronda e fila alla fermata non viste in questa immagine.
 
+## Rinforzi e strisce, 2 gennaio
+
+Prima di scegliere il lato di arrivo, la pattuglia, il furgone e il camion controllano anche la coda del mezzo. Se alla fermata prevista il veicolo occuperebbe lo spazio di chi attraversa o aspetta sulle strisce, scartano quel lato anche quando l'altro ha già una coda. Se mancano ingressi liberi ricontrollano dopo 0,35 s. L’intervallo di 3,4 s fra le partenze resta invariato.
+
+[Giro 53313860170](https://github.com/mengo1234/spigolo/actions/runs/53313860170) su main 02e3f2dd. Verdi 18 casi su tre orientamenti della strada e due sensi di marcia, rinforzi, strada-viva, protetti-urti, bambini-salvi e compilazione. Il controllo riguarda la scelta iniziale. Se arriva un pedone in seguito, la frenata resta al traffico. Ripresa della colonna sulle strisce in partita, non visto.
+
+## Foto del cambio arma e delle reazioni al salto, 2 gennaio
+
+[Giro Zaino](https://github.com/mengo1234/spigolo/actions/runs/53309967318/artifacts/18471491193) e [giro Krampus](https://github.com/mengo1234/spigolo/actions/runs/53309564363/artifacts/18471180910). Entrambi verdi.
+
+| Gesto | Voto | Difetto visibile |
+|---|---|---|
+| Cambio arma a piedi | 5/10 | In posa-cambio-piedi-foglio.jpg a 13,2 s l'arma è nelle due mani. A 13,4 s è già dietro lo zaino con la destra sul fianco e la sinistra bassa. Aggancio non visto. |
+| Cambio arma sugli sci | 4/10 | In posa-cambio-sci-foglio.jpg a 5,9 s il bastoncino destro sale col fucile dietro la testa. A 6,6 s la canna si sovrappone al casco e la mano è già davanti al busto. |
+| Cambio arma sulla tavola | 6/10 | In posa-cambio-tavola-foglio.jpg a 5,5 s si vede la neve fra cinghia e zaino. Il fucile sembra sospeso. Ripensamento non visto, mancano i fotogrammi fra 8 e 9,8 s. |
+| Vroni esulta | 7/10 | In insalto/vince-lui.jpg a 110,62 s i pugni sono alla stessa altezza e i gomiti quasi a specchio. In vince-gioco.jpg un gettone copre il bacino. |
+| Zack risponde al salto | 5/10 | In insalto/salta-lui.jpg a 117,85 s le punte si alzano ma le code si confondono con la neve. In salta-gioco.jpg da 11,8 metri il distacco si legge appena. |
+| Murl dice no | 4/10 | In insalto/no-lui.jpg a 125,65 s le mani restano alla cintura. In no-gioco.jpg si vede che guarda indietro ma il diniego è poco chiaro. Movimento della testa non visto. |
+
 ## Passanti, mezzo passo di lato del 2 gennaio
 
 Quando il giocatore passa davanti a chi aspetta, il mezzo passo non spinge più di lato i piedi fermi. Il passante controlla il terreno a metà e alla fine del passo, anche nella direzione in cui si sta ancora muovendo se il varco si chiude.
