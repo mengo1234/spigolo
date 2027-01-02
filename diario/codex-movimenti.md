@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Krampus in gara e schivata di Murl, 2 gennaio
+
+Nel [giro della gara](https://github.com/mengo1234/spigolo/actions/runs/53283277434) la prova fallisce. Il registro segnala «bimbi» a 133,72 s e la gara di Zack si interrompe. Sorpasso, richiamo e vittoria di Vroni, non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Sfida di Zack | 4/10 | In gara/sfida Zack alza una mano. In sfida-gioco la mano si confonde col pelo e la sfida si legge poco. |
+| Accelerazione | 4/10 | In gara/spinge-lui a 13,1 m/s Zack tiene il busto quasi verticale. Si distingue appena la piega delle gambe. |
+| Ripresa esterna | 1/10 | In gara/passato e gara/chiama si vede il bordo della cupola del cielo su fondo nero. La ripresa non mostra il gesto. |
+| [Schivata di Murl](https://github.com/mengo1234/spigolo/actions/runs/53280586469) | 6/10 | Prima 5. In schiva/capo-atterra il braccio di Hias non si sovrappone più a Murl. In capo-salta alzano le braccia quasi a specchio, a 0,05 s di distanza. |
+
 ## Hias e Murl schivano lo sciatore, 2 gennaio
 
 Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53275354180) entrambi evitano lo sciatore, ma fallisce il controllo finale sul ritorno alle loro attività. Nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53278300097) passa anche quel controllo. A 9 m/s entrambi si spostano di 1,70 m. La distanza minima dallo sciatore è 1,65 m per Hias e 1,62 m per Murl.
@@ -370,3 +381,9 @@ La direzione del colpo orienta il collo e le spalle. Il peso previsto oltre le s
 - [Passi](https://github.com/mengo1234/spigolo/actions/runs/53155046544). Adulto colpito da due direzioni a 30, 60 e 120 fotogrammi al secondo. Testa e petto si spostano nel verso del colpo, passi completati e scivolamento degli appoggi pari a zero nei sei casi.
 - [Caduta e testimoni](https://github.com/mengo1234/spigolo/actions/runs/53155196300). In pendenza il centro della mano scende a circa 3 cm dalla neve. Nella simulazione con muro, spettatori e telefono parte una sola chiamata. Protetti esclusi. Verdi costruzione, protetti-urti, bambini-salvi, reazione-punti e rissa-risponde.
 - Foto delle nuove reazioni in partita, non visto. Il [giro Mac precedente](https://github.com/mengo1234/spigolo/actions/runs/53150101675) segnalava un modello mancante al giro 0 e precede le modifiche. Per la nuova ripresa resta il giro affidato alla regia.
+
+## Pugni a contatto, 2 gennaio
+
+Su `codex/movimenti-pugni` il jab, il diretto, il gancio e il pugno al corpo contro un adulto con scheletro usano il percorso del guanto dopo la posa. Prima il gioco poteva far reagire chi era stato mirato anche quando il controllo del contatto non trovava nulla. Ora, durante l’estensione, il gioco controlla il tratto fra due fotogrammi e la visuale dal petto al contatto. Se il guanto manca, rientra senza provocare una reazione. Restano invariati spinte, calci e personaggi senza scheletro attivo.
+
+[Giro GitHub 53284747857](https://github.com/mengo1234/spigolo/actions/runs/53284747857). Verdi costruzione, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti e piedi-affondo. [Controllo del guanto](https://github.com/mengo1234/spigolo/actions/runs/53284747857/job/165015561173) con scheletro e guanti del gioco a 30, 60 e 120 fotogrammi al secondo. In 60 simulazioni il controllo ha autorizzato 12 contatti singoli e nessuno nei 48 casi di spostamento laterale, muro, maestro o interruzione. Il controllo conta gli impatti prima degli effetti. Foto del nuovo contatto in partita, non visto. Resta la richiesta alla regia per rissa-partita.

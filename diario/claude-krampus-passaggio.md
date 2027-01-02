@@ -178,8 +178,8 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 ## Uno di loro si è perso in pista
 - `src/krampus-smarrito.js` (chi decide), gesti `cerca`, `niente`, `cenno`, `aspetta`, `grazie` in `krampus-gara-posa.js`. Usa il gancio della gara: `k.gara.segue = true`.
 - Chi si perde (succedeva già, ma restava fermo e basta) sta di traverso e cerca la strada. Arrivi: fa finta di niente. Ti fermi lì accanto: ci pensa e ti viene dietro nelle tue tracce, si ferma se ti fermi. Dopo 260 m sa dov'è, ringrazia, +1 rispetto. Se lo semini si perde di nuovo.
-- Visto: i gesti solo nello studio. In partita ancora da vedere (`prove/krampus-smarrito-partita.mjs`, porta 5492).
-- Prove: `prove/krampus-smarrito.mjs` (11).
+- Giro Mac 53291441319 (`prove/krampus-smarrito-partita.mjs`, porta 5492): cerca, finge, segue e aspetta visti in partita. Ringraziava alle spalle di Bomba, non si vedeva: adesso affianca e si mette un po' avanti (ancora da vedere).
+- Prove: `prove/krampus-smarrito.mjs` (12).
 
 ## Ti fanno la gara in pista
 
