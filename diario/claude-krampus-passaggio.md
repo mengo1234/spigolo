@@ -171,6 +171,15 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Gesto `balzo` in `krampus-vicino.js` (stessi tempi: stacca .12, vola .40). In volo il corpo lo porta il gesto e la giornata lo segue (`k.balzo` in `krampus-guida.js`); `vola: true` è il segno dei gesti che possono stare in aria.
 - Neve dei salti rifatta: gli schizzi salivano 14 centimetri, ora arrivano al ginocchio.
 - Visto in partita (giro Mac 53275354180): il salto e la neve si vedono, Bomba passa a 1,7 m. Rosse due prove: se ti fermavi accanto a lui senza superarlo non diceva più niente; corretto.
-- Giro Mac 53278300097 verde, spruzzo compreso; nuvola 53278533235 verde. Dalle foto: Hias e Murl atterravano nello stesso punto. Ora chi salta guarda dove atterrerà l'altro (`giu`).
+- Giro Mac 53278300097 verde, spruzzo compreso; nuvola 53278533235 verde. Dalle foto: Hias e Murl atterravano nello stesso punto. Ora chi salta guarda dove atterrerà l'altro (`giu`); visto in partita, giro Mac 53280586469: uno per parte, 1,88 m fra loro.
 - Costo nei conti: 0,066 ms a quadro contro 0,048 di main (`krampus-sfida.mjs`): da misurare sul PC.
 - Prove: `prove/krampus-schiva.mjs` (17), `prove/krampus-schiva-partita.mjs`.
+
+## Ti fanno la gara in pista
+
+Prima chi sciava non ti vedeva: era escluso da ogni reazione, e se lo guardavi si piantava in mezzo alla pista per litigare.
+- `src/krampus-gara.js` decide: ti nota, ti guarda, ci sta o scuote la testa (dipende da quanto gli piace sciare). In gara conta quanto correte davvero: ha un fiato che si consuma oltre il suo passo e torna quando molla, ti aspetta se resti indietro, si volta a cercarti.
+- Finisce se ti fermi, se cadi, se uno stacca l'altro o se finisce la sua discesa. Se lo batti dopo almeno 200 metri ti porta rispetto (+1).
+- `src/krampus-gara-posa.js`: accucciato, lo sguardo dietro la spalla, otto gesti fatti sciando. Strisce dello studio: `gara_*`.
+- Chiunque di loro scii ti gira al largo (`scansa`, in `krampus-giornata.js`). Coi bambini in pista niente gara, e chi la sta facendo smette e rallenta.
+- Prove: `prove/krampus-gara.mjs` (14, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
