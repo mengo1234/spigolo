@@ -44,7 +44,44 @@ function coppia(g, i, gruppo) {
   o.count = 0
   o.visible = false
   gruppo.add(o)
-  return { o, giacca: POSTI_CABINA[i].giacca, vicini: {}, posa: new Matrix4(), presa: new PresaPaio(g), anta: z > 0 ? 1 : 0, su, da, centro: centro.applyQuaternion(spalla) }
+  return { o, giacca: POSTI_CABINA[i].giacca, vicini: {}, posa: new Matrix4(), presa: new PresaPaio(g), anta: z > 0 ? 1 : 0, su, da, capo: capo(g), centro: centro.applyQuaternion(spalla) }
+}
+
+/** Quattro punti del capo, agli estremi: a metà c'è il centro della testa in qualunque posa. */
+function capo(g) {
+  const z = g.userData.zone, pos = g.attributes.position, { viso, casco, berretto } = officina.PARTE, e = []
+  for (const asse of ['getX', 'getZ']) {
+    let a = -1, b = -1
+    for (let i = 0; i < z.length; i++) if ([viso, casco, berretto].includes(z[i] >> 6)) {
+      if (a < 0 || pos[asse](i) < pos[asse](a)) a = i
+      if (b < 0 || pos[asse](i) > pos[asse](b)) b = i
+    }
+    e.push(a, b)
+  }
+  return e
+}
+
+// Mentre ruotano verso la spalla gli sci passano accanto al capo: se l'asse del
+// paio gli arriva più vicino di LARGO, il paio si scosta di quanto manca.
+const LARGO = .27, testa = new Vector3(), punto = new Vector3(), lungo = new Vector3(), spallaVia = new Vector3(), testaVia = new Vector3()
+function scosta(c, persona, porta) {
+  const k = Math.min(1, porta / .2) * Math.min(1, (1 - porta) / .3)
+  if (k <= 0) return
+  testa.set(0, 0, 0)
+  for (const i of c.capo) testa.add(persona.getVertexPosition(i, punto))
+  testa.multiplyScalar(1 / c.capo.length).applyMatrix4(persona.matrix)
+  lungo.setFromMatrixColumn(m, 2).normalize()
+  punto.setFromMatrixPosition(m).sub(testa)
+  punto.addScaledVector(lungo, -punto.dot(lungo))
+  // sempre dalla parte della spalla che li porta: verso il lato più vicino, a metà strada cambierebbe verso di colpo
+  spallaVia.setFromMatrixColumn(persona.matrix, 0).multiplyScalar(-1)
+  spallaVia.addScaledVector(lungo, -spallaVia.dot(lungo))
+  if (spallaVia.length() < .2) return
+  spallaVia.normalize()
+  const s = punto.dot(spallaVia), h2 = Math.max(0, punto.lengthSq() - s * s) / (LARGO * LARGO)
+  if (h2 >= 1) return
+  const w = (1 - h2) * (1 - h2), manca = Math.max(0, LARGO - s)
+  m.setPosition(testaVia.setFromMatrixPosition(m).addScaledVector(spallaVia, k * k * (3 - 2 * k) * w * manca))
 }
 
 function infila(c, cabina, apertura) {
@@ -157,6 +194,7 @@ export class Portasci {
       da.lerp(aMano, porta).addScaledVector(fuori.setFromMatrixColumn(cabina, 0), .22 * arco)
       da.addScaledVector(su.setFromMatrixColumn(cabina, 1), (.435 * alza * (2 - alza) + .18 * arco) * (1 - porta))
       m.compose(da, q.slerp(dest, gira), scala.lerp(finale, k))
+      scosta(c, persona, porta)
     }
     const presa = ritorno ? c.ritorno.presa : c.presa
     presa.segui(persona, m, k, peso, attacco)

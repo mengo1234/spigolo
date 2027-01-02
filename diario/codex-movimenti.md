@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Krampus in gara e schivata di Murl, 2 gennaio
+
+Nel [giro della gara](https://github.com/mengo1234/spigolo/actions/runs/53283277434) la prova fallisce. Il registro segnala «bimbi» a 133,72 s e la gara di Zack si interrompe. Sorpasso, richiamo e vittoria di Vroni, non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Sfida di Zack | 4/10 | In gara/sfida Zack alza una mano. In sfida-gioco la mano si confonde col pelo e la sfida si legge poco. |
+| Accelerazione | 4/10 | In gara/spinge-lui a 13,1 m/s Zack tiene il busto quasi verticale. Si distingue appena la piega delle gambe. |
+| Ripresa esterna | 1/10 | In gara/passato e gara/chiama si vede il bordo della cupola del cielo su fondo nero. La ripresa non mostra il gesto. |
+| [Schivata di Murl](https://github.com/mengo1234/spigolo/actions/runs/53280586469) | 6/10 | Prima 5. In schiva/capo-atterra il braccio di Hias non si sovrappone più a Murl. In capo-salta alzano le braccia quasi a specchio, a 0,05 s di distanza. |
+
 ## Hias e Murl schivano lo sciatore, 2 gennaio
 
 Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53275354180) entrambi evitano lo sciatore, ma fallisce il controllo finale sul ritorno alle loro attività. Nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53278300097) passa anche quel controllo. A 9 m/s entrambi si spostano di 1,70 m. La distanza minima dallo sciatore è 1,65 m per Hias e 1,62 m per Murl.
@@ -266,6 +277,23 @@ Le foto sono quelle delle altre chat. Sotto 9 il gesto resta aperto. Il voto rig
 
 I giri di impianti, zaino e Krampus hanno salvato materiale ma sono rossi nel complesso. Per le mosse della regia ho letto le foto in dopo.log. Il controllo [paese-11](https://github.com/mengo1234/spigolo/actions/runs/53143194994) mostra un tratto di neve e il giocatore sul margine. Ronda e fila alla fermata non viste in questa immagine.
 
+## Passanti, mezzo passo di lato del 2 gennaio
+
+Quando il giocatore passa davanti a chi aspetta, il mezzo passo non spinge più di lato i piedi fermi. Il passante controlla il terreno a metà e alla fine del passo, anche nella direzione in cui si sta ancora muovendo se il varco si chiude.
+
+Il [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53287441549) perdeva una lite e un ritrovo su tre. Il [confronto con main](https://github.com/mengo1234/spigolo/actions/runs/53288633799) e le [tre varianti](https://github.com/mengo1234/spigolo/actions/runs/53289054214) hanno isolato il problema. Ho tolto il limite laterale durante la marcia e mantenuto lo stop a piedi fermi.
+
+Nel [giro 53289410336](https://github.com/mengo1234/spigolo/actions/runs/53289410336) passano le prove sui due lati a 12, 30, 60 e 120 fotogrammi al secondo, con arresto, cambio del lato libero e ostacolo a metà passo. Verdi anche strada-viva, protetti-urti, bambini-salvi e compilazione. Nella giornata completa lite, ritrovo e guanto finiscono tre volte su tre. Alle 16,6 restano 62 fotogrammi dentro un muro, come su main. Mezzo passo in partita, non visto. Resta da controllare da vicino se i piedi scivolano durante la frenata del corpo.
+
+## Krampus, nuove foto del 2 gennaio
+
+Nel [giro 53285431598](https://github.com/mengo1234/spigolo/actions/runs/53285431598) la prova della gara fallisce. In passato.jpg e ripassa.jpg Zack è ancora davanti di 4 e poi 5,2 metri. Sorpasso non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Vroni festeggia | 7/10 | In gara/vince.jpg alza entrambe le braccia mentre il giocatore è a terra. In vince-gioco.jpg è già a 14,2 metri e le mani si distinguono appena. |
+| Zack richiama il giocatore | 2/10 | In gara/chiama.jpg la manica a vento gli copre la testa. In chiama-gioco.jpg a 32 metri il gesto è invisibile. |
+
 ## Fermo
 Il cervo controlla lo spazio davanti al muso prima di chinarsi. L'altezza della neve guida il collo. Un allarme interrompe il gesto. Da vedere nel gioco, specie sui pendii ripidi. Foto e voto della regia in attesa.
 
@@ -370,3 +398,17 @@ La direzione del colpo orienta il collo e le spalle. Il peso previsto oltre le s
 - [Passi](https://github.com/mengo1234/spigolo/actions/runs/53155046544). Adulto colpito da due direzioni a 30, 60 e 120 fotogrammi al secondo. Testa e petto si spostano nel verso del colpo, passi completati e scivolamento degli appoggi pari a zero nei sei casi.
 - [Caduta e testimoni](https://github.com/mengo1234/spigolo/actions/runs/53155196300). In pendenza il centro della mano scende a circa 3 cm dalla neve. Nella simulazione con muro, spettatori e telefono parte una sola chiamata. Protetti esclusi. Verdi costruzione, protetti-urti, bambini-salvi, reazione-punti e rissa-risponde.
 - Foto delle nuove reazioni in partita, non visto. Il [giro Mac precedente](https://github.com/mengo1234/spigolo/actions/runs/53150101675) segnalava un modello mancante al giro 0 e precede le modifiche. Per la nuova ripresa resta il giro affidato alla regia.
+
+## Pugni a contatto, 2 gennaio
+
+Su `codex/movimenti-pugni` il jab, il diretto, il gancio e il pugno al corpo contro un adulto con scheletro usano il percorso del guanto dopo la posa. Prima il gioco poteva far reagire chi era stato mirato anche quando il controllo del contatto non trovava nulla. Ora, durante l’estensione, il gioco controlla il tratto fra due fotogrammi e la visuale dal petto al contatto. Se il guanto manca, rientra senza provocare una reazione. Restano invariati spinte, calci e personaggi senza scheletro attivo.
+
+[Giro GitHub 53284747857](https://github.com/mengo1234/spigolo/actions/runs/53284747857). Verdi costruzione, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti e piedi-affondo. [Controllo del guanto](https://github.com/mengo1234/spigolo/actions/runs/53284747857/job/165015561173) con scheletro e guanti del gioco a 30, 60 e 120 fotogrammi al secondo. In 60 simulazioni il controllo ha autorizzato 12 contatti singoli e nessuno nei 48 casi di spostamento laterale, muro, maestro o interruzione. Il controllo conta gli impatti prima degli effetti. Foto del nuovo contatto in partita, non visto. Resta la richiesta alla regia per rissa-partita.
+
+## Spinta a due mani, 2 gennaio
+
+Contro un adulto con scheletro attivo, ogni palmo segue il proprio percorso fra due fotogrammi. Il primo che tocca con visuale libera autorizza una sola reazione. Se entrambi mancano, la spinta rientra a vuoto. Calci e persone senza scheletro attivo restano invariati.
+
+[Giro 53293701908](https://github.com/mengo1234/spigolo/actions/runs/53293701908) su main 483ef52c. Verdi protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione. Su 75 simulazioni a 30, 60 e 120 fps, 15 contatti singoli e zero nei 60 casi di schivata, muro, maestro o interruzione. Si conta il contatto prima degli effetti.
+
+Guanto e spinta in partita, non visto. Il [giro 53290768231](https://github.com/mengo1234/spigolo/actions/runs/53290768231) mostra sette panoramiche. Chiesta alla regia anche la ripresa della spinta.
