@@ -27,7 +27,7 @@ const USCITE = process.env.USCITE ?? 'prove/uscite/spigolo', PEZZI = { // nome: 
   palle: [['prove/krampus-mosse-studio.mjs', 'krampus-palle', 'palle_testa', 'palle_dietro', 'palle_petto', 'palle_gamba', 'palle_tira', 'palle_tira_lato'], { ATTESA: '400000', PORTA: '5459' }, 12],
   zero: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '1', TEMPO_ZERO: '1', PORTA: '5453' }, 15], // qui gli errori si vogliono vedere: non conta per l'esito
 }
-const ADESSO = ['schiva', 'spruzzo'] /* quelli del giro di adesso; gli altri si chiedono per nome */, chiesti = process.argv.length > 3 ? process.argv.slice(3) : ADESSO, esiti = {}
+const ADESSO = ['schiva'] /* quelli del giro di adesso; gli altri si chiedono per nome */, chiesti = process.argv.length > 3 ? process.argv.slice(3) : ADESSO, esiti = {}
 for (const [n, [comando, ambiente, minuti]] of Object.entries(PEZZI)) {
   if (chiesti.length && !chiesti.includes(n)) continue; const t = Date.now(); console.log('══', n); const q = spawnSync(process.execPath, comando, { stdio: 'inherit', timeout: minuti * 60000, env: { ...process.env, ...ambiente, USCITE: join(USCITE, n) } }); esiti[n] = `${q.status === 0 ? 'passa' : q.status === null ? 'tempo finito' : 'NON passa'} in ${Math.round((Date.now() - t) / 1000)} s`
 }
