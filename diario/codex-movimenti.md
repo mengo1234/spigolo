@@ -1,5 +1,19 @@
 # Movimenti degli animali
 
+## Hias e Zack imitano il giocatore, 2 gennaio
+
+Passano entrambi i giri. Nel [primo](https://github.com/mengo1234/spigolo/actions/runs/53264279928) parte Zack, nel [secondo](https://github.com/mengo1234/spigolo/actions/runs/53266249806) parte Hias. I nomi delle foto si riferiscono alla cartella `verso/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Saltare e atterrare | 7/10 | Nel secondo giro, fra verso-salta a 97,72 s e verso-atterra a 98,08 s, Hias scende mentre Zack sale. In aria Hias tiene il busto dritto e le braccia quasi orizzontali. La neve nasconde il ritorno dei piedi a terra. In entrambi i giri il secondo parte esattamente 0,43 s dopo il primo. |
+| Accovacciarsi | 4/10 | In verso-giu-lato il giocatore appoggia un ginocchio, mentre i due Krampus si abbassano insieme. Il registro indica per entrambi 92,45 s nel primo giro e 102,03 s nel secondo. In verso-giu a 103,05 s le due teste sono alla stessa altezza, 1,152 m. La coppia sembra muoversi a comando. |
+| Ridere e dare una gomitata | 4/10 | Nel secondo giro in verso-fine il bordo destro taglia il gomito di Zack e il pelo nasconde la bocca di Hias. Nel primo giro si scambiano i ruoli, ma in entrambi le due reazioni partono insieme, 5,52 s dopo l’inizio della piega. Contatto del gomito non visto. |
+
+## Passaggio dopo il blocco, 2 gennaio
+
+Il [giro 53262146107](https://github.com/mengo1234/spigolo/actions/runs/53262146107) passa senza registrare urti con Murl dopo tre prove fallite. Tra sbarra-apre e sbarra-passato restano 5,5 s senza foto. Passaggio accanto a Murl non visto. Voti invariati.
+
 ## Ploff e Zottel riaprono il passaggio, 2 gennaio
 
 **Blocco 7/10, prima 3.** Nel [giro 53260217837](https://github.com/mengo1234/spigolo/actions/runs/53260217837) a 100,68 s in `sbarra-davanti.jpg` entrambi sono fermi a braccia conserte. In `sbarra-segue.jpg` si spostano insieme, ma la neve copre i piedi e rende poco leggibile il passo laterale.
