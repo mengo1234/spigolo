@@ -7,6 +7,7 @@ import { antaAperta, barraMossa } from './veicoli.js'
 import { METTI, inStacco } from './stacco.js'
 import * as THREE from 'three'
 import { inTavolaAPiedi, siedi } from './tavola-scena.js'
+import { aggira, paliAttorno } from './camera-aggira.js'
 import { limita } from './corpo.js'
 import { BRACCIA } from './sciatore.js'
 import { soletta, VersoImpianto } from './verso-impianto.js'
@@ -219,7 +220,7 @@ export function guarda(scena, S, dt, posaIdeale) {
   } else if (quadro === 'arrivo') { // dietro le spalle, com'è mentre scii: da qui al comando non si stacca più
     ;({ pos, mira } = inseguitore(scena, S, dt, yaw, K ? tu.gruppo.position : posto)); fov = scena.verticale ? 60 : 46; svelta = 14
   } else { pos = sopra(F(4.6, -1.1, 6.2), 1.6); mira = F(0, -2.6, -1.5) }
-  if (S.camera && !S.k) { const k = smooth(0.2, 3.2, S.t), p = tu.gruppo.position; pos.lerpVectors(S.camera[0].clone().add(p), pos.clone(), k); mira.lerpVectors(S.camera[1].clone().add(p), mira.clone(), k); S.vera?.dentroCasa(pos); sopra(pos, 1) } // la stessa camera che ti guardava aspettare ti accompagna
+  if (S.camera && !S.k) { const k = smooth(0.2, 3.2, S.t), p = tu.gruppo.position; pos.lerpVectors(S.camera[0].clone().add(p), pos.clone(), k); mira.lerpVectors(S.camera[1].clone().add(p), mira.clone(), k); S.vera?.dentroCasa(pos); aggira(S.scansa ??= { pali: paliAttorno(ap, p, 18) }, ap, p, pos, dt); sopra(pos, 1) } // la stessa camera che ti guardava aspettare ti accompagna
   if (quadro !== 'arrivo') scena.yaw = Math.atan2(i.ux, -i.uz)
   if (Math.abs(fov - scena.c.fov) > 0.05) { scena.c.fov = scena.salta || dentro ? fov : scena.c.fov + (fov - scena.c.fov) * (1 - Math.exp(-dt * 3)); scena.c.updateProjectionMatrix() }
   scena.inquadra(pos, mira, dt, svelta, rolla)

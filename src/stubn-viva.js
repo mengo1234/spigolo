@@ -205,7 +205,7 @@ export class StubnViva {
     }
     return P
   }
-  svuota(P) { for (const g of P.gruppi) { if (g.pronto) g.spegni(); else g.via = true; g.G.removeFromParent() } P.gruppi = P.gruppi.filter((g) => g.monta); P.ordine.length = P.coda.length = 0; P.fetta = null; this.nuovi = null }
+  svuota(P) { for (const g of P.gruppi) { if (g.pronto) g.spegni(); else g.via = true; g.G.removeFromParent() } P.gruppi = P.gruppi.filter((g) => g.monta); P.ordine.length = P.coda.length = 0; P.fette.length = 0; this.nuovi = null }
   disegna(F, r, scena, c, d) {
     this.luci(scena); this.casa.matrix.copy(this.R.matrixWorld); this.casa.matrixWorldNeedsUpdate = true; const P = this.gente(F), ora = performance.now(), dt = Math.min(0.1, Math.max(0.001, (ora - (this.ora ?? ora - 16)) / 1000)); this.ora = ora
     // il riquadro dei vetri sullo schermo, coi bordi arrotondati perché l'immagine non cambi misura a ogni passo
@@ -237,7 +237,7 @@ export class StubnViva {
     for (const g of P.gruppi) if (g.pronto && !g.G.visible && !this.pronti.has(g)) { const cose = [...P.cose.vasche.values()].flatMap((v) => v.maglie.map((m) => m.o)); for (const [i, o] of cose.entries()) fai('cosa' + o.uuid, o, nulla); fai(g, g.G, () => { g.G.visible = true }) }
   }
   /** Per le prove: tutto montato e nei corpi fini? */
-  get finita() { const P = this.persone; return !!(P && FACCIATE.some((F) => F.pronta) && this.nuovi?.every((g) => g.pronto && g.G.visible) && !P.coda.length && !P.fetta) }
+  get finita() { const P = this.persone; return !!(P && FACCIATE.some((F) => F.pronta) && this.nuovi?.every((g) => g.pronto && g.G.visible) && !P.coda.length && !P.fette.length) }
   riposa() { const P = this.persone; if (this.lato !== null) { this.svuota(P); this.lato = null } if (P) { P.gruppi = P.gruppi.filter((g) => g.monta || g.pronto); if (P.righe.length && !P.gruppi.length) P.rendi() }; this.tela?.dispose(); this.tela = null }
 }
 /** Nel disegno dei vetri: via i passi dentro l'immagine, al loro posto la stanza vera letta dallo schermo. */

@@ -62,6 +62,8 @@ const guardia = (K, id) => { const g = POSE[id].g, u = K.t * 1.7 + K.seme; retur
 /** La mano libera, larga e pronta: fa da contrappeso. */
 const libera = (c, i, k, su) => { const s = i ? -1 : 1, T = c.T, o = i ? B.R : B.L, v = [s * (.36 + .06 * su), 1.05 + .14 * su, .20, s * .9, -.6, -.4, s * .2, .15, .95, -s * .9, -.35, .1, .3, .25]; for (let j = 0; j < 14; j++) T[o + j] += (v[j] - T[o + j]) * k; T[i ? B.mR : B.mL] *= 1 - k }
 
+/** A che distanza, fra i due corpi, ogni arma arriva addosso. Mani nude: 0,66. */
+export const ARRIVO = { mazza: .98, verghe: 1.0, forcone: 1.10, pala: .86, slittino: .62, catena: 1.35 }
 /** I gesti, nello stesso formato di GESTI in krampus-mosse.js. m.arma: quale; m.tempo: quanto dura la carica (secondi). */
 export const GESTI_ARMI = {
   /** Va a prendere la sua roba e la porta in guardia. */
@@ -74,7 +76,7 @@ export const GESTI_ARMI = {
     tieni(c, (1 - liscio(.05, .5, u)) * k, id, guardia(K, id), 1 - liscio(0, .3, u), 0); for (let j = 0; j < 14; j++) T[o + j] += (v[j] - T[o + j]) * va; T[i ? B.mR : B.mL] *= 1 - va; T[B.sy] += s * (alto ? 11 : 12) * va; if (K.tu) K.occhiSu(K.tu, k) } },
   /** Il colpo: si carica per m.tempo secondi, bene in vista, e arriva a u = tempo. */
   colpo: { dura: 2.2, varia: true, esatto: true, fine(K) { K.frusta = null }, cattiva: true, segue(K, dt, u, m) {
-    m.arma ??= K.arma ?? 'mazza'; const T = m.tempo ??= .9, lontano = m.arma === 'fionda' || m.arma === 'fucile'; m.dura = T + (m.arma === 'fucile' ? 2.6 : 1.05); if (K.tu) K.voltaVerso(K.tu, u < T ? .75 : .3); if (!lontano && K.tu) K.impulso((K.lontano() > (m.vicino ?? .95) ? .9 : 0) * gobba(T - .24, T - .10, T, T + .14, u)); if (lontano && u > T && !m.dato) K.urto(-sin(K.c.giro), -Math.cos(K.c.giro), m.arma === 'fucile' ? .55 : .06)
+    m.arma ??= K.arma ?? 'mazza'; const T = m.tempo ??= .9, lontano = m.arma === 'fionda' || m.arma === 'fucile'; m.dura = T + (m.arma === 'fucile' ? 2.6 : 1.05); if (K.tu) K.voltaVerso(lontano ? K.tu : K.scarto(), u < T ? (lontano ? .75 : 1) : .3); if (!lontano && K.tu) { if (m.vicino) K.impulso((K.lontano() > m.vicino ? .9 : 0) * gobba(T - .24, T - .10, T, T + .14, u)); else K.affonda(ARRIVO[m.arma] ?? 1, u, T) } if (lontano && u > T && !m.dato) K.urto(-sin(K.c.giro), -Math.cos(K.c.giro), m.arma === 'fucile' ? .55 : .06)
     if (m.arma === 'catena') { const a = gobba(T * .30, T * .55, T - .34, T - .26, u), b = gobba(T - .28, T - .22, T, T + .06, u), si = sin(K.c.giro), co = Math.cos(K.c.giro), z = -20 * a + 95 * b, F = K.frusta ??= [0, 0, 0]; F[0] = si * z; F[1] = 11 * a + 14 * b; F[2] = co * z } if (u > T && !m.dato) { m.dato = u; K.esce('colpoArma', { arma: m.arma }); K.colpetto(m.arma === 'fionda' ? .15 : .9) } if (u > m.dura) K.finisci(m)
   }, posa(K, c, u, k, m) {
     const id = m.arma, P = POSE[id], T = m.tempo ?? .9; if (!P?.c) return; const p = strada(P, T, u + ANTICIPO * liscio(T * .5, T - .2, u)), f = m.amp ?? 1, g = P.g.c ?? {}, w = liscio(0, 1, K.kArma ?? 0), nomi = [...new Set([...Object.keys(p.c ?? {}), ...Object.keys(g)])], amp = { ...p, c: Object.fromEntries(nomi.map((n) => [n, (p.c?.[n] ?? 0) * f - (g[n] ?? 0) * w])) } /* la guardia sotto ha già messo la sua parte */, carica = gobba(0, T * .5, T - .15, T, u) * k; let sola = 1

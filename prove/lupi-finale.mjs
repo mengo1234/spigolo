@@ -77,7 +77,7 @@ function sequenza(j,hz,rete=false) {
       if(s.k) {
         assert(effetto.rosso.parent===M.scena && s.m.visible)
         assert(B.lupi.some(b=>b.presa.macchia))
-        gocce=Math.max(gocce,s.goccia.count)
+        gocce=Math.max(gocce,s.volo.length)
         macchie=Math.max(macchie,s.k)
       }
       if(giocatore && t>10) {
@@ -120,7 +120,7 @@ function sequenza(j,hz,rete=false) {
   if(j%2)effetto.pulisciNeve()
   else { effetto.io.sangue=false; effetto.neveRossa(dt) }
   assert(!effetto.rosso.parent && !effetto.tracce.acceso && !effetto.tracce.volo.length)
-  assert(!effetto.tracce.goccia.count && !effetto.tracce.g.instanceCount && !effetto.tracce.m.visible)
+  assert(!effetto.tracce.g.instanceCount && !effetto.tracce.m.visible)
   B.togli(); assert(!A.vivi.length && !A.branchi.length)
   return {prima:+prima.toFixed(2),nB,r,buoni:+(100*nB/r).toFixed(1),max:Math.round(max*1000),fine,allunga:+allunga.toFixed(2),collisioni}
 }
