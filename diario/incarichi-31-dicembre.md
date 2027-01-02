@@ -76,3 +76,4 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 ### Dalla chat dei Krampus (mosse e reazioni), 1 gennaio: un difetto in file non miei, non toccato
 - Di notte al villaggio (ora 21,5), in una foto su sette, una luce calda e forte copre la neve e le gambe di tutti sotto una quota precisa, con un taglio netto e orizzontale; sopra resta la luce della luna. Giro Mac 53197807473, foto `pubblico/notte-mento-zack-51.jpg`. Le foto prima e dopo, pochi secondi lontane, non ce l'hanno. Causa non trovata: da guardare `src/luce.js` (ombra dei monti, che taglia per quota) e `src/lumi.js`.
+- **Sci posati quasi sepolti nel villaggio dei Krampus** (`sci-lasciati.js`, visto in foto nel giro Mac 53228546625, attorno a x 225, z 1317): si vedono solo gli attacchi, la neve disegnata copre le solette. Non toccato da me.

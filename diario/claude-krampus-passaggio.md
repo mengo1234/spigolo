@@ -116,4 +116,5 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Lasci sci o tavola vicino a loro e ti allontani di almeno 4,5 m: dopo un po' uno ci va (chi: `NASO`), ci gira attorno senza pestarli, si china e li guarda da una punta all'altra (`sbircia`), a volte da un colpetto con le dita (`tocca`) e lo sci vero si sposta di poco (`toccaSci` in `krampus-scena.js`).
 - Se torni se ne accorge: i duri restano a braccia conserte, gli altri «prego» o un sussulto, poi se ne va. Se te li riprendi lascia perdere. Al massimo due volte, mai lo stesso due volte di fila. Non li porta mai via.
 - Niente dopo una lite, mentre punti un'arma, o dietro un muro. Coi bambini vicini nessuno fa il duro.
-- Prove: `prove/krampus-curiosa.mjs` (15), in partita `prove/krampus-curiosa-partita.mjs`, pose `curiosa_*` nello studio. In partita ancora da vedere.
+- Prove: `prove/krampus-curiosa.mjs` (15), in partita `prove/krampus-curiosa-partita.mjs`, pose `curiosa_*` nello studio. Vista in partita (giro Mac 53228546625): va, guarda, tocca, e se torni se ne accorge. Il colpetto allora spostava 8 mm, non si vedeva: rinforzato.
+- Difetto non mio (`sci-lasciati.js`): nel villaggio gli sci posati sono quasi sepolti nella neve, spuntano solo gli attacchi.
