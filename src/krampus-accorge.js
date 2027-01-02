@@ -84,7 +84,7 @@ export class Accorge {
       const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) p.fatto = B.va(k, p, dt, 1.1); else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto && !p.tiene) { this.torna(k); q.poi = max(q.poi, 2) } return }
     if (k.fermo || this.scavalca(k) || u.v < .45 || u.v > 6 || l > 3.6 || !q.sente || q.att < .25 || q.deciso > this.t) return
     const t = ((k.x - tu.x) * u.x + (k.z - tu.z) * u.z) / (u.v * u.v); if (t < 0 || t > 1.7) return; const px = k.x - tu.x - u.x * t, pz = k.z - tu.z - u.z * t, m = hypot(px, pz); if (m > ACCORGE.tuo) return
-    q.deciso = this.t + 5 + 4 * this.caso(); const bimbi = K.M.bimbi(k.x, k.z, ACCORGE.bimbi), b = K.b(k); if (!bimbi && b < 2 && this.caso() < I.duro * (k.meta ? .5 : 1)) { if (!k.meta) this.fa(k, 'braccia'); return } // non si sposta
+    q.deciso = this.t + 5 + 4 * this.caso(); const bimbi = K.M.bimbi(k.x, k.z, ACCORGE.bimbi), b = K.b(k); if (!bimbi && b < 2 && !(K.sbarra?.aperta > 0) /* i compagni ti hanno appena aperto la strada */ && this.caso() < I.duro * (k.meta ? .5 : 1)) { if (!k.meta) this.fa(k, 'braccia'); return } // non si sposta
     const nx = -u.z / u.v, nz = u.x / u.v, s0 = px * nx + pz * nz >= 0 ? 1 : -1; for (const s of [s0, -s0]) { const r = ACCORGE.largo - s * (px * nx + pz * nz), p = { x: k.x + nx * s * max(.5, r), z: k.z + nz * s * max(.5, r) }; if (!B.libero(p.x, p.z) || K.L.some((o) => o !== k && hypot(o.x - p.x, o.z - p.z) < .8)) continue; k.fermo = 'passa'; k.largo_ = p; k.largoT = 3.5 + 1.5 * this.caso(); if (I.duro < .6 || b >= 2) this.fa(k, 'prego'); return }
   }
 }

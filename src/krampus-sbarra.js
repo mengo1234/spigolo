@@ -9,11 +9,11 @@ export const SBARRA = { passo: .28, dopo: 2, da: 2.5, a: 10, campo: 1.05, davant
 export const PREPOTENTE = { murl: .75, vroni: .5, zottel: .95, zack: .6, perchta: .7, ploff: .8, lumpi: .1, gidi: .2, urschl: .5, hias: .45, hois: .5, burga: .7, vigil: .15, nandl: .1 }
 
 export class Sbarra {
-  constructor(K) { this.K = K; this.perche = null /* l'ultimo motivo per cui non l'hanno fatto: serve alle prove */; let n = 1471; this.caso = K.caso === Math.random ? Math.random : () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; this.S = null; this.cammini = 0; this.poi = 0; this.gia = [] }
+  constructor(K) { this.K = K; this.perche = null /* l'ultimo motivo per cui non l'hanno fatto: serve alle prove */; let n = 1471; this.caso = K.caso === Math.random ? Math.random : () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; this.S = null; this.aperta = 0 /* secondi in cui anche gli altri ti lasciano passare */; this.cammini = 0; this.poi = 0; this.gia = [] }
   get A() { return this.K.accorge }
   tra(a, b) { return a + (b - a) * this.caso() }
   passo(dt, occupato = false) {
-    const K = this.K, tu = K.tu; if (!tu || !(dt > 0)) return; const u = this.A.v, no = occupato || tu.giu || !tu.piedi || K.lite.freddo > 0 || !!tu.arma
+    const K = this.K, tu = K.tu; if (!tu || !(dt > 0)) return; this.aperta = max(0, this.aperta - dt); const u = this.A.v, no = occupato || tu.giu || !tu.piedi || K.lite.freddo > 0 || !!tu.arma
     this.cammini = u.v > SBARRA.passo && u.v < 3.4 ? this.cammini + dt : max(0, this.cammini - 2 * dt); if (this.S) { if (no) return this.lascia(); return this.scena(dt) }
     if ((this.poi -= dt) > 0 || no || this.cammini < SBARRA.dopo) return; this.poi = this.tra(.8, 2); this.parte(tu, u)
   }
@@ -64,7 +64,7 @@ export class Sbarra {
     S.due.forEach((k, i) => { if (S.fase === 'apre' && S.t > (i === S.primo ? .5 : .95)) this.lato(k, this.posto(i, S.w, SBARRA.mezzo + SBARRA.apre * .8), dt, .9); else if (S.fase === 'apre') this.lato(k, this.posto(i), dt, .3); else B.frena(k, dt); faccia(k, 1.8); if (S.fase === 'apre' && S.t > 1.35 + .5 * i && !(S.detto?.[i])) { (S.detto ??= [])[i] = true; if (i === S.primo || this.caso() < .4) this.A.fa(k, 'prego', {}, true) } })
     if (S.t > S.resta || S.fase === 'apre' && S.t > 2.5 && manca < -1.6) this.lascia()
   }
-  aprono(subito) { const S = this.S; S.primo = this.caso() < .5 ? 0 : 1; S.fase = 'apre'; S.t = subito ? .5 : 0; S.resta = this.tra(6, 8.5); this.sciogli(); if (!subito) this.A.fa(S.due[S.primo], 'gomito', { lato: S.primo ? -1 : 1, a: S.due[1 - S.primo].id }, true); this.K.manda('apre', S.due[S.primo], { subito }) }
+  aprono(subito) { const S = this.S; S.primo = this.caso() < .5 ? 0 : 1; S.fase = 'apre'; this.aperta = 14; S.t = subito ? .5 : 0; S.resta = this.tra(6, 8.5); this.sciogli(); if (!subito) this.A.fa(S.due[S.primo], 'gomito', { lato: S.primo ? -1 : 1, a: S.due[1 - S.primo].id }, true); this.K.manda('apre', S.due[S.primo], { subito }) }
   ridono() { const S = this.S, i = this.caso() < .5 ? 0 : 1; S.fase = 'ride'; S.t = 0; S.resta = this.tra(2.4, 3.6); this.sciogli(); this.A.fa(S.due[i], 'ride', {}, true); if (this.caso() < .7) this.A.fa(S.due[1 - i], this.caso() < .5 ? 'corna' : 'mento', {}, true); this.K.manda('aggirati', S.due[i], {}) }
   /** Giù le braccia. */
   sciogli() { for (const k of this.S.due) this.K.manda('basta', k, { che: 'braccia' }) }
