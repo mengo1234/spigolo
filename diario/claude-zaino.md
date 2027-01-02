@@ -56,3 +56,6 @@
 - Merenda col destro davanti: il viso si gira verso la mano e il boccone arriva alle labbra (0,3-6,8 mm); `merenda-tavola` verde.
 - Tunnel: chi passa a `posto()` o `dove()` un numero rotto finisce nel registro con la strada che ha fatto («[numero rotto]», al massimo sei righe); il giro Mac lo stampa come «AVVISO». 5600 cadute a caso in Node, con e senza urto, non mandano mai un numero rotto: la causa resta da trovare.
 - Giro Mac: due pose nuove col destro davanti, `posa-lancio-goofy` e `posa-zaino-goofy`.
+- Giro Mac 53294215979: dieci pose su dieci, lette le foto di palla, gettone, merenda e lancio col destro davanti. Rosso per «Vertex buffer is not big enough» in `posa-lancio-goofy` e `posa-raccolta-piedi`, mai visto prima: ora `spigolo-unito.mjs` stampa «[disegno rotto]» col nome dell'oggetto.
+- Dalle foto: nel fotogramma del lancio si vedevano due palle, quella in mano e quella già partita. Ora la prima sparisce subito; lo stesso per la granata.
+- Aperto: `prove/cambio-arma.mjs` rossa, a fine cambio arma e mano saltano di 64-96 cm in un fotogramma. La correzione sta in `armi.js`, chiesta alla regia.
