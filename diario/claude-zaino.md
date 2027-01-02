@@ -40,6 +40,19 @@
 - Foto del giro 53150856218 viste: zaino frugato a piedi, sci e tavola; gettone in mano a piedi e sugli sci; tazza alle labbra nei tre modi.
 - Lancio a piedi: il gomito era a 68 gradi quando la granata parte e si chiudeva a 45, perché il busto raggiungeva la mano. Strada della mano più avanti in `lancio.js`: 121 gradi, poi 146. Vale anche per le palle di neve. Prova nuova in `lancio-vivo.mjs`.
 - Cubo con gli sci: era la prova. Spostava lo sciatore prima che arrivasse il terreno e lo lasciava 25 m per aria; il gioco la quota la azzera da sé.
-- Lancio sugli sci e in tavola (voto 5): alla partenza il gomito era a 76 e 87 gradi, l'avambraccio arrivava in ritardo. Primo tentativo 102 e 108, ma `corpo-misure` ha trovato il gomito che scattava in tavola e la mano già in discesa: ora una strada per gli sci (98) e una per la tavola (96), senza scatti. Sul primo tentativo le foto del giro 53286348749 sono viste; su questa versione non ancora.
+- Lancio sugli sci e in tavola (voto 5): alla partenza il gomito era a 76 e 87 gradi, l'avambraccio arrivava in ritardo. Primo tentativo 102 e 108, ma `corpo-misure` ha trovato il gomito che scattava in tavola e la mano già in discesa: ora una strada per gli sci (98) e una per la tavola (96), senza scatti. Sul primo tentativo le foto del giro 53286348749 sono viste; su questa versione nel giro 53288889305.
 - Giro 53286348749 verde, otto pose su otto: cubo preso anche con gli sci, nessuna caduta.
 - Unito `main` del 2 gennaio: in `lancio.js` restano il busto che si raddrizza e il braccio sinistro di Palle di neve, più il muro dietro e il braccio disteso dello zaino.
+
+## Consegna del 2 gennaio
+- Giro Mac 53288889305 verde, otto pose su otto, sul codice di 9c5bdfefc (già con `main` 4e1d6973b). Lette le foto del lancio nei tre modi; raccolta e zaino letti nei due giri prima.
+- In Node verdi: costruzione, protetti-urti, bambini-salvi, granate-protetti, lancio-vivo, lancio-cubi, corpo-misure, palle-battaglia, palle-corpo, zaino-merenda, prendi-passando.
+- Difetti che restano: a piedi la palla di neve sta un po' staccata dal guanto mentre si carica; passando veloci la mano resta a 25-37 cm dal gettone; `merenda-tavola` rossa col destro davanti, uguale su main; chi manda la posizione non numerica al tunnel non è trovato.
+- Non visto: lancio e cubo presi in tavola col destro davanti, cambio dell'arma.
+
+## Secondo pezzo del 2 gennaio
+- Palla di neve a piedi: il disegno a piedi non chiamava mai il riposizionamento a corpo messo, e la palla restava un fotogramma indietro: 3-4 cm caricando, fino a 22 nella frustata. Ora `cubi.js` si aggancia a `piedi.dopo` e la palla sta nel guanto (0,0 cm). Lo stesso per la granata, a piedi, sugli sci e in tavola.
+- Gettone: la mano puntava al centro di dove il gettone è nei conti, non al bordo di dove si vede, e inseguiva in ritardo. Ora punta al bordo che si vede e anticipa la velocità: 0-3 cm fino a 9 m/s, 9-12 cm a 22 m/s, mai più di 13 cm a fotogramma.
+- Merenda col destro davanti: il viso si gira verso la mano e il boccone arriva alle labbra (0,3-6,8 mm); `merenda-tavola` verde.
+- Tunnel: chi passa a `posto()` o `dove()` un numero rotto finisce nel registro con la strada che ha fatto («[numero rotto]», al massimo sei righe); il giro Mac lo stampa come «AVVISO». 5600 cadute a caso in Node, con e senza urto, non mandano mai un numero rotto: la causa resta da trovare.
+- Giro Mac: due pose nuove col destro davanti, `posa-lancio-goofy` e `posa-zaino-goofy`.

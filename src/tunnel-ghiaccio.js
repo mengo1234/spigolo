@@ -19,6 +19,12 @@ export const TUNNEL = [
   { id: 'organo', nome: 'L’Organo di Ghiaccio', linea: [[1910, 672], [1904, 659], [1899, 646], [1892, 634], [1884, 623], [1876, 611], [1868, 600]], da: 16, a: 68, sala: 42 },
 ]
 
+/** Chi manda un numero rotto: si scrive nel registro con la strada che ha fatto, una volta per strada e poche in tutto. Il gioco va avanti. */
+const rotte = new Set()
+export function rotto(che, a, b) {
+  const da = (new Error().stack ?? '').split('\n').slice(2, 9).map((r) => r.trim()).join(' < '); if (rotte.size >= 6 || rotte.has(da)) return; rotte.add(da); console.warn(`[numero rotto] tunnel ${che}(${a}, ${b}) da ${da}`)
+}
+
 /** La via al coperto: punti ogni metro, fondo liscio sopra la neve, larghezza e altezza della volta. l positivo = a sinistra di chi scende. */
 export class Galleria {
   constructor(D, quota) {
@@ -32,12 +38,13 @@ export class Galleria {
     this.centro = [this.X[n >> 1], this.Z[n >> 1]]; this.raggio = n / 2 + 16
   }
   posto(s, l = 0) {
+    if (!Number.isFinite(s) || !Number.isFinite(l)) { rotto('posto', s, l); s = Number.isFinite(s) ? s : 0; l = Number.isFinite(l) ? l : 0 }
     const u = lim(s, 0, this.n), i = min(this.n - 1, floor(u)), t = u - i, [ax, az] = this.T[i], [bx, bz] = this.T[i + 1]; let tx = ax + (bx - ax) * t, tz = az + (bz - az) * t; const m = hypot(tx, tz) || 1; tx /= m; tz /= m; const o = s - u
     return { x: this.X[i] + (this.X[i + 1] - this.X[i]) * t + tz * l + tx * o, z: this.Z[i] + (this.Z[i + 1] - this.Z[i]) * t - tx * l + tz * o, tx, tz }
   }
   /** Dov'è (x, z) lungo la via: { s, l } nell'oggetto dato, o null se è lontano. */
   dove(x, z, o = {}) {
-    if (!(abs(x - this.centro[0]) <= this.raggio && abs(z - this.centro[1]) <= this.raggio)) return null // anche per un punto che non è un numero
+    if (!(abs(x - this.centro[0]) <= this.raggio && abs(z - this.centro[1]) <= this.raggio)) { if (!Number.isFinite(x) || !Number.isFinite(z)) rotto('dove', x, z); return null }
     let D = 1e9, s = 0; for (let i = 0; i <= this.n; i += 3) { const a = x - this.X[i], b = z - this.Z[i], d = a * a + b * b; if (d < D) { D = d; s = i } }
     for (let k = 0; k < 4; k++) { const p = this.posto(s), a = x - p.x, b = z - p.z; s += a * p.tx + b * p.tz; o.l = a * p.tz - b * p.tx } if (abs(o.l) > 26) return null; o.s = s; return o
   }

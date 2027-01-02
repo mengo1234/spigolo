@@ -74,6 +74,8 @@ export class Granate {
   /** La mano che lancia e la velocità: avanti e in su, con la tua velocità addosso. Se non stai mirando e davanti c'è un muro, si tira più alto. */
   tiro(d, mano, davanti = Infinity) { const a = d.rotta + this.dx * 0.95, [forte, su] = scavalca(11.5 + 4.5 * this.dy, 5.4 + 2.2 * this.dy, davanti), x = Math.sin(a), z = -Math.cos(a); return { x: mano.x, y: mano.y, z: mano.z, vx: x * forte + Math.sin(d.rotta) * d.v, vy: su + (d.vy ?? 0) * 0.5, vz: z * forte - Math.cos(d.rotta) * d.v, r: 0.05 } }
   /** Il braccio di chi lancia con il joystick: carica dietro la testa e frusta avanti. */
+  /** A corpo già messo la granata torna fra le dita: nel lancio la mano fa anche 20 cm a fotogramma. La chiama cubi.js. */
+  rimetti(T) { const g = this.inMano; if (g?.visible && this.ho && g.parent === T.gruppo) { T.dita.dove(1, PRESA[this.ho.id], POSTO); g.position.setFromMatrixPosition(POSTO); g.quaternion.setFromRotationMatrix(POSTO) } }
   vesti(p) {
     if (this.via01 > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, this.via01)]; const L = this.gesto, O = L.attivo ? L.ore : ORE[p.scalzo ? 'piedi' : 'sci'], u = Math.max(L.u ?? 0, L.partita ? 0 : O.carico * this.k), tiene = this.inMano?.visible && this.ho
     if (tiene) p.mani = [p.mani?.[0], PRESA[this.ho.id]]; else if (L.partita && L.u < O.parte + 0.06) p.mani = [p.mani?.[0], 'tesa']
