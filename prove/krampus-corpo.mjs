@@ -22,5 +22,6 @@ try {
     if (parti.includes('voto') || parti.includes('buio')) { if (parti.includes('voto')) { const u = await p.evaluate((q) => window.voto(q), id); writeFileSync(join(dove, id + '-voto.jpg'), Buffer.from(u.split(',')[1], 'base64')) } const b = await p.evaluate((q) => window.buio(q), id); console.log('buio', id, JSON.stringify(b)); if (!(b.punti > 5000) || b.massimo > 1e-4) { male = 1; console.log('no: a luci spente fa luce', id, b.massimo) } }
     if (parti.includes('vicino')) { const u = await p.evaluate((q) => window.vicino(q), id); writeFileSync(join(dove, id + '-vicino.png'), Buffer.from(u.split(',')[1], 'base64')) }
     if (parti.includes('busto')) { const u = await p.evaluate((q) => window.busto(q), id); writeFileSync(join(dove, id + '-busto.jpg'), Buffer.from(u.split(',')[1], 'base64')) }
+    if (parti.includes('neve')) { const u = await p.evaluate((q) => window.innevato(q), id); writeFileSync(join(dove, id + '-neve.jpg'), Buffer.from(u.split(',')[1], 'base64')) }
     if (parti.includes('costo')) for (const d of [1.5, 5, 12, 25]) console.log('costo', JSON.stringify(await p.evaluate((...a) => window.costo(...a), id, d))) }
 } catch (e) { male = 1; console.log('ERR', String(e.stack ?? e).slice(0, 500)) } finally { await b?.close().catch(() => {}); await server.close() } process.exit(male)
