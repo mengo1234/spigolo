@@ -81,7 +81,7 @@ class Vivo {
   passo(dt, lontano, tu) {
     const { k, c, M, guida } = this; this.sciogli(dt); M.cura = k.cura; const scia = k.stato === 'scia' || k.salta_ || !!k.volo || k.sci && k.v > 1.9 && !k.fase
     const duro = scia || M.stare !== 'piedi' && !M.R || k.capanna || k.nascosto || this.S.sulDuro(c.x + OX, c.z + OZ); this.neve.passo(dt, c, lontano, duro, !!M.R || k.scosso === 'terra'); k.fatica = duro || lontano > 60 ? 1 : Intorno.fatica(this.neve.n, this.S.giu(k))
-    if (scia) { const nuovo = !M.S; guida.passo(dt); M.scia({ x: k.x - OX, z: k.z - OZ, giro: PI - k.rotta, v: k.v, aria: k.alto || 0 }); M.passo(dt, { tu, vicini: this.S.bimbiQui }); if (nuovo) for (const s of this.sci) s.visible = true
+    if (scia) { const nuovo = !M.S; guida.passo(dt); M.scia({ x: k.x - OX, z: k.z - OZ, giro: PI - k.rotta, v: k.v, aria: k.alto || 0, gara: k.gara }); M.passo(dt, { tu, vicini: this.S.bimbiQui }); if (nuovo) for (const s of this.sci) s.visible = true
       for (const i of [0, 1]) { const q = M.sci[i], s = this.sci[i]; s.position.set(q.x, q.y + (k.alto > .05 ? 0 : .02) /* sui dossi il legno dritto spariva nella neve */, q.z); s.rotation.set(q.punta, q.giro, -q.spigolo, 'YXZ') } } else {
       if (M.S) { M.scia(null); guida.fuori = false /* scende dagli sci e prosegue da lì, senza rimettersi al posto di colpo */; for (const s of this.sci) s.visible = false } if (k.fase === 'faccia') scosta(M, tu, (x, z) => this.S.K.banda.libero(x + OX, z + OZ)); guida.passo(dt, { tu, vicini: this.S.bimbiQui })
       if (M.stare !== 'piedi' && k.meta && !k.fase) k.aspetta = Math.max(k.aspetta ?? 0, .1) // la giornata aspetta che si sia alzato davvero

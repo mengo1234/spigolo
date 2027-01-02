@@ -214,18 +214,20 @@ export class Banda {
   /** In pista: si segue la linea con curve sue, non una sinusoide uguale per tutti. */
   inPista(k, dt) {
     const via = this.via, fine = k.casa ? this.pista.esce : via.lunga - 25; if (k.perso) { this.frena(k, dt); return }
-    const g_ = this.accanto(k); k.v += lim((g_ ? g_.i < k.i ? lim(g_.v + 0.5 * (g_.s - k.s), 3, k.chi.scia + 3) : k.chi.scia * (0.9 + 0.1 * Math.sin(k.s / 47)) * lim(1 - (k.s - g_.s) / 25, 0.5, 1) : k.chi.scia * (0.9 + 0.1 * Math.sin(k.s / 47 + k.i))) - k.v, -4.5 * dt, 1.8 * dt); if (k.s > fine - 30 && !k.casa) k.v = Math.min(k.v, Math.max(1.2, Math.sqrt(2 * 2.4 * Math.max(0, fine - k.s)) + 0.6))
+    const v0 = k.v, g_ = this.accanto(k); k.v += lim((g_ ? g_.i < k.i ? lim(g_.v + 0.5 * (g_.s - k.s), 3, k.chi.scia + 3) : k.chi.scia * (0.9 + 0.1 * Math.sin(k.s / 47)) * lim(1 - (k.s - g_.s) / 25, 0.5, 1) : k.chi.scia * (0.9 + 0.1 * Math.sin(k.s / 47 + k.i))) - k.v, -4.5 * dt, 1.8 * dt); if (k.s > fine - 30 && !k.casa) k.v = Math.min(k.v, Math.max(1.2, Math.sqrt(2 * 2.4 * Math.max(0, fine - k.s)) + 0.6))
+    const gara = k.gara; if (gara && k.s <= fine - 30) k.v = Math.max(0, v0 + lim(gara.v - v0, -4.5 * dt, 3.2 * dt)) /* krampus-gara.js */; else if (k.calma > this.t) k.v = Math.max(3, v0 - 3 * dt) // ci sono bambini: piano
     k.s = Math.min(fine, k.s + k.v * dt); const [amp, onda] = k.chi.curve ?? [3.5 + 2 * Math.sin(k.i * 2.3), 30 + 5 * k.i], G = this.accanto(k); let vuole = amp * Math.sin(k.s * 6.283 / onda + k.i) + 3 * Math.sin(k.s / 90 + k.i * 1.7); if (G && Math.abs(G.s - k.s) < 14) vuole = k.i < G.i ? 4.6 + amp * Math.sin(k.s * 6.283 / onda) : -G.l /* a specchio */; else for (const q of this.L) if (q !== k && q.stato === 'scia' && !q.perso && Math.abs(q.s - k.s) < 6 && Math.abs(q.l - k.l) < 2.2) vuole += (k.l > q.l || k.l === q.l && k.i > q.i ? 2.6 : -2.6) // non si passano attraverso
+    if (gara) vuole = gara.l; if (k.scansa) { const a = k.scansa, f = k.l >= a.l ? 1 : -1; if ((vuole - a.l) * f < a.largo) vuole = a.l + f * a.largo } // a chi gioca si gira al largo
     const Q0 = { x: k.x, z: k.z }; k.l += lim((vuole - k.l) * 1.6, -0.55 * k.v, 0.55 * k.v) * dt
     let Q = posto(via, k.s, k.l); const lungo = dist(Q, Q0), piu = k.v * dt * 1.12; if (lungo > piu && piu > 0) { k.s -= k.v * dt * (1 - piu / lungo); Q = { x: Q0.x + (Q.x - Q0.x) * piu / lungo, z: Q0.z + (Q.z - Q0.z) * piu / lungo } } // all'esterno di una curva stretta la strada è più lunga: non si accelera di colpo, e il punto sulla pista aspetta
     k.x = Q.x; k.z = Q.z; if (dist(k, Q0) > 0.01) this.volta(k, Math.atan2(k.x - Q0.x, -(k.z - Q0.z)), dt, 2.6)
     if (k.chi.saltini) { if (k.volo) { k.volo.vy -= 9.81 * dt; k.volo.t += dt; k.alto += k.volo.vy * dt; if (k.alto <= 0) { k.alto = 0; k.volo = null; k.dopo_ = k.s + 5 + 9 * this.caso() } } else if (k.s > (k.dopo_ ?? 0) && k.v > 5) k.volo = { vy: 1.3 + 0.8 * this.caso(), t: 0 } }
     // Chi non sa orientarsi, se è stanco o col buio, a metà pista si siede e aspetta che venga qualcuno. Non lo ammette.
-    if (!k.preso && k.s < fine - 80 && !(k.prova > this.t)) { k.prova = this.t + 12; if (this.caso() < (1 - k.chi.orientamento) * (0.05 + 0.2 * k.b.stanco + 0.25 * (1 - this.aria.luce))) { k.perso = true; k.persoDa = this.t; this.dice('perso', { chi: k.id }) } }
+    if (!k.preso && !gara && k.s < fine - 80 && !(k.prova > this.t)) { k.prova = this.t + 12; if (this.caso() < (1 - k.chi.orientamento) * (0.05 + 0.2 * k.b.stanco + 0.25 * (1 - this.aria.luce))) { k.perso = true; k.persoDa = this.t; this.dice('perso', { chi: k.id }) } }
     if (k.s >= fine - 0.5) { if (k.casa) { k.casa = false; this.stato(k, 'torna'); this.manda(k, [...this.P.entra.slice(1), this.P.arrivo]) /* si lascia la pista e si scende nella conca */ } else { k.giri--; this.stato(k, 'torna'); k.risale = 0; k.meta = null; k.inFondo = true; k.nascosto = !this.vede(k.x, k.z) } }
   }
   /** Il gemello, se scia lì accanto. */
-  accanto(k) { const g = k.chi.gemello && this.di(k.chi.gemello); return g && g.stato === 'scia' && !g.perso && !g.fermo && !k.perso && g.casa === k.casa && Math.abs(g.s - k.s) < 120 ? g : null }
+  accanto(k) { const g = k.chi.gemello && this.di(k.chi.gemello); return g && g.stato === 'scia' && !g.perso && !g.fermo && !k.perso && !g.gara && !k.gara && g.casa === k.casa && Math.abs(g.s - k.s) < 120 ? g : null }
   /** Risale con l'impianto: fuori dalla vista di chi gioca, col tempo vero. Ricompare in cima solo dove non lo si vede spuntare. */
   risale(k, dt) {
     k.v = 0; k.risale += dt; if (k.risale < this.via.lunga / 4) return
