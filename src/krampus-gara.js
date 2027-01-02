@@ -48,7 +48,7 @@ export class Gara {
     if (G.fase === 'guarda') { G.v = lim(q.v, passo * .6, passo + 1.5); G.l = G.riga = lim(k.l, -GARA.bordo, GARA.bordo); if (G.t < G.fino) return
       if (!G.ci) { this.gesto(k, 'no', 1.3); G.fase = 'fine'; G.riga = k.l; G.t = 0; G.fino = 1.6; return } G.fase = 'gara'; G.t = 0; this.gesto(k, 'sfida', 1.5); return }
     // il fiato: lo spende chi va oltre il suo passo, lo riprende chi ti sta dietro al riparo
-    const sforzo = max(0, k.v - passo) / GARA.piu; G.fiato = lim(G.fiato + dt * (G.stanco ? .13 : .05 - .24 * sforzo + (avanti < -2 && avanti > -9 && abs(k.l - q.l) < 2 ? .06 : 0)), 0, 1); if (G.fiato <= .02) G.stanco = true; else if (G.fiato > .55 + .3 * I.duro) G.stanco = false
+    const sforzo = max(0, k.v - passo) / GARA.piu; G.fiato = lim(G.fiato + dt * (G.stanco ? .13 : .05 - .33 * sforzo + (avanti < -2 && avanti > -9 && abs(k.l - q.l) < 2 ? .06 : 0)), 0, 1); if (G.fiato <= .02) G.stanco = true; else if (G.fiato > .55 + .3 * I.duro) G.stanco = false
     // quanto corre: davanti ti tiene a bada, dietro ti viene a prendere; se resti indietro ti aspetta
     const vuole = G.stanco ? -5 : GARA.stacco + 1.5 * sin(G.t * .31 + G.onda), v = q.v + lim((vuole - avanti) * .42, -3.5, 4.2); G.v = lim(v, 2, G.stanco ? min(massimo, passo + 1.2) : massimo); if (q.v < 3 && avanti > 1) G.v = .6 /* ti sei fermato: si pianta anche lui */; G.forte = q.v < 3 && avanti > 1
     // da che parte: resta dalla sua, e cambia solo quando sei lontano o lì finisce la pista
