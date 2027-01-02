@@ -86,7 +86,7 @@ export class Segnali {
       const l = Math.hypot(d.x - m.x, d.z - m.z)
       if (d.caduta) m.avvicina = null
       if (!m.presa && !d.caduta && l < 9 && tocca(m, l, l < 1.7 && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4))) { // quando la mano ci arriva: prendi-passando.js
-        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.inVolo.push({ t: 0, x: m.x - d.x, y: m.y - (d.y ?? m.y - 0.9), z: m.z - d.z, giro: this.giroDi(m, i), fila: this.fila, lato: this.fila % 2 ? -1 : 1, mano: this.coglie?.quale(m) ?? null, in: 0 })
+        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.inVolo.push({ t: 0, x: (m.qui?.[0] ?? m.x) - d.x, y: (m.qui?.[1] ?? m.y) - (d.y ?? m.y - 0.9), z: (m.qui?.[2] ?? m.z) - d.z, giro: this.giroDi(m, i), fila: this.fila, lato: this.fila % 2 ? -1 : 1, mano: this.coglie?.quale(m) ?? null, in: 0 })
       }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0
       if (m.presa || l > 260) return
@@ -95,7 +95,7 @@ export class Segnali {
     for (const m of V) {
       const i = m.i, grande = 1 + Math.max(0, m.l - 60) / 260
       const onda = this.t * 2.2 - i * 0.55, su = 0.5 + 0.5 * Math.sin(onda), attira = m.volo ? 0 : Math.max(0, 1 - m.l / 6) ** 2 // l'onda corre lungo la fila; da vicino si sporge verso di te
-      P.position.set(m.x + (d.x - m.x) * attira * 0.35, m.y + 0.10 * su ** 1.5 + 0.12 * attira, m.z + (d.z - m.z) * attira * 0.35); P.rotation.set(0.10 * Math.sin(onda + 0.8), this.giroDi(m, i), 0.09 * Math.cos(onda * 0.5), 'YXZ'); P.scale.setScalar(grande); P.updateMatrix(); this.mucchio.metti(P.matrix, m.l)
+      P.position.set(m.x + (d.x - m.x) * attira * 0.35, m.y + 0.10 * su ** 1.5 + 0.12 * attira, m.z + (d.z - m.z) * attira * 0.35); if (m.l < 20) { const q = m.qui ??= [0, 0, 0]; q[0] = P.position.x; q[1] = P.position.y; q[2] = P.position.z } else m.qui = null /* dove si vede: la mano va lì */; P.rotation.set(0.10 * Math.sin(onda + 0.8), this.giroDi(m, i), 0.09 * Math.cos(onda * 0.5), 'YXZ'); P.scale.setScalar(grande); P.updateMatrix(); this.mucchio.metti(P.matrix, m.l)
       P.position.set(m.x, m.suolo, m.z); P.quaternion.copy(m.piatto); P.scale.setScalar(grande * (m.volo ? 0.8 : 1.08 - 0.14 * su)); P.updateMatrix(); this.alone.setMatrixAt(k++, P.matrix)
     }
     // quelli appena presi: girano forte, salgono ad arco sopra la testa insieme a te e lì scoppiano
