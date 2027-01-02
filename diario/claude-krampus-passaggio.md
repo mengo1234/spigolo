@@ -175,11 +175,18 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Costo nei conti: 0,066 ms a quadro contro 0,048 di main (`krampus-sfida.mjs`): da misurare sul PC.
 - Prove: `prove/krampus-schiva.mjs` (17), `prove/krampus-schiva-partita.mjs`.
 
+## Salti in pista con loro accanto
+- `src/krampus-insalto.js`: ti seguono con gli occhi in volo; atterri in piedi e, al massimo in due, reagiscono: braccia al cielo per un gran salto (oltre 1 s), testa che fa no per uno piccolo, o saltano anche loro e poi ti indicano. Nessun gesto nuovo. Mai salti coi bambini vicino, nemmeno i saltelli di Nandl.
+- In partita ancora da vedere (`prove/krampus-insalto-partita.mjs`, porta 5494; c'è anche la scena in cui Bomba si rialza).
+- Prove: `prove/krampus-insalto.mjs` (12).
+
 ## Cadi in pista mentre uno di loro scende
 - `src/krampus-caduto.js` (chi decide), gesti `mano` e `ridi` in `krampus-gara-posa.js`. Gancio della gara con `k.gara.segue` e `k.gara.caduto`.
 - Chi è ad almeno la sua frenata di distanza si ferma accanto a te e si gira. Ti rispetta: mano tesa. Ce l'ha con te: ride. Gli altri dipende dal carattere. Al massimo in due, uno per parte. Chi è troppo vicino ti gira al largo.
 - Una caduta dura pochi secondi: se ti sei già rialzato ma sei lì, arriva lo stesso.
 - Giro Mac 53298818790 (`prove/krampus-caduto-partita.mjs`, porta 5493) rosso: Vroni si ferma e tende la mano, ma dentro un cubo regalo che la copre (scena spostata); Zack non riusciva a frenare (ora frena di più). Trovato anche: oltre 110 m da Bomba i Krampus non giravano al largo dai bambini, ora entro 500 m.
+- Giro Mac 53303048986: la mano tesa e la risata viste in partita, bambini a 12 m. La prova finiva prima che se ne andassero (Bomba restava giù 25 secondi: era la prova, che col `trattieni` congela la caduta; nel gioco dura 4-8 s).
+- Giro Mac 53304766740 verde. Non visto in partita: il cenno quando ti rialzi.
 - Prove: `prove/krampus-caduto.mjs` (10).
 
 ## Uno di loro si è perso in pista

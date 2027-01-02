@@ -22,7 +22,7 @@ export class Gara {
     for (const k of L) {
       if (k.stato !== 'scia' || k.nascosto || k.perso) continue
       // chiunque scia ti gira al largo
-      const d = q ? q.s - k.s : 1e9; if (q && d > -3.5 && d < 11 && !k.gara?.segue) k.scansa = { l: q.l, largo: GARA.largo }
+      const d = q ? q.s - k.s : 1e9; if (q && d > -3.5 && d < 11 && (!k.gara?.segue || k.gara.salto)) k.scansa = { l: q.l, largo: GARA.largo }
       if (k.gara?.segue) continue // chi si era perso e ti viene dietro: krampus-smarrito.js
       if (k.gara) this.uno(k, dt, q, tu, occupato); else if (q && !occupato) this.nota(k, dt, q, d, tu)
       if (k.gara) this.posa(k, dt)

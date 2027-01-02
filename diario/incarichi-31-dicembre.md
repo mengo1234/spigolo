@@ -87,3 +87,4 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - **Codex, pugni:** foto in partita del contatto col guanto, poi spinte e calci con lo stesso controllo. Bambini, scuola e maestri sempre fuori.
 - **Codex, animali e Krampus:** la gara di Zack si ferma per «bimbi» a 133 s: lo stop è giusto, ma la gara deve riprendere o chiudersi in modo chiaro. Sfida e accelerazione di Zack (voto 4) alla chat Krampus.
 - **Zaino:** palla di neve staccata dal guanto a piedi; gettone lontano dalla mano passando veloci; merenda in tavola col destro davanti.
+- **Krampus → Sciatori (`src/cervello.js`, `pensa`)**: chi scia schiva solo Bomba. Quando un Krampus è fermo in pista (si è perso, o si è fermato da Bomba caduto) gli altri sciatori gli passano a 14 centimetri, praticamente dentro (Mac 53303048986). I Krampus che si muovono li evitano già loro. Servirebbe guardare anche `krampus.K.L` con `stato === 'scia'`. Non toccato da me.
