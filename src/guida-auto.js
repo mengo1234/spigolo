@@ -77,8 +77,8 @@ export function fotogrammaAuto(b, vai) {
 }
 const VERSI = ['su', 'fr'], PUNTI2 = ['m', 'p'], VERSI2 = ['g', 'gi', 'sc', 'as']
 /** Da dov'era il corpo a piedi: gli stessi punti, visti dall'auto. */
-function daPiedi(F, tu, W) { const m = M1.copy(W).invert().multiply(tu.gruppo.matrixWorld).clone(), r = new THREE.Matrix4().extractRotation(m), p = (v) => P1.set(...v).applyMatrix4(m).toArray(), d = (v) => P1.set(...v).applyMatrix4(r).toArray(), o = { a: p(F.a), te: [...(F.te ?? [0, 0])] }; for (const n of VERSI) o[n] = d(F[n]); for (const n of PUNTI2) o[n] = F[n].map(p); for (const n of VERSI2) if (F[n]) o[n] = F[n].map(d); const q = new THREE.Quaternion().setFromRotationMatrix(r); o.fissi = [0, 1].map((i) => { const v = o.sc?.[i] ?? [0, 0, -1]; return F.fissi?.[i] ? q.clone().multiply(F.fissi[i]) : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(-v[0], -v[2]), 0)) }); return o }
-function sfuma(C, da, k) { const t = (a, b) => { for (let i = 0; i < a.length; i++) a[i] += (b[i] - a[i]) * k }; for (const n of ['a', 'te', ...VERSI]) if (da[n]) t(C[n], da[n]); for (const n of [...PUNTI2, ...VERSI2]) if (da[n]) for (const i of [0, 1]) t(C[n][i], da[n][i]); for (const i of [0, 1]) C.fissi[i].slerp(da.fissi[i], k) }
+export function daPiedi(F, tu, W) { const m = M1.copy(W).invert().multiply(tu.gruppo.matrixWorld).clone(), r = new THREE.Matrix4().extractRotation(m), p = (v) => P1.set(...v).applyMatrix4(m).toArray(), d = (v) => P1.set(...v).applyMatrix4(r).toArray(), o = { a: p(F.a), te: [...(F.te ?? [0, 0])] }; for (const n of VERSI) o[n] = d(F[n]); for (const n of PUNTI2) o[n] = F[n].map(p); for (const n of VERSI2) if (F[n]) o[n] = F[n].map(d); const q = new THREE.Quaternion().setFromRotationMatrix(r); o.fissi = [0, 1].map((i) => { const v = o.sc?.[i] ?? [0, 0, -1]; return F.fissi?.[i] ? q.clone().multiply(F.fissi[i]) : new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(-v[0], -v[2]), 0)) }); return o }
+export function sfuma(C, da, k) { const t = (a, b) => { for (let i = 0; i < a.length; i++) a[i] += (b[i] - a[i]) * k }; for (const n of ['a', 'te', ...VERSI]) if (da[n]) t(C[n], da[n]); for (const n of [...PUNTI2, ...VERSI2]) if (da[n]) for (const i of [0, 1]) t(C[n][i], da[n][i]); for (const i of [0, 1]) C.fissi[i].slerp(da.fissi[i], k) }
 
 /** Quattro cilindri: due voci, il soffio, il giro che sale e la frizione che stacca a ogni marcia. */
 class MotoreAuto {
@@ -222,6 +222,10 @@ export class GuidaAuto {
     for (const c of this.M.paese.traffico?.auto ?? []) if (c !== C?.c && dentro(c.x, c.z, c.fx, c.fz)) return true; for (const q of this.mie) if (q !== C && !q.perso && dentro(q.f.x, q.f.z, Math.sin(q.f.rotta), -Math.cos(q.f.rotta))) return true
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of K.celle.get((Math.floor(x / 16) + i) * 8192 + Math.floor(z / 16) + j) ?? []) { const e = p.m.elements; if (p !== C?.p && dentro(p.x, p.z, e[8], e[10])) return true } return false
   }
+  /** Qualcuno a piedi, o un'auto che passa, dove si apre quella portiera? */
+  passa(q, lato) { const m = (q.vera?.g.matrixWorld ?? q.posa.m), p = this.nel(m, lato * (q.M.X + 0.5), q.M.z0 + 0.55), x = p.x, z = p.z; this.chiPassa ??= []; this.chiPassa.length = 0; if (this.P.vicine(x, z, 0.75, this.chiPassa).length) return true; for (const c of this.M.paese.traffico?.auto ?? []) if (c !== q.c && c.v > 0.5) { const a = x - c.x, b = z - c.z, av = a * c.fx + b * c.fz; if (av > -2.4 && av < 2.4 + c.v * 1.4 && Math.abs(a * c.fz - b * c.fx) < 1.35) return true } return false }
+  /** Il passo del tempo nella scena della portiera: prima di aprirla si aspetta chi passa (ma non per sempre), e quando si cambia idea il movimento rallenta e riparte, non scatta. */
+  ritmo(q, dt, verso, chiusa) { if (q.verso_ !== verso) { q.slancio = q.verso_ === undefined ? 1 : 0.08; q.verso_ = verso } q.slancio = Math.min(1, q.slancio + dt * 3.2); if (chiusa && (q.attende ?? 0) < 3.5 && this.passa(q, q.lato)) { q.attende = (q.attende ?? 0) + dt; return 0 } return dt * q.slancio }
   /** Da che parte si può salire: quella della portiera più vicina, se c'è posto; 0 se nessuna. */
   da(C) {
     const d = this.d, m = C.vera.g.matrixWorld, L = [1, -1].map((l) => { const p = this.nel(m, l * (C.M.X + 0.45), C.M.z0 + 0.1); return [Math.hypot(p.x - d.x, p.z - d.z), l] }).sort((a, b) => a[0] - b[0]); const pieno = C.g ? C.g.chi.some((a) => a.posto === 'd' && a.stato === 'siede') : C.B.altri.some((a) => a.posto === 'd')
@@ -250,14 +254,14 @@ export class GuidaAuto {
       const e = this.nata = C.posa.m.elements.slice(), f = new Auto(this.T, C.m).metti(e[12], e[14], Math.atan2(e[8], -e[10]), 0), T = this.M.paese.traffico; Object.assign(C, { f, visto: { g: C.vera.g, telaio: C.vera.telaio, segui() {} }, vita: 1, motore: false, luci: C.posa.moto[2] > 0, penna: {}, porte: {}, quote: { p: C.vera.g.position.clone(), q: C.vera.g.quaternion.clone(), k: 1 } })
       if (C.c) { const i = T.auto.indexOf(C.c); if (i >= 0) T.auto.splice(i, 1); if (C.c.posto) C.c.posto.preso = null } else { const K = this.M.paese.macchine, k = K.celle.get(Math.floor(C.p.x / 16) * 8192 + Math.floor(C.p.z / 16)), i = k?.indexOf(C.p); if (i >= 0) k.splice(i, 1) }
       this.cand = null; this.mie.push(C); if (C.g) { C.g.auto = C; C.g.t = 0 } }
-    q.s = { t: 0, molla: false, esito: null }; q.Ts = tempi(q.V); q.fatti = new Set(); q.uscita = null; q.serrata = !q.presa && q.serra === 'chiusa'; const tu = this.M.pedone?.scena?.tu; q.daDove = tu ? { tu, F: this.M.pedone.F, t: 0 } : null
+    q.s = { t: 0, molla: false, esito: null }; q.verso_ = q.attende = undefined; q.Ts = tempi(q.V); q.fatti = new Set(); q.uscita = null; q.serrata = !q.presa && q.serra === 'chiusa'; const tu = this.M.pedone?.scena?.tu; q.daDove = tu ? { tu, F: this.M.pedone.F, t: 0 } : null
     const via = () => { d.piedi?.via(); G.q = q; G.giro.mezzo = G; G.fase = 'furto'; G.t = 0; G.lato = -q.lato; q.preso = true; d.v = 0; document.body.classList.add('guida'); this.mettiIo(q); return null }; G.giro.staccati(1, via)
   }
   una(q, n, t, fa) { if (q.s.t >= t && !q.fatti.has(n)) { q.fatti.add(n); fa() } }
   suona(che, k, x, z) { this.M.urti?.suona?.(che, k, x, z) }
   rubaPasso(dt) {
     const G = this.G, q = G.q, T = q.Ts, f = q.f, s = q.s, vuota = q.V.vuota; if (G.puo) G.puo = null; if (q.serrata && s.t > T.maniglia - 0.06 && !s.molla) { s.molla = true; this.A?.avviso?.('Chiusa a chiave', 'occhio', 1600); this.suona('metallo', 0.12, f.x, f.z) }
-    avanza(s, dt, T, vuota); q.vera.porta(q.lato > 0 ? 's' : 'd', porta(s.t, q.M, q.V, T)); const nome = q.lato > 0 ? 's' : 'd'; q.porte[nome] = 0
+    avanza(s, this.ritmo(q, dt, s.molla ? -1 : 1, !s.molla && s.t > T.maniglia - 0.12 && s.t < T.maniglia - 0.02), T, vuota); q.vera.porta(q.lato > 0 ? 's' : 'd', porta(s.t, q.M, q.V, T)); const nome = q.lato > 0 ? 's' : 'd'; q.porte[nome] = 0
     if (s.verso > 0) {
       this.una(q, 'scatto', T.maniglia, () => this.suona('metallo', 0.2, f.x, f.z)); this.una(q, 'botto', T.chiude - 0.05, () => this.suona('metallo', 0.42, f.x, f.z))
       if (!vuota) { this.una(q, 'grida', T.maniglia + 0.35, () => this.parla(q.g, 0, q.V.come)); this.una(q, 'reato', T.afferra, () => this.reato(q, 1.5)); this.una(q, 'fuori', T.spinge, () => this.caccia(q)) } else if (!q.mia && !q.p?.prestata) this.una(q, 'reato', T.siede, () => this.reato(q, 0.7))
@@ -282,9 +286,9 @@ export class GuidaAuto {
   interrotto(q) { q.s = null; q.uscita = null; const n = q.lato > 0 ? 's' : 'd'; q.porte[n] = Math.max(q.porte[n] ?? 0, q.vera.aperte[n]); if (q.g?.chi[0]?.stato === 'siede') this.togli(q.g) }
 
   // ───────── Scendere
-  usa() { const G = this.G, q = G.q; if (G.fase === 'furto') { if (!q.serrata) q.s.molla = !q.s.molla; return } if (G.fase !== 'guida' || q.f.aria) return; if (Math.abs(q.f.v) > 1.4) { this.A?.avviso?.('Fermati per scendere', 'occhio', 1300); return } this.scendi() }
+  usa() { const G = this.G, q = G.q; if (G.fase === 'furto') { if (!q.serrata) q.s.molla = !q.s.molla; return } if (G.fase === 'scende' && !q.tirato && q.s) { q.risale = !q.risale; return } /* ci si ripensa anche scendendo: si torna su dal punto in cui si è */ if (G.fase !== 'guida' || q.f.aria) return; if (Math.abs(q.f.v) > 1.4) { this.A?.avviso?.('Fermati per scendere', 'occhio', 1300); return } this.scendi() }
   scendi() {
-    const G = this.G, q = G.q, L = this.libero(q); q.vera.g.updateMatrixWorld(true); const seduto = q.g?.chi.some((o) => o.posto === 'd' && o.stato === 'siede'), lato = posto(q.M, L, 1, true) ? 1 : !seduto && posto(q.M, L, -1, true) ? -1 : 0; if (!lato) { this.A?.avviso?.('Qui la portiera non si apre', 'occhio', 1600); return }
+    const G = this.G, q = G.q, L = this.libero(q); q.vera.g.updateMatrixWorld(true); const seduto = q.g?.chi.some((o) => o.posto === 'd' && o.stato === 'siede'), va = [1, -1].filter((l) => !(l < 0 && seduto) && posto(q.M, L, l, true)), lato = va.find((l) => !this.passa(q, l)) ?? va[0] ?? 0; q.risale = false; q.verso_ = q.attende = undefined; if (!lato) { this.A?.avviso?.('Qui la portiera non si apre', 'occhio', 1600); return }
     G.motore?.spegni(); G.motore = null; q.motore = false; q.lato = lato; q.V = { vuota: true, lato, aperta: 0 }; q.Ts = tempi(q.V); q.s = { t: q.Ts.tutto, molla: false, esito: null }; q.f.frena(0); G.fase = 'scende'; G.t = 0; this.conti.scesi++ }
   /** Chi rivuole la sua auto apre la portiera e ti tira giù: la discesa di sempre, più svelta, e in fondo uno spintone. */
   sfila(q) {
@@ -293,7 +297,7 @@ export class GuidaAuto {
   }
   /** Giù di lato e all'indietro: l'anta è incernierata davanti, dritto di fianco la si passava da parte a parte. */
   buttaGiu(q) { q.tirato = false; const e = q.vera.g.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1, a = Math.hypot(e[8], e[10]) || 1, x = e[0] / l * 0.72 - e[8] / a * 0.70, z = e[2] / l * 0.72 - e[10] / a * 0.70, u = this.dov(q, this.corpo(q)); q.uscita = { ...u, x: u.x - e[8] / a * 0.30, z: u.z - e[10] / a * 0.30 }; this.G.fuori({ v: 2.2, dx: x, dz: z }); q.porte.s = APERTA; q.vera.porta('s', APERTA); q.s = null }
-  scendePasso(dt) { const G = this.G, q = G.q, T = q.Ts, n = q.lato > 0 ? 's' : 'd', prima = q.s.t; q.f.passo(dt, { gas: 0, sterzo: 0, freno: true }); q.s.t = Math.max(0, q.s.t - dt * (q.tirato ? 2.3 : 1.7)); if (prima > T.chiude - 0.1 && q.s.t <= T.chiude - 0.1) this.suona('metallo', 0.2, q.f.x, q.f.z); if (prima > 0.55 && q.s.t <= 0.55) this.suona('metallo', 0.4, q.f.x, q.f.z); q.vera.porta(n, porta(q.s.t, q.M, q.V, T)); this.mettiIo(q); q.vera.segui(q.f); if (q.tirato && q.s.t <= 1.5) return this.buttaGiu(q); if (q.s.t <= 0) this.scendeQui(q) }
+  scendePasso(dt) { const G = this.G, q = G.q, T = q.Ts, n = q.lato > 0 ? 's' : 'd', prima = q.s.t; q.f.passo(dt, { gas: 0, sterzo: 0, freno: true }); if (q.risale) { q.s.t = Math.min(T.tutto, q.s.t + this.ritmo(q, dt, 1, false) * 1.5) } else q.s.t = Math.max(0, q.s.t - (q.tirato ? dt * 2.3 : this.ritmo(q, dt, -1, q.s.t < T.chiude + 0.06 && q.s.t > T.chiude - 0.1) * 1.7)); if (prima > T.chiude - 0.1 && q.s.t <= T.chiude - 0.1) this.suona('metallo', 0.2, q.f.x, q.f.z); if (prima > 0.55 && q.s.t <= 0.55) this.suona('metallo', 0.4, q.f.x, q.f.z); q.vera.porta(n, porta(q.s.t, q.M, q.V, T)); this.mettiIo(q); q.vera.segui(q.f); if (q.risale && prima < T.chiude - 0.05 && q.s.t >= T.chiude - 0.05) this.suona('metallo', 0.42, q.f.x, q.f.z); if (q.risale && q.s.t >= T.tutto) { q.risale = false; q.s = null; q.vera.porta(n, 0); G.fase = 'guida'; G.t = 0; q.motore = q.vita > 0.12; G.motore = q.motore ? new MotoreAuto(this.A?.suono, q.f) : null; return } if (q.tirato && q.s.t <= 1.5) return this.buttaGiu(q); if (q.s.t <= 0) this.scendeQui(q) }
 
   // ───────── La guida
   guidaPasso(dt, passo) {
