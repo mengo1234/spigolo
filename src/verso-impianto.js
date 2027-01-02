@@ -135,9 +135,10 @@ export class VersoImpianto {
     let serve = 0; for (const q of this.bassi ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto <= 2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
       const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = q.ax + ex * k, z = q.az + ez * k, D = Math.hypot(pos.x - x, pos.z - z); if (D < 2.2) serve = Math.max(serve, (this.M.altezza(x, z) + q.alto + 0.6 - pos.y) * (1 - liscio(1, 2.2, D)))
     }
-    // un palo alto non si scavalca: gli si passa di fianco
-    for (const q of this.fusti ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto > 2 && !q.maglia && Math.hypot(q.bx - q.ax, q.bz - q.az) < 1.2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
-      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = pos.x - q.ax - ex * k, z = pos.z - q.az - ez * k, D = Math.hypot(x, z); if (D > 0.01 && D < 0.9) { pos.x += x / D * (0.9 - D); pos.z += z / D * (0.9 - D) }
+    // pali alti e muri dei casotti non si scavalcano: ci si tiene di lato, e di un muro dalla parte tua
+    for (const q of this.fusti ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto > 2 && !q.maglia && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
+      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = pos.x - q.ax - ex * k, z = pos.z - q.az - ez * k, D = Math.hypot(x, z), muro = ex * ex + ez * ez > 1.44, L = muro ? 0.65 : 0.9; if (D < 0.01 || D > L) continue
+      const tu = (this.chi.x - q.ax) * ez - (this.chi.z - q.az) * ex, lei = (pos.x - q.ax) * ez - (pos.z - q.az) * ex, v = muro && k > 0 && k < 1 && tu * lei < 0 ? -L - D : L - D; pos.x += x / D * v; pos.z += z / D * v
     }
     this.su3 = (this.su3 ?? 0) + (serve - (this.su3 ?? 0)) * (1 - Math.exp(-dt * 8)); pos.y += this.su3
   }
