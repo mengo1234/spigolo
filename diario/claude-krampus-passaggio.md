@@ -160,5 +160,13 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - In `krampus.js` casa, sbarra, dietro e verso passano da un solo elenco: una alla volta.
 - Trovato dalla prova: si dava per uscito appena mettevi il naso fuori, e vi sfioravate (0,37 m). Ora conta averlo superato.
 - Visto in partita (giro Mac 53269673314, verde). Mancava una cosa: chi rovista dà le spalle alla porta e non sapeva che il padrone era lì. Ora, se la camera non lo inquadra (`visto`), scuote i campanacci (gesto `scampana`, al massimo tre volte) e smette appena ti volti. Mai tre volte di fila lo stesso gesto.
-- Neve del salto («ti fanno il verso»): aggiunto uno sbuffo; la foto di prima era presa tre centesimi dopo l'atterraggio, troppo presto per vederla.
-- Prove: `prove/krampus-casa.mjs` (16), `prove/krampus-casa-partita.mjs`.
+- Neve del salto («ti fanno il verso»): aggiunto uno sbuffo, ma nelle foto non si vede ancora: gli schizzi salgono solo 14 centimetri.
+- Prove: `prove/krampus-casa.mjs` (16), `prove/krampus-casa-partita.mjs`; in partita giro Mac 53272050967 (dieci foto, 20 rintocchi contati), nuvola 53272292623. Il saluto finale che non ripete l'ultimo gesto è dopo quel giro: provato solo senza grafica.
+- Difetti: se ti volti restando in mezzo alla porta, Bomba lo copre alla camera; il suono non l'ha ascoltato nessuno.
+
+## Arrivi forte e saltano via
+
+- `src/krampus-schiva.js` (`SCHIVA`, classe `Schiva`): conta dove stai andando. Sopra i 5 m/s, se la tua strada passa a meno di un metro, si butta di lato; chi ha paura subito, il capo all'ultimo. Poi si volta e dice la sua coi gesti, il vicino a volte ride. Se non c'è posto sussulta e basta.
+- Gesto `balzo` in `krampus-vicino.js` (stessi tempi: stacca .12, vola .40). In volo il corpo lo porta il gesto e la giornata lo segue (`k.balzo` in `krampus-guida.js`); `vola: true` è il segno dei gesti che possono stare in aria.
+- Neve dei salti rifatta: gli schizzi salivano 14 centimetri, ora arrivano al ginocchio.
+- Prove: `prove/krampus-schiva.mjs` (14), `prove/krampus-schiva-partita.mjs`; in partita ancora da vedere.
