@@ -1,5 +1,17 @@
 # Movimenti degli animali
 
+## Hias segue il giocatore a piedi, 2 gennaio
+
+[L’ultimo giro passa](https://github.com/mengo1234/spigolo/actions/runs/53249133730). I tempi e i voti si riferiscono alle sette foto in partita della cartella `dietro/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Seguire di nascosto e fermarsi | 7/10 | In dietro-lato a 103,3 s Hias segue curvo a 2,40 m. In dietro-fermo a 105 s entrambi sono fermi a 2,25 m. In dietro-gioco ora si vedono la nuca e il corno in basso a destra. Il bordo taglia il corpo, quindi dalla visuale del giocatore si perde il passo furtivo. |
+| Far finta di niente | 3/10 | A 106,3 s in dietro-finge Hias si raddrizza, ma la mano si confonde con il pelo. In dietro-finge-gioco il casco e la spalla coprono il gesto. Anche nel [giro precedente](https://github.com/mengo1234/spigolo/actions/runs/53248145709) la mano era nascosta. |
+| Sussultare quando il giocatore si avvicina | 5/10 | In dietro-colto a 107 s Hias volta la testa e solleva un braccio. La prova registra ancora il gesto di grattarsi insieme all’inizio del sussulto. Dalla sola posa non si distingue il cambio di gesto. Recupero non visto. |
+
+Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53245310233) la cattura si interrompe con `ERA_` non definito, gesto non visto. Nel [primo giro verde](https://github.com/mengo1234/spigolo/actions/runs/53246778247) Hias seguiva a 4,23 m e restava fuori campo in dietro-gioco.
+
 ## Krampus sotto la nevicata, 2 gennaio
 
 **Scrollata di gruppo 5/10.** I tre giri passano, ma i primi quattro si scrollano sempre nello stesso ordine e quasi allo stesso ritmo. In `imbianca/neve-scrolla-2.jpg` Hias china la testa. In `neve-dopo.jpg` è già dritto e si piega Murl. Per Vroni e Zack la prova registra gli orari, gesto non visto nelle foto.
