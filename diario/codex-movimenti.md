@@ -1,5 +1,17 @@
 # Movimenti degli animali
 
+## Hias e Murl schivano lo sciatore, 2 gennaio
+
+Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53275354180) entrambi evitano lo sciatore, ma fallisce il controllo finale sul ritorno alle loro attività. Nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53278300097) passa anche quel controllo. A 9 m/s entrambi si spostano di 1,70 m. La distanza minima dallo sciatore è 1,65 m per Hias e 1,62 m per Murl.
+
+| Gesto | Voto | Fotogramma da controllare nel secondo giro |
+|---|---|---|
+| Hias schiva | 6/10 | In schiva/svelto-salta il busto si inclina e le braccia si aprono ad altezze diverse. In svelto-atterra la neve copre i piedi. Primo appoggio non visto. |
+| Murl schiva | 5/10 | In schiva/capo-salta Murl è ancora dritto e la sua sagoma si sovrappone a quella di Hias, partito 0,13 s prima. In capo-atterra il braccio rosso di Hias sembra uscire dal fianco di Murl. Le foto non bastano per stabilire se i due si toccano. |
+| Camera del giocatore | 3/10 | In schiva/svelto-salta-gioco e capo-salta-gioco lo sciatore copre proprio chi si sposta. Si vede quasi la stessa scena per due schivate diverse. |
+
+**Spazzaneve 3/10, invariato.** In spruzzo/spazzaneve-addosso ora si distinguono due teste, ma in spazzaneve-scrolla-2 i mantelli sembrano ancora un corpo solo. Vroni passa dal balzo al gesto di spolverarsi mentre la prova registra zero neve sul pelo.
+
 ## Murl alla porta di casa, 2 gennaio
 
 Passano sia il [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53269673314) sia il [secondo](https://github.com/mengo1234/spigolo/actions/runs/53272050967). I tempi sotto si riferiscono alle foto del secondo giro nella cartella `casa/`.
