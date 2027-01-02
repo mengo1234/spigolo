@@ -24,8 +24,8 @@ export class Schiva {
   salta(k, w, px, pz, m, u) {
     const K = this.K, B = K.banda, nx = -u.z / u.v, nz = u.x / u.v, a = px * nx + pz * nz, s0 = m < .15 ? (this.caso() < .5 ? 1 : -1) : a >= 0 ? 1 : -1
     for (const s of [s0, -s0]) {
-      const d = min(1.7, max(.75, SCHIVA.filo + SCHIVA.margine - s * a)), x = nx * s, z = nz * s, va = (q) => B.libero(k.x + x * q, k.z + z * q, .3) && !K.L.some((o) => o !== k && !o.nascosto && hypot(o.x - k.x - x * q, o.z - k.z - z * q) < .6); if (!va(d) || !va(d / 2)) continue
-      if (!this.A.fa(k, 'balzo', { x_: x, z_: z, d }, true)) return; k.fermo = 'aiuto'; k.via_ = k.largo_ = k.passetto = null; k.freddo_ = null; w ??= { k, volte: 0 }; if (!this.L.includes(w)) this.L.push(w); Object.assign(w, { t: 0, x, z, d, volte: w.volte + 1, dice: this.tra(.95, 1.5), resta: this.tra(2.6, 3.8), detto: false }); K.manda('schiva', k, { x_: x, z_: z, d }); return
+      const d = min(1.7, max(.75, SCHIVA.filo + SCHIVA.margine - s * a)), x = nx * s, z = nz * s, va = (q) => B.libero(k.x + x * q, k.z + z * q, .3) && !K.L.some((o) => { if (o === k || o.nascosto) return false; const v = this.L.find((w) => w.k === o && w.t < SCHIVA.stacca + SCHIVA.vola), p = v?.giu ?? o /* chi è in volo conta dove atterra */; return hypot(p.x - k.x - x * q, p.z - k.z - z * q) < (q === d ? .85 : .5) }); if (!va(d) || !va(d / 2)) continue
+      if (!this.A.fa(k, 'balzo', { x_: x, z_: z, d }, true)) return; k.fermo = 'aiuto'; k.via_ = k.largo_ = k.passetto = null; k.freddo_ = null; w ??= { k, volte: 0 }; if (!this.L.includes(w)) this.L.push(w); Object.assign(w, { t: 0, x, z, d, giu: { x: k.x + x * d, z: k.z + z * d }, volte: w.volte + 1, dice: this.tra(.95, 1.5), resta: this.tra(2.6, 3.8), detto: false }); K.manda('schiva', k, { x_: x, z_: z, d }); return
     }
     if (!w) { k.freddo_ = -1; this.A.fa(k, 'sussulto', { amp: 1.2 }, true) } // non sa dove andare
   }
