@@ -104,14 +104,19 @@ export class VersoImpianto {
       E[0] += x * f; E[1] += y * f; E[2] += z * f; p.set(d.x + E[0], E[1], d.z + E[2])
     }
     const passo = Math.max(0, ora - (this.tC ?? ora)); this.tC = ora; if (this.q > this.via.L - 8) this.dentroCasa(pos)
+    if (this.q > Math.max(this.qV, this.via.L - 9)) { // dal varco in poi c'è gente attorno: si scosta di lato, e se non basta sale
+      const gente = [], E = this.passi ??= new Map(); for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) {
+        if (!n.vivo || Math.hypot(n.x - d.x, n.z - d.z) > 8) { E.delete(n); continue }
+        const e = E.get(n) ?? { x: n.x, z: n.z, vx: 0, vz: 0 }; if (passo > 0) { const k = Math.min(1, passo * 8), c = (a) => limita(a / passo, -4, 4); e.vx += (c(n.x - e.x) - e.vx) * k; e.vz += (c(n.z - e.z) - e.vz) * k } e.x = n.x; e.z = n.z; E.set(n, e); gente.push(e)
+      }
+      aggira(this.scansa ??= { pali: paliAttorno(this.M, d, 18) }, this.M, d, pos, passo, gente); this.dentroCasa(pos)
+      const c = this.cD, x = pos.x - d.x, z = pos.z - d.z; if (c) { const a = x - c[0], b = z - c[1], D = Math.hypot(a, b), f = Math.min(1, 11 * passo / (D || 1)); pos.x = d.x + c[0] + a * f; pos.z = d.z + c[1] + b * f } // gira svelta, non a scatti
+      this.cD = [pos.x - d.x, pos.z - d.z]
+    }
     // ti si vede sempre: mai più vicina di due metri e mezzo, e lo sguardo non ti lascia ai bordi
     if (this.q > this.via.L - 9) {
-      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5, this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
+      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5 * Math.min(1, this.scansa?.r ?? 1), this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
       const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
-    }
-    if (this.q > this.qV) { // dal varco in poi c'è gente attorno: si scosta di lato, e se non basta sale
-      const gente = []; for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) if (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 7) gente.push(n)
-      aggira(this.scansa ??= { pali: paliAttorno(this.M, d, 18) }, this.M, d, pos, passo, gente); this.dentroCasa(pos)
     }
     this.sopraLaFila(pos, passo)
   }
