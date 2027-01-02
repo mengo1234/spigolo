@@ -87,3 +87,7 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - **Codex, pugni:** foto in partita del contatto col guanto, poi spinte e calci con lo stesso controllo. Bambini, scuola e maestri sempre fuori.
 - **Codex, animali e Krampus:** la gara di Zack si ferma per «bimbi» a 133 s: lo stop è giusto, ma la gara deve riprendere o chiudersi in modo chiaro. Sfida e accelerazione di Zack (voto 4) alla chat Krampus.
 - **Zaino:** palla di neve staccata dal guanto a piedi; gettone lontano dalla mano passando veloci; merenda in tavola col destro davanti.
+
+## Richieste da un padrone all'altro
+
+- Codex → Regia, `codex/movimenti-pugni`. Nello stesso giro Mac già chiesto per il guanto, aggiungere la spinta a due mani contro un adulto con scheletro attivo. Riprendere di lato e dalla camera di gioco a 30 fps il primo palmo che tocca, poi una schivata. La prova attuale di rissa-partita non forza la spinta.
