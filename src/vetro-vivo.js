@@ -17,7 +17,7 @@ export function misuraVetro(q) {
     for (let i = r.start; i < r.start + r.count; i += 3) if (F.getX(I[i]) === 1 && F.getX(I[i + 1]) === 1 && F.getX(I[i + 2]) === 1) T.push(I[i], I[i + 1], I[i + 2])
     return vetro(T, g, 1, q.m.dentro.parabrezza[1] - 0.07) // il vetro dei fanali sta più in basso: non è il parabrezza
   }
-  if (q.T.di !== 'gatto') return null; const o = q.visto.telaio.children[1]?.children[0]; if (!o?.geometry) return null; const g = o.geometry; return vetro(g.index ? g.index.array : Array.from({ length: g.attributes.position.count }, (_, i) => i), g, 0.93)
+  if (q.T.di !== 'gatto') return null; const o = q.visto.telaio.children[1]?.children[0]; if (!o?.geometry) return null; const g = q.visto.portiere?.F?.intere.vetri ?? o.geometry; return vetro(g.index ? g.index.array : Array.from({ length: g.attributes.position.count }, (_, i) => i), g, 0.93)
 }
 function vetro(I, g, largo, basso = -9) {
   const P = g.attributes.position, M = g.attributes.normal, tri = []; let y0 = 1e9, y1 = -1e9, z0 = 0, z1 = 0, w = 0

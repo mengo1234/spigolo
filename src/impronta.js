@@ -96,6 +96,7 @@ export class Impronta {
    * fondo: oltre non si scende (la neve sotto è compatta). Qui si scrive solo la forma; frane e orli li fa `aggiorna`.
    */
   premi(px, py, pz, qx, qy, qz, r, peso, fondo, passo=3) {
+    if (this.vietato?.(px, pz)) return // davanti alla lama del gatto la neve se ne va subito: l'impronta restava in aria, a colonne
     const x0 = Math.min(px, qx) - r, x1 = Math.max(px, qx) + r, z0 = Math.min(pz, qz) - r, z1 = Math.max(pz, qz) + r, ux = qx - px, uz = qz - pz, L = ux * ux + uz * uz, L3 = N * CELLA, g = G * CELLA
     if (Math.min(py, qy) - r - peso > this.quota((px + qx) / 2, (pz + qz) / 2) + 0.1) return // questa parte è per aria
     for (let b = Math.floor((z0 - g) / L3); b <= Math.floor((z1 + g) / L3); b++) for (let a = Math.floor((x0 - g) / L3); a <= Math.floor((x1 + g) / L3); a++) {
