@@ -49,3 +49,10 @@
 - In Node verdi: costruzione, protetti-urti, bambini-salvi, granate-protetti, lancio-vivo, lancio-cubi, corpo-misure, palle-battaglia, palle-corpo, zaino-merenda, prendi-passando.
 - Difetti che restano: a piedi la palla di neve sta un po' staccata dal guanto mentre si carica; passando veloci la mano resta a 25-37 cm dal gettone; `merenda-tavola` rossa col destro davanti, uguale su main; chi manda la posizione non numerica al tunnel non è trovato.
 - Non visto: lancio e cubo presi in tavola col destro davanti, cambio dell'arma.
+
+## Secondo pezzo del 2 gennaio
+- Palla di neve a piedi: il disegno a piedi non chiamava mai il riposizionamento a corpo messo, e la palla restava un fotogramma indietro: 3-4 cm caricando, fino a 22 nella frustata. Ora `cubi.js` si aggancia a `piedi.dopo` e la palla sta nel guanto (0,0 cm). Lo stesso per la granata, a piedi, sugli sci e in tavola.
+- Gettone: la mano puntava al centro di dove il gettone è nei conti, non al bordo di dove si vede, e inseguiva in ritardo. Ora punta al bordo che si vede e anticipa la velocità: 0-3 cm fino a 9 m/s, 9-12 cm a 22 m/s, mai più di 13 cm a fotogramma.
+- Merenda col destro davanti: il viso si gira verso la mano e il boccone arriva alle labbra (0,3-6,8 mm); `merenda-tavola` verde.
+- Tunnel: chi passa a `posto()` o `dove()` un numero rotto finisce nel registro con la strada che ha fatto («[numero rotto]», al massimo sei righe); il giro Mac lo stampa come «AVVISO». 5600 cadute a caso in Node, con e senza urto, non mandano mai un numero rotto: la causa resta da trovare.
+- Giro Mac: due pose nuove col destro davanti, `posa-lancio-goofy` e `posa-zaino-goofy`.
