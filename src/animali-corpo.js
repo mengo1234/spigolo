@@ -177,8 +177,13 @@ export class Corpo {
           p.u = Math.min(1, p.u + dt / (stile ? limita(.32 * Math.sqrt(h), .14, .34) : .34))
           const inizio = stile ? p.inizio : 0
           const u = p.u === 1 ? 1 : (p.u - inizio) / (1 - inizio)
-          const s = u * u * (3 - 2 * u), ey = suolo(nx, nz) - affonda(nx, nz)
-          p.x = mix(p.x0, nx, s); p.z = mix(p.z0, nz, s)
+          // A fine falcata manca il tempo per riportare il piede sotto il
+          // corpo. Atterra vicino alla verticale e riassetta poi una zampa
+          // alla volta. Se è già fuori portata deve rientrare subito.
+          const posa = liscio(.65, .95, inizio) * (1 - liscio(.55, .85, Math.hypot(p.x0 - nx, p.z0 - nz) / h))
+          const ex = mix(nx, p.x0, posa), ez = mix(nz, p.z0, posa)
+          const s = u * u * (3 - 2 * u), ey = suolo(ex, ez) - affonda(ex, ez)
+          p.x = mix(p.x0, ex, s); p.z = mix(p.z0, ez, s)
           p.alto = Math.sin(Math.PI * u) * .07 * h * (1 - inizio)
           p.y = mix(p.y0, ey, s) + p.alto
           if (p.u >= 1) { p.su = false; p.alto = 0; p.tocca = true; toccate |= 1 << i }

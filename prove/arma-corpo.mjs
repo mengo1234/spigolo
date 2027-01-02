@@ -48,7 +48,7 @@ export async function mondo(id, modo) {
   const a = new Armi({ mondo: suolo, suoni: { sparo: no, neve: no, momento: no, cade: no } }); a.crea(new Group()); a.mirino.metti = a.mirino.passo = no; a.getto = no; a.L = []; a.bersagli = no; a.palla = no; a.dai(id); await a.gruppo.userData.pronto
   const ped = !/sci|tavola/.test(modo) ? new Pedone({ ...suolo, min: undefined, foreste: undefined, piste: { vicina: () => ({ margine: 12 }) }, gelo: () => 0 }, { d }) : null; ped?.scendi(); suolo.pedone = ped; if (/ginocchio|steso/.test(modo)) ped.postura.vai(modo === 'steso' ? 2 : 1); d.vesti = (p) => a.vesti(p); const tav = modo === 'tavola' ? new Posa(tu) : null
   const giro = (n, f) => { for (let k = 0; k < n; k++) { scena.t += dt; a.passo(S, dt, scena, null); if (ped) { ped.passo({ passo: { x: 0, y: 0 } }, dt); ped.disegna(scena, dt) } else { d.spigolo = Math.sin(scena.t * 1.6) * 28; const p = { ...posaIdeale(d.spigolo), tempo: scena.t }; a.vesti(p); tav ? tav.applica(p, d, dt) : tu.applica(p); tu.colloca(0, 0, suolo, 0) } if (f?.(k) === false) return k } return n }
-  return { a, d, giro }
+  return { a, d, giro, S }
 }
 let male = 0; if (process.env.SOLO) quali.length = 0
 for (const id of quali) for (const modo of modi) {
