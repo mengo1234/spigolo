@@ -138,3 +138,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Mai Murl, mai sugli sci, con un'arma in mano, dopo una lite o coi bambini vicino. Chi non ne ha voglia lascia perdere per 20-50 secondi, chi l'ha fatto per 45-120.
 - Prove: `prove/krampus-dietro.mjs` (12), in partita `prove/krampus-dietro-partita.mjs`. Vista in partita (giro Mac 53249133730, verde), anche dalla camera di gioco: sta 1,7 metri dietro e 1,3-1,6 a destra, perché la camera è a 3,7 metri e più indietro non si vedrebbe.
 - La testa da dietro (`krampus-corpo.js`): in cima i capelli facevano un ponte e sotto si vedeva il cielo (Hias soprattutto). Ora lì stanno più coricati e la cotenna sale fino a loro; stretta ai lati, se no spunta alle tempie. Controllato nello studio (`krampus-corpo.mjs … busto`) e visto in partita su Hias (giro Mac 53250788567, `dietro-gioco`): ne resta un puntino.
+
+## Ti sbarrano la strada (`krampus-sbarra.js`)
+- A piedi, cammini verso di loro: ogni tanto due si mettono davanti a te, spalla a spalla, a braccia conserte. Calcolano dove riescono ad arrivare prima di te. Provi di lato e si spostano con te (fino a 1,3 metri); aspetti, e uno dà di gomito all'altro e si aprono; vai dritto, e si aprono subito; cambi strada, e ridono.
+- Non è una lite: non toccano e non spingono. Mai sugli sci, con un'arma in mano, dopo una lite, coi bambini vicino (16 metri) o a un amico. Poi pausa di 90-200 secondi.
+- Il passo di lato passa da `krampus-guida.js` (`k.passetto`), le braccia restano conserte mentre si spostano (`tieni`).
+- Prove: `prove/krampus-sbarra.mjs` (10), in partita `prove/krampus-sbarra-partita.mjs`. In partita ancora da vedere.
