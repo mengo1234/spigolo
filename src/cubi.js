@@ -243,6 +243,7 @@ export class Cubi {
   /** A corpo già messo: nel gesto la mano corre, e quello che tiene le resterebbe indietro di un fotogramma (22 cm a piedi). */
   rimetti(T, d) {
     const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']
+    if (m && this.tiro.attivo && this.tiro.partita && this.tiro.u < this.tiro.ore.parte + 0.3) m.visible = false // appena partita vola quella vera: nello stesso fotogramma se ne vedevano due
     if (m?.visible && m.parent === T.gruppo && (this.tiro.attivo || d.piedi)) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) }
     this.dS?.R?.extra?.azione?.granate?.rimetti?.(T)
   }

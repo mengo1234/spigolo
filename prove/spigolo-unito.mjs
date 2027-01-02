@@ -18,7 +18,7 @@ async function apri(prima) {
   await b?.close().catch(() => {}); b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 600000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
   p = await b.newPage(); p.setDefaultTimeout(300000); p.setDefaultNavigationTimeout(300000); await p.setViewport({ width: 1280, height: 720 })
   p.on('pageerror', (e) => segna('ERRORE ' + String(e.stack ?? e.message).split('\n').slice(0, 4).join(' | ').slice(0, 500)))
-  p.on('console', (m) => { const t = m.text(); if (/Metal command buffer|CONTEXT_LOST/i.test(t)) return; if (t.startsWith('[numero rotto]')) return console.log('AVVISO ' + t.slice(0, 900)); if (m.type() === 'error' && !/Failed to load resource/.test(t) || /GL_INVALID|shader error|VALIDATE_STATUS/i.test(t)) segna('console ' + t.slice(0, 400)) })
+  p.on('console', (m) => { const t = m.text(); if (/Metal command buffer|CONTEXT_LOST/i.test(t)) return; if (/^\[(numero|disegno) rotto\]/.test(t)) return console.log('AVVISO ' + t.slice(0, 1400)); if (m.type() === 'error' && !/Failed to load resource/.test(t) || /GL_INVALID|shader error|VALIDATE_STATUS/i.test(t)) segna('console ' + t.slice(0, 400)) })
   await p.evaluateOnNewDocument(OROLOGIO)
   await p.evaluateOnNewDocument(() => { let s = 4711; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; localStorage.setItem('spigolo', JSON.stringify({ pratico: true, scelto: true, modo: 'joystick', attrezzo: 'sci', monete: 120 })) })
   const da = Date.now(); await p.goto(`http://127.0.0.1:${E.PORTA ?? 5410}/`); await p.waitForFunction("window.__s?.scena?.mondo && document.body.dataset.vivo && document.body.dataset.schermo === 'casa'"); const casa = Date.now() - da
@@ -30,6 +30,13 @@ async function apri(prima) {
     const T = window.T = { S, sc, M, X, d, K, vivo, ora: 0, giu: new Set(), fatti: [], visti: [], k: null, salti: [], mai: 0 }
     // che cosa succede nel mondo mentre si gioca: si annota tutto, così si vede chi parla sopra a chi
     for (const t of ['caduta', 'acqua', 'gelo', 'sparo', 'ricercato', 'missione', 'rifugio', 'acquisto', 'furto', 'fermo', 'mezzo', 'aereo', 'pacco', 'paracadute', 'fumo', 'sballo']) vivo.su(t, (q) => T.fatti.push({ t, s: +T.ora.toFixed(1), ...Object.fromEntries(Object.entries(q ?? {}).filter(([, v]) => typeof v !== 'object' && typeof v !== 'function').slice(0, 6)) }))
+    { // se la scheda grafica rifiuta un disegno («Vertex buffer is not big enough») si dice quale: una domanda a fotogramma, e solo dopo un errore una a disegno
+      const r = sc.r, gl = r.getContext(), dis = sc.disegna.bind(sc), fa = r.renderBufferDirect, detti = new Set(); let guarda = 0
+      const chi = (o) => { const L = []; for (let q = o; q && L.length < 6; q = q.parent) L.push(q.name || q.type); return L.join(' < ') }
+      r.renderBufferDirect = function (c, s, g, m, o, k) { fa.call(r, c, s, g, m, o, k); if (!guarda || !(o.isInstancedMesh || g.isInstancedBufferGeometry)) return; const e = gl.getError(); if (!e) return; const n = chi(o) + ' · ' + (m.name || m.type); if (detti.has(n) || detti.size > 7) return; detti.add(n)
+        console.warn('[disegno rotto] ' + e + ' ' + n + ' ' + JSON.stringify({ quante: o.count ?? g.instanceCount, massimo: g._maxInstanceCount, matrici: o.instanceMatrix?.count, colori: o.instanceColor?.count, indice: g.index?.count, parti: g.drawRange, dati: Object.fromEntries(Object.entries(g.attributes).map(([n, a]) => [n, [a.count, a.itemSize, a.array?.length ?? a.data?.array.length, a.isInstancedBufferAttribute || a.data?.isInstancedInterleavedBuffer ? 'i' : 'v'].join('/')])) })) }
+      sc.disegna = (...a) => { const q = dis(...a); if (guarda > 0) guarda--; else if (gl.getError() && !gl.isContextLost()) guarda = 3; return q }
+    }
     const leggi = K.leggi.bind(K); K.leggi = (q, dt) => { for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) T.giu.has(k) ? K.tasti.add(k) : K.tasti.delete(k); return leggi(q, dt) }
     T.tocca = async (k, ms = 0.12) => { dispatchEvent(new KeyboardEvent('keydown', { code: k, bubbles: true })); await T.va(ms); dispatchEvent(new KeyboardEvent('keyup', { code: k, bubbles: true })); await T.va(0.05) }
     // il foglio: dodici fotogrammi della camera di gioco
