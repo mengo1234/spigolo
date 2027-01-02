@@ -429,3 +429,5 @@ Per gli adulti con scheletro attivo conta il percorso della punta del piede che 
 [Giro finale 53300423863](https://github.com/mengo1234/spigolo/actions/runs/53300423863) con main 483ef52c. Su 120 simulazioni del calcio basso, 12 contatti singoli da vicino e nessuno negli altri 108 casi. Entrambi i piedi a 30, 60 e 120 fps, schivata, muro, maestro, bambino, allievo, classe, interruzione, caduta e distanza di 1,5 metri. Verdi anche le 75 simulazioni delle mani, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione.
 
 La prova conta le autorizzazioni al contatto prima degli effetti. Calcio in partita e variante con adulto a terra, non visto. Personaggi senza scheletro attivo invariati.
+
+Dopo l'unione di main 02e3f2dd, [giro 53313924860](https://github.com/mengo1234/spigolo/actions/runs/53313924860). Verdi protetti-urti, bambini-salvi e le 120 simulazioni del calcio. Conservate la richiesta delle riprese e le istruzioni della regia. Calcio in partita, non visto.
