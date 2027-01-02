@@ -43,3 +43,9 @@ Ramo `claude/spigolo-palle-neve`. Chiesto da Fabio: presa mentre si scia fa cade
 - Dopo i voti di Codex (raccolta 4, sci 5, lancio a piedi 7): la raccolta si fa a destra, fuori da ginocchia e zaino; sugli sci i due bastoni stanno nella sinistra finché c'è la palla (`bastone()` in `palle-corpo.js`); a piedi il braccio sinistro accompagna e il busto si raddrizza.
 - I muri di `urto()` hanno 60 cm di margine: la palla usa le pareti vere (`muro()`), e si rompe a 2 cm. Chi si muove: a piedi la velocità si misura da quando carichi il braccio; presi a 12, 20 e 26 m nel gioco vero. Raccolta sotto tiro 1,30 s contro 1,75.
 - Prove nel gioco: `CASO=muro|mosso|fretta node prove/spigolo-palle-battaglia.mjs`.
+
+## 2 gennaio 2027: chat ferma, come chiesto da Fabio
+- **Finito e online dal 10° aggiornamento (34a39356):** gesto a piedi e sugli sci, mira, ostacoli, battaglia a turno, protetti mai nel mirino.
+- **Non iniziato:** il ritmo della battaglia, almeno 2,5 s fra una risposta e l'altra. I tempi sono `TIRO` in `impatto-neve.js` e `turni()` in `palle-corpo.js`.
+- **Non finito:** a fine raccolta la mano sinistra lascia la palla in fretta (16 cm a fotogramma); serve `pugni.js`, che è di Codex.
+- **Mai visto nel gioco:** chi gioca resta finché tiri (provato solo in Node).
