@@ -1,5 +1,26 @@
 # Movimenti degli animali
 
+## Frenata in curva sul pendio, 2 gennaio
+
+Se un quadrupede si ferma a fine falcata, posa la zampa vicino al punto che ha già raggiunto. Poi riassesta gli appoggi uno per volta. Se l'arto è troppo lontano dal corpo rientra prima. La correzione riguarda le nove specie che condividono questo movimento.
+
+[Giro 53306830086](https://github.com/mengo1234/spigolo/actions/runs/53306830086) con main 483ef52c. Confronto al trotto a 30, 60 e 120 fotogrammi al secondo su pendenze del 32% nei due versi, con 24 fasi iniziali. Per le zampe nell'ultimo decimo del movimento in aria ho misurato lo spostamento orizzontale del punto di appoggio nel primo fotogramma di arresto. Sullo stambecco, 48 campioni, la media passa da 233 a 2 mm, con un massimo finale di 6 mm. Sulla volpe passa da 137 a 2 mm. La media cala per tutte e nove le specie.
+
+Verdi animali-contatto, animali-fuga, protetti-urti, bambini-salvi e compilazione. Arresto in curva in partita, non visto. Resta da verificare lo zoccolo visibile durante il riassetto.
+
+## Krampus e zaino, foto del 2 gennaio
+
+[Giro Krampus](https://github.com/mengo1234/spigolo/actions/runs/53304766740) e [giro Zaino](https://github.com/mengo1234/spigolo/actions/runs/53304082537/artifacts/18468781934). La chat Krampus ha già previsto una pausa della gara in presenza dei protetti in `krampus-gara.js` nel commit 1cd251d8. Il giro mostra il ritorno di Zack sugli sci dopo una caduta del giocatore. Ripresa della gara dopo la pausa, non visto.
+
+| Gesto | Voto | Difetto visibile |
+|---|---|---|
+| Vroni offre la mano | 3/10 | A 116,13 s in caduto/mano.jpg è a 5,3 m dal giocatore. In mano-lui.jpg si china ma la mano resta sul proprio ginocchio e si confonde col pelo. |
+| Zack ride | 4/10 | A 145,55 s in caduto/ridi-gioco.jpg e ridi-lui.jpg la mano si sovrappone allo sciatore verde. La testa bassa sembra uno sguardo a terra. |
+| Palla di neve a piedi | 7/10 | In posa-lancio-piedi-foglio.jpg a 13,8 s la neve aderisce al guanto, a 14 s la mano è già bassa e vuota. Distacco non visto. |
+| Gettone sugli sci | 6/10 | In posa-raccolta-sci-foglio.jpg a 9,9 s il guanto sfiora il bordo, a 10,1 s il gettone passa dietro la spalla con la mano ancora al fianco. |
+| Panino sulla tavola col destro avanti | 7/10 | In posa-zaino-goofy-foglio.jpg a 3,1 s la spalla nasconde la presa sopra lo zaino. A 3,7 s il panino arriva alla bocca. |
+| Thermos sulla tavola | 5/10 | Nella stessa sequenza a 7,7 s il fondo è più basso della bocca e la testa è chinata. A 8 s il thermos è già al petto. Inclinazione per bere non vista. |
+
 ## Krampus in gara e schivata di Murl, 2 gennaio
 
 Nel [giro della gara](https://github.com/mengo1234/spigolo/actions/runs/53283277434) la prova fallisce. Il registro segnala «bimbi» a 133,72 s e la gara di Zack si interrompe. Sorpasso, richiamo e vittoria di Vroni, non visto.
@@ -412,3 +433,20 @@ Contro un adulto con scheletro attivo, ogni palmo segue il proprio percorso fra 
 [Giro 53293701908](https://github.com/mengo1234/spigolo/actions/runs/53293701908) su main 483ef52c. Verdi protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione. Su 75 simulazioni a 30, 60 e 120 fps, 15 contatti singoli e zero nei 60 casi di schivata, muro, maestro o interruzione. Si conta il contatto prima degli effetti.
 
 Guanto e spinta in partita, non visto. Il [giro 53290768231](https://github.com/mengo1234/spigolo/actions/runs/53290768231) mostra sette panoramiche. Chiesta alla regia anche la ripresa della spinta.
+
+## Lumpi smarrito, 2 gennaio
+
+[Giro Krampus 53291441319](https://github.com/mengo1234/spigolo/actions/runs/53291441319). Il giro è rosso con «NO foto 14». I controlli delle distanze da protetti e adulti sono verdi.
+
+| Gesto | Voto | Difetto visibile |
+|---|---|---|
+| Cerca la strada | 5/10 | In smarrito/cerca-lui.jpg a 95,48 s l'avambraccio copre gli occhi e la mano si confonde con i ciuffi della fronte. Sembra coprirsi il viso. |
+| Ringrazia | 2/10 | In smarrito/grazie.jpg la mano si confonde col busto. In smarrito/grazie-gioco.jpg a 135,47 s Lumpi è già fuori campo, 7,5 metri dietro al giocatore. Gesto dalla camera di gioco, non visto. |
+
+## Contatto dello scarpone, 2 gennaio
+
+Per gli adulti con scheletro attivo conta il percorso della punta del piede che calcia dopo la posa. Controllo gli ostacoli all'altezza della gamba. Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53300218049) la posa portava il piede fino a un adulto a 1,5 metri. Ora la caviglia si ferma alla portata di coscia e tibia.
+
+[Giro finale 53300423863](https://github.com/mengo1234/spigolo/actions/runs/53300423863) con main 483ef52c. Su 120 simulazioni del calcio basso, 12 contatti singoli da vicino e nessuno negli altri 108 casi. Entrambi i piedi a 30, 60 e 120 fps, schivata, muro, maestro, bambino, allievo, classe, interruzione, caduta e distanza di 1,5 metri. Verdi anche le 75 simulazioni delle mani, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione.
+
+La prova conta le autorizzazioni al contatto prima degli effetti. Calcio in partita e variante con adulto a terra, non visto. Personaggi senza scheletro attivo invariati.
