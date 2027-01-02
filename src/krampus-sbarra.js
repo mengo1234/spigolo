@@ -26,10 +26,12 @@ export class Sbarra {
     const nx = cos(g), nz = sin(g), lato = (k) => (k.x - tu.x) * nx + (k.z - tu.z) * nz; due.sort((a, b) => lato(a) - lato(b))
     for (const w of [-1.9, -SBARRA.mezzo, SBARRA.mezzo, 1.9]) if (!this.A.B.libero(c.x + nx * w, c.z + nz * w, .4)) { this.perche = 'posto ' + w; return } // non c'è posto per stare in due: qui no
     if (due.some((k) => !K.M.libera(k.x, k.z, c.x, c.z))) { this.perche = 'muro'; return }
-    for (const k of due) { k.fermo = 'aiuto'; k.via_ = null } this.gia = due.map((k) => k.id); this.S = { due, c, nx, nz, g, w: 0, fase: 'va', t: 0, tot: 0, fermo: 0, regge: this.tra(2.2, 5.5), pronto: this.tra(.2, .5), conserte: [this.tra(.1, .5), this.tra(.5, 1.3)] }; K.manda('sbarra', due[0], { con: due[1].id })
+    for (const k of due) { k.fermo = 'aiuto'; k.via_ = null } this.gia = due.map((k) => k.id); this.S = { due, c, nx, nz, g, w: 0, fase: 'va', dietro: 0, t: 0, tot: 0, fermo: 0, regge: this.tra(2.2, 5.5), pronto: this.tra(.2, .5), conserte: [this.tra(.1, .5), this.tra(.5, 1.3)] }; K.manda('sbarra', due[0], { con: due[1].id })
   }
   /** Dove deve stare il numero i dei due, spostati di w lungo la riga. */
   posto(i, w = this.S.w, mezzo = SBARRA.mezzo) { const S = this.S, q = w + (i ? mezzo : -mezzo); return { x: S.c.x + S.nx * q, z: S.c.z + S.nz * q } }
+  /** Ci va senza rallentare prima: la frenata di chi arriva, nella neve fonda, gli mangiava due secondi. */
+  corri(k, p, dt, f) { const K = this.K; if (K.M.libera(k.x, k.z, p.x, p.z)) { k.via_ = null; K.banda.va(k, { ...p, giusto: true }, dt, f, true) } else K.banda.verso(k, p, dt, f) }
   /** Un passo di lato con la faccia verso di te. */
   lato(k, p, dt, v) {
     const B = this.K.banda, dx = p.x - k.x, dz = p.z - k.z, l = hypot(dx, dz), m = l < .04 ? 0 : min(v, l * 3), q = k.passetto ??= { px: 0, pz: 0, punta: 0 }, e = min(1, dt * 5); q.px += ((l ? dx / l * m : 0) - q.px) * e; q.pz += ((l ? dz / l * m : 0) - q.pz) * e; q.punta = B.t + .15
@@ -42,7 +44,10 @@ export class Sbarra {
     for (const k of S.due) k.cura += ((S.fase === 'va' ? .5 : 1) - k.cura) * (1 - exp(-dt * 6))
     if (S.fase === 'va') {
       if (manca < 1.1 || hypot(rx, rz) > 13 || S.tot > 11 || abs(w) > 3.2) return this.lascia() // sei già passato, o hai cambiato strada: non ci sono arrivati
-      let arrivati = 0; S.due.forEach((k, i) => { const p = this.posto(i), l = hypot(p.x - k.x, p.z - k.z); if (S.qui?.[i] || l < .4) { (S.qui ??= [])[i] = true; k.passetto ??= { px: sin(k.rotta) * k.v, pz: -cos(k.rotta) * k.v, punta: 0 }; this.lato(k, p, dt, .6); if (faccia(k) < .5 && l < .25) arrivati++ } else B.verso(k, p, dt, 1.45 / max(.42, k.fatica ?? 1) /* nella neve fonda allungano il passo */) }); if (arrivati === 2) { S.fase = 'sta'; S.t = 0 } return
+      // se cammini più svelto di quanto pensavano si spostano indietro con la riga, e se pieghi un po' ti vengono davanti lo stesso
+      const sw = S.w + lim(lim(w, -SBARRA.corsa, SBARRA.corsa) - S.w, -.5 * dt, .5 * dt), su = manca < 2.5 && S.dietro < 2.5 ? max(0, chiude) * dt : 0, cx = S.c.x + sin(S.g) * su, cz = S.c.z - cos(S.g) * su
+      if ([-1, 1].every((s) => { const q = sw + s * (SBARRA.mezzo + .35); return B.libero(cx + S.nx * q, cz + S.nz * q, .3) })) { S.c.x = cx; S.c.z = cz; S.dietro += su; S.w = sw }
+      let arrivati = 0; S.due.forEach((k, i) => { const p = this.posto(i), l = hypot(p.x - k.x, p.z - k.z); if (S.qui?.[i] || l < .7) { (S.qui ??= [])[i] = true; k.passetto ??= { px: sin(k.rotta) * k.v, pz: -cos(k.rotta) * k.v, punta: 0 }; this.lato(k, p, dt, 1.05); if (faccia(k) < .5 && l < .3) arrivati++ } else this.corri(k, p, dt, 1.45 / max(.42, k.fatica ?? 1) /* nella neve fonda allungano il passo */) }); if (arrivati === 2) { S.fase = 'sta'; S.t = 0 } return
     }
     if (S.fase === 'sta') {
       S.due.forEach((k, i) => { if (S.conserte[i] != null && (S.conserte[i] -= dt) < 0) { S.conserte[i] = null; this.A.fa(k, 'braccia', { tieni: true }, true) } })
