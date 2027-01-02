@@ -80,3 +80,8 @@
 - Primo giro di foto (53307045097): in tavola la canna passava davanti al viso mentre tornava sulla schiena. Ora passa di fianco con la canna in alto, e si misura: petto da 41-67 mm a 0. Il fucile grosso non affonda più nello zaino.
 - Secondo giro di foto (53309967318, 13 tappe su 13, 0 errori): viso libero in tavola, arma posata sullo zaino in tutti e tre i modi; nel gioco vero arma e mano fanno al massimo 12-17 cm a fotogramma.
 - Resta: dietro la spalla la mano lascia l'arma circa un decimo di secondo prima che tocchi lo zaino. Non visto: cambio col destro davanti, di fretta e mentre si mira (provati solo in Node).
+
+## Fermo dal 2 gennaio, 15:05 UTC (chiesto da Fabio, tramite la regia)
+- Finito e consegnato: e65b30388 (lancio, gettone, merenda) ed e17dd9610 (cambio arma, urlo, palla in tavola), unito per il 13°. Nessun pezzo lasciato a metà.
+- Non iniziato: foto della raccolta di cubi e gettoni in tavola; foto del gettone ad alta velocità; cambio arma col destro davanti, di fretta e mentre si mira; fretta, calma e sguardo attorno negli altri gesti.
+- Difetti aperti: la mano lascia l'arma un decimo di secondo prima che tocchi lo zaino; `arma-corpo.mjs` rossa; origine dei numeri rotti nel tunnel non trovata (se ricapita il registro dice dove).
