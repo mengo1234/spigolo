@@ -1,9 +1,9 @@
-// Hai un'arma vera in mano nel villaggio dei Krampus. Prima che tu spari: uno ti dice col palmo di metterla giù; se la punti a qualcuno, lui alza le mani o resta lì a fissarti, e chi gli sta dietro si toglie dalla linea.
+// Hai un'arma vera addosso nel villaggio dei Krampus. Prima che tu spari: uno ti dice col palmo di metterla giù; se la punti a qualcuno, lui alza le mani o resta lì a fissarti, e chi gli sta dietro si toglie dalla linea.
 // Niente è a tempo fisso: conta se l'arma la vedono, su chi va la canna, per quanto. Abbassi, e le mani scendono; la metti via, e basta così. Lo sparo è di krampus-lite.js.
 // Qui c'è chi decide, senza grafica (prove/krampus-armato.mjs). I gesti `mani` e `giu` sono in krampus-vicino.js. Coi bambini vicini solo questi due, mai un gesto cattivo.
 const { hypot, min, max, atan2, sin, cos, abs } = Math, gira = (a) => atan2(sin(a), cos(a)), lim = (v, a, b) => min(b, max(a, v))
 
-/** lontano: fin dove si sentono mirati; largo: quanto può passargli di fianco la canna; vede: metri a cui notano l'arma in mano; via: quanto si scosta chi è sulla linea; bimbi: metri dai protetti. */
+/** lontano: fin dove si sentono mirati; largo: quanto può passargli di fianco la canna; vede: metri a cui notano l'arma, in spalla o in mano; via: quanto si scosta chi è sulla linea; bimbi: metri dai protetti. */
 export const ARMATO = { lontano: 22, largo: .55, vede: 10, linea: .8, via: 1.15, quanti: 2, bimbi: 14 }
 /** Quanto gli pesa una canna addosso, da 0 a 1: chi sta sotto .35 non alza le mani. */
 export const PAURA = { murl: .05, vroni: .6, zottel: .2, zack: .75, perchta: .15, ploff: .7, lumpi: 1, gidi: .4, urschl: .1, hias: .7, hois: .75, burga: .5, vigil: .55, nandl: .95 }
@@ -58,7 +58,7 @@ export class Armato {
     for (const k of K.L) { if (k === S.k || this.L.some((w) => w.k === k) || !this.A.libero(k) || k.fermo || this.seduto(k) || !k.nota.vede) continue; const c = this.canna(k); if (c.l < qui - .5 || c.l > qui + 7 || abs(c.s) > ARMATO.linea) continue
       const a = K.tu.arma, f = hypot(a.dx, a.dz) || 1, nx = -a.dz / f, nz = a.dx / f; for (const s of c.s >= 0 ? [1, -1] : [-1, 1]) { const d = s * ARMATO.via - c.s, p = { x: k.x + nx * d, z: k.z + nz * d }; if (!this.A.B.libero(p.x, p.z) || K.L.some((o) => o !== k && hypot(o.x - p.x, o.z - p.z) < .8)) continue; if (this.tiene(k, p)) { this.L.push({ k }); this.attento(k); return } break } }
   }
-  /** L'arma è in mano, non puntata: uno che la vede ti dice di abbassarla. Uno solo, una volta; se resti lì, un altro te lo ripete. */
+  /** L'arma c'è, in spalla o in mano, ma non è puntata (chi non mira se la ritrova sulla schiena): uno che la vede ti dice di tenerla giù. Uno solo, una volta; se resti lì, un altro te lo ripete. */
   inMano(dt) {
     const K = this.K; if (!this.chi) { if (this.chiesto > 1 ? this.ridetto || this.t < (this.ancora ?? 0) : this.fuori < .5) return
         const P = K.L.filter((k) => this.A.libero(k) && k.nota.vede && this.lontano(k) < ARMATO.vede && this.lato(k) < 1.5 && !(k.stato === 'mangia') && k !== this.disse).map((k) => ({ k, v: this.lontano(k) / 8 + .8 * (PAURA[k.id] ?? .5) + this.caso() })).sort((a, b) => a.v - b.v); if (P.length) this.chi = { k: P[0].k, poi: this.tra(.5, 1.6), t: 0 }; return }

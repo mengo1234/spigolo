@@ -107,4 +107,5 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - In mano: uno solo ti dice col palmo di abbassarla (`giu`); se resti, un altro te lo ripete una volta. La metti via: cenno di chi l'aveva chiesto.
 - Puntata: chi ha paura (`PAURA`) alza le mani (`mani`) finche miri; Murl, Zottel, Perchta e Urschl no, braccia incrociate e poi `giu`. Chi sta dietro esce dalla linea e torna dopo. Chi e di spalle o dietro un muro non lo sa. La canna in cielo o nella neve non conta.
 - Da sola non fa partire la lite (rabbia al massimo 2). Lo sparo resta di `krampus-lite.js`. Coi bambini vicini solo `mani` e `giu`.
-- Prove: `prove/krampus-armato.mjs` (20), in partita `prove/krampus-armato-partita.mjs`, pose `armato_*` nello studio. In partita ancora da vedere.
+- Prove: `prove/krampus-armato.mjs` (20), in partita `prove/krampus-armato-partita.mjs`, pose `armato_*` nello studio.
+- Mac 53221498931 (b41c37881), rosso su un punto: nessuno diceva di abbassarla, perche quando non miri il fucile torna subito sulla schiena e contavo solo la mano. Visto in partita: Lumpi alza le mani, Hias esce dalla linea, Murl incrocia le braccia. Poi corretti: conta anche l'arma in spalla; il palmo sta fuori dal fianco (sul pelo non si vedeva). Da rivedere.
