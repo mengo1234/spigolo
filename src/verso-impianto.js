@@ -118,7 +118,7 @@ export class VersoImpianto {
       let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5 * Math.min(1, this.scansa?.r ?? 1), this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
       const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
     }
-    this.sopraLaFila(pos, passo)
+    this.sopraLaFila(pos, passo); this.sopraSteccati(pos, passo)
   }
   /** Chi sta in coda ti può coprire: allora la camera sale piano, quanto basta per vederti il petto da sopra la sua testa. */
   sopraLaFila(pos, dt) {
@@ -129,6 +129,13 @@ export class VersoImpianto {
     }
     serve = limita(serve, 0, Math.max(0, suolo + 3.1 - pos.y)) // sotto le tettoie ci sta ancora
     this.su2 = (this.su2 ?? 0) + (serve - (this.su2 ?? 0)) * (1 - Math.exp(-dt * 2.6)); pos.y += this.su2
+  }
+  /** Steccati e reti bassi non fermano lo sguardo, ma la camera non ci deve entrare: quando ci passa accanto sta mezzo metro più su. */
+  sopraSteccati(pos, dt) {
+    let serve = 0; for (const q of this.bassi ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto <= 2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
+      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = q.ax + ex * k, z = q.az + ez * k, D = Math.hypot(pos.x - x, pos.z - z); if (D < 1.6) serve = Math.max(serve, (this.M.altezza(x, z) + q.alto + 0.6 - pos.y) * (1 - liscio(0.7, 1.6, D)))
+    }
+    this.su3 = (this.su3 ?? 0) + (serve - (this.su3 ?? 0)) * (1 - Math.exp(-dt * 5)); pos.y += this.su3
   }
   /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
   spazio(s) {
