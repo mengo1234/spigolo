@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Murl alla porta di casa, 2 gennaio
+
+Passano sia il [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53269673314) sia il [secondo](https://github.com/mengo1234/spigolo/actions/runs/53272050967). I tempi sotto si riferiscono alle foto del secondo giro nella cartella `casa/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Scuotere i campanacci | 4/10 | Fra casa-scampana a 100,67 s e casa-scampana-2 a 100,77 s il busto si sposta appena. La prova registra il suono, ma il pelo copre la cintura. Movimento dei campanacci non visto. |
+| Indicare l’uscita | 6/10 | In casa-da-dentro a 102,98 s e casa-via a 106,65 s Murl ripete quasi la stessa posa. Il braccio si distingue, ma la mano si sovrappone al corrimano. |
+| Camera del giocatore | 2/10 | Nel primo giro la camera guarda la parete interna. Nel secondo, in casa-gioco a 102,98 s, ora si vede la porta, ma il giocatore copre Murl. In casa-via-gioco a 106,67 s si perde anche il secondo invito. |
+| Fare spazio sulla scala | 7/10 | In casa-scosta a 108,50 s il mantello nasconde i piedi del giocatore sui gradini. In casa-uscito a 109,82 s la scala è libera. La distanza minima registrata in entrambe le prove è 1,26 m, senza urti. |
+
 ## Hias e Zack imitano il giocatore, 2 gennaio
 
 Passano entrambi i giri. Nel [primo](https://github.com/mengo1234/spigolo/actions/runs/53264279928) parte Zack, nel [secondo](https://github.com/mengo1234/spigolo/actions/runs/53266249806) parte Hias. I nomi delle foto si riferiscono alla cartella `verso/`.
