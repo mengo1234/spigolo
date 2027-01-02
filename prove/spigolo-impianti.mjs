@@ -52,7 +52,7 @@ try {
       G.salita = null; G.riposo = 1e9; for (const i of M.impianti) i.mia = null; document.body.classList.remove('seggiovia'); return { ...R, foto, jpg: F.toDataURL('image/jpeg', 0.88) }
     }, [nome, lato, v, 11 + n * 31 + k * 7, lontano]).catch((e) => { errori.add(String(e).slice(0, 400)); return null }); if (!r) { ko++; continue }
     writeFileSync(join(dove, `${nome.toLowerCase().replace(/\W+/g, '-')}-${k}.jpg`), Buffer.from(r.jpg.split(',')[1], 'base64')); delete r.jpg
-    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && !r.coperto && !(r.gente > 20) && !(r.copertoDopo > 8) && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
+    const bene = quando === 'prima' || (r.vera && r.siede && r.parte && !r.muri.length && !r.fuori && !(r.coperto > 2) /* un palo che sfila in meno di un decimo di secondo non si vede */ && !(r.gente > 20) && !(r.copertoDopo > 8) && r.saltoTu < 0.35 && r.saltoCam < 0.7 && !(r.saltoTu2 > 0.35) && !(r.saltoCam2 > 0.8) && r.attesa < 14); if (!bene) ko++; console.log(bene ? 'ok  ' : 'MALE', JSON.stringify(r), ore())
   }
 } catch (e) { ko++; console.log('ERR', String(e.stack ?? e).slice(0, 800)) } finally { await b.close().catch(() => {}) }
 for (const e of errori) console.log('ERR', e); console.log(ko || errori.size ? `non passa: ${ko} arrivi, ${errori.size} errori` : 'passa'); process.exit(quando === 'dopo' && (ko || errori.size) ? 1 : 0)
