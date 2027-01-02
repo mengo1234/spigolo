@@ -14,4 +14,6 @@ ok('prima il più vicino', Object.getPrototypeOf(disegni[0]) === cose.at(-1))
 quadro(cose, 0); ok('girandosi, pochi nuovi nello stesso fotogramma', primi > 0 && primi <= G.insieme); ok('chi manca si dichiara', G.saltati > 0 || G.mancano > 0)
 let k = 0; while (usati.size < N && k++ < 60) quadro(cose, 0); ok('poi ci sono tutti', usati.size === N); quadro(cose, 0); ok('e restano', disegni.length === N && primi === 0)
 quadro([], 5); ok('chi è già usato non si assaggia più', disegni.length === 0)
+{ const m = new MeshStandardMaterial(), o = new Mesh(forma(), m); m.customProgramCacheKey = () => 'tardi'; scena.add(o); G.pronti([o]); const c = r.compile; let si = false; r.compile = () => {}; G.stati.get(m)?.clear?.(); G.stato(m).clear(); quadro([], 1); ok('chi non è ancora pronto torna in coda', G.assaggi.some((q) => q[1] === m)); void si; r.compile = c }
+{ G.dietro = true; G.assaggi.length = 0; const o = new Mesh(forma(), new MeshStandardMaterial()); cerca(o.material); scena.add(o); G.pronti([o]); G.dal = performance.now(); ok('dietro al sipario si aspetta chi è vicino', !G.libera); G.dal -= 9000; ok('ma non all\'infinito', !G.assetato); G.dietro = false; ok('mentre si gioca non si aspetta nessuno', !G.assetato) }
 console.log(no ? `${no} NO` : 'TUTTO BENE'); process.exit(no ? 1 : 0)

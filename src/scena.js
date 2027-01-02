@@ -444,11 +444,11 @@ export class Scena {
     const G = this.guardia, sipario = document.body.classList.contains('sipario')
     if (G.persa) { this.crono.stop(); return }
     G.ora = libero ? this.scenaAp : this.s; G.viva = (this.modo !== 'casa' || G.anteprima || G.inCasa || G.ripresa) && !G.spenta; G.accesa = G.viva && !(G.inCasa && this.modo === 'casa') // in copertina chi prepara la montagna non aspetta il suo turno: non si sta giocando
-    G.dietro = sipario; G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa) || this.macchina.mac && sipario // anche sui Mac un programma pronto costa al primo disegno: tutti insieme tenevano ferma la scheda 10-13 secondi
+    G.dietro = sipario; G.fretta = this.macchina.telefono; G.piano = this.macchina.apple && (sipario || G.anteprima || G.ripresa) || this.macchina.mac && sipario // anche sui Mac un programma pronto costa al primo disegno: tutti insieme tenevano ferma la scheda 10-13 secondi
     const quanti = G.piano ? 4 : sipario || G.anteprima || this.modo === 'casa' ? 6 : 1
     if (sipario && libero && !this.tavolaPronta && !this.macchina.telefono) this.preparaTavola()
     G.finisci(quanti); this.stoffe?.passo(); if (libero) this.anticipo?.passo(this.scenaAp, this.c, quanti); if (libero && !sipario && this.magazzino) { this.magazzino.passo(this.scenaAp, this.c); if (this.s !== this.scenaAp) { this.magazzino.carta(this.mondo.sole); if (!this.lasciata && this.magazzino.giri > 3) { this.lasciata = true; this.magazzino.lascia(this.s) } } } else if (!libero) this.lasciata = false
-    const via = libero ? G.assaggia(this.scenaAp, this.c, sipario ? 4 : (this.sorso = !this.sorso) ? 1 : 0, ms) : null // i programmi mai usati, prima che la camera ci arrivi: guardia.js
+    const via = libero ? G.assaggia(this.scenaAp, this.c, (this.sorso = !this.sorso) ? 1 : 0, ms) : null // i programmi mai usati, prima che la camera ci arrivi: guardia.js
     try { this.ritrae() } finally { via?.() } G.viva = false; G.passo(quanti); this.fusione?.passo()
     if (G.ripresa && G.libera && !G.mancano) G.ripresa = false
     this.sopra?.(this.r, dt) // lo zaino aperto si disegna sopra il gioco: src/sacca.js
