@@ -36,15 +36,32 @@ export function invia(T, macchine, tipo, meta, x, z) {
   const b = T.presso(meta.x,meta.z,true)
   if (!b || b.d>115) return
   const strada = T.tratti[b.t].P
+  // La corsia è riferita all'asse anteriore. Anche la coda deve restare
+  // fuori dalle strisce, soprattutto per il camion.
+  const modello=macchine.modelli?.[livree[tipo].k]
+  const dietro=modello ? modello.lungo/2+modello.assi[0][1] : 4.4
+  const davanti=modello ? (modello.muso??modello.lungo/2)-modello.assi[0][1] : 1
+  const metaLarghezza=modello ? modello.largo/2 : 1.1
   let scelta, minimo=Infinity
   for (const lato of tipo==='furgone' ? [-1,1] : [1,-1]) {
     // Il traffico ferma i rinforzi a 12 m dall'allarme. Lasciare
     // l'attraversamento libero e distribuire i mezzi sui due accessi.
     const arrivo=T.corsia(b.t,b.k-12*lato,lato)
-    let coda=0
+    let coda=0, occupato=false
     for (const [u,v,r=1.7,strisce] of T.gente??[]) {
-      if (Math.hypot(arrivo.x-u,arrivo.z-v)<r+4) coda+=strisce ? 30 : 12
+      const dx=u-arrivo.x, dz=v-arrivo.z
+      if (strisce) {
+        const lungo=dx*arrivo.tx+dz*arrivo.tz
+        const traverso=Math.abs(dx*arrivo.tz-dz*arrivo.tx)
+        // Distanza dal bordo del mezzo. Il margine r comprende chi aspetta.
+        if (Math.hypot(Math.max(0,-dietro-lungo,lungo-davanti),Math.max(0,traverso-metaLarghezza))<r) {
+          occupato=true
+          break
+        }
+      }
+      if (Math.hypot(dx,dz)<r+4) coda+=strisce ? 30 : 12
     }
+    if (occupato) continue
     for (const a of T.auto) {
       if (a.servizio && a.i===b.t && a.verso===lato) coda+=24
       else if (Math.hypot(a.x-arrivo.x,a.z-arrivo.z)<8) coda+=6
@@ -114,8 +131,9 @@ export function colonna(T,macchine,x,z,t) {
   const attiva=a && a.stelle>=2 && Math.hypot(x-a.x,z-a.z)<260 && Math.hypot(x-266,z+1356)<380
   if (attiva && t>=(T.prossimo??0)) {
     const tipo=['pattuglia','furgone','camion'].find((s,i)=>a.stelle>=[2,3,4][i] && !presenti.some(c=>c.servizio===s))
-    if (tipo) invia(T,macchine,tipo,a,x,z)
-    T.prossimo=t+3.4
+    // Il distacco fra due mezzi parte soltanto quando il primo entra.
+    const attesa=tipo && !invia(T,macchine,tipo,a,x,z)
+    T.prossimo=t+(attesa ? .35 : 3.4)
   }
   const m=T.accessori??=new Map()
   for (const [c,g] of m) if (!T.auto.includes(c)) {g.removeFromParent();m.delete(c)}
