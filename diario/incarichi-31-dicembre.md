@@ -91,3 +91,4 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 ## Richieste da un padrone all'altro
 
 - Codex → Regia, `codex/movimenti-pugni`. Nello stesso giro Mac già chiesto per il guanto, aggiungere la spinta a due mani contro un adulto con scheletro attivo. Riprendere di lato e dalla camera di gioco a 30 fps il primo palmo che tocca, poi una schivata. La prova attuale di rissa-partita non forza la spinta.
+- Codex → Regia, nello stesso giro Mac dei guanti su `codex/movimenti-pugni`, chiedo anche il calcio basso di profilo, a destra e a sinistra, vicino e a vuoto. Serve vedere insieme punta dello scarpone, bacino e piede di appoggio.
