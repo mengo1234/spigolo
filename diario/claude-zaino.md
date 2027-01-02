@@ -37,3 +37,6 @@
 - Cubo con gli sci: nella prova si passava accanto al secondo cubo senza prenderlo e poi si cadeva più a valle. Ora la prova sterza verso il cubo come farebbe chi gioca, e scrive a che distanza e a che altezza ci passa.
 - Tunnel: `prove/tunnel.mjs` riproduce «undefined is not iterable» con una posizione non numerica e controlla che non fermi più il gioco. **Chi manda quella posizione non è ancora trovato**: una spia su `avventura.mjs` qui non ha visto niente, perché quella prova vuole un Chrome che qui manca.
 - Resta: lancio in tavola (voto 5) da rivedere nelle foto nuove coi tempi più lenti.
+- Foto del giro 53150856218 viste: zaino frugato a piedi, sci e tavola; gettone in mano a piedi e sugli sci; tazza alle labbra nei tre modi.
+- Lancio a piedi: il gomito era a 68 gradi quando la granata parte e si chiudeva a 45, perché il busto raggiungeva la mano. Strada della mano più avanti in `lancio.js`: 121 gradi, poi 146. Vale anche per le palle di neve. Prova nuova in `lancio-vivo.mjs`.
+- Cubo con gli sci: era la prova. Spostava lo sciatore prima che arrivasse il terreno e lo lasciava 25 m per aria; il gioco la quota la azzera da sé.

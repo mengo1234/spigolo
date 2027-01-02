@@ -14,8 +14,8 @@ const TEMPO = [[0, 0], [0.42, 0.11], [0.57, 0.23], [1.3, 0.74]], CORTO = 0.74
 /** parte: quando la palla lascia la mano; passo: quanto dura e quanto è lungo il passo avanti (secondi, metri); fine: si è tornati fermi. */
 export const LANCIO = { carico: 0.42, parte: 0.57, passo: 0.5, lungo: 0.44, fine: 1.3 }
 const TIENE = [0.24, 0.16, -0.26], RAD = Math.PI / 180
-/** La strada della mano destra: [secondi, x, altezza sul bacino, z]. */
-const MANO = [[0, ...TIENE], [0.05, 0.42, 0.34, 0.06], [0.11, 0.4, 0.78, 0.4], [0.165, 0.42, 0.86, 0.18], [0.23, 0.2, 0.8, -0.4], [0.28, 0, 0.47, -0.6], [0.36, -0.2, 0.12, -0.46], [0.48, -0.25, 0.02, -0.3], [0.74, -0.02, 0.04, -0.2]]
+/** La strada della mano destra: [secondi, x, altezza sul bacino, z]. Il busto va avanti con la mano: se lei non va più in là della spalla il gomito si chiude e pare una spinta. */
+const MANO = [[0, ...TIENE], [0.05, 0.42, 0.34, 0.06], [0.11, 0.4, 0.78, 0.4], [0.165, 0.42, 0.86, 0.18], [0.23, 0.18, 0.86, -0.8], [0.28, 0.02, 0.48, -0.98], [0.36, -0.2, 0.06, -0.8], [0.48, -0.27, -0.02, -0.46], [0.74, -0.02, 0.04, -0.2]]
 /** Fra un punto e l'altro si passa senza fermarsi: la velocità in ogni punto è quella fra il prima e il dopo. */
 export function strada(K, u, out = [0, 0, 0]) {
   const n = K.length; if (u <= K[0][0]) return out[0] = K[0][1], out[1] = K[0][2], out[2] = K[0][3], out; if (u >= K[n - 1][0]) return out[0] = K[n - 1][1], out[1] = K[n - 1][2], out[2] = K[n - 1][3], out
