@@ -41,17 +41,19 @@ export class Gara {
   uno(k, dt, q, tu, occupato) {
     const G = k.gara, K = this.K, I = k.nota.indole; G.t += dt; const passo = k.chi.scia, massimo = passo + GARA.piu * (.75 + .25 * min(1.4, k.chi.sci))
     if (G.fase === 'fine') { G.v = G.aspetta ? 1 : passo * .85; G.l = G.riga; if (G.t > G.fino) this.smette(k); return }
-    if ((G.guardia = (G.guardia ?? 0) - dt) <= 0) { G.guardia = .4; if (this.bimbi(k)) { if (!(G.tregua > K.t)) { K.manda('gara', k, { che: 'bimbi' }); G.gesto = null } G.tregua = K.t + 1.6 } }
+    if ((G.guardia = (G.guardia ?? 0) - dt) <= 0) { G.guardia = .4; if (this.bimbi(k)) { if (!(G.tregua > K.t)) { K.manda('gara', k, { che: 'bimbi' }); G.gesto = null; this.gesto(k, 'piano', 2); G.sospesa = true; G.ferma_ = 0; G.spinge = false } G.tregua = K.t + 1.6 } }
     if (!q || occupato) { // sei caduto, o sei uscito di pista: si gira a guardare, e se tirava ha vinto lui
       G.fermo += dt; G.v = passo * .7; if (G.fermo > (tu.giu || tu.terra ? .6 : 1.5)) this.fine(k, !!(tu.giu || tu.terra) && G.fase === 'gara', null); return }
     const avanti = k.s - q.s; G.avanti = avanti
-    if (G.tregua > K.t) { G.v = min(passo * .7, 7); G.uovo *= exp(-dt * 3); G.occhi = max(G.occhi, 1); G.davanti = avanti > 0; G.ferma_ = (G.ferma_ ?? 0) + dt; if (G.ferma_ > 25 || abs(avanti) > GARA.perso) this.smette(k); return } // ci sono bambini: si tira su, va piano e gira al largo. Passati loro, si riprende
+    if (G.tregua > K.t) { G.v = min(passo * .7, 7); G.uovo *= exp(-dt * 3); G.occhi = max(G.occhi, 1); G.davanti = avanti > 0; G.ferma_ = (G.ferma_ ?? 0) + dt; if (G.ferma_ > 25 || abs(avanti) > GARA.perso) { this.fine(k, null, false); G.aspetta = false; G.gesto = null; this.gesto(k, 'no', 1.5) /* oggi niente: si vede che finisce qui */ } return } // ci sono bambini: si tira su, va piano e gira al largo. Passati loro, si riprende
     if (G.fase === 'guarda') { G.v = lim(q.v, passo * .6, passo + 1.5); G.l = G.riga = lim(k.l, -GARA.bordo, GARA.bordo); if (G.t < G.fino) return
-      if (!G.ci) { this.gesto(k, 'no', 1.3); G.fase = 'fine'; G.riga = k.l; G.t = 0; G.fino = 1.6; return } G.fase = 'gara'; G.t = 0; this.gesto(k, 'sfida', 1.5); return }
+      if (!G.ci) { this.gesto(k, 'no', 1.3); G.fase = 'fine'; G.riga = k.l; G.t = 0; G.fino = 1.6; return } G.fase = 'gara'; G.t = 0; this.gesto(k, 'sfida', 2.1); return }
+    if (G.sospesa) { G.sospesa = false; G.gesto = null; this.gesto(k, 'sfida', 2.1) } // passati i bambini, si riprende: e te lo dice
     // il fiato: lo spende chi va oltre il suo passo, lo riprende chi ti sta dietro al riparo
     const sforzo = max(0, k.v - passo) / GARA.piu; G.fiato = lim(G.fiato + dt * (G.stanco ? .13 : .05 - .33 * sforzo + (avanti < -2 && avanti > -9 && abs(k.l - q.l) < 2 ? .06 : 0)), 0, 1); if (G.fiato <= .02) G.stanco = true; else if (G.fiato > .55 + .3 * I.duro) G.stanco = false
     // quanto corre: davanti ti tiene a bada, dietro ti viene a prendere; se resti indietro ti aspetta
     const vuole = G.stanco ? -5 : GARA.stacco + 1.5 * sin(G.t * .31 + G.onda), v = q.v + lim((vuole - avanti) * .42, -3.5, 4.2); G.v = lim(v, 2, G.stanco ? min(massimo, passo + 1.2) : massimo); if (q.v < 3 && avanti > 1) G.v = .6 /* ti sei fermato: si pianta anche lui */; G.forte = q.v < 3 && avanti > 1
+    if ((G.remo = (G.remo ?? 0) - dt) < 0) { const serve = G.v - k.v > (G.spinge ? .35 : 1) && !G.stanco && k.v < massimo - 1; if (serve !== !!G.spinge) { G.spinge = serve; G.remo = serve ? 1.5 : .8 } } // due spinte almeno, mai mezza
     // da che parte: resta dalla sua, e cambia solo quando sei lontano o lì finisce la pista
     const largo = GARA.largo + .5 + .35 * sin(k.s / 23 + G.onda); if (abs(q.l + G.lato * largo) > GARA.bordo + 1 && abs(avanti) > 5) G.lato = -G.lato; G.riga = G.l = lim(q.l + G.lato * largo, -GARA.bordo - 2, GARA.bordo + 2)
     G.uovo += ((G.stanco ? .1 : lim((k.v - min(passo * .65, 7.5)) / 3.5, 0, 1) * (abs(avanti) < 14 ? 1 : .6)) - G.uovo) * min(1, dt * 2.5)
@@ -64,7 +66,7 @@ export class Gara {
   }
   /** vinta: true lui, false tu, null nessuno. */
   fine(k, vinta, vera) {
-    const G = k.gara; G.fase = 'fine'; G.t = 0; G.fino = this.tra(2.4, 3.2); G.riga = k.l; G.aspetta = vinta === null; G.uovo = 0; G.gesto = null; this.gesto(k, vinta === null ? 'vieni' : vinta ? 'vince' : 'perde', 2.4); this.K.manda('garaFine', k, { vinta, sorpassi: G.sorpassi, metri: Math.round(k.s - G.da) })
+    const G = k.gara; G.fase = 'fine'; G.t = 0; G.fino = this.tra(2.4, 3.2); G.riga = k.l; G.aspetta = vinta === null; G.uovo = 0; G.spinge = false; G.gesto = null; this.gesto(k, vinta === null ? 'vieni' : vinta ? 'vince' : 'perde', 2.4); this.K.manda('garaFine', k, { vinta, sorpassi: G.sorpassi, metri: Math.round(k.s - G.da) })
     if (vera && vinta === false && k.s - G.da > 200) this.K.G.ricorda(k.id, 1, 'krampus') // battuto per davvero, non nei primi metri: ti porta rispetto
   }
   smette(k) { k.gara = null; k.sguardo = 0; k.gara_ = this.K.t + GARA.pausa * this.tra(.8, 1.4); if (this.S === k) this.S = null }
