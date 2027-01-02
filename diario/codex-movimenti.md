@@ -1,5 +1,13 @@
 # Movimenti degli animali
 
+## Ploff e Zottel sbarrano la strada, 2 gennaio
+
+**Blocco del passaggio 3/10.** Nel [terzo giro](https://github.com/mengo1234/spigolo/actions/runs/53255565565) in `sbarra/sbarra-arrivano.jpg` a 90,38 s la coppia si avvicina. A 94,78 s la scena risulta già interrotta mentre il giocatore cammina ancora. In `sbarra-gioco.jpg` a 95,65 s il giocatore è fermo, ma Ploff e Zottel si muovono ancora a 0,33 e 0,30 m/s. Ploff si gratta. La coppia non si ferma a braccia incrociate.
+
+**Inquadratura 3/10.** In `sbarra-davanti.jpg` il casco e lo zaino del giocatore coprono quasi tutto il Krampus a sinistra. In `sbarra-lato.jpg` il mantello nero in primo piano nasconde la coppia.
+
+La prova tenta poi di impostare `regge` su un valore nullo e si interrompe. Riapertura del passaggio non vista. Nel [primo](https://github.com/mengo1234/spigolo/actions/runs/53252842712) e nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53254001129) la coppia non parte. Nessuna foto, gesto non visto.
+
 ## Hias segue il giocatore a piedi, 2 gennaio
 
 [L’ultimo giro passa](https://github.com/mengo1234/spigolo/actions/runs/53249133730). I tempi e i voti si riferiscono alle sette foto in partita della cartella `dietro/`.
