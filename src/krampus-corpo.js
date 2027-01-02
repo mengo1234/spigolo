@@ -38,7 +38,7 @@ for (const [v, n] of Object.entries({ capo: 'murl', destro: 'vroni', vecchia: 'p
 // ───────── Il pelo
 const TL = new THREE.TextureLoader(), FOTO = {}, foto = (n, colore) => FOTO[n] ??= TL.loadAsync(DOVE + n).then((t) => { t.anisotropy = 8; t.colorSpace = colore ? THREE.SRGBColorSpace : THREE.NoColorSpace; if (n === 'ciocche.avif' || n === 'pelo.avif') t.flipY = false; return t })
 const PIEGA = /* glsl */`
-  attribute vec3 rad, nrad, lato; attribute vec4 ext; uniform vec4 uNeve; varying float vNe; uniform vec3 uGiu, uTira; uniform vec4 uPetto; uniform vec3 uPettoR; uniform float uLargo, uOra, uCade, uCrine; uniform vec4 uTesta; uniform vec3 uMento; uniform mat4 uMuso; varying vec4 vE; varying vec3 vTg; varying vec2 vU;`
+  attribute vec3 rad, nrad, lato; attribute vec4 ext; uniform vec4 uNeve; uniform vec3 uNeveG; varying float vNe; uniform vec3 uGiu, uTira; uniform vec4 uPetto; uniform vec3 uPettoR; uniform float uLargo, uOra, uCade, uCrine; uniform vec4 uTesta; uniform vec3 uMento; uniform mat4 uMuso; varying vec4 vE; varying vec3 vTg; varying vec2 vU;`
 const PIEGA2 = /* glsl */`
   { mat4 sk = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW; vec3 r0 = (sk * vec4(rad, 1.)).xyz + (abs(ext.w - 3.) < .5 ? uMento : vec3(0.)), o = mat3(sk) * (position - rad), nn = normalize(mat3(sk) * nrad); float L = length(o) + 1e-5, t = ext.x, h = ext.y;
     vec3 onda = vec3(sin(uOra * 2.1 + h * 40. + r0.y * 7.), .3 * sin(uOra * 2.9 + h * 71.), cos(uOra * 1.7 + h * 53. + r0.x * 8.)) * .05;
@@ -54,9 +54,10 @@ const PIEGA2 = /* glsl */`
       p = r0 + d * L; }
     if (uPettoR.x > 0.) { vec3 q = (p - uPetto.xyz) / (uPettoR * (1. + .12 * h)); float e = length(q); if (e < 1.) p += (q / max(e, .2)) * (1. - e) * uPettoR; }
     transformed = p + mat3(sk) * lato * uLargo * dietro; if (dietro < .5) transformed = r0; vTg = normalize(normalMatrix * d); vE = ext; vU = uv;
-    vNe = uNeve.z > .004 ? uNeve.z * (1. - smoothstep(uNeve.w * .45, uNeve.w, rad.y + .22 * (h - .5))) * smoothstep(-.35, .55, dot(nrad.xz, uNeve.xy) / (length(nrad.xz) + .05)) : 0.; }`
+    vNe = uNeve.z > .004 ? uNeve.z * (1. - smoothstep(uNeve.w * .45, uNeve.w, rad.y + .22 * (h - .5))) * smoothstep(-.35, .55, dot(nrad.xz, uNeve.xy) / (length(nrad.xz) + .05)) : 0.;
+    if (uNeveG.x + uNeveG.z > .01) vNe = max(vNe, max(uNeveG.x * (1. - smoothstep(uNeveG.y * .6, uNeveG.y + .03, rad.y + .12 * (h - .5))), uNeveG.z * smoothstep(.02, .72, nrad.y / (length(nrad) + .001) + .2 * (h - .5)))); }`
 function pelo(ci, c, crine) {
-  const u = { uNeve: { value: new THREE.Vector4(0, 1, 0, 1) } /* la neve addosso: x, z da dove è arrivata, girate col corpo; quanta; fin dove sale, in metri */, uGiu: { value: V(0, -1, 0) }, uTira: { value: V() }, uPetto: { value: new THREE.Vector4() }, uPettoR: { value: V() }, uLargo: { value: 1 }, uOra: { value: 0 }, uCade: { value: .75 }, uCrine: { value: crine ? 1 : 0 }, uTesta: { value: new THREE.Vector4() }, uMento: { value: V() }, uMuso: { value: new THREE.Matrix4().makeTranslation(1e4, 0, 0) }, scuro: { value: new THREE.Color(...c.scuro) }, chiaro: { value: new THREE.Color(...c.chiaro) } }
+  const u = { uNeveG: { value: V(0, .2, 0) } /* quella che si posa da sola: gambe, fin dove, spalle e testa (krampus-imbianca.js) */, uNeve: { value: new THREE.Vector4(0, 1, 0, 1) } /* la neve addosso: x, z da dove è arrivata, girate col corpo; quanta; fin dove sale, in metri */, uGiu: { value: V(0, -1, 0) }, uTira: { value: V() }, uPetto: { value: new THREE.Vector4() }, uPettoR: { value: V() }, uLargo: { value: 1 }, uOra: { value: 0 }, uCade: { value: .75 }, uCrine: { value: crine ? 1 : 0 }, uTesta: { value: new THREE.Vector4() }, uMento: { value: V() }, uMuso: { value: new THREE.Matrix4().makeTranslation(1e4, 0, 0) }, scuro: { value: new THREE.Color(...c.scuro) }, chiaro: { value: new THREE.Color(...c.chiaro) } }
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6, map: ci, alphaToCoverage: true }); m.name = 'krampus-pelo'; m.userData.u = u; m.customProgramCacheKey = () => 'krampus-pelo'
   const vert = (sh) => { Object.assign(sh.uniforms, u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + PIEGA).replace('#include <skinning_vertex>', PIEGA2) }
   m.onBeforeCompile = (sh) => {

@@ -123,4 +123,10 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - `getto(d)` dice la neve che stai buttando: dove va, quanta, fin dove (di traverso in avanti, in curva verso l'esterno; meno sul ghiaccio). Chi è sotto la prende davvero: il pelo si imbianca ciocca per ciocca dalla parte da cui arriva (`uNeve` in `krampus-corpo.js`, `imbianca` e `sciogli` in `krampus-scena.js`; nessuna immagine in più), e se ne va scrollandosi. Foto nello studio: `ANGOLO=swiftshader CHROME=… node prove/krampus-corpo.mjs cartella hias neve`, gira anche senza scheda video.
 - Poca: se la spolvera. Tanta: se la scrolla, cerca chi è stato e spesso la rende con una palla (`krampus-palle.js`); uno ride o batte le mani.
 - Frenare non fa mai scoppiare una lite: arrivato al limite della pazienza sta a braccia conserte. Coi bambini vicini o dopo una lite nessuno la rende.
-- Prove: `prove/krampus-spruzzo.mjs` (16), in partita `prove/krampus-spruzzo-partita.mjs`. In partita ancora da vedere.
+- Prove: `prove/krampus-spruzzo.mjs` (16), in partita `prove/krampus-spruzzo-partita.mjs` (giro Mac 53237300244, verde): gambe bianche, si scrolla, torna pulito, tira la palla; uno applaude.
+- Aperto: oltre i 25 metri circa si vede la sagoma, che non si imbianca.
+
+## Nevica sui Krampus (`krampus-imbianca.js`)
+- Quando nevica la neve si posa su testa e spalle (un paio di minuti per coprirsi), nella neve fonda si imbiancano le gambe fin dove affondano. Al fuoco e in casa si scioglie. È `uNeveG` in `krampus-corpo.js`, nessuna immagine in più.
+- Chi ne ha troppa si scrolla (`scrollata`), la neve vola, e spesso chi è accanto lo imita. Niente durante liti e dialoghi.
+- Prove: `prove/krampus-imbianca.mjs` (11), in partita `prove/krampus-imbianca-partita.mjs`, studio `krampus-corpo.mjs … neve`. In partita ancora da vedere.
