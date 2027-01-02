@@ -104,16 +104,21 @@ export class VersoImpianto {
       E[0] += x * f; E[1] += y * f; E[2] += z * f; p.set(d.x + E[0], E[1], d.z + E[2])
     }
     const passo = Math.max(0, ora - (this.tC ?? ora)); this.tC = ora; if (this.q > this.via.L - 8) this.dentroCasa(pos)
+    if (this.q > Math.max(this.qV, this.via.L - 9)) { // dal varco in poi c'è gente attorno: si scosta di lato, e se non basta sale
+      const gente = [], E = this.passi ??= new Map(); for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) {
+        if (!n.vivo || Math.hypot(n.x - d.x, n.z - d.z) > 8) { E.delete(n); continue }
+        const e = E.get(n) ?? { x: n.x, z: n.z, vx: 0, vz: 0 }; if (passo > 0) { const k = Math.min(1, passo * 8), c = (a) => limita(a / passo, -4, 4); e.vx += (c(n.x - e.x) - e.vx) * k; e.vz += (c(n.z - e.z) - e.vz) * k } e.x = n.x; e.z = n.z; E.set(n, e); gente.push(e)
+      }
+      aggira(this.scansa ??= { pali: paliAttorno(this.M, d, 18) }, this.M, d, pos, passo, gente); this.dentroCasa(pos)
+      const c = this.cD, x = pos.x - d.x, z = pos.z - d.z; if (c) { const a = x - c[0], b = z - c[1], D = Math.hypot(a, b), f = Math.min(1, 11 * passo / (D || 1)); pos.x = d.x + c[0] + a * f; pos.z = d.z + c[1] + b * f } // gira svelta, non a scatti
+      this.cD = [pos.x - d.x, pos.z - d.z]
+    }
     // ti si vede sempre: mai più vicina di due metri e mezzo, e lo sguardo non ti lascia ai bordi
     if (this.q > this.via.L - 9) {
-      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5, this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
+      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5 * Math.min(1, this.scansa?.r ?? 1), this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
       const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
     }
-    if (this.q > this.qV) { // dal varco in poi c'è gente attorno: si scosta di lato, e se non basta sale
-      const gente = []; for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) if (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 7) gente.push(n)
-      aggira(this.scansa ??= { pali: paliAttorno(this.M, d, 18) }, this.M, d, pos, passo, gente); this.dentroCasa(pos)
-    }
-    this.sopraLaFila(pos, passo)
+    this.sopraLaFila(pos, passo); this.sopraSteccati(pos, passo)
   }
   /** Chi sta in coda ti può coprire: allora la camera sale piano, quanto basta per vederti il petto da sopra la sua testa. */
   sopraLaFila(pos, dt) {
@@ -124,6 +129,13 @@ export class VersoImpianto {
     }
     serve = limita(serve, 0, Math.max(0, suolo + 3.1 - pos.y)) // sotto le tettoie ci sta ancora
     this.su2 = (this.su2 ?? 0) + (serve - (this.su2 ?? 0)) * (1 - Math.exp(-dt * 2.6)); pos.y += this.su2
+  }
+  /** Steccati e reti bassi non fermano lo sguardo, ma la camera non ci deve entrare: quando ci passa accanto sta mezzo metro più su. */
+  sopraSteccati(pos, dt) {
+    let serve = 0; for (const q of this.bassi ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto <= 2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
+      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = q.ax + ex * k, z = q.az + ez * k, D = Math.hypot(pos.x - x, pos.z - z); if (D < 1.6) serve = Math.max(serve, (this.M.altezza(x, z) + q.alto + 0.6 - pos.y) * (1 - liscio(0.7, 1.6, D)))
+    }
+    this.su3 = (this.su3 ?? 0) + (serve - (this.su3 ?? 0)) * (1 - Math.exp(-dt * 5)); pos.y += this.su3
   }
   /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
   spazio(s) {
@@ -140,8 +152,14 @@ export class VersoImpianto {
   dentroCasa(p) {
     const { ux, uz, valle: [a, b] } = this.imp, l = (p.x - a) * uz - (p.z - b) * ux, s = (p.x - a) * ux + (p.z - b) * uz, piu = Math.max(0, l - this.spazio(s)); p.x -= uz * piu; p.z += ux * piu
   }
+  /** La camera ti passa davanti solo quando chi è prima di te è partito: se no si trova sul suo percorso. Negli ultimi secondi gira comunque. */
+  quandoGira(k) {
+    const d = this.chi, dt = Math.max(0, this.t - (this.tG ?? this.t)); this.tG = this.t; if (!d) return k
+    const { ux, uz } = this.imp; let libero = this.vicina < 4.5; if (!libero) { libero = true; for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) { if (!n.vivo) continue; const x = n.x - d.x, z = n.z - d.z, s = x * ux + z * uz; if (s > 0.6 && s < 8 && Math.abs(x * uz - z * ux) < 2.2) { libero = false; break } } }
+    const G = this.giraK ??= 0; return (this.giraK = k < G ? k : G + (libero ? Math.min(k - G, dt * 0.55) : 0))
+  }
   accanto(scena, pos, mira) {
-    const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
+    const k = this.quandoGira(liscio(this.via.L - 7.5, this.via.L - 1.5, this.q)); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
     if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = this.cabina ? [[6.7, this.fermo + 2.3], [6.9, this.fermo + 1.1], [6.3, this.fermo + 3.1]] : [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [this.imp.nome === 'Malga Calice' ? 4.3 : 2.5 + largo + l - 0.9, this.fermo + s + (this.imp.nome === 'Malga Calice' ? 1.3 : 0)]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
     const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([this.cabina ? 3.7 : LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
     // da dietro a davanti si passa ad arco, dalla parte aperta: mai attraverso di te
