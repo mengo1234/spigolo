@@ -49,3 +49,17 @@
 - In Node verdi: costruzione, protetti-urti, bambini-salvi, granate-protetti, lancio-vivo, lancio-cubi, corpo-misure, palle-battaglia, palle-corpo, zaino-merenda, prendi-passando.
 - Difetti che restano: a piedi la palla di neve sta un po' staccata dal guanto mentre si carica; passando veloci la mano resta a 25-37 cm dal gettone; `merenda-tavola` rossa col destro davanti, uguale su main; chi manda la posizione non numerica al tunnel non è trovato.
 - Non visto: lancio e cubo presi in tavola col destro davanti, cambio dell'arma.
+
+## Secondo pezzo del 2 gennaio
+- Palla di neve a piedi: il disegno a piedi non chiamava mai il riposizionamento a corpo messo, e la palla restava un fotogramma indietro: 3-4 cm caricando, fino a 22 nella frustata. Ora `cubi.js` si aggancia a `piedi.dopo` e la palla sta nel guanto (0,0 cm). Lo stesso per la granata, a piedi, sugli sci e in tavola.
+- Gettone: la mano puntava al centro di dove il gettone è nei conti, non al bordo di dove si vede, e inseguiva in ritardo. Ora punta al bordo che si vede e anticipa la velocità: 0-3 cm fino a 9 m/s, 9-12 cm a 22 m/s, mai più di 13 cm a fotogramma.
+- Merenda col destro davanti: il viso si gira verso la mano e il boccone arriva alle labbra (0,3-6,8 mm); `merenda-tavola` verde.
+- Tunnel: chi passa a `posto()` o `dove()` un numero rotto finisce nel registro con la strada che ha fatto («[numero rotto]», al massimo sei righe); il giro Mac lo stampa come «AVVISO». 5600 cadute a caso in Node, con e senza urto, non mandano mai un numero rotto: la causa resta da trovare.
+- Giro Mac: due pose nuove col destro davanti, `posa-lancio-goofy` e `posa-zaino-goofy`.
+- Giro Mac 53294215979: dieci pose su dieci, lette le foto di palla, gettone, merenda e lancio col destro davanti. Rosso per «Vertex buffer is not big enough» in `posa-lancio-goofy` e `posa-raccolta-piedi`, mai visto prima: ora `spigolo-unito.mjs` stampa «[disegno rotto]» col nome dell'oggetto.
+- Dalle foto: nel fotogramma del lancio si vedevano due palle, quella in mano e quella già partita. Ora la prima sparisce subito; lo stesso per la granata.
+- Aperto: `prove/cambio-arma.mjs` rossa, a fine cambio arma e mano saltano di 64-96 cm in un fotogramma. La correzione sta in `armi.js`, chiesta alla regia.
+- Giro Mac 53298755211: dieci pose su dieci, una palla sola quando parte. Il disegno rifiutato è l'erba nelle conche delle esplosioni (`incendio.js`): il posto era preparato a «leggera» (144) e a «ultra» ne servivano 160 dalla quarta conca. Succedeva anche a chi gioca, quando la qualità sale da sola. Ora il posto vale per ogni livello; prova `ciuffi-livello.mjs`, rossa prima e verde dopo.
+- Giro Mac 53301651143 verde, dieci pose su dieci, nessun errore grafico, sul codice di 848f193d9. Lette le foto di lancio e merenda in tavola, nei due versi.
+- Difetti che restano: cambio dell'arma (`cambio-arma.mjs` rossa, serve `armi.js`); in tavola col destro davanti, nell'urlo da yeti il braccio copre il viso; chi manda il numero rotto al tunnel non è trovato, e in questi giri non è ricapitato.
+- Non visto: gettone oltre 7 m/s, cubo e gettone in tavola.
