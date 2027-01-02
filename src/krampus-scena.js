@@ -134,8 +134,8 @@ export class KrampusScena {
     const q = S?.d; if (!C || !w || !q) return; const x = w.x + OX, y = w.y, z = w.z + OZ, l = Math.hypot(q.x - x, q.z - z), P = q.piedi, g = q.corsa ?? q.rotta, corsa = P ? [P.vx ?? 0, 0, P.vz ?? 0] : [Math.sin(g) * (q.v ?? 0), 0, -Math.cos(g) * (q.v ?? 0)], e = (.10 + .034 * l) * (1.5 - d.mira), su = this.M.altezza(q.x, q.z) + (q.giu || q.caduta ? .5 : r(1, 1.45)), b = mira([x, y, z], [q.x + r(-e, e), su + r(-e, e) * .5, q.z + r(-e, e)], corsa, 14 + .25 * Math.min(8, Math.hypot(corsa[0], corsa[2])))
     C.palle.push({ x, y, z, vx: b[0], vy: b[1], vz: b[2], r: .082, t: 0, a: 0, massa: .15, da: { krampus: v.k.id, vivo: false } }); this.tirata = { k: v.k, t: 1.9 }; if (l < 16) C.corpo?.G?.soffio?.(700, 2000, .2, .12, { q: 1.4, attacco: .05 })
   }
-  /** L'arma vera che hai in mano (sparaneve e lanciavernice sono giochi), e dove va la canna quando miri. */
-  armaTua(S) { const A = S?.R?.extra?.azione?.armi; if (!A?.arma || A.uso !== 'arma' || A.arma.id === 'neve' || A.arma.id === 'vernice') return null; const mira = A.miraOra && (A.k ?? 0) > .5; if (!mira && (A.kg ?? 0) < .5) return null; const v = A.punta?.libera && A.punta.G ? A.punta.verso : A.dir; return Object.assign(this.armaMia ??= {}, { mira: mira && !!v, dx: v?.x ?? 0, dy: v?.y ?? 0, dz: v?.z ?? 0 }) }
+  /** L'arma vera che hai addosso, in spalla o in mano (sparaneve e lanciavernice sono giochi), e dove va la canna quando miri. */
+  armaTua(S) { const A = S?.R?.extra?.azione?.armi; if (!A?.arma || A.uso !== 'arma' || A.arma.id === 'neve' || A.arma.id === 'vernice') return null; const mira = A.miraOra && (A.k ?? 0) > .5; const v = A.punta?.libera && A.punta.G ? A.punta.verso : A.dir; return Object.assign(this.armaMia ??= {}, { mira: mira && !!v, dx: v?.x ?? 0, dy: v?.y ?? 0, dz: v?.z ?? 0 }) }
   lontanoDa(v) { return Math.hypot(v.c.x - this.tuM.x, v.c.z - this.tuM.z) }
   /** Uno sparo o un botto vicino al villaggio. Da lontano lo sentono, ma non è affar loro. */
   botta(x, z, r) { if (this.K.tu && Math.hypot(x - OX, z - OZ) < 260) this.K.lite.sparo(x, z, r) }
