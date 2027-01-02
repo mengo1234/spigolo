@@ -31,3 +31,7 @@ Da misurare sul PC: niente di nuovo che pesi; nessun materiale e nessuna immagin
 ## La mano sugli sci, al portasci della cabinovia
 `ritorno-cabina` e `sci-portasci` erano rosse anche su main, e avevano ragione: la presa riconosceva la manica da un numero fisso di punti (98). Da quando la manica ha un anello in più (105) si spegneva in silenzio, e gli sci passavano dal portasci alla spalla senza che la mano li toccasse. Era rossa per questo anche `imbarco-npc`, che non era nei giri.
 Ora la manica si riconosce dagli anelli, e il braccio gira dalla spalla: il primo anello è nascosto nel busto e resta fermo (`src/presa-portasci.js`). Nessuna soglia è cambiata. In `imbarco-npc` la lunghezza del braccio si misura dal secondo anello, perché il primo non è più la spalla.
+Mentre ruotano verso la spalla gli sci attraversavano la testa: ora si scostano dalla parte della spalla che li porta (`scosta` in `src/portasci-npc.js`).
+Foto: prove/fogli/portasci-mano.jpg (studio: quattro persone, per ognuna valle e poi monte). In foto nessun paio attraversa più un casco.
+Difetto che resta: la misura (punti della testa dentro la scatola che contiene il paio, attacchi e aria compresi) trova ancora contatti ravvicinati. Il caso peggiore scende da 147 a 119 punti e da 30 a 20 campioni; un posto a valle sparisce; un posto a monte peggiora, da 14 a 44 punti e da 10 a 18 campioni.
+Nel gioco intero, sul Mac, questa presa non è ancora stata vista.
