@@ -171,6 +171,6 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Gesto `balzo` in `krampus-vicino.js` (stessi tempi: stacca .12, vola .40). In volo il corpo lo porta il gesto e la giornata lo segue (`k.balzo` in `krampus-guida.js`); `vola: true` è il segno dei gesti che possono stare in aria.
 - Neve dei salti rifatta: gli schizzi salivano 14 centimetri, ora arrivano al ginocchio.
 - Visto in partita (giro Mac 53275354180): il salto e la neve si vedono, Bomba passa a 1,7 m. Rosse due prove: se ti fermavi accanto a lui senza superarlo non diceva più niente; corretto.
-- Giro Mac 53278300097 verde, spruzzo compreso; nuvola 53278533235 verde. Dalle foto: Hias e Murl atterravano nello stesso punto. Ora chi salta guarda dove atterrerà l'altro (`giu`).
+- Giro Mac 53278300097 verde, spruzzo compreso; nuvola 53278533235 verde. Dalle foto: Hias e Murl atterravano nello stesso punto. Ora chi salta guarda dove atterrerà l'altro (`giu`); visto in partita, giro Mac 53280586469: uno per parte, 1,88 m fra loro.
 - Costo nei conti: 0,066 ms a quadro contro 0,048 di main (`krampus-sfida.mjs`): da misurare sul PC.
 - Prove: `prove/krampus-schiva.mjs` (17), `prove/krampus-schiva-partita.mjs`.
