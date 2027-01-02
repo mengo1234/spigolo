@@ -152,4 +152,12 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Gesti `saltello` e `accuccia` in `krampus-vicino.js`. Il salto stacca davvero i piedi (`c.aria`, `B.su`); interrotto in aria, quel salto lo finisce.
 - `krampus-scena.js` passa `tu.volo` e `tu.basso`: prima i Krampus non sapevano né che salti a piedi né che ti accovacci.
 - Visto in partita una prima volta (giro Mac 53264279928, verde). Poi: salto più alto (26 cm, prima 16: nella neve fonda i piedi non uscivano dalla buca), neve che schizza allo stacco e all'atterraggio (`zompo` in `krampus-scena.js`), e di solito comincia uno che Bomba non copre alla camera (`coperto`).
-- Prove: `prove/krampus-verso.mjs` (14), `prove/krampus-mosse.mjs saltello`, in partita `prove/krampus-verso-partita.mjs`. Gesti visti nello studio (`verso_salta`, `verso_giu`); in partita ancora da vedere.
+- Prove: `prove/krampus-verso.mjs` (14), `prove/krampus-mosse.mjs saltello`, in partita `prove/krampus-verso-partita.mjs`. Gesti visti nello studio (`verso_salta`, `verso_giu`); in partita giro Mac 53266249806 (otto foto), nuvola 53266466567. Difetto: la neve che schizza nelle foto non si vede.
+
+## Entri in casa loro
+
+- `src/krampus-casa.js` (`CASA`, `GELOSO`, classe `Casa`, fasi va/guarda/scosta/fuori): chi ci abita se ne accorge, viene alla porta, resta fuori e ti indica l'uscita; agli amici, e coi bambini vicino, fa segno di accomodarsi. Esci e si scosta. Non entra, non ti chiude dentro, non è una lite. Se dorme non si alza.
+- In `krampus.js` casa, sbarra, dietro e verso passano da un solo elenco: una alla volta.
+- Trovato dalla prova: si dava per uscito appena mettevi il naso fuori, e vi sfioravate (0,37 m). Ora conta averlo superato.
+- Neve del salto («ti fanno il verso»): aggiunto uno sbuffo, perché i granelli nelle foto non si vedevano.
+- Prove: `prove/krampus-casa.mjs` (13), `prove/krampus-casa-partita.mjs`; in partita ancora da vedere.
