@@ -13,11 +13,12 @@ import { sue } from './voci-gente.js'
 import { parlata } from './parlata.js'
 import { traballa } from './scontro-festa.js'
 import { vivo } from './vivo.js'
+import { dalMuro } from './appoggio.js'
 
 PERCHE.palla ??= 'Palla in pieno!'
 const NIENTE = { get: () => undefined }
 const limita = (v, a, b) => Math.min(b, Math.max(a, v)), tra = (a, b) => a + Math.random() * (b - a), verso = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), PI2 = Math.PI * 2
-const V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), AVANTI = new THREE.Vector3(0, 0, 1)
+const V = new THREE.Vector3(), W = new THREE.Vector3(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), AVANTI = new THREE.Vector3(0, 0, 1), QB = new THREE.Quaternion()
 /** Quello che dicono: mai la stessa due volte di fila (ci pensa parlata.js). */
 export const VOCI = {
   ride: ['Bella mira!', 'Ah ah, presa in pieno!', 'Ok, questa era bella.', 'Va bene, uno a zero per te.', 'Mi hai fregato!'],
@@ -64,7 +65,7 @@ class Addosso {
 }
 
 export class PalleCorpo {
-  constructor(cubi) { this.cubi = cubi; this.t = 0; this.mem = new WeakMap(); this.viste = new WeakMap(); this.attivi = new Set(); this.dopo = []; this.fila = []; this.lite = new Map(); this.decisi = new WeakMap(); this.schivano = new Set(); this.turno = 0; this.ultimoTiro = -99; this.io = new Colpo(); this.colpo = [0, 0, 0, 0, 0, 0]; this.ultima = null; this.neve = new NeveAttaccata(cubi.scena, () => cubi.mondo?.fx) }
+  constructor(cubi) { this.cubi = cubi; this.t = 0; this.mem = new WeakMap(); this.viste = new WeakMap(); this.attivi = new Set(); this.dopo = []; this.fila = []; this.lite = new Map(); this.decisi = new WeakMap(); this.schivano = new Set(); this.turno = 0; this.passa = this.vPassa = 0; this.ultimoTiro = -99; this.io = new Colpo(); this.colpo = [0, 0, 0, 0, 0, 0]; this.ultima = null; this.neve = new NeveAttaccata(cubi.scena, () => cubi.mondo?.fx) }
   get panico() { return this.S?.R?.extra?.azione?.panico ?? this.panicoProva }
   get tu() { return this.S?.R?.extra?.azione?.scena?.tu ?? this.tuProva }
   ricordo(n) { let r = this.mem.get(n); if (!r) this.mem.set(n, (r = { volte: 0, t: -99, fatte: [] })); return r }
@@ -76,7 +77,7 @@ export class PalleCorpo {
     for (let i = this.dopo.length - 1; i >= 0; i--) if (this.dopo[i].t <= this.t) this.dopo.splice(i, 1)[0].fa()
     if (this.io.gesto && this.io.g > 0.85 && !this.ioPulita) { this.ioPulita = true; this.neve.scuoti(this, 0.6) }
     if (d.caduta && !this.ioGiu) this.dopo.push({ t: this.t + 0.35, fa: () => this.neve.scuoti(this, 0.8) }); this.ioGiu = !!d.caduta
-    this.schivate(); this.cerca = this.cerca > this.t ? this.cerca : 0; this.nevePistola(dt); this.neve.passo(dt); this.scossa(dt); this.inseguono(dt); this.scalda(dt); this.fermano(dt); this.siGuardano(); this.turni()
+    this.schivate(); this.cerca = this.cerca > this.t ? this.cerca : 0; this.nevePistola(dt); this.neve.passo(dt); this.scossa(dt); this.inseguono(dt); this.scalda(dt); this.passano(dt); this.fermano(dt); { const o = S.R?.extra?.inGiro?.pugni?.verso?.o; if (d.piedi && o?.vivo && o.q) this.cubi.corsa(o) } /* chi hai nel mirino a piedi: la sua velocità si misura da quando carichi il braccio */ this.siGuardano(); this.turni()
   }
 
   // ───────── Dove tocca
@@ -183,8 +184,18 @@ export class PalleCorpo {
     const T = M?.foreste && M.min ? armi?.tronco?.({ x: a[0] - u[0] * 0.7, y: a[1] - u[1] * 0.7, z: a[2] - u[2] * 0.7 }, { x: u[0], y: u[1], z: u[2] }, l + 0.9) : null /* si parte da 70 cm più indietro: tronco() non vede niente nel primo mezzo metro */, n = { nx: -u[0], ny: 0.1, nz: -u[2] }
     if (T && T.t > 0.6 && T.t - 0.9 <= l) { const t = Math.max(0, T.t - 0.9); /* sulla corteccia, 20 cm prima del mezzo */ return { x: a[0] + X / l * t, y: a[1] + Y_ / l * t, z: a[2] + Z_ / l * t, ...n } }
     if (!M?.urto) return null; const F = M.foreste; M.foreste = NIENTE
-    try { const duro = (x, y, z) => y < this.cubi.altezza(x, z) + 7 && !!(M.urto(x, z) ?? (M.aPiedi ? M.paese?.muro?.(x, z) : null) /* a piedi urto() lascia i muri a chi cammina */); if (duro(...a)) return null /* partita da dentro: accanto a un muro si tira lo stesso */; for (let s = Math.min(ogni, l); ; s = Math.min(l, s + ogni)) { const x = a[0] + u[0] * s, y = a[1] + u[1] * s, z = a[2] + u[2] * s; if (duro(x, y, z)) return { x: x - u[0] * ogni / 2, y, z: z - u[2] * ogni / 2, ...n }; if (s >= l) return null } } finally { M.foreste = F }
+    try { const duro = (x, y, z) => { const su = y - this.cubi.altezza(x, z); return su < 7 && (this.muro(x, z) || su < 2.2 && this.cosa(x, z)) }; if (duro(...a)) return null /* partita da dentro: accanto a un muro si tira lo stesso */; for (let s = Math.min(ogni, l); ; s = Math.min(l, s + ogni)) { const x = a[0] + u[0] * s, y = a[1] + u[1] * s, z = a[2] + u[2] * s; if (duro(x, y, z)) return { x: x - u[0] * ogni / 2, y, z: z - u[2] * ogni / 2, ...n }; if (s >= l) return null } } finally { M.foreste = F }
   }
+  /** Una parete vera, senza il margine che il gioco tiene per le spalle di chi passa: se no la palla si rompeva mezzo metro prima. */
+  muro(x, z) {
+    const M = this.cubi.mondo; if (M.brecce?.rotti?.size && M.brecce.aperto(x, z)) return false
+    for (const e of M.paese?.muri?.get(Math.floor(x / 32) * 8192 + Math.floor(z / 32)) ?? []) { const a = x - e.x, b = z - e.z; if (Math.abs(a * e.c - b * e.s) < e.w + 0.04 && Math.abs(a * e.s + b * e.c) < e.d + 0.04) return true }
+    for (const c of M.case ?? []) { const a = x - c.p[0], b = z - c.p[1]; if (Math.abs(a) > 55 || Math.abs(b) > 55 || !c.terra) continue; const k = Math.cos(c.rot), s = Math.sin(c.rot), u = a * k - b * s, v = a * s + b * k; for (const r of c.terra.muri) if (!r.terrazza && dalMuro(r, u, v) < 0.04) return true }
+    for (const i of M.impianti ?? []) { for (const p of i.piloni ?? []) if (Math.hypot(p.x - x, p.z - z) < 0.4) return true; for (const q of i.annessi ?? []) if (Math.hypot(q.x - x, q.z - z) < Math.min(q.D.w, q.D.d) / 2) return true }
+    return false
+  }
+  /** Auto, cartelli, massi: di questi il gioco dà solo l'ingombro. Un mondo che non ha case sue (le prove) risponde con urto(). */
+  cosa(x, z) { const M = this.cubi.mondo; return !!(M.paese ? M.paese.macchine?.urto(x, z) ?? M.paese.traffico?.urto(x, z) ?? M.segni?.urto?.(x, z) : M.urto(x, z)) }
   /** Il tratto di questo quadro delle palle tirate a mano, prima che cubi.js le muova: tronchi, muri, la gente dei rifugi, e chi si trova in mezzo a una palla che non era per lui. */
   fermano(dt) {
     const P = this.cubi.palle; for (let i = P.length - 1; i >= 0; i--) {
@@ -286,7 +297,15 @@ export class PalleCorpo {
     const P = d.piedi; if (P && P.sopra && !P.sopra.palla) { const prima = P.sopra; P.sopra = Object.assign((F, p, dt) => { prima.call(P, F, p, dt); if (this.io.vivo && !d.caduta && this.unaVolta('passo')) sulFotogramma(F, this.io) }, prima, { palla: true }) }
     if (d.regia && !d.regia.palla) { const prima = d.regia; d.regia = Object.assign((p, m) => { prima(p, m); if (!this.unaVolta('camera')) return; const q = this.colpo; p.x += q[0]; p.y += q[2]; p.z += q[4]; m.x += q[0] * 1.9; m.y += q[2] * 1.9; m.z += q[4] * 1.9 }, prima, { palla: true }) }
   }
-  vesti(p) { if (this.io.vivo && !p.scalzo) sullaPosa(p, this.io) }
+  vesti(p) {
+    if (this.io.vivo && !p.scalzo) sullaPosa(p, this.io); const d = this.S?.d, prima = d?.dopoPosa; if (this.passa > 0.002 && prima && !prima.palla) d.dopoPosa = Object.assign((T) => { prima(T); this.bastone(T) }, { palla: true })
+  }
+  /** Con la palla nella destra tutti e due i bastoni stanno nella sinistra: appeso sotto la mano che tira sembrava impugnato insieme alla palla. */
+  bastone(T) {
+    const [a, b] = T.bastoni ?? [], k = this.passa; if (!a?.visible || !b?.visible || a.parent !== b.parent || T.caduto) return
+    V.set(0.03, 0, 0.012).applyQuaternion(a.quaternion).add(a.position); b.position.lerp(V, k); QB.setFromAxisAngle(AVANTI, 0.05).premultiply(a.quaternion); b.quaternion.slerp(QB, k)
+  }
+  passano(dt) { const c = this.cubi, d = this.S.d, m = !d.caduta && !d.piedi && ((c.ho?.id === 'palla' || c.ho?.id === 'pallone') || c.tira != null) ? 1 : 0, G = [this.passa, this.vPassa]; const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { G[1] += (121 * (m - G[0]) - 22 * G[1]) * h; G[0] += G[1] * h } this.passa = limita(d.caduta ? 0 : G[0], 0, 1); this.vPassa = d.caduta ? 0 : G[1] }
   /** Un colpo solo, nel verso della palla, e la camera torna: niente tremolio. */
   scossa(dt) { const q = this.colpo; if (Math.abs(q[0]) + Math.abs(q[1]) + Math.abs(q[2]) + Math.abs(q[3]) + Math.abs(q[4]) + Math.abs(q[5]) < 1e-4) return q.fill(0); const k = Math.max(1, Math.ceil(dt * 120)), h = dt / k; for (let j = 0; j < k; j++) for (const i of [0, 2, 4]) { q[i + 1] += (-196 * q[i] - 24 * q[i + 1]) * h; q[i] += q[i + 1] * h } }
 
