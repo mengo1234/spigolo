@@ -1,5 +1,17 @@
 # Movimenti degli animali
 
+## Reazioni dei Krampus al fucile, 2 gennaio
+
+[L’ultimo giro passa](https://github.com/mengo1234/spigolo/actions/runs/53224410728). Le 13 foto in partita sono nella cartella `armato/`. I voti si riferiscono a queste foto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Camera del giocatore | 4/10 | Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53221498931) in armato-murl-gioco si vedevano solo assi e mirino. Ora Murl è visibile, ma a 103,5 s il mirino rosso cade sulla parete alla sua destra mentre il gioco registra Murl. Un corno attraversa il primo piano davanti alla canna. |
+| Lumpi alza le mani | 7/10 | In armato-mani le mani superano le spalle. In armato-murl-gioco Lumpi le ha già riabbassate, mentre nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53223204720) le teneva ancora alte. In armato-mani-gioco la mano accanto al braciere si confonde con la fiamma. |
+| Murl chiede di abbassare il fucile | 6/10 | Nel secondo giro ripeteva la posa a braccia incrociate. Ora fra armato-murl e armato-murl-giu-2 stacca il braccio destro dal petto. La mano scura si sovrappone alla ruota del carro e si distingue poco il movimento verso il basso. |
+
+La prova registra lo spostamento di Hias e il ritorno alla posizione iniziale. Passo laterale completo non visto.
+
 ## Undicesimo controllo delle foto del 1° gennaio
 
 [Posto al fuoco, giro con 19 foto](https://github.com/mengo1234/spigolo/actions/runs/53217929367). Il giro passa. Nel [precedente](https://github.com/mengo1234/spigolo/actions/runs/53217340254) erano falliti il ritorno del padrone del posto e la risalita col tasto. I nomi delle foto qui sotto sono quelli della cartella `siediti/`.
