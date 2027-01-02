@@ -3,7 +3,7 @@
 import { B, liscio } from './movimenti.js'
 import { arto, gobba, piu, verso } from './krampus-attrezzi.js'
 
-const { sin, min, max, abs } = Math, CICLO = .86 /* VERSO.ciclo in krampus-verso.js */, STACCO = .34, VOLO = .36
+const { sin, min, max, abs } = Math, CICLO = 1.02 /* VERSO.ciclo in krampus-verso.js */, STACCO = .36, VOLO = .46 /* 26 centimetri: di meno, nella neve fonda, i piedi non uscivano dalla buca */
 /** Quanto resta un gesto che dura finché ci sei: gli tolgono il motivo e si scioglie. */
 const finche = (K, m, u, minimo, resta) => { if (u > minimo && !resta) K.finisci(m) }
 
@@ -13,7 +13,7 @@ export const GESTI_VICINO = {
     const w = sin(u * 1.7 + K.seme); piu(c, k, { sx: 24, tx: -14, bz: -.05, ginocchia: .17, spL: 9, spR: 9, tz: 6 * w }); for (const i of [0, 1]) arto(c, i, k * .9, [.13 + .02 * i, 1.12 + .03 * sin(u * 2.3 + i * 2), .30], [.55, -.75, .1], [0, -.5, .9], .55, [.9, -.5, -.3], .8); verso(c, k, { sorriso: .55, stupore: .1, broncio: 0 }) } },
   /** Ti fa il verso (krampus-verso.js): n salti sul posto, pesanti. Prima si carica, poi si stacca, poi i campanacci arrivano giù con lui. Se lo interrompono in aria quel salto lo finisce: la caduta non si ferma. */
   saltello: { dura: 1e9, entra: .16, lascia: .55, varia: true, esatto: true, segue(K, dt, u, m) {
-    K.voltaVerso(K.tu, .4); const n = m.n ?? 2, i = Math.floor(u / CICLO), t = u - i * CICLO; if (i < n && t > STACCO && !(m.via > i)) { m.via = i + 1; K.colpetto(.45) } if ((m.via ?? 0) > (m.giu ?? 0) && u > (m.via - 1) * CICLO + STACCO + VOLO) { m.giu = m.via; K.colpetto(1); K.esce('atterra', { n: m.giu }) } if (u > n * CICLO + .2) K.finisci(m) }, posa(K, c, u, k, m) {
+    K.voltaVerso(K.tu, .4); const n = m.n ?? 2, i = Math.floor(u / CICLO), t = u - i * CICLO; if (i < n && t > STACCO && !(m.via > i)) { m.via = i + 1; K.colpetto(.45); K.esce('stacca', {}) } if ((m.via ?? 0) > (m.giu ?? 0) && u > (m.via - 1) * CICLO + STACCO + VOLO) { m.giu = m.via; K.colpetto(1); K.esce('atterra', { n: m.giu }) } if (u > n * CICLO + .2) K.finisci(m) }, posa(K, c, u, k, m) {
     const n = m.n ?? 2, i = min(n - 1, Math.floor(u / CICLO)), t = u - i * CICLO, su = (m.via ?? 0) > i ? (t - STACCO) / VOLO : -1, vola = su > 0 && su < 1, alto = m.alto ?? 1, h = vola ? 4 * su * (1 - su) * 9.81 * VOLO * VOLO / 8 * alto / c.k : 0; c.T[B.su] = c.X[B.su] = h; c.V[B.su] = 0; c.aria = vola ? 1 : 0; if (vola) c.punte = 16 * sin(Math.PI * su)
     const carica = gobba(.02, .26, .30, STACCO + .04, t) * k, aria = gobba(STACCO - .04, STACCO + .10, STACCO + VOLO - .10, STACCO + VOLO + .06, t) * k, botta = ((m.via ?? 0) > i ? gobba(STACCO + VOLO - .02, STACCO + VOLO + .07, STACCO + VOLO + .10, STACCO + VOLO + .34, t) : 0) * k; c.presto = max(c.presto || 0, .7 * k)
     piu(c, carica, { sx: 21, tx: -13, bz: -.06, ginocchia: .13 }); piu(c, aria, { sx: -5, tx: -3, ginocchia: -.02, largo: .03 }); piu(c, botta, { sx: 17, tx: 9, bz: -.04, ginocchia: .12, largo: .03, spL: -5, spR: -5 })
