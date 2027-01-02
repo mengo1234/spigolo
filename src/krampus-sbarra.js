@@ -9,7 +9,7 @@ export const SBARRA = { passo: .28, dopo: 2, da: 2.5, a: 10, campo: 1.05, davant
 export const PREPOTENTE = { murl: .75, vroni: .5, zottel: .95, zack: .6, perchta: .7, ploff: .8, lumpi: .1, gidi: .2, urschl: .5, hias: .45, hois: .5, burga: .7, vigil: .15, nandl: .1 }
 
 export class Sbarra {
-  constructor(K) { this.K = K; let n = 1471; this.caso = K.caso === Math.random ? Math.random : () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; this.S = null; this.cammini = 0; this.poi = 0; this.gia = [] }
+  constructor(K) { this.K = K; this.perche = null /* l'ultimo motivo per cui non l'hanno fatto: serve alle prove */; let n = 1471; this.caso = K.caso === Math.random ? Math.random : () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; this.S = null; this.cammini = 0; this.poi = 0; this.gia = [] }
   get A() { return this.K.accorge }
   tra(a, b) { return a + (b - a) * this.caso() }
   passo(dt, occupato = false) {
@@ -19,13 +19,13 @@ export class Sbarra {
   }
   parte(tu, u) {
     const K = this.K, g = atan2(u.x, -u.z), L = K.L.filter((k) => { const l = hypot(k.x - tu.x, k.z - tu.z); return l > SBARRA.da && l < SBARRA.a && abs(gira(atan2(k.x - tu.x, -(k.z - tu.z)) - g)) < SBARRA.campo && K.b(k) < 2 && this.A.libero(k) && !k.fermo && k.stato !== 'siede' && k.stato !== 'mangia' && !this.A.scavalca(k) }).map((k) => ({ k, v: PREPOTENTE[k.id] + .7 * this.caso() - (this.gia.includes(k.id) ? .6 : 0) })).sort((a, b) => b.v - a.v)
-    if (L.length < 2) return; const due = [L[0].k, L[1].k], m = (PREPOTENTE[due[0].id] + PREPOTENTE[due[1].id]) / 2
-    if (this.caso() > .1 + .6 * m || due.some((k) => K.M.bimbi(k.x, k.z, 16)) || K.M.bimbi(tu.x, tu.z, 16)) { this.poi = this.tra(25, 60); return }
+    this.perche = null; if (L.length < 2) { this.perche = 'pochi ' + L.length; return } const due = [L[0].k, L[1].k], m = (PREPOTENTE[due[0].id] + PREPOTENTE[due[1].id]) / 2
+    const bimbi = due.some((k) => K.M.bimbi(k.x, k.z, 16)) || K.M.bimbi(tu.x, tu.z, 16); if (bimbi || this.caso() > .1 + .6 * m) { this.perche = bimbi ? 'bimbi' : 'non gli va'; this.poi = this.tra(25, 60); return }
     // il posto più vicino a te in cui arrivano, tutti e due, prima di te
-    let c = null; for (let D = SBARRA.davanti[0]; D <= SBARRA.davanti[1] && !c; D += .75) { const q = { x: tu.x + sin(g) * D, z: tu.z - cos(g) * D }, T = 1.8 + max(...due.map((k) => hypot(k.x - q.x, k.z - q.z) / ((k.chi.passo || 1) * 1.15 * max(.5, k.fatica ?? 1)))); if (D - u.v * T > 2.3) c = q } if (!c) return
+    let c = null; for (let D = SBARRA.davanti[0]; D <= SBARRA.davanti[1] && !c; D += .75) { const q = { x: tu.x + sin(g) * D, z: tu.z - cos(g) * D }, T = 1.8 + max(...due.map((k) => hypot(k.x - q.x, k.z - q.z) / ((k.chi.passo || 1) * 1.15 * max(.5, k.fatica ?? 1)))); if (D - u.v * T > 2.3) c = q } if (!c) { this.perche = 'tardi'; return }
     const nx = cos(g), nz = sin(g), lato = (k) => (k.x - tu.x) * nx + (k.z - tu.z) * nz; due.sort((a, b) => lato(a) - lato(b))
-    for (const w of [-1.9, -SBARRA.mezzo, SBARRA.mezzo, 1.9]) if (!this.A.B.libero(c.x + nx * w, c.z + nz * w, .4)) return // non c'è posto per stare in due: qui no
-    if (due.some((k) => !K.M.libera(k.x, k.z, c.x, c.z))) return
+    for (const w of [-1.9, -SBARRA.mezzo, SBARRA.mezzo, 1.9]) if (!this.A.B.libero(c.x + nx * w, c.z + nz * w, .4)) { this.perche = 'posto ' + w; return } // non c'è posto per stare in due: qui no
+    if (due.some((k) => !K.M.libera(k.x, k.z, c.x, c.z))) { this.perche = 'muro'; return }
     for (const k of due) { k.fermo = 'aiuto'; k.via_ = null } this.gia = due.map((k) => k.id); this.S = { due, c, nx, nz, g, w: 0, fase: 'va', t: 0, tot: 0, fermo: 0, regge: this.tra(2.2, 5.5), pronto: this.tra(.2, .5), conserte: [this.tra(.1, .5), this.tra(.5, 1.3)] }; K.manda('sbarra', due[0], { con: due[1].id })
   }
   /** Dove deve stare il numero i dei due, spostati di w lungo la riga. */
