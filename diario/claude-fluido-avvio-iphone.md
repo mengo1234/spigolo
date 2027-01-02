@@ -33,4 +33,4 @@ Circa un terzo in meno (media 316 contro 440), ma i Mac in prestito vanno a velo
 
 Prove: `prove/avvio-iphone.mjs` (nuova parte: la montagna passa davanti, la gente riparte), `prove/iphone-servi.mjs` racconta attese e lavori lunghi.
 
-Online (giro 53292090385): costruzione, protetti-urti, bambini-salvi, avvio-iphone, guardia, una-copia, gente-compila su Windows: verdi.
+Online, unito a main-yrl1j3 (giro 53297166096): costruzione, protetti-urti, bambini-salvi, avvio-iphone, guardia, una-copia, gente-compila su Windows: verdi.
