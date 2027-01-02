@@ -145,8 +145,14 @@ export class VersoImpianto {
   dentroCasa(p) {
     const { ux, uz, valle: [a, b] } = this.imp, l = (p.x - a) * uz - (p.z - b) * ux, s = (p.x - a) * ux + (p.z - b) * uz, piu = Math.max(0, l - this.spazio(s)); p.x -= uz * piu; p.z += ux * piu
   }
+  /** La camera ti passa davanti solo quando chi è prima di te è partito: se no si trova sul suo percorso. Negli ultimi secondi gira comunque. */
+  quandoGira(k) {
+    const d = this.chi, dt = Math.max(0, this.t - (this.tG ?? this.t)); this.tG = this.t; if (!d) return k
+    const { ux, uz } = this.imp; let libero = this.vicina < 4.5; if (!libero) { libero = true; for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) { if (!n.vivo) continue; const x = n.x - d.x, z = n.z - d.z, s = x * ux + z * uz; if (s > 0.6 && s < 8 && Math.abs(x * uz - z * ux) < 2.2) { libero = false; break } } }
+    const G = this.giraK ??= 0; return (this.giraK = k < G ? k : G + (libero ? Math.min(k - G, dt * 0.55) : 0))
+  }
   accanto(scena, pos, mira) {
-    const k = liscio(this.via.L - 7.5, this.via.L - 1.5, this.q); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
+    const k = this.quandoGira(liscio(this.via.L - 7.5, this.via.L - 1.5, this.q)); if (k <= 0) return; const { M, W } = this, largo = this.imp.posti * 0.27
     if (!this.dove) { const B = M.barriere, occhi = W([LATO, this.fermo]), prova = this.cabina ? [[6.7, this.fermo + 2.3], [6.9, this.fermo + 1.1], [6.3, this.fermo + 3.1]] : [[2.6, 2.9], [3.1, 1.7], [2.2, 3.9], [2.9, 3.4], [1.6, 4.6]].map(([l, s]) => [this.imp.nome === 'Malga Calice' ? 4.3 : 2.5 + largo + l - 0.9, this.fermo + s + (this.imp.nome === 'Malga Calice' ? 1.3 : 0)]); const i = Math.floor(Math.random() * 3); this.dove = [...prova.slice(i), ...prova.slice(0, i)].find((q) => !B?.tocca(...W(q), ...occhi) && !M.urto?.(...W(q))) ?? [LATO + 0.6, this.fermo + 5.4]; this.su = 1.35 + 0.5 * Math.random() }
     const [x, z] = W(this.dove), y = M.altezza(x, z) + this.su, [a, b] = W([this.cabina ? 3.7 : LATO + 0.15, this.fermo - 0.5 - 0.9 * liscio(5, 2, this.vicina) * (1 - liscio(1.2, 0.2, this.vicina))])
     // da dietro a davanti si passa ad arco, dalla parte aperta: mai attraverso di te
