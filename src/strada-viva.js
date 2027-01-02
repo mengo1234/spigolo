@@ -146,9 +146,6 @@ export function mezzoPasso(M, N, ex, ez, vx, vz, ox, oz, dt, passa) {
   const lM = Math.hypot(M.x, M.z)
   if (Math.abs(M.x) + Math.abs(M.z) < .004 || !passa(M.x / lM, M.z / lM) || !passa(.5 * M.x / lM, .5 * M.z / lM)) {
     M.x = M.z = 0
-  } else {
-    const scala = Math.min(1, (andatura - .08) / lM)
-    M.x *= scala; M.z *= scala
   }
   return M
 }
