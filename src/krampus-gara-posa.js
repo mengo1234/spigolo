@@ -4,8 +4,14 @@ const { sin, cos, min, max, abs, PI, atan2, hypot } = Math, DUE = [0, 1]
 
 /** Il braccio i e il corpo, mentre scia: u secondi, k quanto conta, D quanto dura. */
 const FA = {
-  /** Ti indica col pugno e poi la discesa: giù di lì. */
-  sfida(c, i, u, k, D) { const w = gobba(.5, .7, D - .35, D, u), a = sin(max(0, u - .6) * 11) * w; arto(c, i, k, [.58 - .22 * w, 1.46 + .08 * a, .20 + .46 * w], [.25 - .2 * w, .1, .9], [0, -1, .1], .15 + .6 * (1 - w), [1, -.3, -.4]); piu(c, k, { sx: -7, tx: -4 + 5 * a }) },
+  /** La sfida, che si deve leggere dalla sagoma: il braccio steso verso di te (tu!), poi alto sopra le corna, poi giù deciso verso valle (giù di lì!). */
+  sfida(c, i, u, k, D) {
+    const r = D / 2.1, a = gobba(0, .2, .62, .85, u / r), b = gobba(.62, .88, 1.08, 1.26, u / r), g = gobba(1.06, 1.24, 2, 2.3, u / r), t = .05 * sin(u * 13) * a
+    arto(c, i, k * a, [.78 + t, 1.52, .16], [1, .1, .25], [0, -1, 0], .55, [.4, -.5, -.6]); arto(c, i, k * b, [.26, 2.02, .02], [0, 1, .1], [-1, 0, 0], .9, [1, .2, -.2]); arto(c, i, k * g, [.20, 1.34, .78], [-.05, -.2, 1], [-1, 0, 0], .6, [1, -.3, -.3])
+    arto(c, 1 - i, k * .85, [.34, 1.06, .02], [-.5, -.6, .4], [0, -.2, -1], .8, [1, .1, -.6]); piu(c, k, { sx: -6 * a - 20 * b + 20 * g, tx: 3 * a - 6 * b - 10 * g, tz: (i ? 1 : -1) * 7 * a, ginocchia: -.05 * b + .09 * g }); verso(c, k, { bocca: .65 * max(b, g), broncio: .3 })
+  },
+  /** Ci sono bambini: le mani aperte che abbassano l'aria, piano. */
+  piano(c, i, u, k) { const w = sin(u * 6.5); for (const j of DUE) arto(c, j, k, [.52, 1.16 + .10 * w, .34], [.3, 0, 1], [0, -1, 0], .05, [1, -.2, -.4]); piu(c, k, { sx: -14, tx: 4 + 3 * w }); verso(c, k, { broncio: 0 }) },
   /** Ti è passato davanti: pugno in aria. */
   pugno(c, i, u, k) { const w = sin(u * 12); arto(c, i, k, [.34, 1.74 + .10 * w, .10], [.05, 1, .15], [-.3, 0, 1], .95, [1, -.3, .1]); piu(c, k, { sx: -10, tz: (i ? 1 : -1) * 6, tx: -5 }); verso(c, k, { bocca: .6, broncio: .2 }) },
   /** L'hai passato: il pugno te lo agita dietro. */
@@ -36,9 +42,11 @@ const FA = {
 }
 /** K: il corpo (krampus-mosse.js). m: quanto è già sugli sci; G: { uovo, sguardo, gesto: { nome, t, dura, lato } }. */
 export function gareggia(K, dt, m, G, S) {
-  const c = K.c, e = 1 - Math.exp(-dt * 5), g = G.gesto, f = g && FA[g.nome], kg = f && g.nome !== 'guarda' ? gobba(0, .24, g.dura - .32, g.dura, g.t) : 0; S.uovo = (S.uovo ?? 0) + (G.uovo * (1 - S.su) - (S.uovo ?? 0)) * e; const q = S.uovo * m * (1 - .55 * kg)
+  const c = K.c, e = 1 - Math.exp(-dt * 5), g = G.gesto, f = g && FA[g.nome], kg = f && g.nome !== 'guarda' ? gobba(0, .24, g.dura - .32, g.dura, g.t) : 0; S.uovo = (S.uovo ?? 0) + (G.uovo * (1 - S.su) - (S.uovo ?? 0)) * e; const s = S.spinge = (S.spinge ?? 0) + ((G.spinge ? 1 - S.su : 0) - (S.spinge ?? 0)) * (1 - Math.exp(-dt * 7)), q = S.uovo * m * (1 - .55 * kg) * (1 - .9 * s)
   // accucciato: schiena piatta, testa su, mani chiuse davanti al mento
-  piu(c, q, { sx: 38, tx: -36, ginocchia: .16, bz: -.08 }); for (const i of DUE) arto(c, i, q, [.10, 1.50, .36], [-.25, .5, .8], [-1, 0, 0], .9, [.9, -.7, -.2])
+piu(c, q, { sx: 50, tx: -48, ginocchia: .23, bz: -.13 }); for (const i of DUE) arto(c, i, q, [.11, 1.86, .62], [-.25, .6, .7], [-1, 0, 0], .9, [.9, -.7, -.2])
+  // per prendere velocità spinge: le braccia vanno alte davanti, poi giù e dietro, e il busto ci cade sopra
+  if (s > .01) { S.remo = (S.remo ?? 0) + dt * 1.25; const f = S.remo % 1, h = f < .42 ? .5 - .5 * cos(PI * f / .42) : .5 + .5 * cos(PI * (f - .42) / .58), w = s * m * (1 - .8 * kg); piu(c, w, { sx: -8 + 52 * h, tx: 4 - 40 * h, ginocchia: -.03 + .17 * h, bz: .05 - .12 * h }); for (const i of DUE) arto(c, i, w, [.28 + .20 * h, 1.66 - .72 * h, .58 - 1.02 * h], [0, .5 - 1.1 * h, 1 - 1.5 * h], [-1, 0, 0], .9, [1, -.2 + .3 * h, -.3]); verso(c, w, { bocca: .5 * h, broncio: .5 }) } else S.remo = 0
   if (f) f(c, g.lato, g.t, kg * m, g.dura)
   // la testa ti cerca; oltre la spalla aiuta il busto, e più in là di così un collo non va
   const t = K.tu, w = G.sguardo * m; if (!t || w < .02) return; const l = hypot(t.x - c.x, t.z - c.z), a = atan2(sin(atan2(t.x - c.x, t.z - c.z) - c.giro), cos(atan2(t.x - c.x, t.z - c.z) - c.giro)), b = max(-1.75, min(1.75, a))

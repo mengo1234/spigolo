@@ -70,6 +70,8 @@ export class Zaino {
     this.peso = k; p.braccia = { ...p.braccia }; for (const [i, n] of ['sopraD', 'sottoD'].entries()) { const q = verso(i); const g = ARCO * k * (1 - k) * cerca; p.braccia[n] = p.braccia[n].map((v, j) => v + (q[j] - v) * k + FUORI[i][j] * g) } // verso la schiena si passa di fianco, mai attraverso la spalla
     if (this.tu?.chi?.piedi) { p.braccia.sopraS = [-0.16, -0.97, 0.06]; p.braccia.sottoS = [-0.04, -0.94, 0.3] } // a piedi l'altro braccio sta giù, non avanti come con le racchette
     p.giroSpalle = (p.giroSpalle ?? 0) - 14 * cerca * k; p.testaS = (p.testaS ?? 0) + (O.id === 'thermos' ? 16 : 3) * su * morso * k; p.testaG = (p.testaG ?? 0) + 16 * cerca * k; p.uovo = (p.uovo ?? 0) * (1 - k); p.ciondola = [0, k]
+    // in tavola col destro davanti la bocca starebbe sopra la spalla che porta il boccone, e il braccio non si piega tanto: ci si volta un po' verso il petto, come fa chiunque
+    this.volta = avanti?.[0] < -0.3 ? su * k * (0.6 + 0.4 * morso) : 0; if (this.volta) p.testaG = (p.testaG ?? 0) + 90 * this.volta
     // dallo zaino in poi la mano la guida la merenda: il morso arriva alle labbra
     const prima = p.tiene, w = su * k; p.mani = [p.mani?.[0], t > 0.45 ? O.id : t > 0.2 ? 'tesa' : 'bastone']
     if (w > 0.001) p.tiene = (tu, petto, destra, alto, fronte) => [
@@ -113,8 +115,9 @@ export class Zaino {
     }
     const beve = O.id === 'thermos', b = sfuma(0.15, 0.9, morso), alza = beve ? 0.95 * b : 0, T = tu.dita.posto(1, O.id) // il palmo guarda il viso; da bere la mano sta di fianco e piega
     if (beve) Q1.setFromEuler(EU.set(alza, 0.5, 0, 'XYZ')); else { const y = V.set(-0.3 * b - 0.1, 0.9 - 0.62 * b, 0.35 + 0.6 * b).normalize(), z = P1.set(0.75, -0.62, -0.1 + 0.2 * b).addScaledVector(y, -P1.dot(y)).normalize(); Q1.setFromRotationMatrix(M1.makeBasis(XX.crossVectors(y, z), y, z)) } // il morso esce dal pugno dalla parte del pollice, verso il viso
+    const gira = tavola && this.volta ? -1.6 * this.volta : 0; if (gira) Q1.premultiply(Q2.setFromAxisAngle(ALTO, -gira)) // la mano segue il viso voltato
     const fine = V.set(...PUNTA[O.id](O.k ?? 0)).applyMatrix4(T).applyQuaternion(Q1); if (beve) { const y = XX.setFromMatrixColumn(T, 1).applyQuaternion(Q1).normalize(), z = y.z; fine.addScaledVector(y.multiplyScalar(-z).setZ(1 - z * z).normalize(), 0.0165) }
-    P1.copy(LAB).sub(fine); P1.x += 0.045 * (1 - b); P1.y -= 0.15 * (1 - b); P1.z -= 0.09 * (1 - b)
+    P1.copy(LAB).sub(fine).add(XX.set(0.045, -0.15, -0.09).multiplyScalar(1 - b).applyAxisAngle(ALTO, -gira))
     // Smorza il movimento del boccone rispetto alle labbra. Il cambio di
     // lamina trascina insieme il viso e la mano, senza ritardo nella curva.
     if (tavola) {
@@ -142,4 +145,4 @@ export class Zaino {
   }
 }
 const V = new THREE.Vector3(), LAB = new THREE.Vector3(), P1 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), EU = new THREE.Euler(), M1 = new THREE.Matrix4(), NIENTE = { k: 0 }, XX = new THREE.Vector3()
-const SP = new THREE.Quaternion(), INV = new THREE.Quaternion(), ASSE = new THREE.Vector3(1, 0, 0)
+const SP = new THREE.Quaternion(), INV = new THREE.Quaternion(), ASSE = new THREE.Vector3(1, 0, 0), ALTO = new THREE.Vector3(0, 1, 0), Q2 = new THREE.Quaternion()

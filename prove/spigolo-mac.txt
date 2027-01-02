@@ -1,2 +1,2 @@
-483ef52c868ac43572b92f93731c0eaae486572e krampus-online confronto
-lancio 67fffdf5f38e7b5a016bf18f8aa62b57c3cbf699 1798899554
+02e3f2dd968c8a1b75b3346ad7eca8c26d3c5315 krampus-online confronto
+lancio 1287a8a2e9d4b57c6f9fc307c99c841c43b73c8f 1798901499

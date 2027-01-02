@@ -5,7 +5,10 @@ export class AvvioIphone {
   constructor(r, guardia) {
     this.r = r
     this.cambio = 0
-    this.fila = Promise.resolve()
+    this.fila = this.corsia = Promise.resolve()
+    this.urgenti = 0
+    this.coda = []
+    if (globalThis.__attese) this.conto = globalThis.__attese // solo per le prove
     r.domElement.addEventListener('webglcontextlost', () => {
       if (this.attendi) return
       this.cambio++
@@ -20,11 +23,27 @@ export class AvvioIphone {
       this.riprendi = this.attendi = null
     })
   }
-  prepara(lista, camera, scena) {
+  // Il caricamento aspettava dietro alla gente: i suoi programmi sono i più
+  // pesanti, entravano in fila per primi e per entrare in pista non servono.
+  // Finché dura `fa` gli altri stanno fermi; ripartono da soli appena finisce.
+  async subito(fa) {
+    this.urgenti++
+    try { return await fa() } finally { this.urgenti--; this.sveglia() }
+  }
+  sveglia() { for (const si of this.coda.splice(0)) si() }
+  // Sempre un gruppo solo sulla scheda, chiunque l'abbia chiesto.
+  async tocca(urgente) {
+    while (this.occupata || (!urgente && this.urgenti)) await new Promise(si => this.coda.push(si))
+    this.occupata = true
+  }
+  prepara(lista, camera, scena, urgente = false) {
+    const chiesto = performance.now()
     const esegui = async () => {
       for (let i = 0; i < lista.length; i += 5) {
         const parte = lista.slice(i, i + 5)
-        for (;;) {
+        await this.tocca(urgente)
+        const inizio = performance.now()
+        try { for (;;) {
           if (this.attendi) await this.attendi
           const prima = this.cambio
           try {
@@ -36,11 +55,12 @@ export class AvvioIphone {
           if (prima === this.cambio && !this.attendi && !this.r.getContext().isContextLost()) break
           // La perdita è notificata con un evento, a volte dopo la prima chiamata fallita.
           if (!this.attendi && prima === this.cambio) await pausa(20)
-        }
+        } } finally { this.occupata = false; this.sveglia() }
+        this.conto?.(urgente, parte.length, inizio - chiesto, performance.now() - inizio)
       }
     }
-    const p = this.fila.then(esegui)
-    this.fila = p.catch(() => {})
+    const quale = urgente ? 'corsia' : 'fila', p = this[quale].then(esegui)
+    this[quale] = p.catch(() => {})
     return p
   }
 
