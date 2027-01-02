@@ -59,3 +59,12 @@ Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, m
 - **Visto dal vivo:** pattuglia vera, corsa, buttarsi, resa fino all'arresto; cannone preso, neve sparata, lasciato; avviso su PC con «Scavalca» e «Sali».
 - Prove in partita: `CASI=cannone,braccato,pc,guida,muro node prove/spigolo-tasti-partita.mjs`.
 - Non visto dal vivo: le scritte dei motivi (solo nello studio) e la lastra dei carabinieri su PC e pad (solo nello studio).
+
+## Il quarto pezzo: i comandi si imparano quando servono
+- `src/si-impara.js`: sette lezioni (arrenditi, buttati, scavalca, tira, corri, giù, neve). Ognuna arriva quando quel comando serve, resta 3,4 secondi, una volta sola nella vita (`spigolo-impara` nel browser), con 7 secondi di pace fra l'una e l'altra. «Arrenditi» può passare prima. Chi un comando lo ha già usato da sé non se lo sente spiegare; una lezione interrotta prima di poterla leggere si ridice.
+- Sul telefono la scritta sta sopra i pulsanti e quello giusto pulsa; su PC e pad sta in basso col tasto, e se la lastra dice già il comando non si ripete. Con un dialogo, un film, una caduta o un altro avviso sullo schermo aspetta.
+- **Difetto trovato giocando:** «corri» risultava già imparato solo camminando, perché il passo svelto supera la soglia della corsa. Ora guarda il comando, non la velocità.
+- **«I piatti con la levetta» rossa:** sbagliava la prova. Aspettava 9 secondi un piatto che ne dura quasi 11 (i canederli), e il vassoio non partiva mai. Ora aspetta la fine del pasto; la stessa correzione l'ha fatta anche la chat del bar. Sul Mac (53286252178) verde, +25 gettoni.
+- La prova delle lezioni falliva a volte perché gli altri avvisi vanno a tempo vero e la prova a tempo finto: ora li lascia finire.
+- Prove: `node prove/si-impara.mjs`; nel gioco `CASI=impara,braccato node prove/spigolo-tasti-partita.mjs`.
+- Non visto dal vivo: le lezioni «scavalca», «buttati» e «giù» (solo nella prova di logica), e tutte le lezioni su PC e pad; un telefono e un pad veri.

@@ -24,7 +24,7 @@ export class Impara {
   /** v: che cosa succede adesso, o null quando non è il momento (dialogo, caduta, altri avvisi, pausa). tocco: ci sono i pulsanti sullo schermo. */
   passo(dt, v, tocco) {
     if (this.sa.size >= COSE.length && !this.ora) return
-    if (!v) { this.da = {}; if (this.ora) { if (this.t < 1) this.segna(this.ora.id, false); this.via(); this.pace = 2 } return } // interrotto prima di poterlo leggere: si ridirà
+    if (!v) { this.da = {}; this.pace = Math.max(Math.min(this.pace, 1), this.pace - dt); /* la pace scorre anche mentre parlano; alla fine resta un secondo di calma */ if (this.ora) { if (this.t < 1) this.segna(this.ora.id, false); this.via(); this.pace = 2 } return } // interrotto prima di poterlo leggere: si ridirà
     for (const c of COSE) if (!this.sa.has(c.id) || this.ora === c) if (c.fatto(v)) { this.segna(c.id); if (this.ora === c) this.via() }
     if (this.ora) { if ((this.t += dt) > DURA) this.via(); return }
     this.pace = Math.max(0, this.pace - dt)
