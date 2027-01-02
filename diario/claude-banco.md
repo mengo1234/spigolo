@@ -32,3 +32,8 @@
 - Trecce guardate e lasciate com'erano. Coda bassa e treccia sola non le porta nessuna donna oggi.
 - Foto di studio: prove/fogli/code-raccolti-0101.jpg. In partita (Mac 53177984771, prima e dopo): raccolti visti a 1,5 m, tengono; code NON viste, non ne è capitata nessuna. Quel giro è rosso prima e dopo allo stesso modo: gente-nuova si ferma in terrazza su una persona che non trova («reading 'n'»). Nuvola 53174297654 verde.
 - Dalla camera di quella prova, in seggiovia, oltre la cupola il cielo è nero: uguale prima e dopo, non si sa se si veda giocando.
+
+## Fermo qui (2 gennaio)
+- Finito: banco, scena finale, ricci e lunghi, visi dei carabinieri, coda a quattro, code, raccolti.
+- Non fatto: ricci a media distanza, `lunghi` da uomo, una donna fra i carabinieri. Non visti in partita da vicino: code, ricci, lunghi, facce dei carabinieri. Al banco non visti: telefono in verticale, tavola da snow.
+- Da misurare sul PC: nero del primo ingresso al rifugio, coda a quattro in auto.
