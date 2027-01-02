@@ -24,7 +24,7 @@ const FA = {
 export function gareggia(K, dt, m, G, S) {
   const c = K.c, e = 1 - Math.exp(-dt * 5), g = G.gesto, f = g && FA[g.nome], kg = f && g.nome !== 'guarda' ? gobba(0, .24, g.dura - .32, g.dura, g.t) : 0; S.uovo = (S.uovo ?? 0) + (G.uovo * (1 - S.su) - (S.uovo ?? 0)) * e; const q = S.uovo * m * (1 - .55 * kg)
   // accucciato: schiena piatta, testa su, mani chiuse davanti al mento
-  piu(c, q, { sx: 32, tx: -30, ginocchia: .13, bz: -.07 }); for (const i of DUE) arto(c, i, q, [.10, 1.50, .36], [-.25, .5, .8], [-1, 0, 0], .9, [.9, -.7, -.2])
+  piu(c, q, { sx: 38, tx: -36, ginocchia: .16, bz: -.08 }); for (const i of DUE) arto(c, i, q, [.10, 1.50, .36], [-.25, .5, .8], [-1, 0, 0], .9, [.9, -.7, -.2])
   if (f) f(c, g.lato, g.t, kg * m, g.dura)
   // la testa ti cerca; oltre la spalla aiuta il busto, e più in là di così un collo non va
   const t = K.tu, w = G.sguardo * m; if (!t || w < .02) return; const l = hypot(t.x - c.x, t.z - c.z), a = atan2(sin(atan2(t.x - c.x, t.z - c.z) - c.giro), cos(atan2(t.x - c.x, t.z - c.z) - c.giro)), b = max(-1.75, min(1.75, a))
