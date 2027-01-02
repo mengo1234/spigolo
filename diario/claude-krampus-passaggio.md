@@ -181,5 +181,6 @@ Prima chi sciava non ti vedeva: era escluso da ogni reazione, e se lo guardavi s
 - `src/krampus-gara.js` decide: ti nota, ti guarda, ci sta o scuote la testa (dipende da quanto gli piace sciare). In gara conta quanto correte davvero: ha un fiato che si consuma oltre il suo passo e torna quando molla, ti aspetta se resti indietro, si volta a cercarti.
 - Finisce se ti fermi, se cadi, se uno stacca l'altro o se finisce la sua discesa. Se lo batti dopo almeno 200 metri ti porta rispetto (+1).
 - `src/krampus-gara-posa.js`: accucciato, lo sguardo dietro la spalla, otto gesti fatti sciando. Strisce dello studio: `gara_*`.
-- Chiunque di loro scii ti gira al largo (`scansa`, in `krampus-giornata.js`). Coi bambini in pista niente gara, e chi la sta facendo smette e rallenta.
-- Prove: `prove/krampus-gara.mjs` (14, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
+- Chiunque di loro scii ti gira al largo (`scansa`, in `krampus-giornata.js`). Bambini, allievi e maestri: la gara va in tregua (si tira su, rallenta) e riprende quando sono passati; chi scia, in gara o no, ci passa ad almeno tre metri e se non c'è posto frena (`k.scudo`, `cedi` di `bambini-salvi.js`). Prima ci passava attraverso.
+- Giro Mac 53283277434: la prima parte si vede bene, poi la gara finiva per sempre al primo bambino vicino. Corretti anche gli sci che affondavano in velocità, e ora lasciano la scia nella neve (`scie.js`).
+- Prove: `prove/krampus-gara.mjs` (15, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
