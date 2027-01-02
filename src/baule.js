@@ -138,7 +138,7 @@ export class Zampillo {
     if (this.t > 2.4) { this.o.visible = false; return } this.t += dt
     this.c.forEach(([vx, vy, vz, r], i) => {
       const t = Math.max(0, this.t - r), k = Math.min(1, Math.max(0, (t - 0.55) / 0.8)) ** 2, X = this.da[0] + vx * t, Y = this.da[1] + vy * t - 4.9 * t * t, Z = this.da[2] + vz * t
-      this.p.position.set(X + (d.x - X) * k, Math.max(Y, this.da[1] - 0.6) * (1 - k) + ((d.y ?? 0) + 1) * k, Z + (d.z - Z) * k); this.p.rotation.set(t * 5 + i, t * 7, 0); this.p.scale.setScalar(k >= 1 ? 0 : (.235 / .3035) * (1 - 0.5 * k)); this.p.updateMatrix(); this.o.setMatrixAt(i, this.p.matrix)
+      const fx = Math.sin(d.rotta ?? 0) * 0.36, fz = -Math.cos(d.rotta ?? 0) * 0.36 /* finiscono nelle mani a conca: prendi-passando.js */; this.p.position.set(X + (d.x + fx - X) * k, Math.max(Y, this.da[1] - 0.6) * (1 - k) + ((d.y ?? 0) + 1) * k, Z + (d.z + fz - Z) * k); this.p.rotation.set(t * 5 + i, t * 7, 0); this.p.scale.setScalar(k >= 1 ? 0 : (.235 / .3035) * (1 - 0.5 * k)); this.p.updateMatrix(); this.o.setMatrixAt(i, this.p.matrix)
     }); this.o.instanceMatrix.needsUpdate = true
   }
 }
