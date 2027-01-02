@@ -22,7 +22,7 @@ export class Sbarra {
     this.perche = null; if (L.length < 2) { this.perche = 'pochi ' + L.length; return } const due = [L[0].k, L[1].k], m = (PREPOTENTE[due[0].id] + PREPOTENTE[due[1].id]) / 2
     const bimbi = due.some((k) => K.M.bimbi(k.x, k.z, 16)) || K.M.bimbi(tu.x, tu.z, 16); if (bimbi || this.caso() > .1 + .6 * m) { this.perche = bimbi ? 'bimbi' : 'non gli va'; this.poi = this.tra(25, 60); return }
     // il posto più vicino a te in cui arrivano, tutti e due, prima di te
-    let c = null; for (let D = SBARRA.davanti[0]; D <= SBARRA.davanti[1] && !c; D += .75) { const q = { x: tu.x + sin(g) * D, z: tu.z - cos(g) * D }, T = 1.8 + max(...due.map((k) => hypot(k.x - q.x, k.z - q.z) / ((k.chi.passo || 1) * 1.15 * max(.5, k.fatica ?? 1)))); if (D - u.v * T > 2.3) c = q } if (!c) { this.perche = 'tardi'; return }
+    let c = null; for (let D = SBARRA.davanti[0]; D <= SBARRA.davanti[1] && !c; D += .75) { const q = { x: tu.x + sin(g) * D, z: tu.z - cos(g) * D }, T = 1.8 + max(...due.map((k) => hypot(k.x - q.x, k.z - q.z) / ((k.chi.passo || 1) * 1.3 * min(1, (k.fatica ?? 1) / .42)))); if (D - u.v * T > 2.3) c = q } if (!c) { this.perche = 'tardi'; return }
     const nx = cos(g), nz = sin(g), lato = (k) => (k.x - tu.x) * nx + (k.z - tu.z) * nz; due.sort((a, b) => lato(a) - lato(b))
     for (const w of [-1.9, -SBARRA.mezzo, SBARRA.mezzo, 1.9]) if (!this.A.B.libero(c.x + nx * w, c.z + nz * w, .4)) { this.perche = 'posto ' + w; return } // non c'è posto per stare in due: qui no
     if (due.some((k) => !K.M.libera(k.x, k.z, c.x, c.z))) { this.perche = 'muro'; return }
@@ -42,7 +42,7 @@ export class Sbarra {
     for (const k of S.due) k.cura += ((S.fase === 'va' ? .5 : 1) - k.cura) * (1 - exp(-dt * 6))
     if (S.fase === 'va') {
       if (manca < 1.1 || hypot(rx, rz) > 13 || S.tot > 11 || abs(w) > 3.2) return this.lascia() // sei già passato, o hai cambiato strada: non ci sono arrivati
-      let arrivati = 0; S.due.forEach((k, i) => { const p = this.posto(i), l = hypot(p.x - k.x, p.z - k.z); if (S.qui?.[i] || l < .4) { (S.qui ??= [])[i] = true; k.passetto ??= { px: sin(k.rotta) * k.v, pz: -cos(k.rotta) * k.v, punta: 0 }; this.lato(k, p, dt, .6); if (faccia(k) < .5 && l < .25) arrivati++ } else B.verso(k, p, dt, 1.45 / max(.5, k.fatica ?? 1)) }); if (arrivati === 2) { S.fase = 'sta'; S.t = 0 } return
+      let arrivati = 0; S.due.forEach((k, i) => { const p = this.posto(i), l = hypot(p.x - k.x, p.z - k.z); if (S.qui?.[i] || l < .4) { (S.qui ??= [])[i] = true; k.passetto ??= { px: sin(k.rotta) * k.v, pz: -cos(k.rotta) * k.v, punta: 0 }; this.lato(k, p, dt, .6); if (faccia(k) < .5 && l < .25) arrivati++ } else B.verso(k, p, dt, 1.45 / max(.42, k.fatica ?? 1) /* nella neve fonda allungano il passo */) }); if (arrivati === 2) { S.fase = 'sta'; S.t = 0 } return
     }
     if (S.fase === 'sta') {
       S.due.forEach((k, i) => { if (S.conserte[i] != null && (S.conserte[i] -= dt) < 0) { S.conserte[i] = null; this.A.fa(k, 'braccia', { tieni: true }, true) } })
