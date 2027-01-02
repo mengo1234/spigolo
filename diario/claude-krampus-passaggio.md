@@ -176,9 +176,9 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Prove: `prove/krampus-schiva.mjs` (17), `prove/krampus-schiva-partita.mjs`.
 
 ## Salti in pista con loro accanto
-- `src/krampus-insalto.js`: ti seguono con gli occhi in volo; atterri in piedi e, al massimo in due, reagiscono: braccia al cielo per un gran salto (oltre 1 s), testa che fa no per uno piccolo, o saltano anche loro e poi ti indicano. Nessun gesto nuovo. Mai salti coi bambini vicino, nemmeno i saltelli di Nandl.
-- In partita ancora da vedere (`prove/krampus-insalto-partita.mjs`, porta 5494; c'è anche la scena in cui Bomba si rialza).
-- Prove: `prove/krampus-insalto.mjs` (12).
+- `src/krampus-insalto.js`: ti seguono con gli occhi in volo; atterri in piedi e, al massimo in due, reagiscono: braccia al cielo per un gran salto (oltre 2 s: quello normale in discesa ne dura 1,5-1,9), testa che fa no per uno piccolo, o saltano anche loro e poi ti indicano. Nessun gesto nuovo. Mai salti coi bambini vicino, nemmeno i saltelli di Nandl.
+- Giro Mac 53307294390 (`prove/krampus-insalto-partita.mjs`, porta 5494): esulta, salta e il cenno quando ti rialzi visti. Corretti dopo: reagivano a 18 m di distanza e ogni saltello contava come un gran salto.
+- Prove: `prove/krampus-insalto.mjs` (14).
 
 ## Cadi in pista mentre uno di loro scende
 - `src/krampus-caduto.js` (chi decide), gesti `mano` e `ridi` in `krampus-gara-posa.js`. Gancio della gara con `k.gara.segue` e `k.gara.caduto`.
