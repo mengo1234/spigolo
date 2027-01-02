@@ -5,6 +5,21 @@
 import { Banda, CHI, VITA } from './krampus-giornata.js'
 import { durata } from './comparse.js'
 import { Lite, fredda } from './krampus-lite.js'
+import { Accorge } from './krampus-accorge.js'
+import { Palle } from './krampus-palle.js'
+import { Pubblico } from './krampus-pubblico.js'
+import { Congedo } from './krampus-congedo.js'
+import { Falo } from './krampus-falo.js'
+import { Siediti } from './krampus-siediti.js'
+import { Armato } from './krampus-armato.js'
+import { Casa } from './krampus-casa.js'
+import { Schiva } from './krampus-schiva.js'
+import { Verso } from './krampus-verso.js'
+import { Sbarra } from './krampus-sbarra.js'
+import { Dietro } from './krampus-dietro.js'
+import { Curiosa } from './krampus-curiosa.js'
+import { Spruzzo } from './krampus-spruzzo.js'
+import { Imbiancati } from './krampus-imbianca.js'
 import { FRASI_LITE, TONO_LITE } from './krampus-lite-battute.js'
 import { SFIDE_NUOVE, SOLI_NUOVI, FRASI_NUOVE, DISCORSI_NUOVI } from './krampus-nuovi.js'
 
@@ -112,7 +127,7 @@ export class Krampus {
     this.M = { libera: () => true, bimbi: () => false, ...mondo }; this.G = { b: () => 0, ricorda() {}, apri: null, manda() {}, ...gioco }; this.caso = caso; this.banda = new Banda({ posti: mondo.posti, quota: mondo.quota, pista: mondo.pista, vede: mondo.vede, chi: mondo.chi, caso }); this.t = 0; this.con = null; this.detti = []; this.giaDetto = []; this.fila = null; this.muti = 12; this.prossimo = 20; this.letti = 0; this.quiete = 0
     for (const k of this.L) Object.assign(k, { fase: null, visto_: 0, pausa: 0, detto: null, berretto: false, campane: true, faccia: {}, gesto: null, // le stesse mani di una Comparsa: così il dialogo del gioco li fa parlare senza saperne niente
       dice: (testo, dura) => { k.detto = { testo, t: 0, dura } }, fai: (nome, dura = 1.6, v = 0) => { k.gesto = { nome, t: 0, dura, v } }, senti: (u = {}) => { k.faccia = { sorriso: 0, rabbia: 0, triste: 0, stupore: 0, ...u } }, siGira: (x, z) => { k.gira = Math.atan2(x - k.x, -(z - k.z)) } })
-    this.lite = new Lite(this)
+    this.lite = new Lite(this); this.accorge = new Accorge(this); this.palle = new Palle(this); this.pubblico = new Pubblico(this); this.congedo = new Congedo(this); this.falo = new Falo(this); this.armato = new Armato(this); this.curiosa = new Curiosa(this); this.dietro = new Dietro(this); this.sbarra = new Sbarra(this); this.verso = new Verso(this); this.casa = new Casa(this); this.schiva = new Schiva(this); this.spruzzo = new Spruzzo(this); this.imbiancati = new Imbiancati(this); this.siediti = new Siediti(this, { terra: mondo.quota ?? (() => 0) })
   }
   get L() { return this.banda.L }
   b(k) { return this.G.b(k.id) ?? 0 }
@@ -120,9 +135,10 @@ export class Krampus {
 
   /** tu: { x, z, v } · occhio: { x, y, z, dx, dy, dz } da dove e verso dove guarda la visuale (dx, dy, dz lungo 1) · occupato: c'è già un dialogo o un mezzo sotto i piedi */
   passo(dt, tu, occhio, aria, occupato = false) {
-    this.t += dt; this.tu = tu; this.banda.passo(dt, aria); for (const k of this.L) { k.pausa = Math.max(0, k.pausa - dt); if (k.detto && (k.detto.t += dt) > k.detto.dura) k.detto = null; if (k.gesto && (k.gesto.t += dt) > k.gesto.dura) k.gesto = null }
-    this.guarda(dt, occhio, occupato || this.lite.accesa); this.lite.passo(dt); if (this.con && !this.lite.accesa) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true; if (k.casaDopo) { k.casaDopo = false; this.lite.torna(k, false) } }
-    this.ascolta(); this.parlano(dt)
+    this.occhio = occhio /* da dove guardi, e verso dove */;
+    this.t += dt; this.tu = this.banda.tu = tu; this.banda.passo(dt, aria); for (const k of this.L) { k.pausa = Math.max(0, k.pausa - dt); if (k.detto && (k.detto.t += dt) > k.detto.dura) k.detto = null; if (k.gesto && (k.gesto.t += dt) > k.gesto.dura) k.gesto = null }
+    this.guarda(dt, occhio, occupato || this.lite.accesa || this.palle.accesa); this.lite.passo(dt); if (this.con && !this.lite.accesa) this.sfida(dt); this.largo(dt); for (const k of this.L) if (k.fase === 'stordito') this.banda.frena(k, dt); for (const k of this.L) if (k.fase === 'stordito' && (k.giu -= dt) <= 0) { k.fase = null; k.fermo = null; k.stato = k.prima ?? 'siede'; k.tempo = 0; k.campane = true; if (k.casaDopo) { k.casaDopo = false; this.lite.torna(k, false) } }
+    this.schiva.passo(dt, occupato || this.lite.accesa || this.palle.accesa || !!this.con && this.con.fase !== 'fissa'); this.accorge.passo(dt, occupato || this.lite.accesa || !!this.con && this.con.fase !== 'fissa'); this.palle.passo(dt, occupato || this.lite.accesa); this.pubblico.passo(dt, occupato || this.lite.accesa || !!this.con && this.con.fase !== 'fissa'); this.congedo.passo(dt, occupato || this.lite.accesa || !!this.pubblico.S || !!this.con && this.con.fase !== 'fissa'); this.falo.passo(dt, occupato || this.lite.accesa || !!this.pubblico.S || !!this.con && this.con.fase !== 'fissa'); this.imbiancati.passo(dt, aria?.cade ?? 0, occupato || this.lite.accesa || !!this.pubblico.S); this.spruzzo.passo(dt, occupato || this.lite.accesa); this.curiosa.passo(dt, occupato || this.lite.accesa || this.palle.accesa || !!this.pubblico.S || !!this.con && this.con.fase !== 'fissa'); const mosse = [this.casa, this.sbarra, this.dietro, this.verso], no = occupato || this.lite.accesa || this.palle.accesa || !!this.pubblico.S || !!this.con && this.con.fase !== 'fissa'; for (const q of mosse) q.passo(dt, no || mosse.some((o) => o !== q && o.S)) /* una di queste alla volta */; this.armato.passo(dt, occupato || this.lite.accesa || this.palle.accesa || !!this.pubblico.S || !!this.con && this.con.fase !== 'fissa'); this.siediti.passo(dt, occupato || this.lite.accesa || !!this.pubblico.S || !!this.con && this.con.fase !== 'fissa'); this.ascolta(); this.parlano(dt)
   }
 
   // ───────── lo sguardo di un secondo
@@ -222,7 +238,7 @@ export class Krampus {
     const D = L.find((q) => q.chi || q.di) ?? this.una(L); this.giaDetto.push(D); if (this.giaDetto.length > 18) this.giaDetto.shift(); this.fila = { righe: D.righe.map(([n, t], i) => [chi(n), t, D.u.split(' ')[i]]), i: 0, t: quando === 'finita' ? 4 : 0.4 }
   }
   parlano(dt) {
-    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto) { this.fila = null; return }
+    const F = this.fila; if (!F || (F.t -= dt) > 0) return; if (this.con || F.i >= F.righe.length) { this.fila = null; return } const [k, testo, u] = F.righe[F.i++]; if (k.stato === 'dorme' || k.nascosto || !this.sente(k) /* te ne sei andato a metà: nessuno parla al vento */) { this.fila = null; return }
     F.t = this.dice(k, testo, u, testo.endsWith('!') ? 'alta' : 'normale') + 0.25 + 0.5 * this.caso()
   }
 }
