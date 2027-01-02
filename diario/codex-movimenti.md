@@ -1,5 +1,16 @@
 # Movimenti degli animali
 
+## Krampus in gara e schivata di Murl, 2 gennaio
+
+Nel [giro della gara](https://github.com/mengo1234/spigolo/actions/runs/53283277434) la prova fallisce. Il registro segnala «bimbi» a 133,72 s e la gara di Zack si interrompe. Sorpasso, richiamo e vittoria di Vroni, non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Sfida di Zack | 4/10 | In gara/sfida Zack alza una mano. In sfida-gioco la mano si confonde col pelo e la sfida si legge poco. |
+| Accelerazione | 4/10 | In gara/spinge-lui a 13,1 m/s Zack tiene il busto quasi verticale. Si distingue appena la piega delle gambe. |
+| Ripresa esterna | 1/10 | In gara/passato e gara/chiama si vede il bordo della cupola del cielo su fondo nero. La ripresa non mostra il gesto. |
+| [Schivata di Murl](https://github.com/mengo1234/spigolo/actions/runs/53280586469) | 6/10 | Prima 5. In schiva/capo-atterra il braccio di Hias non si sovrappone più a Murl. In capo-salta alzano le braccia quasi a specchio, a 0,05 s di distanza. |
+
 ## Hias e Murl schivano lo sciatore, 2 gennaio
 
 Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53275354180) entrambi evitano lo sciatore, ma fallisce il controllo finale sul ritorno alle loro attività. Nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53278300097) passa anche quel controllo. A 9 m/s entrambi si spostano di 1,70 m. La distanza minima dallo sciatore è 1,65 m per Hias e 1,62 m per Murl.
