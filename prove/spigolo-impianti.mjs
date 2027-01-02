@@ -5,6 +5,11 @@ import puppeteer from 'puppeteer-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 if (process.argv[2] === 'prima' && !process.env.PRIMA) { console.log('prima: le foto sono già nel foglio; con PRIMA=1 si rifanno'); process.exit(0) }
+if (process.argv[2] === 'dopo' && !process.env.SOLO) { // tre aperture del gioco: in una sola, dopo una quindicina di arrivi, il Mac di prova perde la scheda grafica
+  const { spawnSync } = await import('node:child_process'); let male = 0
+  for (const SOLO of ['Racines-Giovo,Saxner,Enzian', 'Wasserfalleralm,Malga Calice', 'Rinneralm,Blosegg']) male += spawnSync(process.execPath, [process.argv[1], 'dopo'], { stdio: 'inherit', env: { ...process.env, SOLO } }).status ? 1 : 0
+  process.exit(male ? 1 : 0)
+}
 const E = process.env, quando = process.argv[2] ?? 'dopo', dove = join(E.USCITE ?? 'prove/uscite/impianti', quando); mkdirSync(dove, { recursive: true }); let ko = 0; const t0 = Date.now(), ore = () => `${((Date.now() - t0) / 1000).toFixed(0)} s`, errori = new Set()
 const SCELTE = E.SOLO?.split(',') ?? ['Racines-Giovo', 'Saxner', 'Enzian', 'Wasserfalleralm', 'Malga Calice', 'Rinneralm', 'Blosegg'], ARRIVI = [[0.15, 7, 17], [0.9, 5, 17], [-0.7, 4, 14.2]] // [da che parte rispetto alla coda, a che velocità, da quanti metri]
 const b = await puppeteer.launch({ executablePath: E.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, protocolTimeout: 420000, args: ['--no-sandbox', '--enable-gpu', '--use-angle=' + (E.ANGOLO ?? 'd3d11'), '--ignore-gpu-blocklist', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] })
