@@ -31,7 +31,7 @@ export class Accorge {
   libero(k) { return !k.fase && !k.lite && (!k.fermo || k.fermo === 'passa') && !k.nascosto && !k.capanna && !k.salta_ && !k.volo && k.stato !== 'dorme' && k.stato !== 'scia' && k.stato !== 'stordito' }
   lascia(k, dt = 1) { const q = k.nota; k.cura *= exp(-dt * 4); q.att = max(0, q.att - dt); q.su = false; k.verso_ = undefined; if (k.fermo === 'passa') this.torna(k) }
   /** Dopo aver fatto posto si rimette dov'era, o riprende la sua strada. */
-  torna(k) { k.fermo = null; k.largo_ = null; if (!k.meta && k.sta) { k.meta = k.sta; k.strada ??= []; k.dopo = null } else if (!k.meta && k.stato !== 'lavora') k.meta = this.K.posto(k) }
+  torna(k) { k.fermo = null; k.passetto = null; k.largo_ = null; if (!k.meta && k.sta) { k.meta = k.sta; k.strada ??= []; k.dopo = null } else if (!k.meta && k.stato !== 'lavora') k.meta = this.K.posto(k) }
   /** occupato: un dialogo, un filmato, una lite. Allora la parte è di altri. */
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu; if (!tu) return; this.t += dt; const e = this.era, u = this.v; if (e && dt > 0) { const f = 1 - exp(-dt * 9), vx = (tu.x - e.x) / dt, vz = (tu.z - e.z) / dt; if (hypot(vx, vz) < 45) { u.x += (vx - u.x) * f; u.z += (vz - u.z) * f } else u.x = u.z = 0 } u.v = hypot(u.x, u.z); this.era = { x: tu.x, z: tu.z }
@@ -81,9 +81,9 @@ export class Accorge {
     const K = this.K, B = this.B, seduto = (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !(k.sta?.piedi); if (seduto) return
     if (l < .62 && u.v > .5 && q.spinta <= 0) { q.spinta = 1.6; q.att = 1; K.lite.offende(k, min(.5, .2 * u.v)); if (k.rabbia > 2) k.rabbia = 2; K.manda('urtato', k, { x_: u.x / u.v, z_: u.z / u.v, forza: lim(u.v * .28, .25, 1.1) }) }
     if (k.fermo === 'passa') { // sta facendo posto: ci va, ti guarda passare, poi torna a quello che faceva
-      const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) p.fatto = B.va(k, p, dt, 1.1); else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto && !p.tiene) { this.torna(k); q.poi = max(q.poi, 2) } return }
-    if (k.fermo || this.scavalca(k) || u.v < .45 || u.v > 6 || l > 3.6 || !q.sente || q.att < .25 || q.deciso > this.t) return
-    const t = ((k.x - tu.x) * u.x + (k.z - tu.z) * u.z) / (u.v * u.v); if (t < 0 || t > 1.7) return; const px = k.x - tu.x - u.x * t, pz = k.z - tu.z - u.z * t, m = hypot(px, pz); if (m > ACCORGE.tuo) return
+      const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) { if (K.sbarra) { p.fatto = K.sbarra.lato(k, p, dt, 1.15) < .12; B.volta(k, dove, dt, 1.6) } /* un passo di fianco, con la faccia verso di te: girandosi prima, nella neve fonda non faceva in tempo */ else p.fatto = B.va(k, p, dt, 1.1) } else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto && !p.tiene) { this.torna(k); q.poi = max(q.poi, 2) } return }
+    if (k.fermo || this.scavalca(k) || u.v < .45 || u.v > 6 || l > 4 || !q.sente || q.att < .25 || q.deciso > this.t) return
+    const t = ((k.x - tu.x) * u.x + (k.z - tu.z) * u.z) / (u.v * u.v); if (t < 0 || t > 1.7 / max(.5, k.fatica ?? 1) /* nella neve fonda ci si muove prima */) return; const px = k.x - tu.x - u.x * t, pz = k.z - tu.z - u.z * t, m = hypot(px, pz); if (m > ACCORGE.tuo) return
     q.deciso = this.t + 5 + 4 * this.caso(); const bimbi = K.M.bimbi(k.x, k.z, ACCORGE.bimbi), b = K.b(k); if (!bimbi && b < 2 && !(K.sbarra?.aperta > 0) /* i compagni ti hanno appena aperto la strada */ && this.caso() < I.duro * (k.meta ? .5 : 1)) { if (!k.meta) this.fa(k, 'braccia'); return } // non si sposta
     const nx = -u.z / u.v, nz = u.x / u.v, s0 = px * nx + pz * nz >= 0 ? 1 : -1; for (const [s, d] of [[s0, 0], [-s0, 0], [s0, .8], [-s0, .8]] /* di fianco, o di fianco e un passo indietro */) { const r = ACCORGE.largo - s * (px * nx + pz * nz), p = { x: k.x + nx * s * max(.5, r) + u.x / u.v * d, z: k.z + nz * s * max(.5, r) + u.z / u.v * d }; if (!B.libero(p.x, p.z) || K.L.some((o) => o !== k && hypot(o.x - p.x, o.z - p.z) < .8)) continue; k.fermo = 'passa'; k.largo_ = p; k.largoT = 3.5 + 1.5 * this.caso(); if (I.duro < .6 || b >= 2) this.fa(k, 'prego'); return }
     q.deciso = this.t + .4 // non c'è posto adesso: fra un attimo forse sì
