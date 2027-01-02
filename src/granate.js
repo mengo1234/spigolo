@@ -17,7 +17,10 @@ import { Pozza, vicinoAiPiccoli } from './pozza-fuoco.js'
 import { attacca, mezzoToccato, scatti, segue, VENTOSA } from './ventosa.js'
 import { colpetto, palo } from './palo.js'
 import { vivo } from './vivo.js'
-import { TIRO, lanciaInPista, tempi } from './lancio-pista.js'
+import { lanciaInPista, tempi } from './lancio-pista.js'
+import { lancia } from './lancio.js'
+import { liscio, misto } from './posa-piedi.js'
+import { Lancio, ORE, posto, scavalca } from './lancio-vivo.js'
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), caso = (a, b) => a + Math.random() * (b - a)
 const PRESA = { granata: 'granata', granataNeve: 'bomba', botti: 'scatola', fumogena: 'granata', accecante: 'granata', incendiaria: 'fiasca', appiccicosa: 'disco', granataVernice: 'granata' } // src/prese.js
@@ -39,6 +42,8 @@ export const LANCI = {
   botti: { nome: 'Scatola di botti', quante: 1, peso: 0.04, miccia: 2.2, raggio: 2.5 },
 }
 const G = 9.81, POSTO = new THREE.Matrix4()
+/** In piedi con la cosa in mano: davanti alla pancia, il gomito piegato, non penzoloni. */
+const regge = (F, k) => { const a = F.a[1]; misto(F.m[1], [0.24, a + 0.16, -0.26], k); misto(F.g[1], [0.7, -0.6, 0.3], k) }
 
 /** Un passo di volo, rimbalzo e rotolata sul terreno. Torna vero se ha toccato. Serve anche all'arco di prova e alle prove. */
 export function vola(q, dt, altezza) {
@@ -52,7 +57,7 @@ export function vola(q, dt, altezza) {
 /** L'onda dello scoppio: un velo tondo che sfuma da tutte e due le parti e sta coricato sul pendio. */
 function anello() { const g = new THREE.RingGeometry(0.5, 1, 72, 6).rotateX(-Math.PI / 2), p = g.attributes.position, c = new Float32Array(p.count * 4).fill(1); for (let i = 0; i < p.count; i++) { const r = (Math.hypot(p.getX(i), p.getZ(i)) - 0.5) / 0.5; c[i * 4 + 3] = r * r * Math.min(1, (1 - r) * 4) * 1.6 } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); return g }
 export class Granate {
-  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), leve: [], pozze: [], botti: [], slavine: [], crateri: [], t: 0, braccio: 9, da0: 0, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z); vivo.su('rifugio', (e) => { this.alCaldo = !!e.dentro }) }
+  constructor({ mondo, suoni }) { Object.assign(this, { M: mondo, suoni, ho: null, volo: [], palle: [], gesti: new Gesti(), leve: [], pozze: [], botti: [], slavine: [], crateri: [], t: 0, gesto: new Lancio(), dopo: 9, premuto: false, dx: 0, dy: 0, k: 0 }); this.alt = (x, z) => mondo.altezza(x, z); vivo.su('rifugio', (e) => { this.alCaldo = !!e.dentro }) }
   crea(scena, scena3) {
     if (this.pronto) return; this.pronto = true; this.scena = scena; this.fumo = new Fumo(scena); this.cortina = new Cortina(scena, this.alt)
     this.punti = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, toneMapped: false, depthTest: true }), 30); this.punti.frustumCulled = false; this.punti.count = 0; scena.add(this.punti)
@@ -62,36 +67,41 @@ export class Granate {
     this.onda = new THREE.Mesh(anello(), new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })); this.onda.visible = false; scena.add(this.onda); this.o = new THREE.Object3D()
   }
   trova(id) { this.ho = { id, n: LANCI[id].quante }; this.gesti.azzera(); modello(id); this.suoni.prepara?.(id); this.mostra?.(); return LANCI[id] }
-  via() { this.ho = null; if (this.inMano) this.inMano.visible = false; if (this.punti) { this.punti.count = 0; this.cerchio.visible = false } this.mostra?.() }
+  via() { this.ho = null; this.gesto.smetti(); if (this.inMano) this.inMano.visible = false; if (this.punti) { this.punti.count = 0; this.cerchio.visible = false } this.mostra?.() }
   comando({ che, giu, dx, dy }, attivo) {
     if (che === 'mira') { this.premuto = !!giu && attivo; if (dx !== undefined) this.dx = limita(dx, -1, 1); if (dy !== undefined) this.dy = limita(dy, -1, 1) } else if (che === 'spara' && giu && attivo && this.ho) this.lancio = true
   }
-  /** La mano che lancia e la velocità: avanti e in su, con la tua velocità addosso. */
-  tiro(d, mano) { const a = d.rotta + this.dx * 0.95, forte = 11.5 + 4.5 * this.dy, su = 5.4 + 2.2 * this.dy, x = Math.sin(a), z = -Math.cos(a); return { x: mano.x, y: mano.y, z: mano.z, vx: x * forte + Math.sin(d.rotta) * d.v, vy: su + (d.vy ?? 0) * 0.5, vz: z * forte - Math.cos(d.rotta) * d.v, r: 0.05 } }
+  /** La mano che lancia e la velocità: avanti e in su, con la tua velocità addosso. Se non stai mirando e davanti c'è un muro, si tira più alto. */
+  tiro(d, mano, davanti = Infinity) { const a = d.rotta + this.dx * 0.95, [forte, su] = scavalca(11.5 + 4.5 * this.dy, 5.4 + 2.2 * this.dy, davanti), x = Math.sin(a), z = -Math.cos(a); return { x: mano.x, y: mano.y, z: mano.z, vx: x * forte + Math.sin(d.rotta) * d.v, vy: su + (d.vy ?? 0) * 0.5, vz: z * forte - Math.cos(d.rotta) * d.v, r: 0.05 } }
   /** Il braccio di chi lancia con il joystick: carica dietro la testa e frusta avanti. */
   vesti(p) {
-    if (this.via01 > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, this.via01)]; const t = this.braccio, u = t < TIRO.fine ? this.da0 + t : TIRO.carico * this.k; if (this.inMano?.visible && this.ho) { p.mani = [p.mani?.[0], PRESA[this.ho.id]] } else if (t < 0.34) p.mani = [p.mani?.[0], 'tesa']; lanciaInPista(p, this.chi ?? {}, tempi(u)) // il corpo intero: lancio-pista.js
+    if (this.via01 > 0) p.sparisce = [p.sparisce?.[0] ?? 0, Math.max(p.sparisce?.[1] ?? 0, this.via01)]; const L = this.gesto, O = L.attivo ? L.ore : ORE[p.scalzo ? 'piedi' : 'sci'], u = Math.max(L.u ?? 0, L.partita ? 0 : O.carico * this.k), tiene = this.inMano?.visible && this.ho
+    if (tiene) p.mani = [p.mani?.[0], PRESA[this.ho.id]]; else if (L.partita && L.u < O.parte + 0.06) p.mani = [p.mani?.[0], 'tesa']
+    if (p.scalzo) { if (u > 0 || tiene) { const prima = p.inPiedi; p.inPiedi = (F) => { prima?.(F); if (u > 0) { const m = F.m[1].slice(), g = F.g[1].slice(), k = L.torna ? liscio(0, O.carico, u) : 1; lancia(F, u, L); if (k < 1) { misto(F.m[1], m, 1 - k); misto(F.g[1], g, 1 - k) } } else this.porta01 > 0 && regge(F, this.porta01) } } return } // a piedi il corpo intero: lancio.js
+    lanciaInPista(p, this.chi ?? {}, tempi(u, L)) // il corpo intero: lancio-pista.js
   }
 
   passo(S, dt, scena, az, manoLibera) {
-    this.t += dt; this.braccio += dt; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || this.braccio < 0.45 ? dt : -dt) / 0.24, 0, 1); // la racchetta di quella mano
+    this.t += dt; this.dopo += dt; const L = this.gesto; this.via01 = limita((this.via01 ?? 0) + (this.ho && manoLibera || L.attivo ? dt : -dt) / 0.24, 0, 1); this.porta01 = limita((this.porta01 ?? 0) + (this.inMano?.visible && this.ho ? dt : -dt) / 0.3, 0, 1); // la racchetta di quella mano
     const d = this.chi = S.d, h = this.ho, mano = az.mano?.(1), O = h && LANCI[h.id]
     if (h?.id === 'fumogena') this.cortina?.scalda(scena?.guardia, scena?.scenaAp); else if (h?.id === 'accecante') this.bianco?.scalda(scena?.guardia, scena?.scenaAp)
     const mira = !!h && this.premuto && !d.caduta && !d.trick; this.k = limita(this.k + (mira ? dt / 0.2 : -dt / 0.25), 0, 1)
     if (h && mano) {
       const g = this.inMano?.userData.id === h.id ? this.inMano : (this.inMano && (this.inMano.visible = false), this.inMano = this.miei?.[h.id] ?? ((this.miei ??= {})[h.id] = modello(h.id), this.miei[h.id].userData.id = h.id, scena.tu.gruppo.add(this.miei[h.id]), this.miei[h.id]))
-      g.visible = manoLibera && !d.caduta && this.braccio > 0.7; if (g.parent !== scena.tu.gruppo) scena.tu.gruppo.add(g); scena.tu.dita.dove(1, PRESA[h.id], POSTO); POSTO.decompose(g.position, g.quaternion, g.scale) // stretta fra le dita
+      g.visible = manoLibera && !d.caduta && !(L.attivo && L.partita) && this.dopo > 0.3; /* la prossima si prende a gesto finito */ if (g.parent !== scena.tu.gruppo) scena.tu.gruppo.add(g); scena.tu.dita.dove(1, PRESA[h.id], POSTO); POSTO.decompose(g.position, g.quaternion, g.scale) // stretta fra le dita
       if (!d.caduta && !d.trick && manoLibera) { const e = this.gesti.leggi(S.m, 'lancio'); if (e) { this.lancio = true; this.dx = this.dy = 0 } }
       this.sicura(g, dt)
-      if (this.lancio && !d.caduta && !d.trick) { this.lancio = false; this.braccio = 0; this.da0 = TIRO.carico * this.k; this.daLanciare = TIRO.parte - this.da0 } // chi stava già mirando è già carico
+      if (this.lancio && !d.caduta && !d.trick && !L.carica && !(L.attivo && L.partita)) { this.lancio = false; this.attorno = posto((x, z) => this.M.urto(x, z), d.x, d.z, d.rotta, d.rotta + this.dx * 0.95); L.parti({ fretta: !!S.R?.extra?.inGiro?.svelto?.(), piedi: !!d.piedi, dietro: this.attorno.dietro, da: ORE[d.piedi ? 'piedi' : 'sci'].carico * this.k }); this.mirava = this.k > 0.3 } // chi stava già mirando è già carico
     } else this.lancio = false
-    if (this.daLanciare && (this.daLanciare -= dt) <= 0) { this.daLanciare = 0; if (h && mano) { const q = this.tiro(d, mano); this.butta(h.id, q); if (--h.n <= 0) this.via(); else this.mostra?.() } }
+    if (L.carica && (d.caduta || d.trick || !h || !manoLibera)) { if (d.caduta) L.tronca(); else L.smetti() } else if (d.caduta && L.attivo) L.tronca() // chi cade o viene preso mentre carica la tiene in mano
+    if (L.passo(dt) && h && mano) { const q = this.tiro(d, this.libera(d, mano), this.mirava ? Infinity : this.attorno.davanti); this.butta(h.id, q); if (--h.n <= 0) this.via(); else this.mostra?.() }
+    if (L.attivo) this.dopo = 0
     // l'arco: dove va e dove si ferma
-    if (this.pronto) { const vedi = this.k > 0.3 && h && mano; this.punti.count = 0; this.cerchio.visible = !!vedi; if (vedi) { const q = this.tiro(d, mano); q.vx -= Math.sin(d.rotta) * d.v * 0; let n = 0, giu = 0; for (let i = 0; i < 90 && n < 30; i++) { if (vola(q, 1 / 45, this.alt) && ++giu === 1) { const c = this.cerchio; c.position.set(q.x, q.y + 0.12, q.z); c.scale.setScalar(O.raggio * 0.55); c.quaternion.setFromUnitVectors(V(0, 1, 0), V(this.alt(q.x - 1, q.z) - this.alt(q.x + 1, q.z), 2, this.alt(q.x, q.z - 1) - this.alt(q.x, q.z + 1)).normalize()); break } if (i % 3 === 0 && i > 5) { this.o.position.set(q.x, q.y, q.z); this.o.rotation.set(0, 0, 0); this.o.scale.setScalar(1 - n * 0.015); this.o.updateMatrix(); this.punti.setMatrixAt(n++, this.o.matrix) } } this.punti.count = n; this.punti.instanceMatrix.needsUpdate = true } }
+    if (this.pronto) { const vedi = this.k > 0.3 && h && mano; this.punti.count = 0; this.cerchio.visible = !!vedi; if (vedi) { const q = this.tiro(d, this.libera(d, this.lascia(d))); let n = 0, giu = 0; for (let i = 0; i < 90 && n < 30; i++) { if (i % 2) this.rimbalza(q) /* anche l'arco sa dei muri */; if (vola(q, 1 / 45, this.alt) && ++giu === 1) { const c = this.cerchio; c.position.set(q.x, q.y + 0.12, q.z); c.scale.setScalar(O.raggio * 0.55); c.quaternion.setFromUnitVectors(V(0, 1, 0), V(this.alt(q.x - 1, q.z) - this.alt(q.x + 1, q.z), 2, this.alt(q.x, q.z - 1) - this.alt(q.x, q.z + 1)).normalize()); break } if (i % 3 === 0 && i > 5) { this.o.position.set(q.x, q.y, q.z); this.o.rotation.set(0, 0, 0); this.o.scale.setScalar(1 - n * 0.015); this.o.updateMatrix(); this.punti.setMatrixAt(n++, this.o.matrix) } } this.punti.count = n; this.punti.instanceMatrix.needsUpdate = true } }
     // in volo
     for (let i = this.volo.length - 1; i >= 0; i--) {
       const q = this.volo[i]; q.t += dt; if (q.id === 'incendiaria' || q.id === 'appiccicosa' || q.id === 'granataVernice') { this.tocca(S, scena, az, q, dt, i); continue } for (let k = 0; k < 2; k++) if (vola(q, dt / 2, this.alt)) { this.sbuffo(scena, q.x, q.y, q.z, 5); this.suoni.rimbalzo?.('neve', Math.hypot(d.x - q.x, d.z - q.z), az.panico?.pan?.(q) ?? 0, 1); if (q.id === 'botti') q.attrito = 7 }
-      const M = this.M.urto(q.x, q.z); if (M && q.y < this.alt(q.x, q.z) + 3 && !q.urtato) { const a = q.x - M[0], b = q.z - M[1], l = Math.hypot(a, b) || 1, vn = (q.vx * a + q.vz * b) / l; if (vn < 0) { q.vx -= 1.4 * vn * a / l; q.vz -= 1.4 * vn * b / l } q.urtato = 1 } else if (!M) q.urtato = 0
+      this.rimbalza(q)
       const v = Math.hypot(q.vx, q.vz); q.g.position.set(q.x, q.y, q.z); this.scattaLeva(q, dt); if (LANCI[q.id].fumo) { this.fuma(S, q, dt, v, i); continue } if (q.id !== 'botti' || q.t < 0.8) { q.g.rotation.x += v * dt * (q.id === 'botti' ? 0.5 : 5); q.g.rotation.y = Math.atan2(q.vx, q.vz) } else { q.g.rotation.x += -Math.sin(q.g.rotation.x) * dt * 9; q.g.rotation.z = 0 }
       if (q.id !== 'granataNeve' && Math.random() < dt * 26) this.fumo.lancia(FUMO, q.x, q.y + 0.06, q.z, caso(-0.2, 0.2), 0.5, caso(-0.2, 0.2), 0.05, 0.6, 0.75)
       if (q.t > q.miccia) { this.volo.splice(i, 1); q.g.visible = false; q.g.removeFromParent(); if (q.id === 'botti') this.accendi(q); else if (q.id === 'accecante') this.lampeggia(S, scena, az, q); else this.scoppia(S, scena, az, q.x, q.y, q.z, q.id) }
@@ -104,6 +114,12 @@ export class Granate {
     if (this.lampo?.visible) { this.lampoT += dt; const u = this.lampoT / 0.13; this.lampo.scale.setScalar(this.lampoR * (0.35 + u)); this.lampo.material.opacity = Math.max(0, 1 - u) * 0.9; if (u > 1) this.lampo.visible = false }
     if (this.onda?.visible) { this.ondaT += dt; const u = this.ondaT / 0.42, r = this.lampoR * (0.6 + 4.2 * u ** 0.6); this.onda.scale.set(r, 1, r); this.onda.material.opacity = 0.34 * Math.max(0, 1 - u); if (u > 1) this.onda.visible = false }
   }
+  /** Contro un muro o un tronco torna indietro con poca forza. */
+  rimbalza(q) { const M = q.y < this.alt(q.x, q.z) + 3 && this.M.urto(q.x, q.z); if (!M) q.urtato = 0; else if (!q.urtato) { const a = q.x - M[0], b = q.z - M[1], l = Math.hypot(a, b) || 1, vn = (q.vx * a + q.vz * b) / l; if (vn < 0) { q.vx -= 1.4 * vn * a / l; q.vz -= 1.4 * vn * b / l } q.urtato = 1 } }
+  /** Dove la mano lascerà la cosa: l'arco parte da lì, non dal braccio carico dietro. */
+  lascia(d) { const [r, h, f] = d.piedi ? [0.2, 1.72, 0.4] : d.attrezzo === 'tavola' ? [0.5, 1.9, 0.5] : [0.45, 1.95, 0.6], s = Math.sin(d.rotta), c = Math.cos(d.rotta); return V(d.x + c * r + s * f, (d.y ?? this.alt(d.x, d.z)) + h, d.z + s * r - c * f) }
+  /** Da dove parte: la mano, ma se la mano è finita oltre un muro si torna verso il petto. */
+  libera(d, m) { for (let k = 0; k < 1; k += 0.25) { const x = m.x + (d.x - m.x) * k, z = m.z + (d.z - m.z) * k; if (!this.M.urto(x, z)) return V(x, m.y, z) } return V(d.x, m.y, d.z) }
   butta(id, q) { const g = modello(id); this.scena.add(g); g.visible = true; if (!g.userData.pezzi?.leva && g.userData.pezzi?.spina) g.userData.pezzi.spina.visible = false; g.position.set(q.x, q.y, q.z); Object.assign(q, { id, g, t: 0, miccia: LANCI[id].miccia, r: id === 'granata' ? 0.036 : id === 'botti' ? 0.02 : id === 'fumogena' ? 0.032 : id === 'accecante' ? 0.027 : id === 'incendiaria' || id === 'granataVernice' ? 0.034 : id === 'appiccicosa' ? 0.018 : 0.058, molla: id === 'granataNeve' ? 0.1 : 0.32 }); this.volo.push(q); return q }
   /** In mano: caricando il lancio la spina si sfila, la leva resta ferma sotto le dita. Se ci ripensi, torna. */
   sicura(g, dt) { const s = g.userData.pezzi?.spina; if (!s) return; const prima = g.userData.sfilata ?? 0, v = (g.userData.sfilata = limita((g.userData.sfilata ?? 0) + (this.k > 0.5 ? dt / 0.22 : -dt / 0.3), 0, 1)); if (prima < 0.5 && v >= 0.5) this.suoni.spoletta?.(); s.position.z = 0.030 * v; s.rotation.z = 0.5 * v; s.visible = v < 0.98 }

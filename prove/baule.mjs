@@ -64,7 +64,7 @@ for (let t = 0; t <= 150; t++) {
     z.o.getMatrixAt(i, m)
     assert.ok(m.elements.every(Number.isFinite))
     if (t === 0 || t === 120) {
-      const origine = t === 0 ? new T.Vector3(4, 1.4, -2) : new T.Vector3(d.x, d.y + 1, d.z)
+      const origine = t === 0 ? new T.Vector3(4, 1.4, -2) : new T.Vector3(d.x, d.y + 1, d.z - 0.36) // nelle mani a conca, davanti a chi guarda verso −z
       assert.ok(new T.Vector3().setFromMatrixPosition(m).distanceTo(origine) < 1e-5)
       const r = new T.Vector3().setFromMatrixScale(m).x * .3035
       assert.ok(Math.abs(r - (t ? 0 : .235)) < 1e-6)
