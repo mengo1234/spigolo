@@ -1,7 +1,7 @@
 # Il gioco pubblicato in Safari su un iPhone simulato (Mac di GitHub): sh prove/iphone-nuvola.sh <versione di gh-pages | qui | qui-copia>
 V=$1; O=prove/uscite/iphone; mkdir -p $O sito; al() { perl -e 'alarm shift; exec @ARGV' "$@"; } # i comandi del simulatore a volte non tornano più
-case $V in # qui: il gioco di questo ramo; qui-copia: lo stesso, coi vertici una volta sola anche sul telefono
-  qui*) [ "$V" = qui-copia ] && sed -i '' 's/if (!this.macchina.telefono) unaCopia/unaCopia/' src/scena.js; npm ci --no-audit --no-fund > /dev/null 2>&1; npm run build > $O/build.txt 2>&1; rm -rf sito; cp -r dist sito ;;
+case $V in # qui: il gioco di questo ramo; qui-copia: lo stesso, coi vertici una volta sola anche sul telefono; qui-prima: la gente in fila davanti al caricamento, com'era
+  qui*) [ "$V" = qui-copia ] && sed -i '' 's/if (!this.macchina.telefono) unaCopia/unaCopia/' src/scena.js; [ "$V" = qui-prima ] && sed -i '' 's/this.iphone ? this.iphone.subito(() => monta(true)) : null/null/' src/scena.js; npm ci --no-audit --no-fund > /dev/null 2>&1; npm run build > $O/build.txt 2>&1; rm -rf sito; cp -r dist sito ;;
   *) git fetch -q --depth 1 origin "$V" && git archive FETCH_HEAD | tar -x -C sito ;;
 esac
 node prove/iphone-servi.mjs sito 5480 > $O/pagina.txt 2>&1 &
