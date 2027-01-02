@@ -1,6 +1,7 @@
 // Dalla pista al sedile, senza stacchi: si entra nella corsia libera, si passa il varco, si va sul tappeto e si aspetta la propria seggiola.
 // La seggiola è una di quelle vere del convoglio: si sceglie la prima vuota che passa quando ci sei, e ci si siede quando ti tocca le gambe.
 // Chi ci arriva tardi prende quella dopo; se ti volti o freni prima del varco, lasci la fila e torni a sciare.
+import { aggira, paliAttorno } from './camera-aggira.js'
 import { attesa, CANCELLO, equipaggio, NASTRO } from './chi-sale.js'
 import { imbarco } from './imbarco-npc.js'
 import { interasse } from './varchi-skipass.js'
@@ -107,6 +108,10 @@ export class VersoImpianto {
     if (this.q > this.via.L - 9) {
       let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5, this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
       const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
+    }
+    if (this.q > this.qV) { // dal varco in poi c'è gente attorno: si scosta di lato, e se non basta sale
+      const gente = []; for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) if (n.vivo && Math.hypot(n.x - d.x, n.z - d.z) < 7) gente.push(n)
+      aggira(this.scansa ??= { pali: paliAttorno(this.M, d, 18) }, this.M, d, pos, passo, gente); this.dentroCasa(pos)
     }
     this.sopraLaFila(pos, passo)
   }
