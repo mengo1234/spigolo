@@ -91,7 +91,7 @@ export class Guardia {
   trattiene(m, ms) { this.chiuso = (this.chiuso ?? 0) + Math.min(Math.max(ms, 0), 10000); return this.chiuso < 45000 && this.manca(m) }
   get libera() { return !this.persa && !this.fila.length && !this.corso.length && !((this.piano || this.dietro) && this.saltati) && !this.assetato }
   /** Dietro al sipario: restano programmi vicini mai usati, e non si è già aspettato abbastanza. */
-  get assetato() { return !!this.dietro && !!this.assaggi.length && !(this.assaggi[0][2] > VICINO) && performance.now() - this.dal < (this.fretta ? 3000 : 8000) }
+  get assetato() { return !!this.dietro && !!this.assaggi.length && !(this.assaggi[0][2] > VICINO) && (!this.dal || performance.now() - this.dal < (this.fretta ? 3000 : 10000)) }
   /**
    * Sull'iPhone, dietro al sipario: un programma pronto costa ancora molto al primo disegno, e tutti insieme tenevano ferma la scheda per decine di secondi, finché il telefono non la staccava.
    * Qui a ogni fotogramma se ne disegnano pochi mai visti; il sipario si apre quando non ne manca nessuno (`libera`).
@@ -155,7 +155,7 @@ export class Guardia {
    */
   assaggia(scena, camera, quanti, ms = 0) {
     const L = [], prese = [], ora = performance.now(); if (this.persa || !this.viva || !this.assaggi.length) return () => {}
-    if (!this.dietro) this.dal = null; else this.dal ??= ora
+    if (!this.dietro || (this.fila.length || this.corso.length) && !this.dal) this.dal = null; else this.dal ||= ora // il tempo si conta da quando la scheda ha finito il resto
     // quanto costa un programma nuovo su questa scheda: da meno di un millesimo a tre decimi di secondo. Da qui quanti insieme, dietro al sipario e mentre si gioca
     if (this.bevuto) { const n = this.bevuto, c = Math.max(0, ms - 1.5 * (this.solitoMs ?? ms) - 8); this.bevuto = 0; this.riposo = ora + Math.min(5000, c * 15); this.costo = (this.costo ?? 12) * 0.7 + 0.3 * Math.min(c / n, 500); this.insieme = Math.min(12, Math.max(2, Math.round(24 / (this.costo + 2)))) } else this.solitoMs = (this.solitoMs ?? Math.min(ms, 60)) * 0.9 + Math.min(ms, 400) * 0.1
     if (!this.dietro && ora < (this.riposo ?? 0)) return () => {}
@@ -169,7 +169,8 @@ export class Guardia {
     if (!L.length) return () => {}; this.bevuto = L.length; scena.children.push(...L); return () => { for (const q of L) { const i = scena.children.lastIndexOf(q); if (i >= 0) scena.children.splice(i, 1) }
       for (const q of prese) if (!this.conta.get(q[1])?.has(specie(q[0])) && (q[3] = (q[3] ?? 0) + 1) < 60) this.assaggi.push(q) } // il suo programma non era ancora pronto: torna in coda, non si perde
   }
-  lontano(o, c) { const g = o.geometry, B = o.boundingSphere ?? g?.boundingSphere; return B && B.radius >= 0 ? Math.max(0, Q.copy(B.center).applyMatrix4(o.matrixWorld).distanceTo(c) - B.radius) : Q.setFromMatrixPosition(o.matrixWorld).distanceTo(c) }
+  /** Quanto è lontano per chi guarda: una montagna si vede anche da due chilometri, un cartello no. */
+  lontano(o, c) { const g = o.geometry, B = o.boundingSphere ?? g?.boundingSphere; return B && B.radius >= 0 ? Math.max(0, Q.copy(B.center).applyMatrix4(o.matrixWorld).distanceTo(c) - 8 * B.radius) : Q.setFromMatrixPosition(o.matrixWorld).distanceTo(c) }
   /** Sta ancora nella scena? Chi è andato via non si assaggia: la sua forma può essere stata buttata. */
   radice(o, scena) { let q = o; while (q.parent) q = q.parent; return q === scena }
   /** Tutti i programmi di questo materiale hanno già disegnato qualcosa, magari per un altro materiale? */
