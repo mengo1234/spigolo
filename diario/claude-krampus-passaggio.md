@@ -183,4 +183,5 @@ Prima chi sciava non ti vedeva: era escluso da ogni reazione, e se lo guardavi s
 - `src/krampus-gara-posa.js`: accucciato, lo sguardo dietro la spalla, otto gesti fatti sciando. Strisce dello studio: `gara_*`.
 - Chiunque di loro scii ti gira al largo (`scansa`, in `krampus-giornata.js`). Bambini, allievi e maestri: la gara va in tregua (si tira su, rallenta) e riprende quando sono passati; chi scia, in gara o no, ci passa ad almeno tre metri e se non c'è posto frena (`k.scudo`, `cedi` di `bambini-salvi.js`). Prima ci passava attraverso.
 - Giro Mac 53283277434: la prima parte si vede bene, poi la gara finiva per sempre al primo bambino vicino. Corretti anche gli sci che affondavano in velocità, e ora lasciano la scia nella neve (`scie.js`).
-- Prove: `prove/krampus-gara.mjs` (15, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
+- Giro Mac 53285431598: sguardo, sfida, scia e braccia alzate visti in partita; dai bambini veri è passato a 6 m. Corretti dopo: il fiato non finiva mai e non lo si superava, la striscia larga in frenata, e si fermava troppo lontano.
+- Prove: `prove/krampus-gara.mjs` (17, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
