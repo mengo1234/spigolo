@@ -11,6 +11,8 @@ const USCITE = process.env.USCITE ?? 'prove/uscite/spigolo', PEZZI = { // nome: 
   avvicina: [['prove/con-server.mjs', 'prove/krampus-avvicina-partita.mjs'], { FINE: '1200', PORTA: '5455' }, 25],
   pubblico: [['prove/con-server.mjs', 'prove/krampus-pubblico-partita.mjs'], { FINE: '1200', PORTA: '5461' }, 25],
   siediti: [['prove/con-server.mjs', 'prove/krampus-siediti-partita.mjs'], { FINE: '1200', PORTA: '5465' }, 25],
+  curiosa: [['prove/con-server.mjs', 'prove/krampus-curiosa-partita.mjs'], { FINE: '1200', PORTA: '5471' }, 25],
+  curiosaGesti: [['prove/krampus-mosse-studio.mjs', 'krampus-curiosa', 'curiosa_sbircia', 'curiosa_tocca'], { ATTESA: '400000', PORTA: '5473' }, 12],
   armato: [['prove/con-server.mjs', 'prove/krampus-armato-partita.mjs'], { FINE: '1200', PORTA: '5467' }, 25],
   armatoGesti: [['prove/krampus-mosse-studio.mjs', 'krampus-armato', 'armato_mani', 'armato_mani_poco', 'armato_giu', 'armato_mani_seduto'], { ATTESA: '400000', PORTA: '5469' }, 12],
   ridono: [['prove/krampus-mosse-studio.mjs', 'krampus-pubblico', 'pubblico_smorfia', 'pubblico_sganascia', 'pubblico_applaude', 'pubblico_porge', 'congedo_saluta', 'congedo_corno', 'buio_scruta', 'fuoco_posto', 'fuoco_scansati'], { ATTESA: '400000', PORTA: '5463' }, 10],
@@ -18,7 +20,7 @@ const USCITE = process.env.USCITE ?? 'prove/uscite/spigolo', PEZZI = { // nome: 
   palle: [['prove/krampus-mosse-studio.mjs', 'krampus-palle', 'palle_testa', 'palle_dietro', 'palle_petto', 'palle_gamba', 'palle_tira', 'palle_tira_lato'], { ATTESA: '400000', PORTA: '5459' }, 12],
   zero: [['prove/spigolo-krampus.mjs', 'dopo'], { FUOCO: '1', FATTI: '1', DIALOGHI: '1', TEMPO_ZERO: '1', PORTA: '5453' }, 15], // qui gli errori si vogliono vedere: non conta per l'esito
 }
-const ADESSO = ['armato', 'armatoGesti'] /* quelli del giro di adesso; gli altri si chiedono per nome */, chiesti = process.argv.length > 3 ? process.argv.slice(3) : ADESSO, esiti = {}
+const ADESSO = ['curiosa', 'curiosaGesti'] /* quelli del giro di adesso; gli altri si chiedono per nome */, chiesti = process.argv.length > 3 ? process.argv.slice(3) : ADESSO, esiti = {}
 for (const [n, [comando, ambiente, minuti]] of Object.entries(PEZZI)) {
   if (chiesti.length && !chiesti.includes(n)) continue; const t = Date.now(); console.log('══', n); const q = spawnSync(process.execPath, comando, { stdio: 'inherit', timeout: minuti * 60000, env: { ...process.env, ...ambiente, USCITE: join(USCITE, n) } }); esiti[n] = `${q.status === 0 ? 'passa' : q.status === null ? 'tempo finito' : 'NON passa'} in ${Math.round((Date.now() - t) / 1000)} s`
 }
