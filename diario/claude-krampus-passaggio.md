@@ -175,10 +175,17 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Costo nei conti: 0,066 ms a quadro contro 0,048 di main (`krampus-sfida.mjs`): da misurare sul PC.
 - Prove: `prove/krampus-schiva.mjs` (17), `prove/krampus-schiva-partita.mjs`.
 
+## Cadi in pista mentre uno di loro scende
+- `src/krampus-caduto.js` (chi decide), gesti `mano` e `ridi` in `krampus-gara-posa.js`. Gancio della gara con `k.gara.segue` e `k.gara.caduto`.
+- Chi è ad almeno la sua frenata di distanza si ferma accanto a te e si gira. Ti rispetta: mano tesa. Ce l'ha con te: ride. Gli altri dipende dal carattere. Al massimo in due, uno per parte. Chi è troppo vicino ti gira al largo.
+- Una caduta dura pochi secondi: se ti sei già rialzato ma sei lì, arriva lo stesso.
+- Visto: i gesti solo nello studio. In partita ancora da vedere (`prove/krampus-caduto-partita.mjs`, porta 5493).
+- Prove: `prove/krampus-caduto.mjs` (10).
+
 ## Uno di loro si è perso in pista
 - `src/krampus-smarrito.js` (chi decide), gesti `cerca`, `niente`, `cenno`, `aspetta`, `grazie` in `krampus-gara-posa.js`. Usa il gancio della gara: `k.gara.segue = true`.
 - Chi si perde (succedeva già, ma restava fermo e basta) sta di traverso e cerca la strada. Arrivi: fa finta di niente. Ti fermi lì accanto: ci pensa e ti viene dietro nelle tue tracce, si ferma se ti fermi. Dopo 260 m sa dov'è, ringrazia, +1 rispetto. Se lo semini si perde di nuovo.
-- Giro Mac 53291441319 (`prove/krampus-smarrito-partita.mjs`, porta 5492): cerca, finge, segue e aspetta visti in partita. Ringraziava alle spalle di Bomba, non si vedeva: adesso affianca e si mette un po' avanti (ancora da vedere).
+- Giro Mac 53291441319 (`prove/krampus-smarrito-partita.mjs`, porta 5492): cerca, finge, segue e aspetta visti in partita. Ringraziava alle spalle di Bomba, non si vedeva: adesso affianca e si mette un po' avanti, visto nel giro Mac 53294509797 (verde). Difetto: di spalle la mano sul petto non si legge, serve un gesto più alto.
 - Prove: `prove/krampus-smarrito.mjs` (12).
 
 ## Ti fanno la gara in pista

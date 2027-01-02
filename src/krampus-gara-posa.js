@@ -27,7 +27,11 @@ const FA = {
   /** Aspettami: un braccio su, largo, che sventola. */
   aspetta(c, i, u, k) { const w = sin(u * 9); arto(c, i, k, [.38 + .22 * w, 1.80, .06], [.45 * w, 1, .1], [0, 0, 1], 0, [1, -.2, 0]); piu(c, k, { sx: -16, tz: 5 * w }); verso(c, k, { bocca: .6 }) },
   /** Ho capito dove sono, grazie: la mano sul petto e un mezzo inchino, poi la strada. */
-  grazie(c, i, u, k) { const a = gobba(0, .1, 1.35, 1.7, u), b = gobba(1.5, 1.9, 2.9, 3, u), q = gobba(.5, .8, 1.1, 1.4, u); arto(c, i, k * a, [-.02, 1.40, .20], [-1, .1, .1], [0, 0, -1], .15, [1, -.5, -.1]); arto(c, i, k * b, [.34, 1.50, .52], [.1, .1, 1], [0, -1, 0], .1, [1, -.3, -.3]); piu(c, k, { sx: -12 + 24 * q, tx: 14 * q }); verso(c, k, { broncio: 0, sorriso: .6 }) },
+  grazie(c, i, u, k) { const a = gobba(0, .1, 1.35, 1.7, u), b = gobba(1.5, 1.9, 2.9, 3, u), q = gobba(.5, .8, 1.1, 1.4, u); arto(c, i, k * a, [-.02, 1.40, .20], [-1, .1, .1], [0, 0, -1], .15, [1, -.5, -.1]); arto(c, i, k * b, [.40, 1.84, .04], [.1, 1, .1], [0, 0, 1], .1, [1, -.2, 0]) /* il braccio alto si vede anche di spalle */; piu(c, k, { sx: -12 + 24 * q, tx: 14 * q }); verso(c, k, { broncio: 0, sorriso: .6 }) },
+  /** Sei per terra: si china, la mano tesa col palmo in su, e ogni tanto fa segno di alzarsi. */
+  mano(c, i, u, k) { const w = gobba(.9, 1.1, 2.1, 2.4, u), a = sin(max(0, u - 1) * 10) * w; arto(c, i, k, [.24, 1.14 + .10 * a + .10 * w, .76], [.05, .1 + .5 * a, 1], [0, 1, 0], .08, [1, -.5, -.2]); arto(c, 1 - i, k * .9, [.20, .86, .18], [-.2, -.6, .6], [-.3, -.3, -.9], .2, [1, .2, -.5]); piu(c, k, { sx: 24, tx: 8, ginocchia: .12 }); verso(c, k, { broncio: 0, bocca: .35 * w }) },
+  /** Sei per terra e ride: una mano sulla pancia, l'altra ti indica, e si piega. */
+  ridi(c, i, u, k) { const h = abs(sin(u * 8.5)), q = gobba(.9, 1.3, 1.9, 2.3, u), p = 1 - q; arto(c, i, k * p, [.34, 1.34 + .03 * h, .56], [0, -.25, 1], [-1, 0, 0], .5, [1, -.3, -.3]); arto(c, i, k * q, [.16, .84, .22], [-.2, -.6, .6], [-.3, -.3, -.9], .2, [1, .2, -.4]); arto(c, 1 - i, k, [.02, 1.10 + .02 * h, .24], [-1, .05, .1], [0, 0, -1], .2, [1, -.3, .1]); piu(c, k, { sx: 6 + 24 * q + 5 * h, tx: -14 * p + 5 * h, tz: 5 * sin(u * 4) }); verso(c, k, { bocca: .5 + .4 * h, sorriso: 1, broncio: 0 }) },
   guarda() {},
 }
 /** K: il corpo (krampus-mosse.js). m: quanto è già sugli sci; G: { uovo, sguardo, gesto: { nome, t, dura, lato } }. */
