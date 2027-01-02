@@ -7,7 +7,7 @@ export const DURA = 3.4, RESPIRO = 7 // secondi: quanto resta, e quanta pace pri
 /** In ordine di urgenza. serve(v): adesso servirebbe · da: per quanti secondi di fila · fatto(v): lo sa già fare · tasto: quale pulsante · dice: [telefono, tastiera e pad]; senza il secondo, lì non si dice. */
 export const COSE = [
   { id: 'arrenditi', tasto: 'resa', da: 0.8, serve: (v) => v.visto, fatto: (v) => v.siArrende, dice: ['Tieni premuto: ti arrendi'] },
-  { id: 'buttati', tasto: 'china', da: 0.6, serve: (v) => v.addosso && v.corre, fatto: (v) => v.scivola, dice: ['Di corsa: ti butti a terra'] },
+  { id: 'buttati', tasto: 'china', da: 0.6, serve: (v) => v.addosso && v.veloce, fatto: (v) => v.scivola, dice: ['Di corsa: ti butti a terra'] },
   { id: 'scavalca', tasto: 'salto', da: 0.25, serve: (v) => !!v.ostacolo, fatto: (v) => v.scavalca, dice: ['Ostacolo basso: lo scavalchi'] },
   { id: 'tira', tasto: 'spara', da: 0.4, serve: (v) => v.palla, fatto: (v) => v.tira, dice: ['Tira la palla di neve', 'Tira la palla di neve'] },
   { id: 'corri', tasto: 'trick', da: 1.6, serve: (v) => v.cammina && !v.corre, fatto: (v) => v.corre, dice: ['Un tocco: corri', 'Tieni: corri'] },

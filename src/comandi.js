@@ -344,9 +344,9 @@ export class Comandi {
   /** Che cosa sta succedendo, per chi non conosce ancora i comandi (src/si-impara.js). Niente lezioni nei primi passi, parlando, per terra, mirando o se c'è già un altro avviso. */
   lezioni(dt) {
     const P = this.piedi, d = P?.d ?? this.d, G = P?.pugni, S = P?.postura, B = document.body.classList, altro = (id, c) => !!document.getElementById(id)?.classList?.contains(c)
-    if (!P || d.caduta || d.scena || P.porta || P.modo || P.nuoto || P.semplice?.() || this.passi?.() || this.mira || B.contains('dialogo') || B.contains('film') || altro('avviso', 'su') || altro('dialogo', 'su')) return this.impara.passo(dt, null)
+    if (!P || d.caduta || d.scena || P.porta || P.modo || P.nuoto || P.semplice?.() || this.passi?.() || this.mira || B.contains('dialogo') || B.contains('film') || altro('avviso', 'su') || (altro('dialogo', 'su') && !this.addosso /* coi carabinieri addosso la radio non fa aspettare */)) return this.impara.passo(dt, null)
     const v = Math.hypot(P.vx ?? 0, P.vz ?? 0), tocco = this.tipo === 'tocco'; if (!tocco && !this.avviso.hidden) return this.impara.passo(dt, null) // su PC e pad la lastra dice già il comando
-    this.impara.passo(dt, { visto: !!(this.addosso && this.visto), addosso: !!this.addosso, siArrende: !!(this.reso || this.reso2), corre: v > CORRE, cammina: v > 0.8 && Math.hypot(this.L.x, this.L.y) > 0.8, fermo: v < 0.2, scivola: !!(S?.slancio?.via || S?.slancio?.tuffo), ostacolo: this.davanti, scavalca: !!P.scavalca?.via, palla: !!G?.ho, tira: !!G?.ho && G.tira < 0.5, arma: !!this.fuoco?.(), libere: !!G?.puo && !G.occupate && !this.armato?.(), basso: !!S?.vuole, mezzo: !!this.vicino?.() }, tocco)
+    this.impara.passo(dt, { visto: !!(this.addosso && this.visto), addosso: !!this.addosso, siArrende: !!(this.reso || this.reso2), corre: !!this.corre || (!tocco && this.giu.has('trick')), veloce: v > CORRE, cammina: v > 0.8 && Math.hypot(this.L.x, this.L.y) > 0.8, fermo: v < 0.2, scivola: !!(S?.slancio?.via || S?.slancio?.tuffo), ostacolo: this.davanti, scavalca: !!P.scavalca?.via, palla: !!G?.ho, tira: !!G?.ho && G.tira < 0.5, arma: !!this.fuoco?.(), libere: !!G?.puo && !G.occupate && !this.armato?.(), basso: !!S?.vuole, mezzo: !!this.vicino?.() }, tocco)
   }
   /** La lezione sullo schermo: sopra i pulsanti, così non copre né loro né la strada; quello giusto pulsa. */
   insegna(q) {
