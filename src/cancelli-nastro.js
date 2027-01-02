@@ -15,9 +15,10 @@ const S = (a,b,x) => {
 // Quando il sarto estrae la fila vicina, questa esce dalla maglia base.
 const passo = d => S(.5,.215,d)*(1-S(-1.85,-2.46,d))
 export function aperturaVarchi(fig,z) {
-  const gruppo = fig?.gente?.[0]
-  if (!gruppo || !fig.mosse) return 0
-  let k = 0
+  const gruppo = fig?.gente?.[0], tu = fig?.imp?.tuoZ
+  // Per chi gioca si aprono prima: le punte degli sci stanno un metro avanti.
+  let k = tu === undefined ? 0 : S(1.75,1.2,tu-z)*(1-S(-1.5,-2.2,tu-z))
+  if (!gruppo || !fig.mosse) return k
   for (let i=0;i<gruppo.count;i++) k = Math.max(k,passo(fig.mosse.getY(i)-z))
   const vicina = fig.filaVicina?.o
   if (vicina?.visible) k = Math.max(k,passo(vicina.geometry.attributes.mossa.getY(0)-z))

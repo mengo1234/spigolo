@@ -6,7 +6,7 @@ const caso = (a, b) => a + (b - a) * Math.random(), limita = (x, a, b) => Math.m
 const PARTE = { mazza: 'parteMazza', verghe: 'parteVerghe', forcone: 'parteForcone', catena: 'parteCatena', pala: 'partePala', slittino: 'parteSlittino', fionda: 'parteFionda', fucile: 'parteFucile', mani: 'parteMani' }
 /** Quando il fendente è al massimo, in secondi dall'inizio del suono: si fa cadere sul colpo. */
 const COLMO = { mazza: 0.36, verghe: 0.24, forcone: 0.3, catena: 0.42, pala: 0.28, slittino: 0.27, fionda: 0.9, fucile: 1, mani: 0.19 }
-const CORPO = { spintone: ['spintone', 0.5], testata: ['testata', 0.6], tonfo: ['tonfoGrosso', 0.7], morso: ['morso', 0.4], russa: ['russa', 0.22], rutto: ['rutto', 0.4], passo: ['passo', 0.16] }
+const CORPO = { spintone: ['spintone', 0.5], testata: ['testata', 0.6], tonfo: ['tonfoGrosso', 0.7], morso: ['morso', 0.4], russa: ['russa', 0.22], rutto: ['rutto', 0.4], passo: ['passo', 0.16], batte: ['manate', 0.3], coscia: ['mani', 0.28] }
 /** Quanto è grossa la voce di ognuno, per gli sforzi e i lamenti: più alto il numero, più acuta. */
 const VOCE = { murl: 0.78, zottel: 0.82, hois: 0.84, gidi: 0.9, vigil: 0.95, zack: 1.02, hias: 1.05, lumpi: 1.12, burga: 1.22, urschl: 1.28, perchta: 1.3, vroni: 1.38, nandl: 1.48 }
 export const RITMO = [0, 0.42, 1.26] // tum, tum, pausa, tum

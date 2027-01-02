@@ -139,12 +139,12 @@ export function mezzoPasso(M, N, ex, ez, vx, vz, ox, oz, dt, passa) {
       }
     }
   } else M.lato = 0
-  const k = 1 - Math.exp(-7 * dt)
-  M.x = (M.x ?? 0) * (1 - k) + ux * k
-  M.z = (M.z ?? 0) * (1 - k) + uz * k
+  const k = Math.min(1, dt * 7)
+  M.x = (M.x ?? 0) + (ux - (M.x ?? 0)) * k
+  M.z = (M.z ?? 0) + (uz - (M.z ?? 0)) * k
   // La direzione addolcita può ancora puntare verso il lato appena chiuso.
   const lM = Math.hypot(M.x, M.z)
-  if (lM < .004 || !passa(M.x / lM, M.z / lM) || !passa(.5 * M.x / lM, .5 * M.z / lM)) {
+  if (Math.abs(M.x) + Math.abs(M.z) < .004 || !passa(M.x / lM, M.z / lM) || !passa(.5 * M.x / lM, .5 * M.z / lM)) {
     M.x = M.z = 0
   } else {
     const scala = Math.min(1, (andatura - .08) / lM)
