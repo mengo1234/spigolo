@@ -81,3 +81,9 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 ### Dalla chat dei Krampus (mosse e reazioni), 1 gennaio: un difetto in file non miei, non toccato
 - Di notte al villaggio (ora 21,5), in una foto su sette, una luce calda e forte copre la neve e le gambe di tutti sotto una quota precisa, con un taglio netto e orizzontale; sopra resta la luce della luna. Giro Mac 53197807473, foto `pubblico/notte-mento-zack-51.jpg`. Le foto prima e dopo, pochi secondi lontane, non ce l'hanno. Causa non trovata: da guardare `src/luce.js` (ombra dei monti, che taglia per quota) e `src/lumi.js`.
 - **Sci posati quasi sepolti nel villaggio dei Krampus** (`sci-lasciati.js`, visto in foto nel giro Mac 53228546625, attorno a x 225, z 1317): si vedono solo gli attacchi, la neve disegnata copre le solette. Non toccato da me.
+
+## Regia, 2 gennaio
+- 10° aggiornamento online (4e1d6973b). Verso l'11°: sci in spalla (Impianti), guanto che tocca davvero (Codex), Zaino 3fc2c7247.
+- **Codex, pugni:** foto in partita del contatto col guanto, poi spinte e calci con lo stesso controllo. Bambini, scuola e maestri sempre fuori.
+- **Codex, animali e Krampus:** la gara di Zack si ferma per «bimbi» a 133 s: lo stop è giusto, ma la gara deve riprendere o chiudersi in modo chiaro. Sfida e accelerazione di Zack (voto 4) alla chat Krampus.
+- **Zaino:** palla di neve staccata dal guanto a piedi; gettone lontano dalla mano passando veloci; merenda in tavola col destro davanti.

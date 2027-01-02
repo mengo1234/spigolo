@@ -1,5 +1,6 @@
 // Perché niente si perda da lontano: un cartellino sopra partenze, porte, arrivo, stelle e snowpark, con i metri che mancano;
 // e le monete d'oro, in fila sulle piste delle gare e in volo sopra i salti dello snowpark.
+import { stretto, tocca } from './prendi-passando.js'
 import * as THREE from 'three'
 import { Monete } from './monete.js'
 import { comeNellaFoto, davanti } from './fumo-sopra.js'
@@ -83,8 +84,9 @@ export class Segnali {
     const P = this.p, V = this.vicine; let k = 0; V.length = 0; this.mucchio.inizia(this.t); this.mucchio.uTu.value.set(d.x, d.y ?? 0, d.z) // alla scheda grafica solo le monete vicine
     this.monete.forEach((m, i) => {
       const l = Math.hypot(d.x - m.x, d.z - m.z)
-      if (!m.presa && l < 1.7 && !d.caduta && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4)) {
-        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.inVolo.push({ t: 0, x: m.x - d.x, y: m.y - (d.y ?? m.y - 0.9), z: m.z - d.z, giro: this.giroDi(m, i), fila: this.fila, lato: this.fila % 2 ? -1 : 1 })
+      if (d.caduta) m.avvicina = null
+      if (!m.presa && !d.caduta && l < 9 && tocca(m, l, l < 1.7 && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < (m.volo ? 1.6 : 1.4))) { // quando la mano ci arriva: prendi-passando.js
+        this.fila = this.t - this.ultima < 1.6 ? this.fila + 1 : 0; this.ultima = m.presa = this.t; prese++; this.inVolo.push({ t: 0, x: m.x - d.x, y: m.y - (d.y ?? m.y - 0.9), z: m.z - d.z, giro: this.giroDi(m, i), fila: this.fila, lato: this.fila % 2 ? -1 : 1, mano: this.coglie?.quale(m) ?? null, in: 0 })
       }
       if (m.presa && this.t - m.presa > 60 && l > 120) m.presa = 0
       if (m.presa || l > 260) return
@@ -98,9 +100,14 @@ export class Segnali {
     }
     // quelli appena presi: girano forte, salgono ad arco sopra la testa insieme a te e lì scoppiano
     this.inVolo = this.inVolo.filter((q) => {
+      if (q.mano !== null) { // prima la mano lo stringe per il bordo, poi lo lancia su
+        q.in += dt; const m = d.caduta ? null : this.coglie.dove(q.mano, this.vMano ??= P.position.clone()); if (m) { m.x -= d.x; m.y -= d.y ?? 0; m.z -= d.z } const r = m && stretto(q, m, q.in)
+        if (r) { q.ora = r; P.position.set(d.x + r[0], (d.y ?? 0) + r[1], d.z + r[2]); P.rotation.set(0, q.giro, 0, 'YXZ'); P.scale.setScalar(r[3]); P.updateMatrix(); this.mucchio.metti(P.matrix, 3); return true }
+        q.mano = null; if (q.ora) { [q.x, q.y, q.z, q.da] = q.ora }
+      }
       q.t += dt / 0.42; const s = Math.sin(d.rotta), c = -Math.cos(d.rotta), t = Math.min(1, q.t), e = t * t * (3 - 2 * t), arco = Math.sin(Math.PI * t), ax = s * 0.9 - c * 0.55 * q.lato * arco, az = c * 0.9 + s * 0.55 * q.lato * arco, x = q.x + (ax - q.x) * e, y = q.y + (2.15 - q.y) * (1 - (1 - t) ** 2.2), z = q.z + (az - q.z) * e
       if (q.t >= 1) { this.mucchio.scoppia(ax, 2.15, az, q.fila); return false }
-      P.position.set(d.x + x, (d.y ?? 0) + y, d.z + z); P.rotation.set(0, q.giro + 15 * t * (2 - t), 0.25 * q.lato * arco, 'YXZ'); P.scale.setScalar((1 + 0.18 * arco) * (1 - 0.35 * t)); P.updateMatrix(); this.mucchio.metti(P.matrix, 3); return true
+      P.position.set(d.x + x, (d.y ?? 0) + y, d.z + z); P.rotation.set(0, q.giro + 15 * t * (2 - t), 0.25 * q.lato * arco, 'YXZ'); P.scale.setScalar(((q.da ?? 1) + (1 - (q.da ?? 1)) * e + 0.18 * arco) * (1 - 0.35 * t)); P.updateMatrix(); this.mucchio.metti(P.matrix, 3); return true
     })
     if (globalThis.document?.body?.classList?.contains('dialogo')) { this.mucchio.n.fill(0); k = 0 }
     this.mucchio.finisci(); this.alone.count = k; this.alone.instanceMatrix.needsUpdate = true
