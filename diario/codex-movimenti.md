@@ -1,5 +1,15 @@
 # Movimenti degli animali
 
+## Ploff e Zottel riaprono il passaggio, 2 gennaio
+
+**Blocco 7/10, prima 3.** Nel [giro 53260217837](https://github.com/mengo1234/spigolo/actions/runs/53260217837) a 100,68 s in `sbarra-davanti.jpg` entrambi sono fermi a braccia conserte. In `sbarra-segue.jpg` si spostano insieme, ma la neve copre i piedi e rende poco leggibile il passo laterale.
+
+**Camera 4/10, prima 3.** La ripresa frontale ora mostra entrambi. In `sbarra-gioco.jpg` il casco copre ancora il Krampus a sinistra e in `sbarra-lato.jpg` il mantello in primo piano nasconde uno dei due.
+
+**Riapertura 5/10.** In `sbarra-gomito.jpg` le pellicce si sovrappongono proprio al gomito. In `sbarra-apre.jpg` a 105,45 s la distanza fra i due arriva a 2,60 m. Il bordo sinistro taglia un braccio e il secondo invito a passare si confonde con il gruppo alle spalle del giocatore.
+
+**Urto dopo l’apertura.** Il registro segnala `urtato` per Murl a [102,41 s](https://github.com/mengo1234/spigolo/actions/runs/53256850177), [102,30 s](https://github.com/mengo1234/spigolo/actions/runs/53258459635) e [108,18 s](https://github.com/mengo1234/spigolo/actions/runs/53260217837). Nel terzo giro Murl risulta già in stato `passa` a 107,56 s, ma la distanza dal giocatore scende da 1,29 m a 0,16 m a 108,61 s. Fra `sbarra-apre.jpg` e `sbarra-passato.jpg` mancano 5,5 s di ripresa. Impatto non visto.
+
 ## Ploff e Zottel sbarrano la strada, 2 gennaio
 
 **Blocco del passaggio 3/10.** Nel [terzo giro](https://github.com/mengo1234/spigolo/actions/runs/53255565565) in `sbarra/sbarra-arrivano.jpg` a 90,38 s la coppia si avvicina. A 94,78 s la scena risulta già interrotta mentre il giocatore cammina ancora. In `sbarra-gioco.jpg` a 95,65 s il giocatore è fermo, ma Ploff e Zottel si muovono ancora a 0,33 e 0,30 m/s. Ploff si gratta. La coppia non si ferma a braccia incrociate.
