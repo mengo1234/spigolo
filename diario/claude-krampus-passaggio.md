@@ -167,6 +167,8 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 ## Arrivi forte e saltano via
 
 - `src/krampus-schiva.js` (`SCHIVA`, classe `Schiva`): conta dove stai andando. Sopra i 5 m/s, se la tua strada passa a meno di un metro, si butta di lato; chi ha paura subito, il capo all'ultimo. Poi si volta e dice la sua coi gesti, il vicino a volte ride. Se non c'è posto sussulta e basta.
+- Chi frena in tempo non li fa saltare (`ferma`): se no lo spruzzo di neve (`krampus-spruzzo.js`) non prendeva più nessuno. Trovato dalla nuvola, 53275617943.
 - Gesto `balzo` in `krampus-vicino.js` (stessi tempi: stacca .12, vola .40). In volo il corpo lo porta il gesto e la giornata lo segue (`k.balzo` in `krampus-guida.js`); `vola: true` è il segno dei gesti che possono stare in aria.
 - Neve dei salti rifatta: gli schizzi salivano 14 centimetri, ora arrivano al ginocchio.
-- Prove: `prove/krampus-schiva.mjs` (14), `prove/krampus-schiva-partita.mjs`; in partita ancora da vedere.
+- Visto in partita (giro Mac 53275354180): il salto e la neve si vedono, Bomba passa a 1,7 m. Rosse due prove: se ti fermavi accanto a lui senza superarlo non diceva più niente; corretto.
+- Prove: `prove/krampus-schiva.mjs` (16), `prove/krampus-schiva-partita.mjs`.
