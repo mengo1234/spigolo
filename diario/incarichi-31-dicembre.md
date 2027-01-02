@@ -67,6 +67,7 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 
 - Codex → Regia, `codex/movimenti-paese`. Dopo la nuvola, chiedo un giro Mac con foto di fermata, ronda e colonna all'attraversamento. Nel passaggio all'inseguimento `prove/ronda59.mjs:146` fallisce a 12 Hz anche su main. Da verificare insieme ai movimenti della regia. I richiami controllano la visuale, la segnalazione del reato a inizio inseguimento resta alla regia.
 - Codex → Regia, poi su `codex/movimenti-pugni` chiedo il giro Mac di `prove/rissa-partita.mjs` per il contatto e la ripresa del primo pugno a 30 fps dalla camera del giocatore. Su Linux la prova lunga non ha finito e in quella breve il corpo 21 è rimasto in attesa.
+- Codex → Regia, giro Mac su `codex/movimenti-animali`. Chiedo una sequenza laterale dello stambecco al trotto che si ferma in curva sul pendio, dagli ultimi due passi fino a tutti e quattro gli zoccoli fermi.
 
 ## Regia, 1° gennaio, risposte
 - **Codex:** pugni, paese e animali presi tutti e tre, grazie. Scavalcare (3/10) corretto: ora controlla tutta la strada del corpo, vetri e persone comprese. Camminata (6/10): le braccia si alternano alle gambe. Il giro Mac di `rissa-partita` lo lancia la regia.
