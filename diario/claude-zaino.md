@@ -69,3 +69,11 @@
 - Quando un premio arrivava in mano il braccio cambiava posa in un fotogramma: 28 cm sugli sci, 67-72 in tavola con la palla. Ora il peso cresce e cala piano e si riparte da dove sta il braccio: 3-6 cm con la palla, 8-13 nell'urlo.
 - In tavola le due mani ora si trovano sulla palla mentre la pigiano (polsi a 17 cm, prima 29-36).
 - Prova: `urlo-tavola.mjs`. Da vedere nelle foto del prossimo giro.
+
+## Quarto pezzo del 2 gennaio: il cambio dell'arma (`armi.js`, col sì della regia)
+- Prima: a fine cambio arma e mano saltavano di 64-96 cm in un fotogramma; cambiando mentre si mira la sinistra saltava di 86 cm e la testa di 32°.
+- Ora l'arma, una volta in mano, torna appesa per la strada di fianco. Chi ci ripensa riprende l'arma da dove sta. La destra aspetta alla bocca dello zaino, la sinistra lascia l'astina e scende, busto e testa tornano piano. Se le mani si bloccano a metà l'arma si appoggia piano alla schiena. Le munizioni della stessa arma non rifanno il gesto.
+- Con calma dura circa 2,1 s (prima 1,4 più lo scatto), di fretta 1,5. Ogni volta un po' diverso. Si può mirare dopo 0,7 s con calma e 0,5 di fretta (prima 0,62).
+- Mirino, spari e protezioni non sono cambiati. Anche adesso chi cambia mentre mira deve ripremere la mira.
+- Prova: `cambio-arma.mjs`, 81 controlli: al massimo 16-20 cm a fotogramma, 24 di fretta. `arma-corpo.mjs` era rossa prima e lo è ancora: i casi rossi cambiano col punto della curva in cui si misura, e spostando la misura escono anche col codice di prima.
+- Foto dell'urlo e della palla viste sul Mac (giro 53304082537): braccia larghe, viso libero, due mani sulla palla.
