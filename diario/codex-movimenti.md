@@ -277,6 +277,23 @@ Le foto sono quelle delle altre chat. Sotto 9 il gesto resta aperto. Il voto rig
 
 I giri di impianti, zaino e Krampus hanno salvato materiale ma sono rossi nel complesso. Per le mosse della regia ho letto le foto in dopo.log. Il controllo [paese-11](https://github.com/mengo1234/spigolo/actions/runs/53143194994) mostra un tratto di neve e il giocatore sul margine. Ronda e fila alla fermata non viste in questa immagine.
 
+## Passanti, mezzo passo di lato del 2 gennaio
+
+Quando il giocatore passa davanti a chi aspetta, il mezzo passo non spinge più di lato i piedi fermi. Il passante controlla il terreno a metà e alla fine del passo, anche nella direzione in cui si sta ancora muovendo se il varco si chiude.
+
+Il [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53287441549) perdeva una lite e un ritrovo su tre. Il [confronto con main](https://github.com/mengo1234/spigolo/actions/runs/53288633799) e le [tre varianti](https://github.com/mengo1234/spigolo/actions/runs/53289054214) hanno isolato il problema. Ho tolto il limite laterale durante la marcia e mantenuto lo stop a piedi fermi.
+
+Nel [giro 53289410336](https://github.com/mengo1234/spigolo/actions/runs/53289410336) passano le prove sui due lati a 12, 30, 60 e 120 fotogrammi al secondo, con arresto, cambio del lato libero e ostacolo a metà passo. Verdi anche strada-viva, protetti-urti, bambini-salvi e compilazione. Nella giornata completa lite, ritrovo e guanto finiscono tre volte su tre. Alle 16,6 restano 62 fotogrammi dentro un muro, come su main. Mezzo passo in partita, non visto. Resta da controllare da vicino se i piedi scivolano durante la frenata del corpo.
+
+## Krampus, nuove foto del 2 gennaio
+
+Nel [giro 53285431598](https://github.com/mengo1234/spigolo/actions/runs/53285431598) la prova della gara fallisce. In passato.jpg e ripassa.jpg Zack è ancora davanti di 4 e poi 5,2 metri. Sorpasso non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Vroni festeggia | 7/10 | In gara/vince.jpg alza entrambe le braccia mentre il giocatore è a terra. In vince-gioco.jpg è già a 14,2 metri e le mani si distinguono appena. |
+| Zack richiama il giocatore | 2/10 | In gara/chiama.jpg la manica a vento gli copre la testa. In chiama-gioco.jpg a 32 metri il gesto è invisibile. |
+
 ## Fermo
 Il cervo controlla lo spazio davanti al muso prima di chinarsi. L'altezza della neve guida il collo. Un allarme interrompe il gesto. Da vedere nel gioco, specie sui pendii ripidi. Foto e voto della regia in attesa.
 
@@ -395,3 +412,20 @@ Contro un adulto con scheletro attivo, ogni palmo segue il proprio percorso fra 
 [Giro 53293701908](https://github.com/mengo1234/spigolo/actions/runs/53293701908) su main 483ef52c. Verdi protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione. Su 75 simulazioni a 30, 60 e 120 fps, 15 contatti singoli e zero nei 60 casi di schivata, muro, maestro o interruzione. Si conta il contatto prima degli effetti.
 
 Guanto e spinta in partita, non visto. Il [giro 53290768231](https://github.com/mengo1234/spigolo/actions/runs/53290768231) mostra sette panoramiche. Chiesta alla regia anche la ripresa della spinta.
+
+## Lumpi smarrito, 2 gennaio
+
+[Giro Krampus 53291441319](https://github.com/mengo1234/spigolo/actions/runs/53291441319). Il giro è rosso con «NO foto 14». I controlli delle distanze da protetti e adulti sono verdi.
+
+| Gesto | Voto | Difetto visibile |
+|---|---|---|
+| Cerca la strada | 5/10 | In smarrito/cerca-lui.jpg a 95,48 s l'avambraccio copre gli occhi e la mano si confonde con i ciuffi della fronte. Sembra coprirsi il viso. |
+| Ringrazia | 2/10 | In smarrito/grazie.jpg la mano si confonde col busto. In smarrito/grazie-gioco.jpg a 135,47 s Lumpi è già fuori campo, 7,5 metri dietro al giocatore. Gesto dalla camera di gioco, non visto. |
+
+## Contatto dello scarpone, 2 gennaio
+
+Per gli adulti con scheletro attivo conta il percorso della punta del piede che calcia dopo la posa. Controllo gli ostacoli all'altezza della gamba. Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53300218049) la posa portava il piede fino a un adulto a 1,5 metri. Ora la caviglia si ferma alla portata di coscia e tibia.
+
+[Giro finale 53300423863](https://github.com/mengo1234/spigolo/actions/runs/53300423863) con main 483ef52c. Su 120 simulazioni del calcio basso, 12 contatti singoli da vicino e nessuno negli altri 108 casi. Entrambi i piedi a 30, 60 e 120 fps, schivata, muro, maestro, bambino, allievo, classe, interruzione, caduta e distanza di 1,5 metri. Verdi anche le 75 simulazioni delle mani, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti, piedi-affondo e compilazione.
+
+La prova conta le autorizzazioni al contatto prima degli effetti. Calcio in partita e variante con adulto a terra, non visto. Personaggi senza scheletro attivo invariati.
