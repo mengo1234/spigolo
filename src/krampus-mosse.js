@@ -240,7 +240,7 @@ export class Mosse {
 
   /** Un quadro. mondo: { tu, vicini } (chi c'è attorno, con bimbo / bambino / ruolo). */
   passo(dt, mondo) {
-    if (dt <= 0) return; dt = min(dt, .1); const c = this.c, T = c.T; this.t += dt; if (mondo) { if (mondo.tu && !this.altro) this.tu = mondo.tu; this.vicini = mondo.vicini ?? this.vicini } if (c.aria && !this.strati.some((s) => s.nome === 'saltello')) c.aria = 0 // un salto lasciato a metà da una zuffa
+    if (dt <= 0) return; dt = min(dt, .1); const c = this.c, T = c.T; this.t += dt; if (mondo) { if (mondo.tu && !this.altro) this.tu = mondo.tu; this.vicini = mondo.vicini ?? this.vicini } if (c.aria && !this.strati.some((s) => s.G.vola)) c.aria = 0 // un salto lasciato a metà da una zuffa
     if (this.R) return this.lotta(dt); if (this.S) return this.scivola(dt)
     this.imp = this.lat = this.svolta = this.caricoLato = this.zitte = 0; this.verso_ = null
     // un bambino che si avvicina ferma tutto, a qualunque punto fosse il gesto
