@@ -8,7 +8,7 @@ node prove/iphone-servi.mjs sito 5480 > $O/pagina.txt 2>&1 &
 xcrun simctl list runtimes | grep -i ios | tail -3
 ID=$(xcrun simctl list devices available | grep -E "iPhone 1[5-9]" | tail -1 | grep -oE "[0-9A-F-]{36}"); xcrun simctl list devices available | grep "$ID"
 xcrun simctl boot "$ID"; al 240 xcrun simctl bootstatus "$ID" -b | tail -1; sleep 8; al 40 xcrun simctl openurl "$ID" http://127.0.0.1:5480/
-for i in $(seq 1 16); do sleep 10
+for i in $(seq 1 26); do sleep 10
   ps -axo rss,comm | grep -iE "WebKit.(WebContent|GPU)" | awk -v t=$((i*10)) '{n=$1; $1=""; m=split($0,a,"/"); printf "%ss %d MB %s\n", t, n/1024, a[m]}' >> $O/memoria.txt
   [ $((i%4)) = 0 ] && al 15 xcrun simctl io "$ID" screenshot $O/foto-$((i*10)).png > /dev/null 2>&1; grep -c "STATO sci" $O/pagina.txt | grep -qE "^([1-9][0-9])$" && break; done
 al 15 xcrun simctl io "$ID" screenshot $O/foto-fine.png > /dev/null 2>&1
