@@ -2,7 +2,7 @@
 // Chi è davanti lo dicono i fatti: quanto corri tu, quanto corre lui, quanto fiato gli resta. Non ti viene mai addosso, e coi bambini in pista va piano e non fa gare.
 // Qui c'è chi decide, senza grafica (prove/krampus-gara.mjs). Lo scivolare lo fa krampus-giornata.js, la posa krampus-mosse.js.
 import { lungo } from './comparse.js'
-const { hypot, abs, min, max, sin } = Math, lim = (v, a, b) => min(b, max(a, v))
+const { hypot, abs, min, max, sin, exp } = Math, lim = (v, a, b) => min(b, max(a, v))
 
 /** vede: metri da cui ti nota; corre: m/s da cui stai sciando; piu: quanto può andare oltre il suo passo; stacco: metri che vuole darti; largo: metri fra te e lui di lato; perso: metri oltre cui la gara finisce; pausa: secondi prima di un'altra; bimbi: metri dai protetti. */
 export const GARA = { vede: 17, corre: 4, piu: 6, stacco: 3.5, largo: 2.4, perso: 55, pausa: 75, bimbi: 14, bordo: 8 }
@@ -17,7 +17,7 @@ export class Gara {
   }
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu, L = K.L; if (!tu || !(dt > 0)) return; const u = K.accorge.v; let vicini = false
-    for (const k of L) { k.scansa = null; if (k.stato === 'scia' && !k.nascosto && !k.perso && hypot(k.x - tu.x, k.z - tu.z) < GARA.perso + 15) vicini = true; else if (k.gara) this.smette(k) }
+    this.turno = (this.turno ?? 0) + 1; for (const k of L) { k.scansa = null; if (k.stato !== 'scia' || k.nascosto) k.scudo = null; else if ((this.turno + k.i) % 6 === 0) k.scudo = hypot(k.x - tu.x, k.z - tu.z) < 110 ? K.M.protetti(k.x, k.z, 26) : null; if (k.stato === 'scia' && !k.nascosto && !k.perso && hypot(k.x - tu.x, k.z - tu.z) < GARA.perso + 15) vicini = true; else if (k.gara) this.smette(k) }
     const q = vicini ? this.dove(tu, u) : this.qui = null
     for (const k of L) {
       if (k.stato !== 'scia' || k.nascosto || k.perso) continue
@@ -40,10 +40,11 @@ export class Gara {
   uno(k, dt, q, tu, occupato) {
     const G = k.gara, K = this.K, I = k.nota.indole; G.t += dt; const passo = k.chi.scia, massimo = passo + GARA.piu * (.75 + .25 * min(1.4, k.chi.sci))
     if (G.fase === 'fine') { G.v = passo * .85; G.l = G.riga; if (G.t > G.fino) this.smette(k); return }
-    if ((G.guardia = (G.guardia ?? 0) - dt) <= 0) { G.guardia = .4; if (this.bimbi(k)) { K.manda('gara', k, { che: 'bimbi' }); this.smette(k); k.calma = K.t + 6; return } }
+    if ((G.guardia = (G.guardia ?? 0) - dt) <= 0) { G.guardia = .4; if (this.bimbi(k)) { if (!(G.tregua > K.t)) { K.manda('gara', k, { che: 'bimbi' }); G.gesto = null } G.tregua = K.t + 1.6 } }
     if (!q || occupato) { // sei caduto, o sei uscito di pista: si gira a guardare, e se tirava ha vinto lui
       G.fermo += dt; G.v = passo * .7; if (G.fermo > (tu.giu || tu.terra ? .6 : 1.5)) this.fine(k, !!(tu.giu || tu.terra) && G.fase === 'gara', null); return }
     const avanti = k.s - q.s; G.avanti = avanti
+    if (G.tregua > K.t) { G.v = min(passo * .7, 7); G.uovo *= exp(-dt * 3); G.occhi = max(G.occhi, 1); G.davanti = avanti > 0; G.ferma_ = (G.ferma_ ?? 0) + dt; if (G.ferma_ > 25 || abs(avanti) > GARA.perso) this.smette(k); return } // ci sono bambini: si tira su, va piano e gira al largo. Passati loro, si riprende
     if (G.fase === 'guarda') { G.v = lim(q.v, passo * .6, passo + 1.5); G.l = G.riga = lim(k.l, -GARA.bordo, GARA.bordo); if (G.t < G.fino) return
       if (!G.ci) { this.gesto(k, 'no', 1.3); G.fase = 'fine'; G.riga = k.l; G.t = 0; G.fino = 1.6; return } G.fase = 'gara'; G.t = 0; this.gesto(k, 'sfida', 1.5); return }
     // il fiato: lo spende chi va oltre il suo passo, lo riprende chi ti sta dietro al riparo
@@ -52,7 +53,7 @@ export class Gara {
     const vuole = G.stanco ? -5 : GARA.stacco + 1.5 * sin(G.t * .31 + G.onda), v = q.v + lim((vuole - avanti) * .42, -3.5, 4.2); G.v = lim(v, 2.5, G.stanco ? min(massimo, passo + 1.2) : massimo)
     // da che parte: resta dalla sua, e cambia solo quando sei lontano o lì finisce la pista
     const largo = GARA.largo + .5 + .35 * sin(k.s / 23 + G.onda); if (abs(q.l + G.lato * largo) > GARA.bordo + 1 && abs(avanti) > 5) G.lato = -G.lato; G.riga = G.l = lim(q.l + G.lato * largo, -GARA.bordo - 2, GARA.bordo + 2)
-    G.uovo += ((G.stanco ? .1 : lim((k.v - passo * .8) / 4, 0, 1) * (abs(avanti) < 14 ? 1 : .6)) - G.uovo) * min(1, dt * 2.5)
+    G.uovo += ((G.stanco ? .1 : lim((k.v - min(passo * .65, 7.5)) / 3.5, 0, 1) * (abs(avanti) < 14 ? 1 : .6)) - G.uovo) * min(1, dt * 2.5)
     // chi passa chi
     if (!G.davanti && avanti > 1.6) { G.davanti = true; G.sorpassi++; this.gesto(k, this.caso() < .5 ? 'pugno' : 'sfida', 1.5) } else if (G.davanti && avanti < -1.6) { G.davanti = false; G.sorpassi++; if (!G.stanco || this.caso() < .5) this.gesto(k, 'rabbia', 1.3) }
     if ((G.occhi -= dt) < 0) { G.occhi = this.tra(3.5, 7); if (avanti > 12) this.gesto(k, 'vieni', 2); else this.gesto(k, 'guarda', this.tra(.8, 1.4)) }

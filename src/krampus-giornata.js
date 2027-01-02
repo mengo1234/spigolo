@@ -1,6 +1,7 @@
 // La giornata dei Krampus. Nessun orario: ognuno ha fame, sonno, noia, freddo e voglia di compagnia, e fa quello che in quel momento gli pesa di più.
 // Chi sta facendo una cosa tende a finirla; quello che fanno gli altri tira (se tre mangiano, mangi anche tu); se uno resta fuori troppo, gli altri se ne accorgono e uno va a prenderlo.
 // Solo numeri: chi disegna legge x, z, rotta, v, stato. I gesti da fermi sono di intenzioni.js e di krampus-mosse.js, i posti di krampus-villaggio.js.
+import { cedi } from './bambini-salvi.js'
 import { posto, lungo } from './comparse.js'
 import { POSTI, quotaPark, nelMondo, versoLocale } from './krampus-posti.js'
 
@@ -218,8 +219,10 @@ export class Banda {
     const gara = k.gara; if (gara && k.s <= fine - 30) k.v = Math.max(0, v0 + lim(gara.v - v0, -4.5 * dt, 3.2 * dt)) /* krampus-gara.js */; else if (k.calma > this.t) k.v = Math.max(3, v0 - 3 * dt) // ci sono bambini: piano
     k.s = Math.min(fine, k.s + k.v * dt); const [amp, onda] = k.chi.curve ?? [3.5 + 2 * Math.sin(k.i * 2.3), 30 + 5 * k.i], G = this.accanto(k); let vuole = amp * Math.sin(k.s * 6.283 / onda + k.i) + 3 * Math.sin(k.s / 90 + k.i * 1.7); if (G && Math.abs(G.s - k.s) < 14) vuole = k.i < G.i ? 4.6 + amp * Math.sin(k.s * 6.283 / onda) : -G.l /* a specchio */; else for (const q of this.L) if (q !== k && q.stato === 'scia' && !q.perso && Math.abs(q.s - k.s) < 6 && Math.abs(q.l - k.l) < 2.2) vuole += (k.l > q.l || k.l === q.l && k.i > q.i ? 2.6 : -2.6) // non si passano attraverso
     if (gara) vuole = gara.l; if (k.scansa) { const a = k.scansa, f = k.l >= a.l ? 1 : -1; if ((vuole - a.l) * f < a.largo) vuole = a.l + f * a.largo } // a chi gioca si gira al largo
+    const scudo = k.scudo?.length ? k.scudo : null; if (scudo) { const T = posto(via, k.s); for (const b of scudo) { b.x += (b.vx ?? 0) * dt; b.z += (b.vz ?? 0) * dt; const dx = b.x - k.x, dz = b.z - k.z, a = dx * T.tx + dz * T.tz, l = k.l - dx * T.tz + dz * T.tx; if (a < -2 || a > 8 + 1.3 * k.v || Math.abs(vuole - l) > 3.2) continue; let f = k.l >= l ? 1 : -1; if (Math.abs(l + f * 3.2) > 10) f = -f; vuole = l + f * 3.2 } } // bambini, allievi e maestri: ci passa a più di tre metri
     const Q0 = { x: k.x, z: k.z }; k.l += lim((vuole - k.l) * 1.6, -0.55 * k.v, 0.55 * k.v) * dt
-    let Q = posto(via, k.s, k.l); const lungo = dist(Q, Q0), piu = k.v * dt * 1.12; if (lungo > piu && piu > 0) { k.s -= k.v * dt * (1 - piu / lungo); Q = { x: Q0.x + (Q.x - Q0.x) * piu / lungo, z: Q0.z + (Q.z - Q0.z) * piu / lungo } } // all'esterno di una curva stretta la strada è più lunga: non si accelera di colpo, e il punto sulla pista aspetta
+    let Q = posto(via, k.s, k.l); const fatta = dist(Q, Q0), piu = k.v * dt * 1.12; if (fatta > piu && piu > 0) { k.s -= k.v * dt * (1 - piu / fatta); Q = { x: Q0.x + (Q.x - Q0.x) * piu / fatta, z: Q0.z + (Q.z - Q0.z) * piu / fatta } } // all'esterno di una curva stretta la strada è più lunga: non si accelera di colpo, e il punto sulla pista aspetta
+    if (scudo) { const m = { x: Q0.x, z: Q0.z, vx: (Q.x - Q0.x) / dt, vz: (Q.z - Q0.z) / dt, raggio: .7, frena: 6 }; if (cedi(m, scudo, dt)) { Q = { x: Q0.x + m.vx * dt, z: Q0.z + m.vz * dt }; const P = lungo(via, Q.x, Q.z, k.s); k.s = Math.min(fine, P.s); k.l = P.l; k.v = Math.min(k.v, Math.hypot(m.vx, m.vz)) } } // e se non c'è posto frena prima
     k.x = Q.x; k.z = Q.z; if (dist(k, Q0) > 0.01) this.volta(k, Math.atan2(k.x - Q0.x, -(k.z - Q0.z)), dt, 2.6)
     if (k.chi.saltini) { if (k.volo) { k.volo.vy -= 9.81 * dt; k.volo.t += dt; k.alto += k.volo.vy * dt; if (k.alto <= 0) { k.alto = 0; k.volo = null; k.dopo_ = k.s + 5 + 9 * this.caso() } } else if (k.s > (k.dopo_ ?? 0) && k.v > 5) k.volo = { vy: 1.3 + 0.8 * this.caso(), t: 0 } }
     // Chi non sa orientarsi, se è stanco o col buio, a metà pista si siede e aspetta che venga qualcuno. Non lo ammette.
