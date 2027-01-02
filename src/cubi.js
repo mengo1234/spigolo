@@ -203,7 +203,7 @@ export class Cubi {
     } else { this.coda = null; for (const q of Object.values(this.mani)) q.visible = false }
     if (d.caduta) L.tronca(); else if (L.carica && (d.trick || OGGETTI[this.ho?.id]?.gesto !== 'lancio')) L.smetti() // chi cade o fa un trick la tiene in mano
     if (L.passo(dt) && this.ho) { const e = this.usa(d, G, A.mano?.(1)); if (e) out.push(e) }
-    this.urlo = this.urlo > 0 && this.urlo < 1.15 && !d.caduta ? this.urlo + dt * (this.urla?.v ?? 1) : 0; d.posaCubi = (p) => { if (p.scalzo) A.corpo?.()?.merenda?.frugaAPiedi(p); this.vesti(p, S); this.corpo.vesti(p); this.coglie.vesti(p, A.corpo?.()) }; this.cogli(dt, S); d.dopoPosa = (T) => { const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']; if (m?.visible && m.parent === T.gruppo && (L.attivo || d.piedi)) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) } } // nel lancio la mano corre: la palla si rimette fra le dita a corpo già messo
+    this.urlo = this.urlo > 0 && this.urlo < 1.15 && !d.caduta ? this.urlo + dt * (this.urla?.v ?? 1) : 0; d.posaCubi = (p) => { if (p.scalzo) A.corpo?.()?.merenda?.frugaAPiedi(p); this.vesti(p, S); this.corpo.vesti(p); this.coglie.vesti(p, A.corpo?.()) }; this.cogli(dt, S); this.dS = S; d.dopoPosa = (T) => this.rimetti(T, d); const P = d.piedi; if (P && !P.dopo?.cubi) { const prima = P.dopo; P.dopo = Object.assign((T, q) => { prima?.call(P, T, q); this.rimetti(T, d) }, prima, { cubi: true }) } // a piedi il disegno chiama questo, non dopoPosa
 
     // ── le palle in volo e quelle che rotolano
     this.palle = this.palle.filter((b) => {
@@ -240,10 +240,17 @@ export class Cubi {
     return out
   }
   /** Che cosa c'è da prendere qui attorno, e quali mani sono libere: il resto lo fa prendi-passando.js. */
+  /** A corpo già messo: nel gesto la mano corre, e quello che tiene le resterebbe indietro di un fotogramma (22 cm a piedi). */
+  rimetti(T, d) {
+    const m = this.mani[this.inMano !== undefined && this.ho ? (this.ho.id === 'pallone' ? 'palla' : this.ho.id) : '']
+    if (m && this.tiro.attivo && this.tiro.partita && this.tiro.u < this.tiro.ore.parte + 0.3) m.visible = false // appena partita vola quella vera: nello stesso fotogramma se ne vedevano due
+    if (m?.visible && m.parent === T.gruppo && (this.tiro.attivo || d.piedi)) { T.dita.dove(this.inMano, PRESA[this.ho.id], this.posto); m.position.setFromMatrixPosition(this.posto); m.quaternion.setFromRotationMatrix(this.posto) }
+    this.dS?.R?.extra?.azione?.granate?.rimetti?.(T)
+  }
   cogli(dt, S) {
     const d = S.d, E = S.R?.extra, R = this.coglie; if (E?.segnali) E.segnali.coglie = R; const W = d.piedi, r = d.corsa ?? d.rotta, vx = W ? W.vx : Math.sin(r) * d.v, vz = W ? W.vz : -Math.cos(r) * d.v, cose = [], vicino = (d.v ?? 0) * 0.55 + 2.5, M = E?.azione, armato = (M?.armi?.kk ?? 0) > 0.05 || !!M?.armi?.ric
     for (const q of this.lista) if (Math.abs(q.x - d.x) < vicino && Math.abs(q.z - d.z) < vicino && Math.abs((d.y ?? q.y) - q.y) < 1.7) cose.push({ q, x: q.x, y: q.y + 1.06, z: q.z, presa: !!q.rotto })
-    if (!((d.uovo ?? 0) > 0.5)) for (const m of E?.segnali?.vicine ?? []) if (m.l < vicino && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < 1.6) cose.push({ q: m, x: m.x, y: m.y, z: m.z, presa: !!m.presa })
+    if (!((d.uovo ?? 0) > 0.5)) for (const m of E?.segnali?.vicine ?? []) if (m.l < vicino && Math.abs((d.y ?? m.y - 0.9) + 0.9 - m.y) < 1.6) cose.push({ q: m, x: m.qui?.[0] ?? m.x, y: m.qui?.[1] ?? m.y, z: m.qui?.[2] ?? m.z, raggio: 0.306, presa: !!m.presa })
     for (const b of R.b) if (b.cosa && !cose.some((c) => c.q === b.cosa.q)) cose.push({ ...b.cosa, presa: !!(b.cosa.q.presa || b.cosa.q.rotto) }) // appena presa esce dall'elenco delle vicine
     R.passo(dt, { d, vx, vz, cose, svelto: this.fretta, baule: E?.giochi?.zampillo, ferma: !!(d.caduta || d.trick || d.mezzo || d.tuffo || W?.nuoto || (W?.postura?.q ?? 0) > 0.3), occupate: [armato || (!!this.ho && this.palla.t < this.palla.dura * 1.15) || this.urlo > 0 || this.tiro.attivo, armato || !!this.ho || !!M?.granate?.ho || this.tiro.attivo || !!M?.granate?.gesto.attivo] })
   }
