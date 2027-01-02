@@ -1,5 +1,19 @@
 # Movimenti degli animali
 
+## Krampus sotto la nevicata, 2 gennaio
+
+**Scrollata di gruppo 5/10.** I tre giri passano, ma i primi quattro si scrollano sempre nello stesso ordine e quasi allo stesso ritmo. In `imbianca/neve-scrolla-2.jpg` Hias china la testa. In `neve-dopo.jpg` è già dritto e si piega Murl. Per Vroni e Zack la prova registra gli orari, gesto non visto nelle foto.
+
+| Giro | Da Hias a Murl | Da Murl a Vroni | Da Vroni a Zack |
+|---|---|---|---|
+| [53239667709](https://github.com/mengo1234/spigolo/actions/runs/53239667709) | 1,80 s | 1,78 s | 1,79 s |
+| [53241027048](https://github.com/mengo1234/spigolo/actions/runs/53241027048) | 1,80 s | 1,79 s | 1,78 s |
+| [53242191350](https://github.com/mengo1234/spigolo/actions/runs/53242191350) | 1,80 s | 1,78 s | 1,79 s |
+
+Nell’ultimo giro Perchta segue dopo 0,71 s. Per verificare la varietà in partita, controllare se cambia la sequenza quando il vicino guarda altrove o ha già poca neve sul pelo.
+
+**Hias nella neve fonda 6/10.** In `neve-cammina.jpg` si vedono il solco e la neve sulle gambe dopo 2,22 m di cammino. I piedi sono immersi e le gambe quasi affiancate. Passaggio del peso tra i due piedi non visto.
+
 ## Krampus e neve sollevata dagli sci, 2 gennaio
 
 Passano i giri [53235684536](https://github.com/mengo1234/spigolo/actions/runs/53235684536) e [53237300244](https://github.com/mengo1234/spigolo/actions/runs/53237300244). I voti riguardano le foto in partita del secondo giro, cartella `spruzzo/`.
