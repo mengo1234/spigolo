@@ -1,6 +1,7 @@
 // Dalla pista al sedile, senza stacchi: si entra nella corsia libera, si passa il varco, si va sul tappeto e si aspetta la propria seggiola.
 // La seggiola è una di quelle vere del convoglio: si sceglie la prima vuota che passa quando ci sei, e ci si siede quando ti tocca le gambe.
 // Chi ci arriva tardi prende quella dopo; se ti volti o freni prima del varco, lasci la fila e torni a sciare.
+import { aggira, paliAttorno } from './camera-aggira.js'
 import { attesa, CANCELLO, equipaggio, NASTRO } from './chi-sale.js'
 import { imbarco } from './imbarco-npc.js'
 import { interasse } from './varchi-skipass.js'
@@ -102,12 +103,32 @@ export class VersoImpianto {
       const E = this[n] ??= c ? [c.x - d.x, c.y, c.z - d.z] : [p.x - d.x, p.y, p.z - d.z], x = p.x - d.x - E[0], y = p.y - E[1], z = p.z - d.z - E[2], D = Math.hypot(x, y, z), f = Math.min(1, (n === 'cM' ? 15 : 10) * Math.max(0, ora - (this.tC ?? ora)) / (D || 1))
       E[0] += x * f; E[1] += y * f; E[2] += z * f; p.set(d.x + E[0], E[1], d.z + E[2])
     }
-    this.tC = ora; if (this.q > this.via.L - 8) this.dentroCasa(pos)
+    const passo = Math.max(0, ora - (this.tC ?? ora)); this.tC = ora; if (this.q > this.via.L - 8) this.dentroCasa(pos)
+    if (this.q > Math.max(this.qV, this.via.L - 9)) { // dal varco in poi c'è gente attorno: si scosta di lato, e se non basta sale
+      const gente = [], E = this.passi ??= new Map(); for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) {
+        if (!n.vivo || Math.hypot(n.x - d.x, n.z - d.z) > 8) { E.delete(n); continue }
+        const e = E.get(n) ?? { x: n.x, z: n.z, vx: 0, vz: 0 }; if (passo > 0) { const k = Math.min(1, passo * 8), c = (a) => limita(a / passo, -4, 4); e.vx += (c(n.x - e.x) - e.vx) * k; e.vz += (c(n.z - e.z) - e.vz) * k } e.x = n.x; e.z = n.z; E.set(n, e); gente.push(e)
+      }
+      aggira(this.scansa ??= { pali: paliAttorno(this.M, d, 18) }, this.M, d, pos, passo, gente); this.dentroCasa(pos)
+      const c = this.cD, x = pos.x - d.x, z = pos.z - d.z; if (c) { const a = x - c[0], b = z - c[1], D = Math.hypot(a, b), f = Math.min(1, 11 * passo / (D || 1)); pos.x = d.x + c[0] + a * f; pos.z = d.z + c[1] + b * f } // gira svelta, non a scatti
+      this.cD = [pos.x - d.x, pos.z - d.z]
+    }
     // ti si vede sempre: mai più vicina di due metri e mezzo, e lo sguardo non ti lascia ai bordi
     if (this.q > this.via.L - 9) {
-      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5, this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
+      let x = d.x - pos.x, z = d.z - pos.z, D = Math.hypot(x, z) || 0.01; const min = Math.min(2.5 * Math.min(1, this.scansa?.r ?? 1), this.fianco(d, pos) - 0.05) /* dove è stretto passa più vicina */; if (D < min) { pos.x -= x / D * (min - D); pos.z -= z / D * (min - D); x = d.x - pos.x; z = d.z - pos.z }
       const mx = mira.x - pos.x, mz = mira.z - pos.z, da = Math.atan2(mx, mz), a = Math.atan2(x, z), fuori = gira(da - a), q = limita(fuori, -0.2, 0.2) - fuori; if (q) { const L = Math.hypot(mx, mz); mira.x = pos.x + Math.sin(da + q) * L; mira.z = pos.z + Math.cos(da + q) * L }
     }
+    this.sopraLaFila(pos, passo)
+  }
+  /** Chi sta in coda ti può coprire: allora la camera sale piano, quanto basta per vederti il petto da sopra la sua testa. */
+  sopraLaFila(pos, dt) {
+    const d = this.chi, x = d.x - pos.x, z = d.z - pos.z, L = Math.hypot(x, z) || 1, suolo = this.M.altezza(d.x, d.z), petto = suolo + 1.1; let serve = 0
+    for (const n of this.imp.vivi?.persone?.chi?.values() ?? []) {
+      if (!n.vivo) continue; const a = ((n.x - pos.x) * x + (n.z - pos.z) * z) / L, l = Math.abs((n.x - pos.x) * z - (n.z - pos.z) * x) / L, manca = L - a
+      if (a > -0.6 && manca > 0.4 && l < 0.75) serve = Math.max(serve, (petto + (n.y + 1.9 - petto) * L / manca - pos.y) * (1 - liscio(0.4, 0.75, l)))
+    }
+    serve = limita(serve, 0, Math.max(0, suolo + 3.1 - pos.y)) // sotto le tettoie ci sta ancora
+    this.su2 = (this.su2 ?? 0) + (serve - (this.su2 ?? 0)) * (1 - Math.exp(-dt * 2.6)); pos.y += this.su2
   }
   /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
   spazio(s) {

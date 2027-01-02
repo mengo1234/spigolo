@@ -1,2 +1,2 @@
-4e1d6973b3fa2bd8ab988377a5ff80c9496591b5 impianti-partenza confronto
-lancio 4cbfc5dc1c98d83da8bfe3cc1af6246825e27322 1798889825
+483ef52c868ac43572b92f93731c0eaae486572e impianti-partenza confronto
+lancio 117cc9cc8442c2242c391ba3dfe02a0568fcb2a5 1798896427
