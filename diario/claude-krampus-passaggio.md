@@ -136,4 +136,4 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 ## Ti vengono dietro (`krampus-dietro.js`)
 - A piedi, passi accanto a uno in piedi e cammini via: a volte ti segue quatto (gesto `quatto`), dietro e di lato così non copre la visuale. Ti fermi, si ferma; ti volti, si tira su e guarda altrove; gli vai incontro, sobbalza o ride. Poi torna al suo posto.
 - Mai Murl, mai sugli sci, con un'arma in mano, dopo una lite o coi bambini vicino. Chi non ne ha voglia lascia perdere per 20-50 secondi, chi l'ha fatto per 45-120.
-- Prove: `prove/krampus-dietro.mjs` (11), in partita `prove/krampus-dietro-partita.mjs`. In partita ancora da vedere.
+- Prove: `prove/krampus-dietro.mjs` (12), in partita `prove/krampus-dietro-partita.mjs`. In partita ancora da vedere.
