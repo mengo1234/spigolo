@@ -101,3 +101,10 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - Dopo quel giro: i polsi pendevano, ora i palmi guardano le fiamme (`palmi`). Da vedere in partita.
 - Mac 53215823497 (7b3454d68) tutto verde, nuvola 53216077923 verde: i palmi guardano le fiamme, visto in partita. Trovato li: chi arriva girato restava con la camera dall'altra parte del fuoco. Ora mentre ci si siede la camera viene piano alle spalle (`occhi`), e se la muove chi gioca comanda lui. Da vedere in partita.
 - Visto in partita (Mac 53217929367, codice 88b726b69, tutto verde; nuvola 53217583823 verde): la camera viene alle spalle, Murl protesta due volte e rinuncia, Bomba si rialza. Il giro prima, sullo stesso codice (Mac 53217340254), e rosso: `CONTEXT_LOST_WEBGL` a meta prova, poi foto nere e mondo fermo. Una volta su due con questo codice, mai nei sei giri precedenti. Causa non trovata: da tenere d'occhio.
+
+## Un'arma in mano fra i Krampus (`krampus-armato.js`)
+- Prima reagivano solo allo sparo. Ora vedono l'arma vera in mano (sparaneve e lanciavernice no: sono giochi) e sentono la canna addosso.
+- In mano: uno solo ti dice col palmo di abbassarla (`giu`); se resti, un altro te lo ripete una volta. La metti via: cenno di chi l'aveva chiesto.
+- Puntata: chi ha paura (`PAURA`) alza le mani (`mani`) finche miri; Murl, Zottel, Perchta e Urschl no, braccia incrociate e poi `giu`. Chi sta dietro esce dalla linea e torna dopo. Chi e di spalle o dietro un muro non lo sa. La canna in cielo o nella neve non conta.
+- Da sola non fa partire la lite (rabbia al massimo 2). Lo sparo resta di `krampus-lite.js`. Coi bambini vicini solo `mani` e `giu`.
+- Prove: `prove/krampus-armato.mjs` (20), in partita `prove/krampus-armato-partita.mjs`, pose `armato_*` nello studio. In partita ancora da vedere.
