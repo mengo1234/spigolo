@@ -1,5 +1,15 @@
 # Movimenti degli animali
 
+## Krampus e sci lasciati nella neve, 2 gennaio
+
+[Primo giro](https://github.com/mengo1234/spigolo/actions/runs/53227978462) in partita, non visto. La prova si interrompe prima delle foto. Passano entrambi i giri successivi, con nove foto ciascuno. I tempi sotto si riferiscono al [giro 53229852676](https://github.com/mengo1234/spigolo/actions/runs/53229852676), cartella `curiosa/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Hias dà un colpetto allo sci | 7/10 | Fra curiosa-guarda e curiosa-tocca Hias piega il busto e porta la mano accanto all’attacco senza salire sugli sci. A 109,2 s le dita si confondono con l’attacco scuro. La neve copre quasi tutto lo sci. La prova misura 7,5 cm di spostamento, contro 0,8 cm [nell’altro giro](https://github.com/mengo1234/spigolo/actions/runs/53228546625). |
+| Vroni si accorge del ritorno del giocatore | 6/10 | In curiosa-beccato a 132 s Vroni gira la testa verso il giocatore. La mano alzata si sovrappone al montante della rastrelliera. In curiosa-dopo si è già allontanata. Primo passo non visto. |
+| Camera del giocatore | 4/10 | A 105,2 s in curiosa-guarda si vedono Hias e gli attacchi. In curiosa-guarda-gioco lo zaino copre gli sci e si vede appena Hias dietro il casco. In curiosa-beccato-gioco Vroni è visibile, ma gli sci restano nascosti. |
+
 ## Reazioni dei Krampus al fucile, 2 gennaio
 
 [L’ultimo giro passa](https://github.com/mengo1234/spigolo/actions/runs/53224410728). Le 13 foto in partita sono nella cartella `armato/`. I voti si riferiscono a queste foto.
