@@ -208,3 +208,8 @@ Prima chi sciava non ti vedeva: era escluso da ogni reazione, e se lo guardavi s
 - 2 gennaio, dal giudizio di Codex (sfida 4, accelerazione 4): sfida rifatta con il braccio steso verso di te, alto, poi a valle; spinte con braccia e busto quando prende velocità (`k.gara.spinge`); accucciato più basso. Coi bambini in pista fa segno di andare piano, e poi o ti risfida o chiude con un no. Giro Mac 53313305640: viste in partita sfida, mani che dicono piano, risfida e accucciata; rosso per due cose, corrette dopo: fra Bomba e un altro sciatore gli veniva addosso (0,98 m), e un altro gesto poteva coprire le spinte (spinta non vista in partita).
 - Giro Mac 53289078772 verde: visti anche il sorpasso, il pugno di rabbia e quello in aria. Con gli adulti minimo 2,3 m, coi bambini 2,4 m nel giro prima.
 - Prove: `prove/krampus-gara.mjs` (17, sulla pista vera), `prove/krampus-gara-partita.mjs`. In partita ancora da vedere.
+
+## Chiusura del 2 gennaio (tutti fermi, lo chiede Fabio)
+- **Finito e unito per il 13°:** gara in pista, Krampus smarrito, cadi in pista, salti in pista (4686087c5).
+- **Ultimo pezzo in mano:** sfida e accelerazione rifatte, pausa coi bambini, Krampus che non viene addosso a Bomba per scansare un altro sciatore. Conti verdi (`prove/krampus-gara.mjs`, 23); il primo giro Mac 53313305640 era rosso, l'esito del giro di verifica va scritto qui sotto.
+- **Non fatto, resta fermo:** mano tesa e testa che fa no poco leggibili da lontano; risata dopo la botta, scrollata di gruppo e gomitata (voti 4-5 di Codex in `diario/codex-movimenti.md`); un Krampus può fermarsi dentro un cubo regalo; suoni mai ascoltati; costi da misurare sul PC; sciatori che non evitano i Krampus fermi (`cervello.js`, segnalato).
