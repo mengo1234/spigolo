@@ -75,5 +75,6 @@
 - Ora l'arma, una volta in mano, torna appesa per la strada di fianco. Chi ci ripensa riprende l'arma da dove sta. La destra aspetta alla bocca dello zaino, la sinistra lascia l'astina e scende, busto e testa tornano piano. Se le mani si bloccano a metà l'arma si appoggia piano alla schiena. Le munizioni della stessa arma non rifanno il gesto.
 - Con calma dura circa 2,1 s (prima 1,4 più lo scatto), di fretta 1,5. Ogni volta un po' diverso. Si può mirare dopo 0,7 s con calma e 0,5 di fretta (prima 0,62).
 - Mirino, spari e protezioni non sono cambiati. Anche adesso chi cambia mentre mira deve ripremere la mira.
-- Prova: `cambio-arma.mjs`, 81 controlli: al massimo 16-20 cm a fotogramma, 24 di fretta. `arma-corpo.mjs` era rossa prima e lo è ancora: i casi rossi cambiano col punto della curva in cui si misura, e spostando la misura escono anche col codice di prima.
+- Prova: `cambio-arma.mjs`, 90 controlli: al massimo 18-20 cm a fotogramma, 24 di fretta. `arma-corpo.mjs` era rossa prima e lo è ancora: i casi rossi cambiano col punto della curva in cui si misura, e spostando la misura escono anche col codice di prima.
 - Foto dell'urlo e della palla viste sul Mac (giro 53304082537): braccia larghe, viso libero, due mani sulla palla.
+- Primo giro di foto (53307045097): in tavola la canna passava davanti al viso mentre tornava sulla schiena. Ora passa di fianco con la canna in alto, e si misura: petto da 41-67 mm a 0. Il fucile grosso non affonda più nello zaino.

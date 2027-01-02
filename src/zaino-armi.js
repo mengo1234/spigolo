@@ -76,7 +76,8 @@ export class Appoggio {
     this.di = { g, pieno: Z.pieno }
   }
   /** o: l'impugnatura all'altezza del petto; fuori: via dalla schiena. Restituisce { a, b }: quanto sta fuori l'impugnatura e quanto l'arma s'inclina lungo la canna. Tutto nelle coordinate del corpo. */
-  passo(tu, id, g, { o, canna, lato, fuori, gira, steso, testa }, dt) {
+  passo(tu, id, g, { da, o, canna, lato, fuori, gira, steso, testa }, dt) {
+    if (da) { this.a = this.id = undefined; this.b = 0 } // da: misura da capo, e ci si arriva subito
     const Z = tu.zaino, m = Z?.maglia; if (!Z?.visible || !m || !Z.osso) { this.a = undefined; return null }
     const F = this.forma(id, g, gira), inv = (this.inv ??= new Matrix4()).copy(tu.gruppo.matrixWorld).invert()
     if (this.di?.g !== m.geometry || Math.abs(this.di.pieno - Z.pieno) > .08 || this.id !== id) { this.id = id; this.scegli(Z, inv, o, canna, lato, fuori, this.griglia(F, g, gira)) }
@@ -90,6 +91,6 @@ export class Appoggio {
     if (n < 2) return null; c /= quante; let meglio = 9, a = 0, b = 0 // l'asta si ferma dove il suo mezzo sta più in basso senza bucare niente
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const q = Math.min(.25, Math.max(-.45, (Y[j] - Y[i]) / (X[j] - X[i]))); let k = -9; for (let z = 0; z < n; z++) k = Math.max(k, Y[z] - q * X[z]); if (k + q * c < meglio) { meglio = k + q * c; a = k; b = q } }
     a -= .012; // la stoffa cede un poco
-    const f = this.a === undefined ? 1 : 1 - Math.exp(-dt * 9); this.a = this.a === undefined ? a : this.a + (a - this.a) * f; this.b += (b - this.b) * f; return this
+    const f = this.a === undefined ? 1 : 1 - Math.exp(-dt * 9); this.a = this.a === undefined ? a : this.a + (a - this.a) * f; this.b += (b - this.b) * f; if (da) this.id = undefined /* da appesa si rimisura, a corpo fermo */; return this
   }
 }

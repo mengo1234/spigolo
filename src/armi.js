@@ -64,6 +64,7 @@ export function cilindro(ox, oy, oz, dx, dy, dz, x, y, z, r, alto) {
 
 /** Dove sta un'arma lunga mentre la ricarichi, dal petto: canna (avanti, su, destra), poi impugnatura (destra, su, avanti). Lo sparaneve è largo: più avanti e più coricato. */
 const RICARICA = [.55, .7, -.38, .1, -.13, .3], NEVE_VICINO = [.5, .7, -.6, .0, -.1, .23], RICARICA_NEVE = [.7, .5, -.5, .1, -.12, .47]
+const FIANCO = [.72, -.1, .02] // destra, su, avanti: il punto che tira verso di sé l'arma mentre va e viene dalla schiena nel cambio
 export class Armi {
   constructor({ mondo, suoni }) {
     try { this.vista = localStorage.getItem('spigolo-mira') === 'occhi' } catch { this.vista = false } // da dietro la spalla o con gli occhi suoi: l'ultima scelta resta
@@ -240,8 +241,9 @@ export class Armi {
     this.quantoAperto = this.maneggio.S && this.maneggio.K.pezzi.canne ? quanto(this.maneggio.K.pezzi.canne, this.maneggio.t) : 0
     // sulla schiena: di traverso, la canna oltre la spalla sinistra, di piatto contro la giacca
     const giuS = this.basso?.steso ?? 0, canna = su.clone().multiplyScalar(0.9 - .1 * giuS).addScaledVector(assS, -0.43 - .17 * giuS).normalize() /* da sdraiati più di traverso: la canna passa di fianco al casco */, dietro = fronte.clone().negate(), z = canna.clone().negate(), x = dietro.clone().addScaledVector(z, -dietro.dot(z)).normalize(), y = V().crossVectors(z, x)
-    const oS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085), posa = U.pezzi && !this.cambio && kk < .02 ? (this.appoggio ??= new Appoggio()).passo(tu, this.arma.id, g, { o: oS, canna, lato: y.clone(), fuori: dietro, gira: grossa ? 0 : 1.05, steso: giuS, testa: tu.atleta?.W?.Head?.q && V(0, .1, 0).applyQuaternion(tu.atleta.W.Head.q).add(tu.atleta.W.Head.p) }, this.dt ?? 1 / 60) : null
+    const oS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085), prova = U.pezzi && this.cambio?.fuori && !this.cambio.posato && kk > .98 /* appena in mano si prende la misura di quella nuova: tornando sulla schiena usava quella della vecchia, e una grossa affondava nello zaino */, posa = prova || U.pezzi && !this.cambio && kk < .02 ? (this.appoggio ??= new Appoggio()).passo(tu, this.arma.id, g, { da: prova, o: oS, canna, lato: y.clone(), fuori: dietro, gira: grossa ? 0 : 1.05, steso: giuS, testa: tu.atleta?.W?.Head?.q && V(0, .1, 0).applyQuaternion(tu.atleta.W.Head.q).add(tu.atleta.W.Head.p) }, this.dt ?? 1 / 60) : null
     if (this.cambio && U.pezzi && this.cambio.t > .3) (this.appoggio ??= new Appoggio()).prepara(this.arma.id, g, grossa ? 0 : 1.05)
+    if (prova) this.cambio.posato = true
     if (posa) this.sulDorso = { a: posa.a, b: posa.b }; else if (!tu.zaino?.visible) this.sulDorso = null; const D = this.sulDorso; if (D) { canna.addScaledVector(dietro, D.b).normalize(); z.copy(canna).negate(); x.copy(dietro).addScaledVector(z, -dietro.dot(z)).normalize(); y.crossVectors(z, x) }
     if (!grossa) { const gira = 1.05 * (1 - (this.basso?.steso ?? 0)) /* da sdraiati si corica di piatto sullo zaino */, c = Math.cos(gira), k = Math.sin(gira), x0 = x.clone(); x.multiplyScalar(c).addScaledVector(y, -k); y.multiplyScalar(c).addScaledVector(x0, k) } // girata sotto: la cinghia passa verso la schiena, non per aria
     const qS = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), pS = petto.clone().addScaledVector(su, -0.17).addScaledVector(assS, 0.085).addScaledVector(fronte, D ? -D.a : -this.fondo(tu, petto, fronte) - (grossa ? 0.055 : 0))
@@ -272,6 +274,11 @@ export class Armi {
     }
     // dalla schiena alla spalla passa di fianco, non attraverso il corpo
     const u = liscio(.34, 1, kk), giro = Math.sin(Math.PI * u); g.quaternion.copy(qS).slerp(qM, u); g.position.copy(pS).lerp(pM, u).addScaledVector(assS, .27 * giro).addScaledVector(fronte, .26 * giro)
+    if (this.cambio && !giuS && !this.miraOra) { // nel cambio la canna resta in alto mentre l'arma passa di fianco alla spalla: per la via più corta tagliava davanti al viso
+      const alta = su.clone().multiplyScalar(.95).addScaledVector(assS, .3).addScaledVector(fronte, .12).normalize(), z = alta.negate(), y = V(0, 1, 0).applyQuaternion(qS).add(V(0, 1, 0).applyQuaternion(qM)); if (y.addScaledVector(z, -y.dot(z)).lengthSq() < .05) y.copy(assS).addScaledVector(z, -assS.dot(z)); y.normalize()
+      const qF = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(y, z), y, z)), pF = petto.clone().addScaledVector(assS, FIANCO[0]).addScaledVector(su, FIANCO[1]).addScaledVector(fronte, FIANCO[2]), w = this.daFianco = Math.min(1, (this.daFianco ?? 0) + (this.dt ?? 1 / 60) / .12)
+      const q3 = qS.clone().slerp(qF, u).slerp(qF.clone().slerp(qM, u), u), p3 = pS.clone().lerp(pF, u).lerp(pF.clone().lerp(pM, u), u); g.quaternion.slerp(q3, w); g.position.lerp(p3, w)
+    } else this.daFianco = 0
     if (this.basso?.steso && giro > 0) g.position.addScaledVector(assS, .14 * giro * this.basso.steso).addScaledVector(fronte, -.22 * giro * this.basso.steso) // da sdraiati non passa sotto, nella neve, ma largo di fianco
     // il corpo respinge l'arma: spalla, testa e polso veri sono quelli del quadro prima, riportati sul petto di adesso
     const C = this.corpo ??= { petto: V(), assS: V(), su: V(), fronte: V(), s: [V(), V()], polso: V(.02, -.03, .085), testa: V(), testaL: V(), gomiti: [{}, {}], onda: V(), ossa: [0, 1, 2, 3, 4].map(() => ({ a: V(), b: V(), r: 0 })), nuovo: true }, At = tu.atleta, L = (p, o) => { const q = o.copy(p).sub(C.petto); return o.set(q.dot(C.assS), q.dot(C.su), q.dot(C.fronte)) }
