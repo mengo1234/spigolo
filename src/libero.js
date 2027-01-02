@@ -122,7 +122,7 @@ export class Giro {
   /** Dove si comincia scegliendo un impianto dalla cartina: alla fine della sua via d'uscita, già sulla pista. */
   uscita(imp) { const V = uscita(imp), { x, z, rot } = V.a(V.L); return [x, z, rot] }
 
-  sali(imp) { this.mezzo?.molla(); this.stacco = null; this.d.piedi?.via(); this.salita = imbarca(imp); return 'sali' }
+  sali(imp) { this.mezzo?.molla(); this.stacco = null; this.d.piedi?.via(); this.salita = imbarca(imp, this.M, this.d); return 'sali' }
 
   /** Via gli sci (1) o di nuovo ai piedi (-1), poi `fine`: src/stacco.js. */
   staccati(verso, fine) { if (this.d.piedi) { this.d.piedi.dentro = true; fine?.(); return true } if (this.stacco || this.d.caduta || this.d.aria) return false; this.d.trick = null; this.d.uovo = 0; this.stacco = new Stacco(verso, fine); return true }
@@ -136,7 +136,8 @@ export class Giro {
     if (this.mezzo) { this.mezzo.passo(dt, m); return null } // alla guida: src/guidare.js
     const S = this.salita
     if (S) {
-      if (avanza(S, dt, this.d, this.M)) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve
+      const e = avanza(S, dt, this.d, this.M, m); if (e === 'lascia') { this.salita = null; this.riposo = 6; if (S.imp.tipo === 'cabinovia') this.staccati(-1); return 'lascia' } // ci hai ripensato prima del varco
+      if (e) { this.salita = null; this.d.via = S.via; S.via.qui = 0; this.riposo = 2; this.arrivato = S.imp; return 'cima' } // src/salita.js: ci porta già in movimento sulla neve
       return null
     }
     const K = this.stacco; if (K) { this.d.immune = Math.max(this.d.immune ?? 0, 0.6); if (!K.passo(dt, this.d)) return null; this.stacco = null; return K.fine?.() ?? null }

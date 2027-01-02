@@ -123,11 +123,11 @@ export class Fiato {
   }
 
   /** Mangiato o bevuto. Torna quanta energia ha dato. */
-  consuma(id, rifugio = null) {
+  consuma(id, rifugio = null, quota = 1) { // quota: quanto ne hai finito davvero
     const C = CIBI[id], V = this.v, prima = V.energia; if (!C) return 0
-    V.caldo = Math.min(1, V.caldo + C.caldo); V.ebbro = Math.min(1, V.ebbro * (C.tipo === 'mangia' ? 0.7 : 1) + C.gradi) // lo stomaco pieno aiuta
+    V.caldo = Math.min(1, V.caldo + C.caldo * quota); V.ebbro = Math.min(1, V.ebbro * (C.tipo === 'mangia' ? 0.7 : 1) + C.gradi * quota) // lo stomaco pieno aiuta
     if (rifugio) V.tasca = true // l'oste ti infila sempre una caramella in tasca
-    this.dai(rende(id, rifugio)); this.salva(); return V.energia - prima
+    this.dai(rende(id, rifugio) * quota); this.salva(); return V.energia - prima
   }
   /** Nello zaino: vero se ci sta. */
   metti(id) { if (liberi(this.v) < 1 || CIBI[id]?.tipo !== 'zaino') return false; this.v.zaino[id] = (this.v.zaino[id] ?? 0) + 1; this.salva(); return true }

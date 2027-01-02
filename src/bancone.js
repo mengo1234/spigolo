@@ -1,5 +1,6 @@
 // Il bancone dell'oste: una casetta di legno davanti a ogni rifugio, con le bottiglie, la lanterna e chi serve. È uno solo e si sposta
 // al rifugio più vicino, cambiando legni, insegna e arredo (src/chiosco.js): da lontano una maglia sola, da vicino altre cinque. Il cerchio d'ambra sulla neve dice dove fermarsi.
+import { disegnabile } from './guardia.js'
 import { alleggerisci, legaDistanza } from './gazebo-leggero.js'
 import { nomeRifugio } from './insegne.js'
 import * as THREE from 'three'
@@ -82,7 +83,7 @@ export class Bancone {
   constructor(mondo, posti, regole = {}) {
     this.regole = regole
     this.mondo = mondo; this.posti = posti; this.qui = null; this.t = 0
-    const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G)
+    const G = this.G = new THREE.Group(); G.visible = false; mondo.scena.add(G); this.oste = new Oste(G); this.oste.fetta = () => this.fetta() /* anche chi serve si veste a pezzi grandi, nel nero */
     // casa si vede da lontano; dentro, vetri, carte e vapore solo da vicino; fuoco è quello che brucia
     const ric = ricco({ lampade: chiarori() }), vuota = () => new THREE.BufferGeometry(), fai = (m, om = true) => { const o = new THREE.Mesh(vuota(), m); o.castShadow = om; o.receiveShadow = true; o.visible = false; G.add(o); return o }
     this.casa = fai(ric); this.dentro = fai(ric); legaDistanza(this.casa); legaDistanza(this.dentro); this.vetri = fai(vetroTinto(), false); this.vetri.renderOrder = 2; this.carte = fai(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }), false); this.fuoco = fai(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), false); this.leva = new THREE.Mesh(leva(), ric); this.leva.visible = false; this.leva.position.set(SPINA.x - 0.085, SPINA.y + 0.335, SPINA.z - 0.062); this.leva.rotation.x = -0.25; G.add(this.leva); this.vapore = vapore(); this.vapore.visible = false; this.insegna = insegna(); G.add(this.vapore, this.insegna); this.arredo = -1; this.pronta = -1
@@ -125,6 +126,7 @@ export class Bancone {
     if (this.pronta === n) return
     const U = {}, fine = qualita.nome === 'alta' || qualita.nome === 'ultra' ? 0.7 : qualita.nome === 'leggera' ? 0.4 : 0.52
     for (const _ of costruisci(n, U, fine)) { await calma(this.fetta()); if (this.richiestaArredo !== richiesta) return }
+    for (const o of [this.casa, this.dentro, this.vetri, this.carte]) o.userData.disegnabile = false
     const legno = U.casa.index.count; for (const [o, g] of [[this.casa, fondiMaterie([U.casa, U.neve])], [this.dentro, U.dentro], [this.vetri, U.vetri], [this.carte, U.carte], [this.fuoco, U.luci]]) { o.geometry.dispose(); o.geometry = g } for (const o of [this.dentro, this.casa]) alleggerisci(o); this.casa.geometry.userData.neveDa = legno // da qui in poi è neve (chiosco-rotto.js)
     this.carte.material.map?.dispose(); this.carte.material.map = foglio(n, this.nomeLavagna)
     this.carte.material.needsUpdate = true; this.pronta = n
@@ -134,6 +136,8 @@ export class Bancone {
   fetta() { const D = globalThis.document; if (D?.getElementById?.('nero')?.classList.contains('su')) return 250; return D?.body?.classList.contains('sipario') ? 45 : Math.min(30, Math.max(8, 250 * (this.quadro ?? 0))) }
   /** Il chiosco del rifugio dove siamo è finito, e non è ancora quello di prima? */
   get finito() { return this.pronta >= 0 && this.pronta === this.arredo }
+  /** … e la scheda lo sa disegnare: chiede la precedenza, se no aspetta dietro a boschi e rocce e si ordina sulla neve (giro Mac 53162454538). */
+  get siVede() { if (!this.finito) return false; let si = true; for (const o of [this.casa, this.dentro, this.carte]) { o.userData.primo = true; if (!disegnabile(o)) si = false } return si }
   /** Dietro al caricamento: il banco più vicino si costruisce prima di partire, non davanti agli occhi. Torna vero quando è finito, con chi serve, o se è lontano. */
   prepara(x, z) { const [, D] = this.vicino(x, z); if (D > 160) return true; this.passo(0, x, z, { segno: false }); return this.finito && (!this.mondo.persone || !!this.oste.gruppo?.pronto) }
 
@@ -142,13 +146,14 @@ export class Bancone {
 
   passo(dt, x, z, { segno = true, stanco = 0 } = {}) {
     this.t += dt; this.quadro = (this.quadro ?? dt) + (dt - (this.quadro ?? dt)) * 0.1; const [p, D] = this.vicino(x, z); if (!p && !this.qui) return [null, 1e9]
-    if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) { if (this.misura(p, D < 45 ? 25 : 5)) this.sposta(p) } else if (this.qui?.rimisura && this.misura(this.qui, 5)) { const q = this.qui; this.qui = null; this.sposta(q) }
+    if (p && this.qui !== p && (!this.qui || D < 330 && !(this.qui.rotto && Math.hypot(this.qui.x - x, this.qui.z - z) < 260))) { if (this.misura(p, Math.max(D < 45 ? 25 : 5, this.fetta()))) this.sposta(p) /* un quarto del fotogramma: a cinque millesimi per volta, sui computer lenti se ne andavano dodici secondi solo a misurare la neve, e al banco non c'era ancora niente */ } else if (this.qui?.rimisura && this.misura(this.qui, 5)) { const q = this.qui; this.qui = null; this.sposta(q) }
     if (!this.qui) return [null, 1e9] // la neve sotto il primo banco si sta ancora misurando
     const l = this.qui ? Math.hypot(this.qui.x - x, this.qui.z - z) : 1e9; this.G.visible = l < 420
     if (this.G.visible) { const c = this.pronta >= 0; this.casa.visible = c; this.dentro.visible = c && l < 32; this.dentro.castShadow = l < 9; const sp = c && STILI[this.pronta].cose.includes('spina'); this.leva.visible = sp && l < 48; this.oste.spina = sp ? this.leva : null; this.carte.visible = c && l < 34; this.vetri.visible = c && l < 40; this.fuoco.visible = c && l < 240; this.vapore.visible = c && l < 26 && STILI[this.pronta].paiolo !== false; if (l < 26) { this.vapore.material.uniforms.t.value = this.t; this.fuoco.material.color.setScalar(0.94 + 0.05 * Math.sin(this.t * 9) * Math.sin(this.t * 5.3) + 0.03 * Math.sin(this.t * 23)) } }
     const S = this.segno, U = S.userData; S.visible = segno && l < 300 && l > 1.5
     if (S.visible) { const q = 0.5 + 0.5 * Math.sin(this.t * 3.2); U.a.scale.setScalar(1 + 0.07 * q); U.m.opacity = (0.55 + 0.35 * q) * Math.min(1, (300 - l) / 60); const g = Math.max(0.62, l * 0.04) * (1 + 0.2 * stanco * q); U.s.scale.set(g, g, 1); U.s.position.set(0, 3.7 + l * 0.022, 0); U.s.material.opacity = Math.min(1, (l - 5) / 6, (300 - l) / 60) }
     if (this.qui && !this.qui.rotto && l < 160) this.oste.cambia(this.mondo.persone, (arredoDi(this.qui.nome, this.posti.indexOf(this.qui)) + CHI.length - 5) % CHI.length, () => (this.qui?.visto ?? 0) - this.G.position.y)
+    if (l < 160 && !this.casa.userData.disegnabile) void this.siVede // la scheda comincia adesso, non quando si entra
     if (l < 60) this.oste.passo(dt)
     this.rovina.passo(dt, x, z)
     return [this.qui, Math.hypot(this.qui.tu[0] - x, this.qui.tu[1] - z)]
