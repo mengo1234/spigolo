@@ -362,3 +362,11 @@ Costruzione, protetti-urti e bambini-salvi verdi sui tre rami.
 - [Animali](https://github.com/mengo1234/spigolo/actions/runs/53146866076/job/164577192442). Verde anche animali-fuga.
 - [Pugni](https://github.com/mengo1234/spigolo/actions/runs/53146758128/job/164576805222). Verdi difesa, piedi-affondo e rissa-risponde. A 30 fps il lato libero viene scelto prima del contatto sia con muro a destra sia con muro a sinistra.
 - [Pugno a vuoto, seconda sequenza dalla camera del giocatore](https://github.com/mengo1234/spigolo/actions/runs/53146758128/artifacts/18404507537). Visti i nove fotogrammi. A 217 e 267 ms il gomito è quasi disteso e il pugno si stacca dal busto. Al fotogramma 26 è in rientro. Il cartello arancione copre ancora il casco nei fotogrammi 8 e 32, durante lo spostamento della camera. Contatto con l'avversario in partita, non visto.
+
+## Chi riceve il colpo, 1° gennaio
+
+La direzione del colpo orienta il collo e le spalle. Il peso previsto oltre le suole fa partire un passo di recupero se il terreno e il muro lo consentono. In caduta la mano dal lato che arriva prima anticipa l'appoggio. Gli adulti fermi in pista controllano la visuale e lo spazio. Chi è vicino può scostarsi, chi guarda può filmare o chiamare. La segnalazione parte dalla posa del telefono all'orecchio. Nel rifugio resta il comportamento già gestito dal locale.
+
+- [Passi](https://github.com/mengo1234/spigolo/actions/runs/53155046544). Adulto colpito da due direzioni a 30, 60 e 120 fotogrammi al secondo. Testa e petto si spostano nel verso del colpo, passi completati e scivolamento degli appoggi pari a zero nei sei casi.
+- [Caduta e testimoni](https://github.com/mengo1234/spigolo/actions/runs/53155196300). In pendenza il centro della mano scende a circa 3 cm dalla neve. Nella simulazione con muro, spettatori e telefono parte una sola chiamata. Protetti esclusi. Verdi costruzione, protetti-urti, bambini-salvi, reazione-punti e rissa-risponde.
+- Foto delle nuove reazioni in partita, non visto. Il [giro Mac precedente](https://github.com/mengo1234/spigolo/actions/runs/53150101675) segnalava un modello mancante al giro 0 e precede le modifiche. Per la nuova ripresa resta il giro affidato alla regia.
