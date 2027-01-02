@@ -3,6 +3,7 @@
 // neve soffice, ghiaccio e acqua in peso.js, ammaccature e fuoco in danni.js.
 //   mondo.mezzi.lista   { nome, x, z, giro, f (fisica, se si è mosso), visto, chi (chi ci sta sopra), vita }
 //   giro.mezzo          = mondo.mezzi mentre si sale, si guida o si scende; null se no
+import { Salita } from './salita-viva.js'
 import * as THREE from 'three'
 import { limita } from './corpo.js'
 import { cadi } from './caduta.js'
@@ -28,6 +29,9 @@ import { vivo } from './vivo.js'
 
 export const REGOLE_GUIDA = { sale: 1.05, scende: 0.8, avvia: 0.55, vicino: { slitta: 2.7, gatto: 4.6 }, pronti: 60, vede: 320, grado: 2, neve: 1 }
 perLivello(REGOLE_GUIDA, { leggera: { vede: 200, grado: 1, neve: 0.5 }, media: { vede: 260, neve: 0.75 }, ultra: { vede: 420, neve: 1.4 } })
+const PAD = { xbox: 1, ps: 1 }
+/** Che cosa fa adesso il tasto della lama. */
+const LAMA_DICE = { giu: ['Alza la lama'], pronta: ['Alza la lama', 'forte'], su: ['Abbassa la lama'], carica: ['Abbassa la lama'] }
 const verso = (a) => Math.atan2(Math.sin(a), Math.cos(a)), caso = (a, b) => a + Math.random() * (b - a)
 const STILE = `#guidaBox{position:absolute;z-index:4;left:50%;bottom:calc(20px + var(--giu,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;display:flex;gap:10px;align-items:center;transition:transform .25s,opacity .18s;font:700 clamp(17px,3.4vmin,25px)/1.15 var(--t,sans-serif);color:#fff;white-space:nowrap}
 #guidaBox.su{opacity:1;transform:translate(-50%,0)}#guidaBox.su button{pointer-events:auto}#guidaBox button{display:flex;gap:.45em;align-items:center;min-height:0;padding:.42em .8em .42em .5em;border:0;border-radius:.7em;background:rgba(16,35,60,.82);color:#fff;font:inherit}#guidaBox button.forte{background:#f0680a}#guidaBox small{font:600 .72em/1 var(--t,sans-serif);opacity:.85}
@@ -38,7 +42,7 @@ export class Mezzi {
     this.M = mondo; this.q = null; this.fase = ''; this.t = 0; this.ora = 0; this.c = { gas: 0, sterzo: 0, freno: false, su: false, giu: false, carico: 0 }; this.letto = false; this.eraGiu = new Set(); this.colpi = new Set()
     this.lista = (mondo.parcheggio ?? []).map((p, id) => ({ ...p, id, T: MEZZI[p.nome], numero: p.numero ?? '4', f: null, visto: null, chi: null, vita: 1, motore: false }))
     const quota = (x, z) => this.peso.quota(x, z, this.peso.rampe?.(x, z) ?? 0) + (this.sotto?.dosso(x, z) ?? 0); this.T = { h: quota, fresca: (x, z) => this.peso.fresca(x, z) }
-    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.scansa = new Scansa(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this); this.vista = new VistaDentro(this) // la vista dal posto di guida
+    this.peso = new Peso(this); this.urti = new UrtiMezzi(this); this.investe = new Investire(this); this.scansa = new Scansa(this); this.lama = new Lama(this); this.danni = new Danni(this); this.sotto = new SottoCingoli(this); this.autisti = new Autisti(this); this.cannone = new Cannone(this); this.salita = new Salita(this); this.vista = new VistaDentro(this) // la vista dal posto di guida
     this.lista.forEach((q, i) => { q.guidato = q.T.di === 'gatto' ? i % 2 === 0 : q.nome === 'motoslitta' ? i % 2 === 1 : i % 5 === 2 }) // su qualcuno c'è già chi lavora
     const urto = mondo.urto.bind(mondo); mondo.urto = (x, z) => this.ingombra(x, z) ?? urto(x, z); this.urtoFisso = urto
   }
@@ -54,26 +58,30 @@ export class Mezzi {
   tasti(L, giu, premuti, lasciati) {
     const E = this.eraGiu, colpo = (k) => giu.has(k) && !E.has(k), P = this.colpi; P.clear(); for (const k of ['usa', 'salto', 'trick', 'parla']) if (colpo(k)) P.add(k)
     const usa = P.has('usa'), dentro = !!this.q || !!this.cannone.e; E.clear(); for (const k of ['usa', 'salto', 'trick', 'parla']) if (giu.has(k)) E.add(k)
-    if (dentro) { const c = this.c; c.gas = L.y; c.sterzo = L.x; c.freno = c.su = giu.has('salto'); c.giu = giu.has('trick'); this.letto = true; if (usa) this.usa(); if (P.has('parla') && this.q) this.clacson() } else if (usa && (this.puo || this.spara)) { this.usa(); this.tiene = true }
-    if (dentro || this.q || this.tiene) { if (this.tiene && !giu.has('usa')) this.tiene = false; for (const S of [premuti, lasciati]) for (const k of ['usa', 'salto', 'trick', 'parla', 'spara', 'mira', 'zaino', 'rifai']) S.delete(k); giu.delete('mira'); giu.delete('usa'); giu.delete('trick'); giu.delete('salto') }
+    if (dentro) { const c = this.c; const pad = PAD[document.body.dataset.leva], G = this.q?.T.di === 'gatto'; c.gas = pad ? limita(L.y + (giu.has('spara') ? 1 : 0) - (giu.has('mira') ? 1 : 0), -1, 1) : L.y /* col joystick anche i grilletti, come in ogni gioco di macchine */; c.sterzo = L.x; c.freno = giu.has('salto'); c.giu = giu.has('trick'); c.su = !G && giu.has('salto') /* il cannone */; c.tocca = G && P.has('salto'); if (G && pad) { c.su = giu.has('su'); c.scende = giu.has('attacchi') /* la croce in giù: comandi.js la chiama così */ } else c.scende = false; if (G) premuti.delete('attacchi'); this.letto = true; if (usa) this.usa(); if (P.has('parla') && this.q) this.clacson() } else if (usa && (this.puo || this.spara)) { this.usa(); this.tiene = true }
+    if (dentro || this.q || this.tiene) { if (this.tiene && !giu.has('usa')) this.tiene = false; for (const S of [premuti, lasciati]) for (const k of ['usa', 'salto', 'trick', 'parla', 'spara', 'mira', 'zaino', 'rifai', 'su']) S.delete(k); giu.delete('mira'); giu.delete('spara'); giu.delete('su'); giu.delete('usa'); giu.delete('trick'); giu.delete('salto') }
   }
   /** Il tasto usa, o il dito sul cartellino. */
-  usa() { if (this.cannone.e) return this.cannone.lascia(); if (!this.q && !this.puo && this.spara) return this.cannone.prendi(this.spara); if (this.fase === 'guida') { if (this.q.f.aria) return; if (Math.abs(this.q.f.v) > 7 && !this.q.rotto) { this.A?.avviso?.('Troppo veloce per scendere', 'occhio', 1300); return } this.scendi() } else if (!this.q && this.puo) this.sali(this.puo) }
+  usa() { if (this.cannone.e) return this.cannone.lascia(); if (this.salita.attiva) return this.salita.ripensa(); if (!this.q && !this.puo && this.spara) return this.cannone.prendi(this.spara); if (this.fase === 'guida') { if (this.q.f.aria) return; if (Math.abs(this.q.f.v) > 7 && !this.q.rotto) { this.A?.avviso?.('Troppo veloce per scendere', 'occhio', 1300); return } this.scendi() } else if (!this.q && this.puo) this.sali(this.puo) }
 
   // ───────── Salire e scendere
   sveglia(q) {
     if (q.f) return q; q.f = new (q.T.di === 'gatto' ? Gatto : Slitta)(this.T).metti(q.x, q.z, Math.PI - q.giro, 0); q.visto = new MezzoVisto(this.M.scena, prepara(q.nome, q.numero, REGOLE_GUIDA.grado)); q.spegni?.(); q.visto.segui(q.f); if (q.T.di === 'gatto') q.visto.alza(q.lama ?? 0.15); return q
   }
+  /** Mezzi su cui si sale e si scende coi movimenti veri (salita-viva.js). Le auto hanno i loro. */
+  davvero(q) { return !q.auto && (q.T.di === 'slitta' || (q.T.di === 'gatto' && !!q.visto.portiere)) }
   sali(q) {
     const G = this.giro, d = this.d; if (!d || G.salita || G.stacco || d.caduta || d.aria || q.perso) return false
-    this.sveglia(q); if (q.corpo) this.lama.slitte.posa(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
-    const furto = !!q.chi; if (q.chi) this.autisti.scaccia(q, this.lato)
-    const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'
+    this.sveglia(q); const gatto = this.davvero(q); let l = 0; if (gatto && !q.f.giu && !(l = this.salita.lato(q, d.x, d.z))) { this.A?.avviso?.(q.T.di === 'gatto' ? 'Qui la portiera non si apre: non c’è posto' : 'Qui non c’è posto per salire', 'occhio', 1900); return false } if (q.corpo) this.lama.slitte.posa(q); const f = q.f, sin = Math.sin(f.rotta), cos = Math.cos(f.rotta), dx = d.x - f.x, dz = d.z - f.z; this.lato = dx * cos + dz * sin > 0 ? 1 : -1 // da che parte si sale
+    const furto = !!q.chi, aPiedi = !!d.piedi; if (q.chi && !gatto) this.autisti.scaccia(q, this.lato)
+    const via = () => { d.piedi?.via(); this.q = q; G.mezzo = this; this.fase = 'sale'; this.t = 0; this.parte = { x: d.x, z: d.z }; document.body.classList.add('guida'); q.preso = true; if (f.giu) this.fase = 'raddrizza'; this.chiSale = gatto ? { x: d.x, z: d.z, rotta: d.rotta, aPiedi, sci: !this.M.pedone?.dentro && d.attrezzo !== 'tavola' } : null; if (gatto && !f.giu) this.monta(l)
       if (!q.mio) { q.mio = true; vivo.manda('reato', { tipo: 'furto', x: f.x, z: f.z, gravita: furto ? 1.5 : 0.7 }) } return null }
     if ((d.piedi || d.attrezzo !== 'tavola') && G.staccati(1, via)) return true; via(); return true
   }
+  /** Sul gatto si sale davvero: salita-viva.js. */
+  monta(l) { const c = this.chiSale; this.lato = -l; this.salita.comincia(this.q, c.x, c.z, c.rotta, { ...c, l }) }
   scendi(sbalzato = null) {
-    const q = this.q; if (!q) return; this.tacca?.classList.remove('su'); this.pesato = NaN; this.motore?.spegni(); this.motore = null; q.motore = false; if (sbalzato) return this.fuori(sbalzato); this.fase = 'scende'; this.t = 0
+    const q = this.q; if (!q) return; this.tacca?.classList.remove('su'); this.pesato = NaN; this.motore?.spegni(); this.motore = null; q.motore = false; if (sbalzato) return this.fuori(sbalzato); this.fase = 'scende'; this.t = 0; if (this.davvero(q) && !q.rotto && Math.abs(q.f.v) < 7) this.scendeVero = true
   }
   /** Il posto libero accanto al mezzo dove mettere i piedi. */
   accanto() {
@@ -83,13 +91,13 @@ export class Mezzi {
   }
   /** Giù dal mezzo: con le proprie gambe, o sbalzati (`sbalzato`: { v, dx, dz }). */
   fuori(sbalzato = null) {
-    const q = this.q, d = this.d, G = this.giro, [x, z] = this.accanto(), rotta = q.f.rotta; this.q = null; this.fase = ''; G.mezzo = null; document.body.classList.remove('guida'); q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta
+    const q = this.q, d = this.d, G = this.giro, U = this.salita.attiva && !sbalzato ? this.salita.qui() : null, [x, z] = U ? [U.x, U.z] : this.accanto(), rotta = U?.rotta ?? q.f.rotta; this.salita.finisci(); this.scendeVero = false; q.sci = 0; this.q = null; this.fase = ''; G.mezzo = null; document.body.classList.remove('guida'); q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta
     d.metti(x, z, sbalzato ? Math.atan2(sbalzato.dx, -sbalzato.dz) : rotta); d.v = 0; d.immune = 0; d.mezzo = null; if (this.sc) { this.sc.posaPrima = null; for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true }
     const aPiedi = this.M.pedone?.esce?.() // salito camminando: si scende camminando, gli sci restano dove li hai lasciati
     if (sbalzato) { d.v = Math.min(14, sbalzato.v); if (!cadi(d, 'scontro', 1)) d.v = 1 } else if (!aPiedi && this.peso.lago.vale && this.peso.lago.aperta(x, z)) this.peso.lago.tuffa(d, { da: 'mezzo', giu: 1.2 }); else if (!aPiedi && d.attrezzo !== 'tavola') G.staccati(-1); this.ricorda()
   }
   /** Se qualcosa porta via chi guida (cartina, impianto): il mezzo resta dov'è. */
-  molla() { const q = this.q; if (!q) return; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
+  molla() { const q = this.q; if (!q) return; this.salita.finisci(); this.scendeVero = false; q.sci = 0; this.motore?.spegni(); this.motore = null; this.q = null; this.fase = ''; this.giro.mezzo = null; if (this.d) { this.d.mezzo = null; this.d.immune = 0 } q.x = q.f.x; q.z = q.f.z; q.giro = Math.PI - q.f.rotta; document.body.classList.remove('guida'); if (this.sc) for (const P of this.sc.tu.piedi) if (P.userData.sci) P.userData.sci.visible = true; if (this.sc) this.sc.posaPrima = null; const P = this.M.pedone; if (P?.dentro) { P.monta(); P.tornano?.() } this.ricorda() }
   /** Dove si lasciano restano, anche domani. */
   ricorda() { const io = this.A?.io ?? this.io; if (io) { io.mezzi = this.lista.filter((q) => q.mio && q.f && !q.perso).slice(-8).map((q) => [q.nome, q.id, Math.round(q.f.x * 10) / 10, Math.round(q.f.z * 10) / 10, Math.round(q.f.rotta * 100) / 100]); this.A?.salva?.() } }
   rimetti(io) { this.io = io; for (const [nome, id, x, z, r] of io?.mezzi ?? []) { const q = this.lista[id]; if (!q || q.nome !== nome || q.f || !Number.isFinite(x + z + r)) continue; q.x = x; q.z = z; q.giro = Math.PI - r; q.mio = true; q.guidato = false; q.spegni?.(); q.spegni = null; q.altrove = true } }
@@ -112,7 +120,10 @@ export class Mezzi {
     const q = this.q, f = q.f, d = this.d, c = this.c, G = q.T.di === 'gatto'
     this.t += dt
     const x0 = f.x, z0 = f.z; let gas = 0, sterzo = 0, freno = true
-    if (this.fase === 'raddrizza') { f.rollio *= Math.exp(-dt * 4.2); if (Math.abs(f.rollio) < 0.04) { f.giu = false; f.metti(f.x, f.z, f.rotta, 0); this.fase = 'sale'; this.t = 0; this.urti.tonfo(q, 0.5) } }
+    if (this.fase === 'raddrizza') { f.rollio *= Math.exp(-dt * 4.2); if (Math.abs(f.rollio) < 0.04) { f.giu = false; f.metti(f.x, f.z, f.rotta, 0); this.fase = 'sale'; this.t = 0; this.urti.tonfo(q, 0.5); if (this.chiSale) this.monta(this.salita.lato(q, this.chiSale.x, this.chiSale.z) || 1) } }
+    else if (this.salita.attiva) { const e = this.salita.passo(dt, c); if (e === 'fuori') return this.fuori(); if (e === 'dentro') { this.salita.finisci(); this.fase = 'sale'; this.t = 1e3 } }
+    else if (this.scendeVero) { if (Math.hypot(f.vx, f.vz) < 0.08) { this.scendeVero = false; if (!this.salita.scendi(q, true)) { this.fase = 'guida'; this.t = 1; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; this.A?.avviso?.(G ? 'Qui la portiera non si apre: sposta il gatto' : 'Qui non c’è posto per scendere', 'occhio', 2200) } } }
+    if (this.salita.attiva || this.scendeVero || this.fase === 'raddrizza') void 0
     else if (this.fase === 'sale') { if (this.t > REGOLE_GUIDA.sale) { this.fase = 'guida'; this.t = 0; this.motore = q.vita > 0.12 ? new Motore(this.A?.suono, q.T.di, q.T.tipo) : null; q.motore = !!this.motore; if (!q.motore) this.A?.avviso?.('Non parte più: è distrutto', 'occhio', 2200) } }
     else if (this.fase === 'scende') { if (this.t > REGOLE_GUIDA.scende) return this.fuori() }
     else { const acceso = this.t > REGOLE_GUIDA.avvia && q.motore, forza = 0.55 + 0.45 * limita(q.vita * 1.6, 0, 1); gas = acceso ? limita(c.gas, -1, 1) * forza : 0; sterzo = limita(c.sterzo + (q.storto ?? 0), -1, 1); freno = !G && c.freno; }
@@ -131,7 +142,7 @@ export class Mezzi {
     d.ripido = Math.atan(Math.hypot(...f.pende)) * 57.3; this.M.piste.vicina(d.x, d.z, d.dove); return void (S + C)
   }
   /** Senza levette si guida col corpo: ci si piega di lato per girare, ginocchia piegate per il gas, dritti per frenare. */
-  colCorpo(m, c) { const p = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 0) : 0; c.sterzo = m ? limita(spigoloDa(m) / 32, -1, 1) : 0; c.gas = limita((p - 22) / 34, 0, 1); c.freno = false; c.su = c.giu = false }
+  colCorpo(m, c) { const p = m ? (m.piegaS != null ? (m.piegaS + m.piegaD) / 2 : m.piega ?? 0) : 0; c.sterzo = m ? limita(spigoloDa(m) / 32, -1, 1) : 0; c.gas = limita((p - 22) / 34, 0, 1); c.freno = false; c.su = c.giu = c.scende = c.tocca = false }
 
   /** Le impronte e la neve che vola. */
   traccia(q, x0, z0, dt) {
@@ -159,7 +170,7 @@ export class Mezzi {
   // ───────── Tutto il resto, ogni fotogramma (da avventura.js, incontri)
   mondo(dt, S, A) {
     this.giro = S.giro; this.S = S; if (this.A !== A) { this.A = A; this.casella() } if (!S.giro || S.demo) { this.peso.lago.vale = false; return } this.ora += dt; const d = S.d, G = S.giro; if (!this.segnato) this.sullaCartina(S.R.mappa)
-    lavora(this.q ? 0.4 : 1.2); if ((this.rialzo = (this.rialzo ?? 0) - dt) < 0) { this.rialzo = 0.35; if (this.M.mossa?.cambiati?.size) { const I = this.M.fx?.impronta; if (I?.rivedi()) { I.rifatti = false; I.aggiorna(1.4) } } orme(this.M).rialza() } let meglio = null, min = 1e9
+    lavora(this.q ? 0.4 : 1.2); this.salita.mondo(dt); if ((this.rialzo = (this.rialzo ?? 0) - dt) < 0) { this.rialzo = this.q?.T.di === 'gatto' ? 0.15 : 0.35; const J = this.M.fx?.impronta; if (J) J.vietato ??= (x, z) => { const f = this.q?.T.di === 'gatto' && this.lama.b < 1.7 ? this.q.f : null; if (!f) return false; const a = (x - f.x) * Math.sin(f.rotta) - (z - f.z) * Math.cos(f.rotta); return a > 2 && a < 7.5 && Math.hypot(x - f.x, z - f.z) < 8 }; if (this.M.mossa?.cambiati?.size) { const I = this.M.fx?.impronta; if (I?.rivedi()) { I.rifatti = false; I.aggiorna(1.4) } } orme(this.M).rialza() } let meglio = null, min = 1e9
     for (const q of this.lista) {
       if (q.perso) { if (q.emerge) q.visto.g.visible = Math.hypot(d.x - q.f.x, d.z - q.f.z) < REGOLE_GUIDA.vede; continue } const x = q.f?.x ?? q.x, z = q.f?.z ?? q.z, l = Math.hypot(d.x - x, d.z - z); if (l < REGOLE_GUIDA.pronti) prepara(q.nome, q.numero, REGOLE_GUIDA.grado); if (q.altrove && l < REGOLE_GUIDA.vede - 40) { q.altrove = false; this.sveglia(q) }
       if (q !== this.q && l < REGOLE_GUIDA.vicino[q.T.di] + (q.f ? 0.4 : 0) && l < min && !q.rotto) { min = l; meglio = q }
@@ -192,9 +203,9 @@ export class Mezzi {
   segno(k) { return this.A?.segno?.(k) ?? '' }
   cartello() {
     if (this.cannone.e || (this.spara && !this.q && !this.puo)) { const su = !!this.cannone.e, cosa = `cannone${su}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.add('su'); const t = (k, n, f = '') => `<button type="button" ${k === 'usa' ? 'data-usa' : 'tabindex="-1"'} class="${f}">${this.segno(k)}${n}</button>`; this.box.innerHTML = su ? t('usa', 'Lascia') + t('salto', 'Spara neve', 'forte') : t('usa', 'Comanda <small>Cannone sparaneve</small>', 'forte'); return }
-    const q = this.q ?? this.puo, cosa = !q ? '' : `${this.q ? this.fase : 'fuori'}${q.id}${q.chi ? 'c' : ''}${q.f?.giu ? 'g' : ''}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.toggle('su', !!q && (!this.q || this.fase === 'guida')); if (!q) return
+    const q = this.q ?? this.puo, cosa = !q ? '' : `${this.q ? this.fase : 'fuori'}${q.id}${q.chi ? 'c' : ''}${q.f?.giu ? 'g' : ''}${this.q && q.T.di === 'gatto' ? this.lama.dice() : ''}${document.body.dataset.leva}`; if (cosa === this.scritto || !this.box) return; this.scritto = cosa; this.box.classList.toggle('su', !!q && (!this.q || this.fase === 'guida')); if (!q) return
     const G = q.T.di === 'gatto', t = (k, n, f = '') => `<button type="button" ${k === 'usa' ? 'data-usa' : 'tabindex="-1"'} class="${f}">${this.segno(k)}${n}</button>`
-    this.box.innerHTML = this.q ? t('usa', 'Scendi') + (G ? t('salto', 'Lama su') + t('trick', 'Lama giù') : t('salto', 'Derapa')) : t('usa', `${q.f?.giu ? 'Raddrizza e sali' : q.chi ? 'Ruba' : 'Sali'} <small>${q.T.nome}</small>`, 'forte')
+    this.box.innerHTML = this.q ? t('usa', 'Scendi') + (G ? t('salto', ...LAMA_DICE[this.lama.dice()]) + (this.lama.dice() === 'carica' ? t('trick', 'Rovescia <small>tieni premuto</small>') : '') : t('salto', 'Derapa')) : t('usa', `${q.f?.giu ? 'Raddrizza e sali' : q.chi ? 'Ruba' : 'Sali'} <small>${q.T.nome}</small>`, 'forte')
   }
   /** Quanta neve porta la lama: una barretta che si riempie. */
   pesa() { const L = this.lama, m = Math.round(L.inPala * 10) / 10 + Math.round(L.cose.massa / 10) * 1000, neve = m % 1000, kg = Math.round(L.cose.massa / 10) * 10; if (m === this.pesato || !this.box) return; this.pesato = m; let o = this.tacca; if (!o) { o = this.tacca = Object.assign(document.createElement('div'), { id: 'guidaNeve', innerHTML: '<i></i><b></b>' }); (document.getElementById('sci') ?? document.body).append(o) } o.classList.toggle('su', m > 0); o.style.setProperty('--k', Math.min(1, neve / 3.2 + kg / 2600)); o.lastChild.textContent = [neve > 0 && `${neve.toFixed(1).replace('.', ',')} m³`, kg > 0 && `${kg} kg`].filter(Boolean).join(' · ') }
