@@ -5,7 +5,7 @@ import { lungo } from './comparse.js'
 const { hypot, abs, min, max, sqrt } = Math, lim = (v, a, b) => min(b, max(a, v))
 
 /** vede: metri da cui si accorge; frena: m/s² con cui conta di fermarsi; sotto: metri più a valle di te; lato: metri di fianco; stufo: secondi dopo cui se ne va; pausa: secondi prima di rifermarsi. */
-export const CADUTO = { vede: 60, frena: 3.4, sotto: .9, lato: 2.5, largo: 2.6, stufo: 22, pausa: 50, quanti: 2 }
+export const CADUTO = { vede: 60, frena: 4.6, sotto: .9, lato: 2.5, largo: 2.6, stufo: 22, pausa: 50, quanti: 2 }
 
 export class Caduto {
   constructor(K) { this.K = K; let n = 5531; this.caso = K.caso === Math.random ? Math.random : () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; this.da = null }
