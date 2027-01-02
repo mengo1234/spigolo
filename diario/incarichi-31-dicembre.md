@@ -105,3 +105,7 @@ Un pezzo, un padrone. I file degli altri si leggono e non si toccano; se serve u
 - 12° online (02e3f2dd9). Dentro il 13°: cambio dell'arma (Zaino), Krampus 4686087c5, calcio (Codex), animali che frenano in curva (Codex).
 - **Fluidità, priorità:** scheda grafica persa e pagina che si ricarica sul Mac di prova. Impianti l'ha vista in 53310617008 (registrata) e forse in 53298186872 e 53307993374, dopo molti arrivi in stazioni diverse nella stessa apertura: immagini da 361 a 494, forme da 2128 a 2861, memoria JS da 2,8 a 4,2 GB (numero del browser, comprende roba non ripulita). Causa non trovata. Da fare: una prova che giri fra le stazioni e dica che cosa cresce e non viene mai restituito, poi restituirlo. Conta anche per il telefono.
 - **Impianti:** finisci la camera; la scheda persa la prende Fluidità, passale la tua prova.
+
+## FERMI TUTTI, 2 gennaio (lo chiede Fabio)
+- **Vale anche per Codex.** Ognuno chiude solo il pezzo già iniziato, lo spinge sul suo ramo, scrive nel diario che cosa è finito e che cosa no, e poi si ferma.
+- Gli incarichi scritti qui sopra e non ancora iniziati restano in attesa: nessuno li prende finché Fabio non lo dice.
