@@ -135,13 +135,13 @@ export class VersoImpianto {
     let serve = 0; for (const q of this.bassi ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto <= 2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
       const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = q.ax + ex * k, z = q.az + ez * k, D = Math.hypot(pos.x - x, pos.z - z); if (D < 2.2) serve = Math.max(serve, (this.M.altezza(x, z) + q.alto + 0.6 - pos.y) * (1 - liscio(1, 2.2, D)))
     }
-    // pali alti e muri dei casotti non si scavalcano: ci si tiene di lato, sempre verso l'esterno, e ci si sposta piano
+    // pali alti e muri dei casotti non si scavalcano: ci si tiene di lato, sempre verso l'esterno, e ci si sposta svelti ma non di colpo
     let sx = pos.x, sz = pos.z; const X0 = sx, Z0 = sz
     for (const q of this.fusti ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto > 2 && !q.maglia && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
-      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((sx - q.ax) * ex + (sz - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = sx - q.ax - ex * k, z = sz - q.az - ez * k, D = Math.hypot(x, z), L = ex * ex + ez * ez > 1.44 ? 0.65 : 0.9; if (D < 0.01 || D > L) continue
+      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((sx - q.ax) * ex + (sz - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = sx - q.ax - ex * k, z = sz - q.az - ez * k, D = Math.hypot(x, z), L = ex * ex + ez * ez > 1.44 ? 0.8 : 1; if (D < 0.01 || D > L) continue
       const lato = (X, Z) => (X - q.ax) * ez - (Z - q.az) * ex, v = q.giro && k > 0 && k < 1 && lato(q.giro.x, q.giro.z) * lato(sx, sz) > 0 ? -L - D : L - D; sx += x / D * v; sz += z / D * v
     }
-    const P = this.scosto ??= [0, 0], f = 1 - Math.exp(-dt * 9); P[0] += (sx - X0 - P[0]) * f; P[1] += (sz - Z0 - P[1]) * f; pos.x += P[0]; pos.z += P[1]
+    const P = this.scosto ??= [0, 0], f = 1 - Math.exp(-dt * 30); P[0] += (sx - X0 - P[0]) * f; P[1] += (sz - Z0 - P[1]) * f; pos.x += P[0]; pos.z += P[1]
     this.su3 = (this.su3 ?? 0) + (serve - (this.su3 ?? 0)) * (1 - Math.exp(-dt * 8)); pos.y += this.su3
   }
   /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
