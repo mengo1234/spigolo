@@ -9,6 +9,7 @@ import { PREMI } from './trick-tasti.js'
 import { Battuta } from './racchette.js'
 import { vivo } from './vivo.js'
 import { Risposte } from './risposte-corpo.js'
+import { Impara } from './si-impara.js'
 import { CORRE } from './scivolata.js' // di corsa abbassarsi è buttarsi
 
 /** Toglie la zona morta (tonda, non a croce) e curva la risposta: fine al centro, piena ai bordi. */
@@ -117,7 +118,7 @@ export class Comandi {
     const E = this.el = Object.assign(document.createElement('div'), { id: 'leve' })
     E.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(FIGURE).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${d}</symbol>`).join('')}</svg><div class="zona z-sin"></div><div class="zona z-des"></div><div class="leva l-sin"><i></i><b class="chiede"><svg class="ico" aria-hidden="true"><use href="#i-uovo"/></svg></b></div><div class="leva l-des"><i></i></div>
       <div class="bottoni">${[['salto', 'salto', 'Salta'], ['trick', 'stella', 'Trick'], ['usa', 'mano', 'Usa'], ['mira', 'mira', 'Mira'], ['spara', 'spara', 'Spara'], ['parla', 'fumetto', 'Parla'], ['zaino', 'zaino', 'Zaino'], ['attacchi', 'scarpone', 'Togli gli sci'], ['china', 'uovo', 'Accovacciati, tieni premuto per sdraiarti'], ['vista', 'scelta', 'Guarda dalle mire o da dietro la spalla'], ['resa', 'mani', 'Arrenditi, tieni premuto']].map(([k, i, n]) => `<button class="tasto t-${k}" data-che="${k}" aria-label="${n}">${ico(i)}<b></b><i class="dir"></i><em></em></button>`).join('')}</div>`
-    this.avviso = Object.assign(document.createElement('div'), { id: 'saltaOra', hidden: true }); dove.append(E, this.avviso); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
+    this.avviso = Object.assign(document.createElement('div'), { id: 'saltaOra', hidden: true }); this.lezione = Object.assign(document.createElement('div'), { id: 'siImpara', hidden: true }); dove.append(E, this.avviso, this.lezione); this.impara = new Impara({ mostra: (q) => this.insegna(q), togli: () => this.insegna(null) }); this.leva = { sin: E.querySelector('.l-sin'), des: E.querySelector('.l-des') }; this.bottoni = Object.fromEntries([...E.querySelectorAll('.tasto')].map((b) => [b.dataset.che, b]))
     const raggio = () => limita(Math.min(innerWidth, innerHeight) * 0.15, 46, 84)
     const metti = (l, x, y, dx = 0, dy = 0) => { l.classList.add('su'); l.style.left = `${x}px`; l.style.top = `${y}px`; l.firstChild.style.transform = `translate(${dx}px, ${dy}px)` }
     const via = (l) => { l.classList.remove('su'); l.style.left = l.style.top = ''; l.firstChild.style.transform = '' }
@@ -206,10 +207,10 @@ export class Comandi {
     this.arma(A)
     this.premuti.clear(); this.lasciati.clear(); for (const k of ora) if (!this.prima.has(k)) this.premuti.add(k); for (const k of this.prima) if (!ora.has(k)) this.lasciati.add(k)
     this.tremito.passo(vero); this.tremito.continuo(0, 0)
-    if (st !== 'gioca' || !this.acceso) { this.uovo = false; this.sguardo[0] = this.sguardo[1] = 0; this.carica = this.presto = 0; this.smetti(); this.segnaGiu(null); if (this.mira) this.mandaMira(false); this.avviso.hidden = true; this.eraNomi = null; this.menuPad(dt, p); return }
+    if (st !== 'gioca' || !this.acceso) { this.uovo = false; this.sguardo[0] = this.sguardo[1] = 0; this.carica = this.presto = 0; this.smetti(); this.segnaGiu(null); if (this.mira) this.mandaMira(false); this.avviso.hidden = true; this.eraNomi = null; this.impara.passo(dt, null); this.menuPad(dt, p); return }
     this.tasteggia(ora); this.chiudiUovo(ora)
     this.alVolante?.(this.L, ora, this.premuti, this.lasciati) // vicino a un mezzo o alla guida: src/guidare.js
-    this.nomi(dt); if (!this.guida) this.aspetto(); this.stati(); if (this.premuti.has('attacchi')) this.che('attacchi', 0);
+    this.nomi(dt); if (!this.guida) this.aspetto(); this.stati(); this.lezioni(dt); if (this.premuti.has('attacchi')) this.che('attacchi', 0);
     // ── le prese: tasto dei trick, e la direzione dal tasto stesso, dalla levetta destra o da quella sinistra
     const tr = ora.has('trick'), destra = tr && Math.hypot(cx, cy) > 0.4; this.sinistraPresa = tr && !destra && !this.presaDito
     this.T.giu = tr; [this.T.x, this.T.y] = this.presaDito ?? (destra ? [cx, cy] : tr ? [lx, ly] : [0, 0])
@@ -339,6 +340,18 @@ export class Comandi {
   braccato(dt) {
     if ((this.contaT = (this.contaT ?? 0) - dt) > 0) return; this.contaT = 0.2; const P = this.piedi, U = this.stelle && P ? P.pugni?.az?.carabinieri?.caccia?.unita ?? [] : [], d = P?.d
     const qui = U.filter((u) => !u.terra && u.tipo !== 'eli' && Math.hypot(u.x - d.x, u.z - d.z) < 45); this.addosso = qui.length > 0; this.visto = qui.some((u) => u.vede)
+  }
+  /** Che cosa sta succedendo, per chi non conosce ancora i comandi (src/si-impara.js). Niente lezioni nei primi passi, parlando, per terra, mirando o se c'è già un altro avviso. */
+  lezioni(dt) {
+    const P = this.piedi, d = P?.d, G = P?.pugni, S = P?.postura, B = document.body.classList, altro = (id, c) => !!document.getElementById(id)?.classList?.contains(c)
+    if (!P || d.caduta || d.scena || P.porta || P.modo || P.nuoto || P.semplice?.() || this.passi?.() || this.mira || B.contains('dialogo') || B.contains('film') || altro('avviso', 'su') || altro('dialogo', 'su')) return this.impara.passo(dt, null)
+    const v = Math.hypot(P.vx ?? 0, P.vz ?? 0), tocco = this.tipo === 'tocco'; if (!tocco && !this.avviso.hidden) return this.impara.passo(dt, null) // su PC e pad la lastra dice già il comando
+    this.impara.passo(dt, { visto: !!(this.addosso && this.visto), addosso: !!this.addosso, siArrende: !!(this.reso || this.reso2), corre: v > CORRE, cammina: v > 0.8 && Math.hypot(this.L.x, this.L.y) > 0.8, fermo: v < 0.2, scivola: !!(S?.slancio?.via || S?.slancio?.tuffo), ostacolo: this.davanti, scavalca: !!P.scavalca?.via, palla: !!G?.ho, tira: !!G?.ho && G.tira < 0.5, arma: !!this.fuoco?.(), libere: !!G?.puo && !G.occupate && !this.armato?.(), basso: !!S?.vuole, mezzo: !!this.vicino?.() }, tocco)
+  }
+  /** La lezione sullo schermo: sopra i pulsanti, così non copre né loro né la strada; quello giusto pulsa. */
+  insegna(q) {
+    const E = this.lezione; for (const b of Object.values(this.bottoni)) b.classList.remove('impara'); E.hidden = !q; if (!q) return
+    if (this.tipo === 'tocco') { const su = Object.values(this.bottoni).map((b) => b.getBoundingClientRect()).filter((b) => b.width); E.style.bottom = `${Math.round(innerHeight - Math.min(...su.map((b) => b.top)) + 26)}px`; E.textContent = q.testo; this.bottoni[q.tasto].classList.add('impara'); this.tremito.colpo(0.4, 0.5, 40) } else { E.style.bottom = ''; E.innerHTML = `${this.segno(q.tasto)}<b>${q.testo}</b>` }
   }
   /** Figura, nome e scritta di un pulsante. */
   volto(k, f, n, scritta = '') { const B = this.bottoni[k]; B.querySelector('use')?.setAttribute('href', `#i-${f}`); B.ariaLabel = n; const b = B.querySelector('b'); b.dataset.s = scritta; B.classList.toggle('con-nome', !!scritta) }
