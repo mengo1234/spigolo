@@ -1,5 +1,260 @@
 # Movimenti degli animali
 
+## Krampus in gara e schivata di Murl, 2 gennaio
+
+Nel [giro della gara](https://github.com/mengo1234/spigolo/actions/runs/53283277434) la prova fallisce. Il registro segnala «bimbi» a 133,72 s e la gara di Zack si interrompe. Sorpasso, richiamo e vittoria di Vroni, non visto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Sfida di Zack | 4/10 | In gara/sfida Zack alza una mano. In sfida-gioco la mano si confonde col pelo e la sfida si legge poco. |
+| Accelerazione | 4/10 | In gara/spinge-lui a 13,1 m/s Zack tiene il busto quasi verticale. Si distingue appena la piega delle gambe. |
+| Ripresa esterna | 1/10 | In gara/passato e gara/chiama si vede il bordo della cupola del cielo su fondo nero. La ripresa non mostra il gesto. |
+| [Schivata di Murl](https://github.com/mengo1234/spigolo/actions/runs/53280586469) | 6/10 | Prima 5. In schiva/capo-atterra il braccio di Hias non si sovrappone più a Murl. In capo-salta alzano le braccia quasi a specchio, a 0,05 s di distanza. |
+
+## Hias e Murl schivano lo sciatore, 2 gennaio
+
+Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53275354180) entrambi evitano lo sciatore, ma fallisce il controllo finale sul ritorno alle loro attività. Nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53278300097) passa anche quel controllo. A 9 m/s entrambi si spostano di 1,70 m. La distanza minima dallo sciatore è 1,65 m per Hias e 1,62 m per Murl.
+
+| Gesto | Voto | Fotogramma da controllare nel secondo giro |
+|---|---|---|
+| Hias schiva | 6/10 | In schiva/svelto-salta il busto si inclina e le braccia si aprono ad altezze diverse. In svelto-atterra la neve copre i piedi. Primo appoggio non visto. |
+| Murl schiva | 5/10 | In schiva/capo-salta Murl è ancora dritto e la sua sagoma si sovrappone a quella di Hias, partito 0,13 s prima. In capo-atterra il braccio rosso di Hias sembra uscire dal fianco di Murl. Le foto non bastano per stabilire se i due si toccano. |
+| Camera del giocatore | 3/10 | In schiva/svelto-salta-gioco e capo-salta-gioco lo sciatore copre proprio chi si sposta. Si vede quasi la stessa scena per due schivate diverse. |
+
+**Spazzaneve 3/10, invariato.** In spruzzo/spazzaneve-addosso ora si distinguono due teste, ma in spazzaneve-scrolla-2 i mantelli sembrano ancora un corpo solo. Vroni passa dal balzo al gesto di spolverarsi mentre la prova registra zero neve sul pelo.
+
+## Murl alla porta di casa, 2 gennaio
+
+Passano sia il [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53269673314) sia il [secondo](https://github.com/mengo1234/spigolo/actions/runs/53272050967). I tempi sotto si riferiscono alle foto del secondo giro nella cartella `casa/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Scuotere i campanacci | 4/10 | Fra casa-scampana a 100,67 s e casa-scampana-2 a 100,77 s il busto si sposta appena. La prova registra il suono, ma il pelo copre la cintura. Movimento dei campanacci non visto. |
+| Indicare l’uscita | 6/10 | In casa-da-dentro a 102,98 s e casa-via a 106,65 s Murl ripete quasi la stessa posa. Il braccio si distingue, ma la mano si sovrappone al corrimano. |
+| Camera del giocatore | 2/10 | Nel primo giro la camera guarda la parete interna. Nel secondo, in casa-gioco a 102,98 s, ora si vede la porta, ma il giocatore copre Murl. In casa-via-gioco a 106,67 s si perde anche il secondo invito. |
+| Fare spazio sulla scala | 7/10 | In casa-scosta a 108,50 s il mantello nasconde i piedi del giocatore sui gradini. In casa-uscito a 109,82 s la scala è libera. La distanza minima registrata in entrambe le prove è 1,26 m, senza urti. |
+
+## Hias e Zack imitano il giocatore, 2 gennaio
+
+Passano entrambi i giri. Nel [primo](https://github.com/mengo1234/spigolo/actions/runs/53264279928) parte Zack, nel [secondo](https://github.com/mengo1234/spigolo/actions/runs/53266249806) parte Hias. I nomi delle foto si riferiscono alla cartella `verso/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Saltare e atterrare | 7/10 | Nel secondo giro, fra verso-salta a 97,72 s e verso-atterra a 98,08 s, Hias scende mentre Zack sale. In aria Hias tiene il busto dritto e le braccia quasi orizzontali. La neve nasconde il ritorno dei piedi a terra. In entrambi i giri il secondo parte esattamente 0,43 s dopo il primo. |
+| Accovacciarsi | 4/10 | In verso-giu-lato il giocatore appoggia un ginocchio, mentre i due Krampus si abbassano insieme. Il registro indica per entrambi 92,45 s nel primo giro e 102,03 s nel secondo. In verso-giu a 103,05 s le due teste sono alla stessa altezza, 1,152 m. La coppia sembra muoversi a comando. |
+| Ridere e dare una gomitata | 4/10 | Nel secondo giro in verso-fine il bordo destro taglia il gomito di Zack e il pelo nasconde la bocca di Hias. Nel primo giro si scambiano i ruoli, ma in entrambi le due reazioni partono insieme, 5,52 s dopo l’inizio della piega. Contatto del gomito non visto. |
+
+## Passaggio dopo il blocco, 2 gennaio
+
+Il [giro 53262146107](https://github.com/mengo1234/spigolo/actions/runs/53262146107) passa senza registrare urti con Murl dopo tre prove fallite. Tra sbarra-apre e sbarra-passato restano 5,5 s senza foto. Passaggio accanto a Murl non visto. Voti invariati.
+
+## Ploff e Zottel riaprono il passaggio, 2 gennaio
+
+**Blocco 7/10, prima 3.** Nel [giro 53260217837](https://github.com/mengo1234/spigolo/actions/runs/53260217837) a 100,68 s in `sbarra-davanti.jpg` entrambi sono fermi a braccia conserte. In `sbarra-segue.jpg` si spostano insieme, ma la neve copre i piedi e rende poco leggibile il passo laterale.
+
+**Camera 4/10, prima 3.** La ripresa frontale ora mostra entrambi. In `sbarra-gioco.jpg` il casco copre ancora il Krampus a sinistra e in `sbarra-lato.jpg` il mantello in primo piano nasconde uno dei due.
+
+**Riapertura 5/10.** In `sbarra-gomito.jpg` le pellicce si sovrappongono proprio al gomito. In `sbarra-apre.jpg` a 105,45 s la distanza fra i due arriva a 2,60 m. Il bordo sinistro taglia un braccio e il secondo invito a passare si confonde con il gruppo alle spalle del giocatore.
+
+**Urto dopo l’apertura.** Il registro segnala `urtato` per Murl a [102,41 s](https://github.com/mengo1234/spigolo/actions/runs/53256850177), [102,30 s](https://github.com/mengo1234/spigolo/actions/runs/53258459635) e [108,18 s](https://github.com/mengo1234/spigolo/actions/runs/53260217837). Nel terzo giro Murl risulta già in stato `passa` a 107,56 s, ma la distanza dal giocatore scende da 1,29 m a 0,16 m a 108,61 s. Fra `sbarra-apre.jpg` e `sbarra-passato.jpg` mancano 5,5 s di ripresa. Impatto non visto.
+
+## Ploff e Zottel sbarrano la strada, 2 gennaio
+
+**Blocco del passaggio 3/10.** Nel [terzo giro](https://github.com/mengo1234/spigolo/actions/runs/53255565565) in `sbarra/sbarra-arrivano.jpg` a 90,38 s la coppia si avvicina. A 94,78 s la scena risulta già interrotta mentre il giocatore cammina ancora. In `sbarra-gioco.jpg` a 95,65 s il giocatore è fermo, ma Ploff e Zottel si muovono ancora a 0,33 e 0,30 m/s. Ploff si gratta. La coppia non si ferma a braccia incrociate.
+
+**Inquadratura 3/10.** In `sbarra-davanti.jpg` il casco e lo zaino del giocatore coprono quasi tutto il Krampus a sinistra. In `sbarra-lato.jpg` il mantello nero in primo piano nasconde la coppia.
+
+La prova tenta poi di impostare `regge` su un valore nullo e si interrompe. Riapertura del passaggio non vista. Nel [primo](https://github.com/mengo1234/spigolo/actions/runs/53252842712) e nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53254001129) la coppia non parte. Nessuna foto, gesto non visto.
+
+## Hias segue il giocatore a piedi, 2 gennaio
+
+[L’ultimo giro passa](https://github.com/mengo1234/spigolo/actions/runs/53249133730). I tempi e i voti si riferiscono alle sette foto in partita della cartella `dietro/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Seguire di nascosto e fermarsi | 7/10 | In dietro-lato a 103,3 s Hias segue curvo a 2,40 m. In dietro-fermo a 105 s entrambi sono fermi a 2,25 m. In dietro-gioco ora si vedono la nuca e il corno in basso a destra. Il bordo taglia il corpo, quindi dalla visuale del giocatore si perde il passo furtivo. |
+| Far finta di niente | 3/10 | A 106,3 s in dietro-finge Hias si raddrizza, ma la mano si confonde con il pelo. In dietro-finge-gioco il casco e la spalla coprono il gesto. Anche nel [giro precedente](https://github.com/mengo1234/spigolo/actions/runs/53248145709) la mano era nascosta. |
+| Sussultare quando il giocatore si avvicina | 5/10 | In dietro-colto a 107 s Hias volta la testa e solleva un braccio. La prova registra ancora il gesto di grattarsi insieme all’inizio del sussulto. Dalla sola posa non si distingue il cambio di gesto. Recupero non visto. |
+
+Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53245310233) la cattura si interrompe con `ERA_` non definito, gesto non visto. Nel [primo giro verde](https://github.com/mengo1234/spigolo/actions/runs/53246778247) Hias seguiva a 4,23 m e restava fuori campo in dietro-gioco.
+
+## Krampus sotto la nevicata, 2 gennaio
+
+**Scrollata di gruppo 5/10.** I tre giri passano, ma i primi quattro si scrollano sempre nello stesso ordine e quasi allo stesso ritmo. In `imbianca/neve-scrolla-2.jpg` Hias china la testa. In `neve-dopo.jpg` è già dritto e si piega Murl. Per Vroni e Zack la prova registra gli orari, gesto non visto nelle foto.
+
+| Giro | Da Hias a Murl | Da Murl a Vroni | Da Vroni a Zack |
+|---|---|---|---|
+| [53239667709](https://github.com/mengo1234/spigolo/actions/runs/53239667709) | 1,80 s | 1,78 s | 1,79 s |
+| [53241027048](https://github.com/mengo1234/spigolo/actions/runs/53241027048) | 1,80 s | 1,79 s | 1,78 s |
+| [53242191350](https://github.com/mengo1234/spigolo/actions/runs/53242191350) | 1,80 s | 1,78 s | 1,79 s |
+
+Nell’ultimo giro Perchta segue dopo 0,71 s. Per verificare la varietà in partita, controllare se cambia la sequenza quando il vicino guarda altrove o ha già poca neve sul pelo.
+
+**Hias nella neve fonda 6/10.** In `neve-cammina.jpg` si vedono il solco e la neve sulle gambe dopo 2,22 m di cammino. I piedi sono immersi e le gambe quasi affiancate. Passaggio del peso tra i due piedi non visto.
+
+## Krampus e neve sollevata dagli sci, 2 gennaio
+
+Passano i giri [53235684536](https://github.com/mengo1234/spigolo/actions/runs/53235684536) e [53237300244](https://github.com/mengo1234/spigolo/actions/runs/53237300244). I voti riguardano le foto in partita del secondo giro, cartella `spruzzo/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Hias si scrolla la neve | 8/10 | In forte-addosso la neve copre le gambe. Fra forte-scrolla e forte-scrolla-2 Hias piega testa e busto e in forte-pulito riappare il pelo rosso. Il valore bianco scende da 0,85 a 0,24. Le braccia restano poco distinguibili dal busto e non si vedono i fiocchi staccarsi nella piega. |
+| Risposta di Hias con la palla di neve | 4/10 | In forte-rende e forte-rende-gioco si vede quasi la stessa posa, con le braccia raccolte davanti al corpo. La prova registra due lanci. Distacco della palla dalla mano non visto. Nel diario della prova compaiono due scatti forte-ride-hias e nella cartella ne resta uno solo. |
+| Spazzaneve davanti a Vroni | 3/10 | In spazzaneve-gioco il giocatore copre parte di Vroni. In spazzaneve-addosso e spazzaneve-scrolla si distinguono a fatica due sagome sovrapposte. La prova registra il gesto cintura e il valore bianco resta a zero fino a spazzaneve-pulito. Gesto di scrollarsi la neve non visto. |
+
+Nei primi due giri erano attivi [tre](https://github.com/mengo1234/spigolo/actions/runs/53232630441) e [quattro](https://github.com/mengo1234/spigolo/actions/runs/53233869221) Krampus sui sei richiesti. Nel primo mancava Hias. Nel secondo lo spruzzo non arrivava a Vroni, distante 6,3 m.
+
+## Krampus e sci lasciati nella neve, 2 gennaio
+
+[Primo giro](https://github.com/mengo1234/spigolo/actions/runs/53227978462) in partita, non visto. La prova si interrompe prima delle foto. Passano entrambi i giri successivi, con nove foto ciascuno. I tempi sotto si riferiscono al [giro 53229852676](https://github.com/mengo1234/spigolo/actions/runs/53229852676), cartella `curiosa/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Hias dà un colpetto allo sci | 7/10 | Fra curiosa-guarda e curiosa-tocca Hias piega il busto e porta la mano accanto all’attacco senza salire sugli sci. A 109,2 s le dita si confondono con l’attacco scuro. La neve copre quasi tutto lo sci. La prova misura 7,5 cm di spostamento, contro 0,8 cm [nell’altro giro](https://github.com/mengo1234/spigolo/actions/runs/53228546625). |
+| Vroni si accorge del ritorno del giocatore | 6/10 | In curiosa-beccato a 132 s Vroni gira la testa verso il giocatore. La mano alzata si sovrappone al montante della rastrelliera. In curiosa-dopo si è già allontanata. Primo passo non visto. |
+| Camera del giocatore | 4/10 | A 105,2 s in curiosa-guarda si vedono Hias e gli attacchi. In curiosa-guarda-gioco lo zaino copre gli sci e si vede appena Hias dietro il casco. In curiosa-beccato-gioco Vroni è visibile, ma gli sci restano nascosti. |
+
+## Reazioni dei Krampus al fucile, 2 gennaio
+
+[L’ultimo giro passa](https://github.com/mengo1234/spigolo/actions/runs/53224410728). Le 13 foto in partita sono nella cartella `armato/`. I voti si riferiscono a queste foto.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Camera del giocatore | 4/10 | Nel [primo giro](https://github.com/mengo1234/spigolo/actions/runs/53221498931) in armato-murl-gioco si vedevano solo assi e mirino. Ora Murl è visibile, ma a 103,5 s il mirino rosso cade sulla parete alla sua destra mentre il gioco registra Murl. Un corno attraversa il primo piano davanti alla canna. |
+| Lumpi alza le mani | 7/10 | In armato-mani le mani superano le spalle. In armato-murl-gioco Lumpi le ha già riabbassate, mentre nel [secondo giro](https://github.com/mengo1234/spigolo/actions/runs/53223204720) le teneva ancora alte. In armato-mani-gioco la mano accanto al braciere si confonde con la fiamma. |
+| Murl chiede di abbassare il fucile | 6/10 | Nel secondo giro ripeteva la posa a braccia incrociate. Ora fra armato-murl e armato-murl-giu-2 stacca il braccio destro dal petto. La mano scura si sovrappone alla ruota del carro e si distingue poco il movimento verso il basso. |
+
+La prova registra lo spostamento di Hias e il ritorno alla posizione iniziale. Passo laterale completo non visto.
+
+## Undicesimo controllo delle foto del 1° gennaio
+
+[Posto al fuoco, giro con 19 foto](https://github.com/mengo1234/spigolo/actions/runs/53217929367). Il giro passa. Nel [precedente](https://github.com/mengo1234/spigolo/actions/runs/53217340254) erano falliti il ritorno del padrone del posto e la risalita col tasto. I nomi delle foto qui sotto sono quelli della cartella `siediti/`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Sedersi sul ceppo | 8/10 | Fra siediti-giu-0.3, -0.6 e siediti-lato il busto si piega, le ginocchia avanzano e il bacino si appoggia sul cuscino. La tavola in primo piano copre lo scarpone vicino alla camera proprio durante la discesa. |
+| Scaldarsi le mani | 6/10 | In siediti-caldo-lato i guanti si alzano dalle ginocchia ma restano vicini al busto. In siediti-palmi il palo del treppiede copre una mano. In siediti-caldo-gioco lo zaino nasconde entrambe. |
+| Murl reclama il posto | 6/10 | In siediti-padrone-2 si vede il braccio teso verso il giocatore. In siediti-padrone-2-gioco il bordo destro taglia quasi tutto Murl, compreso il braccio. Dalla camera del giocatore si perde la seconda richiesta. |
+| Rialzarsi dal ceppo | 7/10 | In siediti-su il busto si porta avanti e il bacino si stacca dal cuscino. In siediti-dopo la camera è già alle spalle e il ceppo copre i piedi. Appoggio finale non visto. |
+
+[Sussulto di Perchta al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53210658000), **6/10**. In pubblico/fuoco-sussulto-perchta-1 si vedono lo sciatore e Perchta che arretra con le braccia aperte. In fuoco-sussulto-ploff-1 Ploff e il vicino sono quasi nella stessa posa nello stesso istante. Il gruppo sembra muoversi a comando. Questo giro fallisce al controllo iniziale del villaggio con cinque Krampus attivi sui sei richiesti.
+
+## Decimo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare in pubblico/ |
+|---|---|---|
+| [Ploff sussulta al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53203926550) | 6/10 | In fuoco-sussulto-ploff-1 il busto arretra e le braccia si aprono. Del giocatore si vede solo il guanto con la palla di neve al bordo della foto. È difficile capire cosa abbia spaventato Ploff. |
+| [Ploff e Vroni scrutano nella bufera](https://github.com/mengo1234/spigolo/actions/runs/53203926550) | 5/10 | In bufera-scruta-ploff-21 e bufera-scruta-vroni-7 l’avambraccio copre il viso. Sembrano ripararsi dalla neve. Anche nel giro successivo, in bufera-scruta-ploff-18, non si distingue dove guarda Ploff. |
+| [Perchta fa posto al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53207735781) | 4/10 | Prima 3. In fuoco-posto-perchta-27 il viso è finalmente di tre quarti e lo sciatore è visibile dietro di lei. Il bordo inferiore taglia la seduta. Spostamento per fare posto non visto. |
+| [Murl chiede spazio al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53207735781) | 7/10 | Prima 6. In fuoco-scansati-murl-71 si distinguono le dita aperte davanti allo zaino. La camera taglia però la testa dello sciatore sulla sinistra. Reazione del giocatore non vista. |
+
+Il primo giro fallisce con cinque Krampus attivi sui sei richiesti. Nel secondo passano la bufera e il fuoco. Di notte la prova registra solo i gesti «mento» e «via» e fallisce di nuovo.
+
+## Nono controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare in pubblico/ |
+|---|---|---|
+| [Vroni scruta nel buio](https://github.com/mengo1234/spigolo/actions/runs/53197807473) | 5/10 | In notte-scruta-vroni-22 alza il braccio alla fronte. La mano si confonde col pelo della maschera. In notte-mento-vroni-24 il braccio è già più basso e la direzione dello sguardo resta poco chiara. |
+| [Perchta fa posto al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53201019743) | 3/10 | In fuoco-posto-perchta-45 la camera riprende Perchta di schiena. Il mantello copre le braccia e la seduta. Lo sciatore resta in piedi. Spostamento per liberare il posto non visto. |
+| [Murl chiede spazio al fuoco](https://github.com/mengo1234/spigolo/actions/runs/53201019743) | 6/10 | In fuoco-scansati-murl-71 si vede il busto inclinato indietro e un braccio verso lo sciatore a un metro. Lo sciatore gli volta le spalle e il guanto si confonde con lo zaino. |
+| [Zottel tende la mano dopo la botta](https://github.com/mengo1234/spigolo/actions/runs/53201019743) | 4/10 | In botta-porge-zottel-44 il giocatore è già in piedi, di spalle. La mano di Zottel arriva all’altezza della coscia, sotto il guanto. Contatto non visto. |
+
+Il giro di Vroni passa. Nel giro successivo passano le scene notturna e al fuoco, ma al controllo iniziale del villaggio ci sono 5 Krampus attivi sui 6 richiesti.
+
+## Ottavo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare in pubblico/ |
+|---|---|---|
+| [Murl, mano tesa](https://github.com/mengo1234/spigolo/actions/runs/53190856520) | 7/10 | In botta-tutti-24 il giocatore è ancora seduto. In botta-porge-murl-33 si rialza con le gambe piegate e Murl tende la mano verso il guanto sinistro. Il bastoncino e il pelo nero coprono le dita. Presa effettiva non vista. |
+| [Perchta, soccorso](https://github.com/mengo1234/spigolo/actions/runs/53193399887) | 4/10 | In botta-soccorre-perchta-8 è a 7 m. In botta-porge-perchta-48 è a 80 cm ma il giocatore è già in piedi. Anche nel [giro successivo](https://github.com/mengo1234/spigolo/actions/runs/53195031298) in botta-porge-perchta-45 la prova registra il gesto «mento». Contatto non visto. |
+| [Ploff, saluto](https://github.com/mengo1234/spigolo/actions/runs/53193399887) | 7/10 | In congedo-saluta-ploff-27 e -57 il braccio cambia inclinazione mentre lo sciatore si allontana. Il busto resta dritto e la mano si confonde con il pelo del polso. |
+
+Il giro di Murl fallisce al controllo iniziale del villaggio. Quello di Perchta e Ploff passa. Nel giro successivo fallisce la prova notturna. In notte-tutti-20 i Krampus restano lontani, gesto di scrutare non visto.
+
+## Settimo controllo delle foto del 1° gennaio
+
+[Pubblico dei Krampus in partita](https://github.com/mengo1234/spigolo/actions/runs/53188199706). Il giro fallisce al controllo iniziale del villaggio, con 4 Krampus attivi sui 6 richiesti. Le foto successive sono nella cartella `pubblico`.
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| Applauso dopo il salto | 6/10 | In salto-applaude-zack-18 e salto-applaude-ploff-21 si distinguono le braccia sollevate. Di fronte, gli avambracci di Ploff si confondono col pelo del petto. Contatto fra le mani in partita non visto. |
+| Risata dopo la botta | 5/10 | In botta-sganascia-vroni-66 Vroni tiene la testa alta e le mani sulla pancia. In botta-sganascia-zack-67 Zack china la testa, ma le mani spariscono nel pelo bianco. Dalle due pose è difficile capire che ridono. |
+| Soccorso di Zottel | 3/10 | In cadutella-soccorre-zottel-7 il giocatore è a terra secondo la prova, ma resta fuori campo. Zottel è in piedi a 6,3 m con le braccia basse. In cadutella-tutti-14 il giocatore è già in piedi. Avvicinamento non visto. |
+
+Nel [provino separato](https://github.com/mengo1234/spigolo/actions/runs/53186490429) in `ridono/pubblico_applaude.jpg` le mani si incontrano a 1,32 e 1,65 s, con le braccia tese e le spalle quasi ferme. Mano tesa verso un’altra persona in partita, non visto.
+
+## Sesto controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Krampus, spintone di Vroni](https://github.com/mengo1234/spigolo/actions/runs/53181753556) | 5/10 | Prima 6. In contatto/08-colpo a 34,7 s il giocatore resta dritto con le braccia giù. Il gioco registra la spinta come riuscita con 12 cm di distanza (aria 0,12). La prova passa con 9 contatti su 10, 7 su 8 in cammino. |
+| [Krampus, camera sullo spintone di Ploff](https://github.com/mengo1234/spigolo/actions/runs/53179324899) | 4/10 | In contatto/05-colpo il giocatore è stretto fra due Krampus e la pelliccia nera copre le mani di Ploff. In 06-colpo si vedono i pugni alzati del giocatore, ma il braccio sinistro nasconde ancora la presa sul fianco. |
+| [Blosegg, camera all’accesso al tappeto](https://github.com/mengo1234/spigolo/actions/runs/53179087221) | 2/10 | Prima 4. In dopo/blosegg-2 a 7,6 s il passeggero in azzurro e il montante coprono quasi tutto lo sciatore, prima visibile per intero sul tappeto. L’auto copre ancora i primi tre fotogrammi. |
+| [Gente, capelli della cameriera col vassoio](https://github.com/mengo1234/spigolo/actions/runs/53177984771) | 6/10 | Seconda riga di gente-dopo/gente-camerieri. A 5 m le ciocche fra tempia e spalla diventano puntini separati da cui si vede la neve. A 1,5 m il contorno torna pieno. |
+
+I giri degli impianti e della gente sono falliti. Terrazza, non visto. Il giro della gente si interrompe leggendo la proprietà `n` su un valore assente.
+
+## Quinto controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Krampus, spintone di Vroni](https://github.com/mengo1234/spigolo/actions/runs/53174527061) | 6/10 | Prima 5. La prova registra otto contatti, sei in cammino. In contatto/05-colpo il giocatore si inclina e alza il braccio. In 01-colpo e 02-colpo rimane dritto con entrambe le braccia giù. Recupero dopo la spinta non visto. |
+| [Krampus, camera durante i colpi](https://github.com/mengo1234/spigolo/actions/runs/53174527061) | 6/10 | Prima 7. In 06-colpo e 07-colpo la camera passa dietro al giocatore. Lo zaino nasconde le mani di Vroni. In 08-colpo di profilo si distinguono di nuovo le braccia. |
+| [Bar, sedersi al Flecknerhütte](https://github.com/mengo1234/spigolo/actions/runs/53169419835) | 7/10 | Prima 4. Banco e sgabello ci sono già in dopo-0-1-banco. In dopo-0-4-passi compare «Alzati» quando il giocatore è ancora in piedi. Il bacino si appoggia solo in dopo-0-6-seduto. |
+| [Bar, brindisi](https://github.com/mengo1234/spigolo/actions/runs/53169419835) | 4/10 | Prima 6. In dopo-0-3-brindisi la tazza resta sospesa davanti al guanto. Fra i due si vede la neve. |
+| [Blosegg, camera all’accesso al tappeto](https://github.com/mengo1234/spigolo/actions/runs/53172256499) | 4/10 | Prima 2. In dopo/blosegg-2 a 6,8 s sul tappeto si vede lo sciatore intero. Nei primi tre fotogrammi fino al varco a 0,4 s l’auto lascia intravedere appena il casco. La prova fallisce in tutti e tre gli accessi a Blosegg. |
+
+## Quarto controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Krampus, camera durante i colpi](https://github.com/mengo1234/spigolo/actions/runs/53166524869) | 7/10 | Prima 3. In contatto/01-colpo fino a 06-colpo entrambi restano in campo di profilo. Le mani si confondono con i guanti neri e la giacca del giocatore. Il punto di contatto resta poco leggibile. |
+| [Krampus, spintone di Vroni](https://github.com/mengo1234/spigolo/actions/runs/53166524869) | 5/10 | Fra 26,4 e 35,4 s le sei foto di colpi distinti mostrano quasi la stessa posa. Vroni spinge sempre all’altezza della vita e il giocatore è dritto con le braccia giù. Recupero dopo la spinta non visto. |
+| [Bar, sedersi al Flecknerhütte](https://github.com/mengo1234/spigolo/actions/runs/53162454538) | 4/10 | Prima 2. In dopo-0-5-siede i guanti galleggiano sulla neve e compare «Alzati» col giocatore ancora in piedi. In dopo-0-6-seduto lo sgabello è sotto il bacino, ma fra le due foto compare anche tutto il banco. |
+| [Bar, mangiare](https://github.com/mengo1234/spigolo/actions/runs/53162454538) | 5/10 | Prima 4. In dopo-0-12-mangia il pane arriva al mento. Fra manica e pane si vede solo il polsino nero aperto, senza dita attorno al pane. Contatto con la bocca non visto. |
+| [Blosegg, camera all’accesso al tappeto](https://github.com/mengo1234/spigolo/actions/runs/53164953251) | 2/10 | In dopo/blosegg-2 a 6,7 s due passeggeri sulla seggiola davanti coprono quasi tutto il giocatore, prima visibile per intero. Anche nelle tre foto precedenti l’auto ostacola la vista. |
+
+I giri del bar e degli impianti sono falliti. I voti riguardano solo le foto disponibili.
+
+## Terzo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Fotogramma da controllare |
+|---|---|---|
+| [Regia, presa a piedi](https://github.com/mengo1234/spigolo/actions/runs/53155505701) | 4/10 | In agenti-piede/3preso il carabiniere di spalle copre il giocatore. In 4fermo rimane luce fra guanto e zaino mentre entrambi sembrano ancora in corsa. Presa non vista. |
+| [Regia, placcaggio](https://github.com/mengo1234/spigolo/actions/runs/53155505701) | 6/10 | In 5placcato si legge lo slancio a terra con la scia di neve. Il bordo inferiore taglia il guanto all'altezza della caviglia, proprio dove andrebbe verificato il contatto. |
+| [Cabinovia, uscita](https://github.com/mengo1234/spigolo/actions/runs/53156541021) | 7/10 | Prima 3. In dopo/racines-giovo-0 e -2 ora si vede la presa a 1,7 s. Fra 2,4 e 3,1 s la staccionata nasconde il primo passo. Fra 3,9 e 5,0 s gli sci passano dalla spalla alla neve, posa a terra non vista. |
+| [Bar, sedersi](https://github.com/mengo1234/spigolo/actions/runs/53155660143) | 2/10 | In dopo-0-6-seduto e dopo-0-7-beve due persone siedono nel vuoto. Banco e sgabelli compaiono in dopo-0-8-guarda. Verificare il caricamento degli arredi prima della ripresa. |
+| [Krampus, risposta da seduto](https://github.com/mengo1234/spigolo/actions/runs/53158078359) | 7/10 | Prima 3. Ora risponde. In avvicina/palle-1-raccoglie la mano è ancora accanto al ceppo e in palle-1-pigia è già in piedi con la palla al petto. Contatto con la neve non visto. |
+| [Krampus, camera durante i colpi](https://github.com/mengo1234/spigolo/actions/runs/53158078359) | 3/10 | Nel [giro precedente](https://github.com/mengo1234/spigolo/actions/runs/53155631259) in contatto/03-colpo e 04-colpo si vedevano solo tavole. Adesso 01-colpo mostra il profilo, ma in 02-colpo e 03-colpo lo sciatore è fuori campo. |
+| [Palle di neve, raccolta a piedi](https://github.com/mengo1234/spigolo/actions/runs/53153294816) | 5/10 | In gesto-piedi a 0,40 e 0,60 s il guanto destro si vede oltre il ginocchio, ancora sollevato dalla neve. A 1,40 s l'avambraccio copre la palla. |
+| [Palle di neve, lancio a piedi](https://github.com/mengo1234/spigolo/actions/runs/53153294816) | 6/10 | Il guanto sinistro lascia il fianco. In gesto-piedi fra 0,53 e 0,62 s la palla si confonde con gli alberi dietro la mano destra. A 0,85 s ha già raggiunto il bordo sinistro. |
+| [Palle di neve, lancio sugli sci](https://github.com/mengo1234/spigolo/actions/runs/53153294816) | 8/10 | Prima 5. In gesto-sci a 0,47–0,58 s la destra è libera. Fra 0,70 e 1,80 s entrambi i bastoncini restano a sinistra. Ritorno alla presa normale non visto. |
+
+Giri verdi per carabinieri, impianti e palle di neve. Il bar e l'ultimo giro Krampus hanno prodotto le foto ma sono rossi nel complesso. Le immagini dei tasti mostrano i comandi su fondo vuoto, gesto in partita non visto.
+
+## Gola della volpe e undici specie da vicino, 1° gennaio
+
+Accorciati gradualmente i ciuffi fra la gola e il muso della volpe, fino al 40% al centro della zona. La modifica agisce sulla radice dei ciuffi quando si prepara il modello. Lascia invariati baffi, coda e mantelli delle altre specie.
+
+- [Foto in partita, ritratti.jpg](https://github.com/mengo1234/spigolo/actions/runs/53155676623/artifacts/18408826905). Visti volpe, camoscio, stambecco, lepre, marmotta, capriolo, cane, aquila, gracchio, cervo e lupo. La volpe mantiene il petto chiaro e le zampe scure. Restano punte visibili sotto il mento. Nel fotogramma dello stambecco una zampa sembra sollevata sul pendio, il ciclo completo del passo non è visibile. Le orecchie del capriolo toccano il bordo superiore della foto.
+- [Prove su 4f9b27e0](https://github.com/mengo1234/spigolo/actions/runs/53155676623/job/164604747191). Verdi costruzione, protetti-urti, bambini-salvi, animali-fuga e animali-ali. Per le foto il giro usa il modulo Three.js installato e una ripresa dedicata al lupo.
+
+## Secondo controllo delle foto del 1° gennaio
+
+| Gesto | Voto | Dettaglio visibile |
+|---|---|---|
+| [Regia, passo](https://github.com/mengo1234/spigolo/actions/runs/53148281501) | 7/10 | In 1passo-a e 1passo-b si distinguono le braccia alternate. La mano che va dietro rimane quasi a contatto con il fianco. |
+| [Regia, scavalcare](https://github.com/mengo1234/spigolo/actions/runs/53148281501) | 6/10 | In 6scavalca-4-oltre e 5-oltre il guanto scende oltre la traversa, senza che si veda il palmo reggere il peso. La prova segnala due passaggi mancati nei casi 2 e 3. Non visto l'atterraggio. |
+| [Cabinovia, uscita](https://github.com/mengo1234/spigolo/actions/runs/53149447340) | 3/10 | In dopo/racines-giovo-0 e -2 gli sci sono nel portasci a 0,9 s. A 1,7 s il pilone copre l'uscita. A 3,1 s gli sci sono già sulla spalla. Presa non vista. |
+| [Seggiovia, sbarco](https://github.com/mengo1234/spigolo/actions/runs/53149447340) | 7/10 | In dopo/saxner-0 e wasserfalleralm-0 le gambe si distendono bene. Fra 0,3 e 0,9 s lo zaino lascia il petto mentre le mani reggono i bastoncini. |
+| [Bar, servizio](https://github.com/mengo1234/spigolo/actions/runs/53152338957) | 2/10 | In dopo-0-1-banco e dopo-0-2-serve il giocatore allunga i guanti nel vuoto davanti a un cane sulla neve. Banco e barista assenti dalla ripresa. Da controllare anche il punto di partenza della prova. |
+| [Bar, sorso](https://github.com/mengo1234/spigolo/actions/runs/53152338957) | 6/10 | In dopo-0-7-beve si vede la tazza alla bocca, ma resta una striscia bianca tra il guanto e la tazza. |
+| [Zaino, frugare sugli sci](https://github.com/mengo1234/spigolo/actions/runs/53150856218) | 6/10 | In unito-dopo/posa-zaino-sci-foglio a 11,7 s il braccio supera la testa ma il guanto resta sospeso sopra il bordo. A 12,7 s è già tornato al bastone. |
+| [Krampus, risposta alla palla da seduto](https://github.com/mengo1234/spigolo/actions/runs/53153236446) | 3/10 | In avvicina/palle-1-presa, leva e scrolla il personaggio resta seduto. La prova conferma che manca la risposta. Lancio di ritorno non visto. |
+| [Krampus, lancio in piedi](https://github.com/mengo1234/spigolo/actions/runs/53153236446) | 6/10 | In avvicina/palle-0-pigia la palla si vede sul petto. In tira e volo è già davanti alla spalla, ma il pelo nasconde il rilascio della mano. |
+
+Questi giri hanno salvato le foto ma sono rossi nel complesso. I voti riguardano ciò che le immagini permettono di vedere.
+
 ## Voti del 1° gennaio dopo il settimo aggiornamento
 
 Le foto sono quelle delle altre chat. Sotto 9 il gesto resta aperto. Il voto riguarda solo quello che si vede in partita, anche quando la prova automatica è verde.
@@ -118,3 +373,17 @@ Costruzione, protetti-urti e bambini-salvi verdi sui tre rami.
 - [Animali](https://github.com/mengo1234/spigolo/actions/runs/53146866076/job/164577192442). Verde anche animali-fuga.
 - [Pugni](https://github.com/mengo1234/spigolo/actions/runs/53146758128/job/164576805222). Verdi difesa, piedi-affondo e rissa-risponde. A 30 fps il lato libero viene scelto prima del contatto sia con muro a destra sia con muro a sinistra.
 - [Pugno a vuoto, seconda sequenza dalla camera del giocatore](https://github.com/mengo1234/spigolo/actions/runs/53146758128/artifacts/18404507537). Visti i nove fotogrammi. A 217 e 267 ms il gomito è quasi disteso e il pugno si stacca dal busto. Al fotogramma 26 è in rientro. Il cartello arancione copre ancora il casco nei fotogrammi 8 e 32, durante lo spostamento della camera. Contatto con l'avversario in partita, non visto.
+
+## Chi riceve il colpo, 1° gennaio
+
+La direzione del colpo orienta il collo e le spalle. Il peso previsto oltre le suole fa partire un passo di recupero se il terreno e il muro lo consentono. In caduta la mano dal lato che arriva prima anticipa l'appoggio. Gli adulti fermi in pista controllano la visuale e lo spazio. Chi è vicino può scostarsi, chi guarda può filmare o chiamare. La segnalazione parte dalla posa del telefono all'orecchio. Nel rifugio resta il comportamento già gestito dal locale.
+
+- [Passi](https://github.com/mengo1234/spigolo/actions/runs/53155046544). Adulto colpito da due direzioni a 30, 60 e 120 fotogrammi al secondo. Testa e petto si spostano nel verso del colpo, passi completati e scivolamento degli appoggi pari a zero nei sei casi.
+- [Caduta e testimoni](https://github.com/mengo1234/spigolo/actions/runs/53155196300). In pendenza il centro della mano scende a circa 3 cm dalla neve. Nella simulazione con muro, spettatori e telefono parte una sola chiamata. Protetti esclusi. Verdi costruzione, protetti-urti, bambini-salvi, reazione-punti e rissa-risponde.
+- Foto delle nuove reazioni in partita, non visto. Il [giro Mac precedente](https://github.com/mengo1234/spigolo/actions/runs/53150101675) segnalava un modello mancante al giro 0 e precede le modifiche. Per la nuova ripresa resta il giro affidato alla regia.
+
+## Pugni a contatto, 2 gennaio
+
+Su `codex/movimenti-pugni` il jab, il diretto, il gancio e il pugno al corpo contro un adulto con scheletro usano il percorso del guanto dopo la posa. Prima il gioco poteva far reagire chi era stato mirato anche quando il controllo del contatto non trovava nulla. Ora, durante l’estensione, il gioco controlla il tratto fra due fotogrammi e la visuale dal petto al contatto. Se il guanto manca, rientra senza provocare una reazione. Restano invariati spinte, calci e personaggi senza scheletro attivo.
+
+[Giro GitHub 53284747857](https://github.com/mengo1234/spigolo/actions/runs/53284747857). Verdi costruzione, protetti-urti, bambini-salvi, rissa-risponde, reazione-punti e piedi-affondo. [Controllo del guanto](https://github.com/mengo1234/spigolo/actions/runs/53284747857/job/165015561173) con scheletro e guanti del gioco a 30, 60 e 120 fotogrammi al secondo. In 60 simulazioni il controllo ha autorizzato 12 contatti singoli e nessuno nei 48 casi di spostamento laterale, muro, maestro o interruzione. Il controllo conta gli impatti prima degli effetti. Foto del nuovo contatto in partita, non visto. Resta la richiesta alla regia per rissa-partita.
