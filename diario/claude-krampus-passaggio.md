@@ -159,5 +159,6 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - `src/krampus-casa.js` (`CASA`, `GELOSO`, classe `Casa`, fasi va/guarda/scosta/fuori): chi ci abita se ne accorge, viene alla porta, resta fuori e ti indica l'uscita; agli amici, e coi bambini vicino, fa segno di accomodarsi. Esci e si scosta. Non entra, non ti chiude dentro, non è una lite. Se dorme non si alza.
 - In `krampus.js` casa, sbarra, dietro e verso passano da un solo elenco: una alla volta.
 - Trovato dalla prova: si dava per uscito appena mettevi il naso fuori, e vi sfioravate (0,37 m). Ora conta averlo superato.
-- Neve del salto («ti fanno il verso»): aggiunto uno sbuffo, perché i granelli nelle foto non si vedevano.
-- Prove: `prove/krampus-casa.mjs` (13), `prove/krampus-casa-partita.mjs`; in partita ancora da vedere.
+- Visto in partita (giro Mac 53269673314, verde). Mancava una cosa: chi rovista dà le spalle alla porta e non sapeva che il padrone era lì. Ora, se la camera non lo inquadra (`visto`), scuote i campanacci (gesto `scampana`, al massimo tre volte) e smette appena ti volti. Mai tre volte di fila lo stesso gesto.
+- Neve del salto («ti fanno il verso»): aggiunto uno sbuffo; la foto di prima era presa tre centesimi dopo l'atterraggio, troppo presto per vederla.
+- Prove: `prove/krampus-casa.mjs` (16), `prove/krampus-casa-partita.mjs`.

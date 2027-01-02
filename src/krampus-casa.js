@@ -15,6 +15,8 @@ export class Casa {
   tra(a, b) { return a + (b - a) * this.caso() }
   /** In quale casa sei? margine: quanto oltre il muro vale ancora. */
   dove(x, z, margine = -.15) { const P = this.K.banda.P; for (const m of P.muri) if (m.id && P.porte[m.id] && hypot(m.x - x, m.z - z) < 7) { const [a, b] = versoLocale(m, x, z); if (Math.abs(a) < m.w / 2 + margine && Math.abs(b) < m.d / 2 + margine) return m.id } return null }
+  /** Chi gioca lo sta inquadrando? Chi rovista in casa gli dà le spalle. */
+  visto(k) { const o = this.K.occhio; if (!o || !Number.isFinite(o.dx)) return true; const x = k.x - o.x, z = k.z - o.z, l = hypot(x, z) || 1, m = hypot(o.dx, o.dz) || 1; return (x * o.dx + z * o.dz) / l / m > .78 }
   passo(dt, occupato = false) {
     const K = this.K, tu = K.tu; if (!tu || !(dt > 0)) return; const no = occupato || tu.giu || !tu.piedi || K.lite.freddo > 0, qui = tu.piedi ? this.dove(tu.x, tu.z) : null
     if (qui !== this.in) { this.in = qui; this.da = 0; this.aspetta = this.tra(...CASA.dopo) } else this.da += dt
@@ -35,8 +37,8 @@ export class Casa {
       if (dentro) S.via = 0; const p = this.posto(CASA.lato[0]); if (S.tot > 40) return this.lascia(); if (hypot(p.x - k.x, p.z - k.z) < .35) { S.fase = 'guarda'; S.t = 0; return } B.verso(k, p, dt, (amico ? 1 : 1.15 + .4 * GELOSO[k.id]) / max(.5, k.fatica ?? 1)); return
     }
     if (S.fase === 'guarda') {
-      K.sbarra.lato(k, this.posto(CASA.lato[0]), dt, .6); guarda(); if ((S.fa -= dt) < 0) {
-        const n = S.volte, c = this.caso(), che = dolce ? (n ? (c < .5 ? 'mento' : 'annusa') : 'prego') : !n ? (c < .55 ? 'via' : 'mento') : c < .5 || n === 1 ? 'via' : c < .8 ? 'braccia' : 'corna'; if (!dolce && S.era === 'braccia') K.manda('basta', k, { che: 'braccia' }); if (!this.A.fa(k, che, che === 'braccia' ? { tieni: true } : {}, true)) { S.fa = .4; return } /* non può adesso: fra un attimo */ S.volte++; S.era = che; S.fa = this.tra(3.4, 7) * (dolce ? 1.8 : 1.15 - .3 * GELOSO[k.id]) }
+      K.sbarra.lato(k, this.posto(CASA.lato[0]), dt, .6); guarda(); const visto = this.visto(k); if (visto && !S.visto && S.t > .2) { S.visto = true; if (S.chiama) { S.fa = min(S.fa, this.tra(.25, .6)); K.manda('basta', k, { che: 'scampana' }) } /* ti sei voltato */ } if ((S.fa -= dt) < 0) {
+        const n = S.volte, c = this.caso(); let che = !visto && !S.visto && (S.chiama ?? 0) < 3 ? 'scampana' : dolce ? (n ? (c < .5 ? 'mento' : 'annusa') : 'prego') : !n ? (c < .55 ? 'via' : 'mento') : c < .5 || n === 1 ? 'via' : c < .8 ? 'braccia' : 'corna'; if (S.pari && che === S.era && che !== 'scampana') { const L = (dolce ? ['mento', 'annusa', 'prego'] : ['via', 'mento', 'braccia', 'corna']).filter((g) => g !== che); che = L[this.caso() * L.length | 0] } /* mai tre volte lo stesso */ if (!dolce && S.era === 'braccia') K.manda('basta', k, { che: 'braccia' }); if (!this.A.fa(k, che, che === 'braccia' ? { tieni: true } : {}, true)) { S.fa = .4; return } /* non può adesso: fra un attimo */ S.pari = che === S.era; S.era = che; if (che === 'scampana') S.chiama = (S.chiama ?? 0) + 1; else S.volte++; S.fa = this.tra(3.4, 7) * (dolce ? 1.8 : 1.15 - .3 * GELOSO[k.id]) }
       if (!dentro || l < CASA.esce) { S.fase = 'scosta'; S.t = 0; K.manda('basta', k, { che: 'braccia' }); return } if (S.t > S.stufo) { this.A.fa(k, 'mento', {}, true); return this.lascia() } return
     }
     if (S.fase === 'scosta') { // ti fa uscire, e sta lì finché non sei fuori davvero
