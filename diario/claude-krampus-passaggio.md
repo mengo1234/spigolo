@@ -143,4 +143,4 @@ Giro intero sui Mac: 52866280220. `bash strumenti/giro-mac.sh krampus-online dop
 - A piedi, cammini verso di loro: ogni tanto due si mettono davanti a te, spalla a spalla, a braccia conserte. Calcolano dove riescono ad arrivare prima di te. Provi di lato e si spostano con te (fino a 1,3 metri); aspetti, e uno dà di gomito all'altro e si aprono; vai dritto, e si aprono subito; cambi strada, e ridono.
 - Non è una lite: non toccano e non spingono. Mai sugli sci, con un'arma in mano, dopo una lite, coi bambini vicino (16 metri) o a un amico. Poi pausa di 90-200 secondi.
 - Il passo di lato passa da `krampus-guida.js` (`k.passetto`), le braccia restano conserte mentre si spostano (`tieni`).
-- Prove: `prove/krampus-sbarra.mjs` (10), in partita `prove/krampus-sbarra-partita.mjs`. In partita ancora da vedere.
+- Prove: `prove/krampus-sbarra.mjs` (11), in partita `prove/krampus-sbarra-partita.mjs`. In partita ancora da vedere.
