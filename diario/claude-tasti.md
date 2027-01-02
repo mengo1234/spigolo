@@ -29,7 +29,7 @@
 - Se il telefono perdeva un dito (chiamata, notifica) la levetta poteva restare morta.
 
 ## Come è fatto
-- `src/risposte-corpo.js`: i cenni. Canali di `gesti-vivi.js`, quindi partono dalla posa e dalla velocità del momento; lato, forma e tempi cambiano ogni volta. Si attacca a `d.vesti` e, a piedi, a `p.inPiedi`: nessun file degli altri è toccato. Salto, mira, sparo, pugno, caduta, volo, dialogo e mezzi li fermano in 0,2 s.
+- `src/risposte-corpo.js`: i cenni. Canali di `gesti-vivi.js`, quindi partono dalla posa e dalla velocità del momento; lato, forma e tempi cambiano ogni volta. Si attacca a `d.vesti` e, a piedi, dopo `postura.posa`: nessun file degli altri è toccato. Salto, mira, sparo, pugno, caduta, volo, dialogo e mezzi li fermano in 0,2 s.
 - `src/comandi.js`: `rispondi` (quando serve un cenno), `libero` (le braccia sono sue?), `stati` (pieno, in ricarica, spento), `smetti` e `muti` (niente incastrato), `segnaGiu` (gli avvisi su PC e pad si abbassano).
 - `src/comandi.css`: i pulsanti stanno su due archi attorno al salto, **gli stessi in piedi e di traverso, sugli sci e a piedi**. Con l'arma restano i posti di `armi.css`.
 
@@ -43,6 +43,19 @@ Mac 53139869899, `comandi` e `salite`: tutto verde (pad finto, dita, tastiera, m
 
 ## Non visto, e difetti rimasti
 - Non visto: un telefono vero (la vibrazione) e un pad vero; il pulsante della guardia dentro una lite vera; la grafica Ultra (le foto dei Mac da questa chat non si scaricano).
-- A piedi il gesto dello zaino è misurato ma nelle foto lo copre una scritta.
 - Lo sguardo agli attacchi, da dietro, resta un cenno piccolo.
-- Chi sale su un mezzo usa ancora i pulsanti come prima: non li ho fotografati alla guida.
+
+## Il secondo pezzo: scavalcare e guidare
+- A piedi davanti a un ostacolo basso il salto diventa «Scavalca» o «Sali» (figura e nome; su PC e pad una lastra col tasto). Chiede a `scavalca.trova` sette volte al secondo; una lettura a vuoto si perdona, così il nome non lampeggia.
+- Alla guida ogni pulsante dice che cosa fa: Derapa, Lama su, Lama giù, Scendi, Clacson (che sul telefono non c'era), al cannone Spara neve e Lascia. I cartellini doppi spariscono, resta «Da dentro». Accanto a un mezzo la palla di neve diventa la mano.
+- **Difetto trovato e tolto, c'era anche online:** `body.guida` prendeva lo stile del riquadro `.guida` della scuola sci (bordo, maschera ondulata in cima, margini).
+- Visto dal vivo: motoslitta e gatto (salire, guidare, scendere), staccionata scavalcata, terrazza salita, zaino a piedi.
+- Cenni a raffica: la mano arriva al massimo a 5,8 m/s su 1500 copioni; la prova usa copioni numerati (`SEME=`).
+
+## Il terzo pezzo: il motivo, i carabinieri, le cose viste solo nello studio
+- **Non si può, e perché:** ogni pulsante spento tiene il suo motivo (`stati`), e se lo tocchi scuote la testa e lo scrive per 1,3 secondi (`perche`).
+- **Braccato** (`braccato`): a piedi, ricercato, con una pattuglia entro 45 metri. Corri, Giù (di corsa o in volo «Buttati», soglia `CORRE` di scivolata.js), Scavalca, Arrenditi. Si fanno da parte zaino, parla e, senz'arma, la neve. «Arrenditi» è un pulsante nuovo solo sullo schermo: manda `resa` come E tenuto; il bordo si riempie in 0,85 s, le mani salgono anche in ginocchio. Su PC e pad gli stessi nomi su una lastra, i tasti sono quelli di sempre.
+- Su PC l'avviso «Scavalca» finiva sotto il cartellino del mezzo: ora stanno uno sopra l'altro.
+- **Visto dal vivo:** pattuglia vera, corsa, buttarsi, resa fino all'arresto; cannone preso, neve sparata, lasciato; avviso su PC con «Scavalca» e «Sali».
+- Prove in partita: `CASI=cannone,braccato,pc,guida,muro node prove/spigolo-tasti-partita.mjs`.
+- Non visto dal vivo: le scritte dei motivi (solo nello studio) e la lastra dei carabinieri su PC e pad (solo nello studio).

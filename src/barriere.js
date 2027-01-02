@@ -16,19 +16,22 @@ export class Barriere {
     const v = new THREE.Vector3(); scena.updateMatrixWorld()
     scena.traverse((o) => {
       for (const m of o.userData.muri ?? []) {
-        const P = m.p.map(([x, z]) => { v.set(x, 0, z).applyMatrix4(o.matrixWorld); return [v.x, v.z] }), n = P.length
+        const P = m.p.map(([x, z]) => { v.set(x, 0, z).applyMatrix4(o.matrixWorld); return [v.x, v.z] }), n = P.length, giro = m.chiuso && n === 4 ? { x: P.reduce((a, q) => a + q[0], 0) / 4, z: P.reduce((a, q) => a + q[1], 0) / 4, w: Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) / 2, d: Math.hypot(P[2][0] - P[1][0], P[2][1] - P[1][1]) / 2 } : null // uno per cosa, non per lato
         for (let i = 0; i + 1 < n + (m.chiuso ? 1 : 0); i++) {
           const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), pezzi = Math.max(1, Math.ceil(L / CASELLA))
           for (let k = 0; k < pezzi; k++) {
             const q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], A = q(k / pezzi), B = q((k + 1) / pezzi)
             if (libero(...A) || libero(...B) || libero((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue
-            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, dentro: o, casa: !!o.userData.stazione }; this.lista.push(s)
-            for (let I = Math.floor((Math.min(A[0], B[0]) - 1) / CASELLA); I <= Math.floor((Math.max(A[0], B[0]) + 1) / CASELLA); I++) for (let J = Math.floor((Math.min(A[1], B[1]) - 1) / CASELLA); J <= Math.floor((Math.max(A[1], B[1]) + 1) / CASELLA); J++) { const c = chiave(I, J); (this.celle.get(c) ?? this.celle.set(c, []).get(c)).push(s) }
+            const s = { ax: A[0], az: A[1], bx: B[0], bz: B[1], tipo: m.tipo, alto: m.alto ?? 1.2, maglia: m.maglia, giro, dentro: o, casa: !!o.userData.stazione }; this.aggiungi(s)
           }
         }
       }
     })
   }
+  /** Un tratto che ferma: { ax, az, bx, bz, tipo, alto, … }. */
+  aggiungi(s) { this.lista.push(s); for (let I = Math.floor((Math.min(s.ax, s.bx) - 1) / CASELLA); I <= Math.floor((Math.max(s.ax, s.bx) + 1) / CASELLA); I++) for (let J = Math.floor((Math.min(s.az, s.bz) - 1) / CASELLA); J <= Math.floor((Math.max(s.az, s.bz) + 1) / CASELLA); J++) { const c = chiave(I, J); (this.celle.get(c) ?? this.celle.set(c, []).get(c)).push(s) } }
+  /** C'è già una barriera a meno di r da lì? */
+  vicine(x, z, r) { for (const s of this.celle.get(chiave(Math.floor(x / CASELLA), Math.floor(z / CASELLA))) ?? []) { const dx = s.bx - s.ax, dz = s.bz - s.az, k = limita(((x - s.ax) * dx + (z - s.az) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(x - s.ax - dx * k, z - s.az - dz * k) < r) return true } return false }
   /** Andando da (x0, z0) a (x, z) si tocca qualcosa? `y` è la quota degli sci: saltando si passa sopra. */
   tocca(x0, z0, x, z, y = -1e9) {
     // Passi più corti del margine delle celle. Vale il primo contatto
@@ -41,7 +44,7 @@ export class Barriere {
       if (!V) continue
       let meglio = null, min = Infinity
       for (const s of V) {
-        if (this.aPiedi && s.casa) continue
+        if (this.aPiedi && s.casa || s.piano && !(this.corsa > s.piano)) continue // un varco: piano ci si passa in mezzo, di corsa ci si sbatte
         const dx = s.bx - s.ax, dz = s.bz - s.az, L = Math.hypot(dx, dz)
         if (!L) continue
         const tx = dx / L, tz = dz / L
@@ -80,7 +83,7 @@ export class Barriere {
       x0 = tratto.x; z0 = tratto.z; resto = Math.min(dt, tratto.dt)
       this.urti.ultimo = null
     }
-    const daX = x0, daZ = z0
+    const daX = x0, daZ = z0; this.corsa = d.v
     let toccata = false, precedente
     for (let giro = 0; giro < 4; giro++) {
       const b = this.tocca(x0, z0, d.x, d.z, d.y ?? undefined); if (!b) break
@@ -91,7 +94,7 @@ export class Barriere {
       const rete = b.s.tipo === 'rete' || b.s.tipo === 'corda'
       d.x = b.px + b.nx * (RAGGIO + .001); d.z = b.pz + b.nz * (RAGGIO + .001)
       if (rete && vn > 1.2 && (b.s.maglia || b.s.tipo === 'corda')) { this.prendi(d, b, vn, vt); return true }
-      if (this.urti?.barriera(d, b, vn, vx / (d.v || 1), vz / (d.v || 1))) { d.v *= 0.62; this.urti.suChi(d, vn * 0.38, b.nx, b.nz); break }
+      if (this.urti?.barriera(d, b, vn, vx / (d.v || 1), vz / (d.v || 1))) { const J = this.urti.spesa, dopo = J === undefined ? vn * 0.62 : Math.sqrt(Math.max(0, vn * vn - 2 * J / 85)) * 0.94; d.v *= Math.hypot(vt, dopo) / (Math.hypot(vt, vn) || 1); this.urti.suChi(d, vn - dopo, b.nx, b.nz, 'scontro', true); break } // i joule spesi a rompere
       const forte = vn > (rete ? 1.7 : 1) * sogliaUrto(d); if (vn > 1.5) this.colpo = { v: vn, tipo: b.s.tipo }
       if (d.caduta) {
         // Una strisciata quasi parallela dissipa poco. Un secondo urto
@@ -125,7 +128,7 @@ export class Barriere {
         if (q) { x0 = q.x; z0 = q.z; resto = Math.min(resto, q.dt) }
       }
     }
-    if (d.caduta && this.separa(d, daX, daZ)) toccata = true
+    this.corsa = 0; if (d.caduta && this.separa(d, daX, daZ)) toccata = true
     this.fermo = toccata ? this.fermo + dt : Math.max(0, this.fermo - dt * 0.5); if (this.fermo > 3.5) { this.fermo = 0; this.lascia = 1.2 }
     return toccata
   }
@@ -139,7 +142,7 @@ export class Barriere {
     for (let giro = 0; giro < 4; giro++) {
       let dentro = false
       for (const s of V) {
-        if (this.aPiedi && s.casa) continue
+        if (this.aPiedi && s.casa || s.piano) continue
         const dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz
         if (!l2) continue
         const u = limita(((d.x - s.ax) * dx + (d.z - s.az) * dz) / l2, 0, 1)
@@ -163,8 +166,9 @@ export class Barriere {
   }
 
   // ───────── La rete che ti prende: si tende, ti frena in un metro, e se è troppo va giù o si strappa (src/rete-viva.js)
+  rete(s) { return this.reti.get(s.dentro) ?? this.reti.set(s.dentro, new ReteViva(s.dentro, s.maglia, s.alto, this.altezza)).get(s.dentro) }
   prendi(d, b, vn, vt) {
-    const s = b.s, corda = s.tipo === 'corda', R = this.reti.get(s.dentro) ?? this.reti.set(s.dentro, new ReteViva(s.dentro, s.maglia, s.alto, this.altezza)).get(s.dentro)
+    const s = b.s, corda = s.tipo === 'corda', R = this.rete(s)
     this.urti?.barriera(d, b, vn, -b.nx, -b.nz); this.colpo = { v: vn, tipo: s.tipo }; const forte = vn > (corda ? 5 : 1.7) * sogliaUrto(d); if (forte && !d.caduta && cadi(d, corda ? 'scontro' : 'urto', undefined, undefined, datiUrto(b.nx, b.nz, -b.nx * vn - b.nz * vt, -b.nz * vn + b.nx * vt, vn))) d.caduta.secco = 0.5
     this.presa = { d, s, R, c: R.colpo(b.px, b.pz, -b.nx, -b.nz), nx: b.nx, nz: b.nz, vn, vt, v0: vn, pen: 0, t: 0, corda, sfilati: false }
     d.derapata = 0; d.corsa = undefined
