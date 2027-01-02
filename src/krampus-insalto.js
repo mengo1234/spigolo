@@ -1,10 +1,11 @@
 // Salti in pista e uno di loro scia lì vicino: ti segue con gli occhi mentre sei in aria, e quando atterri dice la sua. Un salto grande: braccia al cielo. Uno piccolo: scuote la testa, oppure salta anche lui per farti vedere come si fa.
 // Se atterri per terra non esulta nessuno: di chi cade si occupa krampus-caduto.js. Chi sta al villaggio lo fa già: krampus-pubblico.js.
 // Qui c'è chi decide, senza grafica (prove/krampus-insalto.mjs). Usa il gancio della gara (k.gara, con segue e salto), o la gara stessa se ne sta facendo una.
-const { hypot, min, max } = Math
+import { lungo } from './comparse.js'
+const { hypot, abs, min, max } = Math
 
 /** vede: metri; conta: secondi in aria da cui è un salto; grande: secondi da cui è un gran salto; quanti: al massimo; stufo: secondi prima che lo stesso reagisca ancora. */
-export const INSALTO = { vede: 30, conta: .45, grande: 1, quanti: 2, stufo: 14 }
+export const INSALTO = { vede: 30, conta: .7, grande: 2.05 /* in discesa anche un saltello dura quasi due secondi */, davanti: 7, lato: 3, quanti: 2, stufo: 14 }
 
 export class InSalto {
   constructor(K) { this.K = K; let n = 3391; this.caso = K.caso === Math.random ? Math.random : () => (n = (n * 1664525 + 1013904223) >>> 0) / 4294967296; this.volo = 0; this.dopo = null }
@@ -33,7 +34,9 @@ export class InSalto {
   salta(k) { if (k.volo || k.v < 4 || this.K.M.bimbi(k.x, k.z, 14)) return false; k.volo = { vy: this.tra(2.1, 3), t: 0 }; return true }
   uno(k, G, dt, giu) {
     G.t += dt; if (k.stato !== 'scia' || k.nascosto || k.perso) { k.gara = null; return } const g = G.gesto; if (g && (g.t += dt) > g.dura) G.gesto = null
-    G.v = k.chi.scia * .9; G.sguardo += ((k.volo ? .1 : 1) - G.sguardo) * min(1, dt * 7)
+    const tu = this.K.tu, q = lungo(this.K.banda.via, tu.x, tu.z, k.s), d = k.s - q.s, v = this.K.accorge.v.v, lat = k.l - q.l // resta dove lo vedi: poco più avanti, e non dietro alla tua schiena
+    G.v = min(k.chi.scia * 1.1, max(3.5, v - (d - INSALTO.davanti) * .6)); if (d > -2 && abs(lat) < INSALTO.lato) { G.lato ??= abs(q.l + (lat < 0 ? -1 : 1) * INSALTO.lato) > 9 ? (lat < 0 ? 1 : -1) : lat < 0 ? -1 : 1; G.l = q.l + G.lato * (INSALTO.lato + .4) } else G.l = k.l
+    G.sguardo += ((k.volo ? .1 : 1) - G.sguardo) * min(1, dt * 7)
     if (G.fase === 'guarda') { if (G.t > 6 || giu || !this.volo && !this.dopo) k.gara = null; return }
     if (G.che && (G.poi -= dt) < 0) { const che = G.che; G.che = null; if (che !== 'salta') G.gesto = { nome: che, t: 0, dura: che === 'vince' ? 2.2 : 1.4, lato: 0 }; else if (this.salta(k)) G.poi = .8; else G.gesto = { nome: 'vince', t: 0, dura: 1.6, lato: 0 }; this.K.manda('insalto', k, { che }); G.fine = G.t + (che === 'salta' ? 2.8 : 2.4); G.ride = che === 'salta' }
     if (G.ride && !k.volo && !G.gesto && G.t > G.fine - 1.7) { G.ride = false; G.gesto = { nome: 'sfida', t: 0, dura: 1.5, lato: 1 } } // e adesso tu
