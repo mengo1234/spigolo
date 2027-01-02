@@ -130,12 +130,16 @@ export class VersoImpianto {
     serve = limita(serve, 0, Math.max(0, suolo + 3.1 - pos.y)) // sotto le tettoie ci sta ancora
     this.su2 = (this.su2 ?? 0) + (serve - (this.su2 ?? 0)) * (1 - Math.exp(-dt * 2.6)); pos.y += this.su2
   }
-  /** Steccati e reti bassi non fermano lo sguardo, ma la camera non ci deve entrare: quando ci passa accanto sta mezzo metro più su. */
+  /** Steccati e reti bassi non fermano lo sguardo, ma la camera non ci deve entrare: quando ci passa accanto sta mezzo metro più su. Dai pali alti si tiene di lato. */
   sopraSteccati(pos, dt) {
     let serve = 0; for (const q of this.bassi ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto <= 2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
-      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = q.ax + ex * k, z = q.az + ez * k, D = Math.hypot(pos.x - x, pos.z - z); if (D < 1.6) serve = Math.max(serve, (this.M.altezza(x, z) + q.alto + 0.6 - pos.y) * (1 - liscio(0.7, 1.6, D)))
+      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = q.ax + ex * k, z = q.az + ez * k, D = Math.hypot(pos.x - x, pos.z - z); if (D < 2.2) serve = Math.max(serve, (this.M.altezza(x, z) + q.alto + 0.6 - pos.y) * (1 - liscio(1, 2.2, D)))
     }
-    this.su3 = (this.su3 ?? 0) + (serve - (this.su3 ?? 0)) * (1 - Math.exp(-dt * 5)); pos.y += this.su3
+    // un palo alto non si scavalca: gli si passa di fianco
+    for (const q of this.fusti ??= (this.M.barriere?.lista ?? []).filter((q) => q.alto > 2 && !q.maglia && Math.hypot(q.bx - q.ax, q.bz - q.az) < 1.2 && Math.hypot(q.ax - this.chi.x, q.az - this.chi.z) < 40)) {
+      const ex = q.bx - q.ax, ez = q.bz - q.az, k = limita(((pos.x - q.ax) * ex + (pos.z - q.az) * ez) / (ex * ex + ez * ez || 1), 0, 1), x = pos.x - q.ax - ex * k, z = pos.z - q.az - ez * k, D = Math.hypot(x, z); if (D > 0.01 && D < 0.9) { pos.x += x / D * (0.9 - D); pos.z += z / D * (0.9 - D) }
+    }
+    this.su3 = (this.su3 ?? 0) + (serve - (this.su3 ?? 0)) * (1 - Math.exp(-dt * 8)); pos.y += this.su3
   }
   /** Quanto si può stare larghi di fianco alle seggiole prima del casotto o di un muro, metro per metro: la camera non ci entra. */
   spazio(s) {
