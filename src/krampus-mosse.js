@@ -3,6 +3,7 @@
 // partendo dalla posa e dalla velocità del momento: per questo si può cambiare idea a metà di qualunque cosa, anche con la mano già tesa.
 // Il peso si sposta sempre prima del passo. Le botte vere le fa reazione.js, la stessa di chi sta in pista e al rifugio.
 // Chi decide quando fare cosa sta altrove (krampus-giornata.js): da qui escono solo `chiedi`, `vai`, `siedi`, `sdraia`, `alza`, `urto`, `zuffa` e gli eventi.
+import { gareggia } from './krampus-gara-posa.js'
 import { AZIONI, B, liscio, ridi, vaga, vivo } from './movimenti.js'
 import { INDICE } from './persone-corpo.js'
 import { Reazione } from './reazione.js'
@@ -279,6 +280,7 @@ export class Mosse {
     piu(c, m, { sx: 24 + 9 * corre + 16 * S.su + 14 * S.botta + 20 * q - 10 * disteso, tx: -15 - 8 * corre - 8 * S.su - 6 * S.botta - 8 * q, bz: -.010 - .03 * corre + .16 * sin(q) - .04 * S.su, bx: dentro, sz: -p * 16 + 2.5 * vaga(this.t * .5, this.seme), brz: -p * 13, tz: p * 20, ty: p * 24, sy: -p * 12, broncio: .15 })
     // le braccia: larghe e avanti, quella di fuori più bassa; in aria si aprono per stare in equilibrio, e ondeggiano come può farlo uno così pesante
     for (const i of [0, 1]) { const s = i ? -1 : 1, f = s * p, n = vaga(this.t * .7, 3 + i + this.seme), A = S.su; arto(c, i, m, [s * 0 + .36 + .05 * n + .10 * A + .03 * corre, 1.05 - .04 * corre - .10 * f + .04 * n + .16 * A - .08 * S.botta, .30 + .06 * corre - .08 * A + .03 * f], [-.15, -.15, 1], [-.2, -1, .1], .55, [.95, -.25, -.55], 0) }
+    if (o.gara) gareggia(this, dt, m, o.gara, this.S)
     if (this.tiene) { T[B.R + 12] = .85; T[B.R + 13] = .7 }
     // i piedi sulle tavole: quello interno va un po' avanti e più in alto rispetto al corpo, quello che porta il peso è fuori
     for (const i of [0, 1]) { const f = c.piedi[i], s = i ? -1 : 1, M = S.monta[i], av = s * p * .10 * k, a = s * passo * k, X = o.x + a * cos_ + av * sin_, Z = o.z - a * sin_ + av * cos_, terra = alto || !c.suolo ? neve + alto - av * Math.tan(q) : c.suolo(X, Z) + (o.y != null ? o.y - c.suolo(o.x, o.z) : 0), J = this.sci[i]
