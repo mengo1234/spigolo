@@ -81,7 +81,7 @@ export class Accorge {
     const K = this.K, B = this.B, seduto = (k.stato === 'siede' || k.stato === 'mangia' || k.stato === 'parla') && !k.meta && !(k.sta?.piedi); if (seduto) return
     if (l < .62 && u.v > .5 && q.spinta <= 0) { q.spinta = 1.6; q.att = 1; K.lite.offende(k, min(.5, .2 * u.v)); if (k.rabbia > 2) k.rabbia = 2; K.manda('urtato', k, { x_: u.x / u.v, z_: u.z / u.v, forza: lim(u.v * .28, .25, 1.1) }) }
     if (k.fermo === 'passa') { // sta facendo posto: ci va, ti guarda passare, poi torna a quello che faceva
-      const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) p.fatto = B.va(k, p, dt, 1.1); else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto) { this.torna(k); q.poi = max(q.poi, 2) } return }
+      const p = k.largo_; k.largoT -= dt; if (p && !p.fatto) p.fatto = B.va(k, p, dt, 1.1); else { B.frena(k, dt); B.volta(k, dove, dt, 1.6) } if (k.largoT < 0 || l > 3.4 && p?.fatto && !p.tiene) { this.torna(k); q.poi = max(q.poi, 2) } return }
     if (k.fermo || this.scavalca(k) || u.v < .45 || u.v > 6 || l > 3.6 || !q.sente || q.att < .25 || q.deciso > this.t) return
     const t = ((k.x - tu.x) * u.x + (k.z - tu.z) * u.z) / (u.v * u.v); if (t < 0 || t > 1.7) return; const px = k.x - tu.x - u.x * t, pz = k.z - tu.z - u.z * t, m = hypot(px, pz); if (m > ACCORGE.tuo) return
     q.deciso = this.t + 5 + 4 * this.caso(); const bimbi = K.M.bimbi(k.x, k.z, ACCORGE.bimbi), b = K.b(k); if (!bimbi && b < 2 && this.caso() < I.duro * (k.meta ? .5 : 1)) { if (!k.meta) this.fa(k, 'braccia'); return } // non si sposta
