@@ -57,10 +57,21 @@ function semina(F, quanti) {
   for (let i = 0; i < n; i++) {
     const cerca = (i + caso()) / n * tot; while (t < nt - 1 && somma[t] < cerca) t++
     const a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2]; let u = caso(), v = caso(); if (u + v > 1) { u = 1 - u; v = 1 - v } const w = 1 - u - v, vicino = w > u ? (w > v ? a : c) : u > v ? b : c, r = caso(), va = Math.floor(caso() * 4), rr = caso()
+    let lunghezza = pelo[a * 4] * w + pelo[b * 4] * u + pelo[c * 4] * v
+    if (F.nome === 'volpe') {
+      // Radice in metri sul modello a riposo. Sfuma fra la gorgiera
+      // e il muso senza accorciare i baffi o i ciuffi della coda.
+      const y = F.da[1] + k * (P[a*3+1]*w + P[b*3+1]*u + P[c*3+1]*v)
+      const z = F.da[2] + k * (P[a*3+2]*w + P[b*3+2]*u + P[c*3+2]*v)
+      const { smoothstep } = THREE.MathUtils
+      const gola = smoothstep(z,.17,.225) * (1-smoothstep(z,.28,.33)) *
+        smoothstep(y,.21,.26) * (1-smoothstep(y,.35,.39))
+      lunghezza *= 1 - .4*gola
+    }
     for (let j = 0; j < 8; j++) { const o = i * 8 + j
       for (const q of ['position', 'normal', 'verso', 'uv']) { const W = tipi[q][1], f = fonte[q], da = q === 'normal' || q === 'verso' ? 4 : W; for (let e = 0; e < W; e++) g[q][o * W + e] = f[a * da + e] * w + f[b * da + e] * u + f[c * da + e] * v }
       for (const q of ['osso', 'peso']) for (let e = 0; e < 4; e++) g[q][o * 4 + e] = fonte[q][vicino * 4 + e]
-      g.pelo[o * 4] = pelo[a * 4] * w + pelo[b * 4] * u + pelo[c * 4] * v
+      g.pelo[o * 4] = lunghezza
       nastro[o * 4] = (j >> 1) / 3; nastro[o * 4 + 1] = j & 1 ? 1 : -1; nastro[o * 4 + 2] = r; nastro[o * 4 + 3] = va + 0.999 * rr }
     for (let j = 0; j < 3; j++) { const o = i * 8 + j * 2; idx.set([o, o + 1, o + 2, o + 1, o + 3, o + 2], i * 18 + j * 6) }
   }

@@ -594,7 +594,7 @@ function accompagna(dt) {
 function risalita(cambio) {
   const i = S.giro.salita?.imp ?? S.giro.arrivato
   if (cambio === 'sali') { S.risalite++; S.ancora = null; S.R.extra.gare.lascia(); S.R.extra.segnali.nascondi(); ombra?.esci(); fatto('risalita'); document.body.classList.add('seggiovia'); avviso(`${i.tipo === 'cabinovia' ? 'Cabinovia' : 'Seggiovia'} ${i.nome}`, 'info', 2600); voce.di('Si sale'); return }
-  document.body.classList.remove('seggiovia'); avviso(`In cima: ${i.nome}`, 'info', 2200)
+  document.body.classList.remove('seggiovia'); if (cambio === 'lascia') return; avviso(`In cima: ${i.nome}`, 'info', 2200)
 }
 $('salta').onclick = () => { if (S?.giro?.salita) saltaSalita(S.giro.salita) }
 

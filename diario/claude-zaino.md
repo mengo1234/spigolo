@@ -40,4 +40,6 @@
 - Foto del giro 53150856218 viste: zaino frugato a piedi, sci e tavola; gettone in mano a piedi e sugli sci; tazza alle labbra nei tre modi.
 - Lancio a piedi: il gomito era a 68 gradi quando la granata parte e si chiudeva a 45, perché il busto raggiungeva la mano. Strada della mano più avanti in `lancio.js`: 121 gradi, poi 146. Vale anche per le palle di neve. Prova nuova in `lancio-vivo.mjs`.
 - Cubo con gli sci: era la prova. Spostava lo sciatore prima che arrivasse il terreno e lo lasciava 25 m per aria; il gioco la quota la azzera da sé.
-- Lancio sugli sci e in tavola (voto 5): alla partenza il gomito era a 76 e 87 gradi, l'avambraccio arrivava in ritardo. Ora 102 e 108, e continua ad aprirsi. Da guardare nelle foto.
+- Lancio sugli sci e in tavola (voto 5): alla partenza il gomito era a 76 e 87 gradi, l'avambraccio arrivava in ritardo. Primo tentativo 102 e 108, ma `corpo-misure` ha trovato il gomito che scattava in tavola e la mano già in discesa: ora una strada per gli sci (98) e una per la tavola (96), senza scatti. Sul primo tentativo le foto del giro 53286348749 sono viste; su questa versione non ancora.
+- Giro 53286348749 verde, otto pose su otto: cubo preso anche con gli sci, nessuna caduta.
+- Unito `main` del 2 gennaio: in `lancio.js` restano il busto che si raddrizza e il braccio sinistro di Palle di neve, più il muro dietro e il braccio disteso dello zaino.

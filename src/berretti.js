@@ -13,7 +13,7 @@ import { Banco, caso } from './banco.js'
 import { tipografia, treTinte } from './sostanze.js'
 import { misura, occhiali, testa } from './caschi.js'
 import { colbacco, colbaccoPiano, corna, cornaPiano, tirolese } from './cappelli-festa.js'
-import { Pelle, ciuffo, fibra, pelo, pezzo, filato } from './copricapi.js'
+import { Pelle, ciuffo, fibra, pelo, peloPiano, pezzo, filato } from './copricapi.js'
 
 const PI = Math.PI, PI2 = PI * 2, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sfuma = (a, b, x) => { const t = lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
 const lin = (c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b] }
@@ -110,7 +110,7 @@ function lana(nome, C, seme) {
 // ───────── I berretti di maglia
 /** Una treccia: due capi che si scavalcano ogni 8 ferri. x: −1…1 nella colonna, y: ferri. Torna quanto sporge, 0…1. */
 const treccia = (x, y) => { const f = y / 8 * PI; let h = 0; for (const s of [0, PI]) { const c = 0.4 * Math.cos(f + s), sopra = 0.8 + 0.2 * Math.sin(f + s), q = (x - c) / 0.36; h = Math.max(h, sopra * Math.sqrt(Math.max(0, 1 - q * q))) } return Math.max(h, 0.42 * Math.exp(-(((Math.abs(x) - 0.93) / 0.07) ** 2))) }
-function berretto(G, T, C, d, seme) {
+function* berretto(G, T, C, d, seme) {
   const Q = QUALITA_CAPPELLI, P = new Pelle(), corto = T.corto ?? 0, giri = Math.round(Q.giri[d] * (T.trecce && d < 2 ? 1.5 : 1)), nodo = (a, v) => T.trecce ? treccia((((a / PI2 + 0.5) * T.trecce) % 1) * 2 - 1, v * 47) * sfuma(0.02, 0.22, v) : 0
   // il sacco: aderente all'orlo, più lento salendo; in cima le otto diminuzioni e la stoffa che si raccoglie
   const lento = (a, v) => { const su = 1 - v, dietro = Math.max(0, -Math.cos(a)); return 0.0048 - 0.0008 * dietro * sfuma(0.7, 1, v) + T.cima * sfuma(0.12, 0.72, su) + (T.alto ?? 0) * sfuma(0.8, 0.12, v) + 0.0068 * nodo(a, v) + (T.risvolto ? 0 : 0.0042 * Math.max(0, Math.cos(a)) ** 0.6 * sfuma(0.3, 0.7, v)) + (T.dietro ?? 0) * dietro ** 1.5 * Math.exp(-(((v - 0.56) / 0.2) ** 2))
@@ -174,7 +174,7 @@ function berretto(G, T, C, d, seme) {
   }
   const righe = 47
   const dove = (u) => (u - 0.5) * PI2, uv = (u, r) => [u * PUNTI / 8, -r / 8]
-  P.stendi(giri, Math.round(Q.file[d] * (T.trecce && d < 2 ? 2 : 1)), (u, v) => sacco(dove(u), v), (u, v) => uv(u, v * righe), (u, v) => { const o = (T.trecce ? 1 - 0.5 * sfuma(0.02, 0.22, v) * (1 - nodo(dove(u), v)) ** 1.5 : 1) * (T.risvolto ? 1 - 0.45 * Math.exp(-(((v - (1 - T.risvolto / 0.2)) / 0.03) ** 2)) : 1); return [o, o, o] }, { giro: true })
+  yield* P.stendiPiano(giri, Math.round(Q.file[d] * (T.trecce && d < 2 ? 2 : 1)), (u, v) => sacco(dove(u), v), (u, v) => uv(u, v * righe), (u, v) => { const o = (T.trecce ? 1 - 0.5 * sfuma(0.02, 0.22, v) * (1 - nodo(dove(u), v)) ** 1.5 : 1) * (T.risvolto ? 1 - 0.45 * Math.exp(-(((v - (1 - T.risvolto / 0.2)) / 0.03) ** 2)) : 1); return [o, o, o] }, { giro: true })
   // L’etichetta comprime appena le coste. Bordo, fibre e cucitura usano lo
   // stesso profilo, anche sulle coste laterali più inclinate.
   function costa(a, h, e, rialzo = 0) {
@@ -202,9 +202,9 @@ function berretto(G, T, C, d, seme) {
         return b+.5*t*(c-a+t*(2*a-5*b+4*c-e+t*(3*(b-c)+e-a)))
       })
     }
-    P.stendi(giri, nv, (u, v) => costa(dove(u), ...pr(v)),
+    yield* P.stendiPiano(giri, nv, (u, v) => costa(dove(u), ...pr(v)),
       (u, v) => { const [h] = pr(v); return uv(u, FASCIA + 1 + (1 - h) * 13) }, (u, v) => { const c = Math.abs(((u * coste) % 1) * 2 - 1), o = 1 - 0.5 * c ** 5; return [o, o, o] }, { giro: true })
-  } else { const o = 0.0032; P.stendi(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0030 + 0.0012 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
+  } else { const o = 0.0032; yield* P.stendiPiano(giri, [10, 6, 3][d], (u, v) => { const a = dove(u), g = v * PI2, s = lungo(angoli, a) - 0.012; return suTesta(a, s + Math.sin(g) * o * 5.2 + 0.014, 0.0030 + 0.0012 * Math.max(0, Math.cos(a)) ** 0.6 + Math.cos(g) * o) }, (u, v) => uv(u, FASCIA + 2 + v * 6), null, { giro: true }) } // l'orlo a tubolare
   const peli = [], nappe = [], tinte = [C.base, C.secondo, C.terzo].map(lin)
   if (T.orecchie) for (const l of [1, -1]) { // i paraorecchi con la treccia
     const a0 = l * 1.62, y0 = orlo(a0, corto) + 0.012, alto = 0.082, largo = (v) => 0.047 * Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.25) / 0.75) ** 2.6)) + 0.002, p = (u, v, e) => { const y = y0 - v * alto, az = a0 + (u - 0.5) * 2 * largo(v) / 0.1; const q = versoY(az, Math.max(-0.075, y)), r = Math.sin(q) * raggio(az, q) + e + .0022; return [Math.sin(az) * r, y, -Math.cos(az) * r] }
@@ -214,11 +214,11 @@ function berretto(G, T, C, d, seme) {
       return p(u, v, (d === 2 ? .0060 : .0048) + s * .0024 * Math.sqrt(Math.max(0, 1 - bordo ** 8)))
     }
     for (const [s, k] of [[1, 1], [-1, .55]]) {
-      P.stendi(lati, file, (u, v) => orlato(u, v, s),
+      yield* P.stendiPiano(lati, file, (u, v) => orlato(u, v, s),
         (u, v) => [(1.5 - u * 2) * 20 / 8, -(FASCIA + 1 + v * 14) / 8],
         () => [k, k, k], { rovescia: s < 0 })
     }
-    if (d < 2) {
+    yield; if (d < 2) {
       // La passamaneria termina nel nodo in cima alla treccia.
       const giu = p(.5, 1, .0048), n = d ? 33 : 46
       nappe.push(giu)
@@ -243,14 +243,14 @@ function berretto(G, T, C, d, seme) {
       ciuffo(peli, passo(1.086, 0, 0), .02, d ? 90 : 420, tinte, d ? .004 : .0017)
     }
   }
-  pezzo(G, P.forma(), lana(T.disegno, C, seme))
+  yield; const stoffa = P.forma(); yield; pezzo(G, stoffa, lana(T.disegno, C, seme)); yield
   if (T.pompon) { const cima = sacco(0, 0), O = [cima[0], cima[1] + T.pompon * 0.72, cima[2]], n = Q.pompon[d], palla = new Pelle(), col = lin(C.pompon ?? C.secondo)
     if (d < 2) G.userData.lanaMobile = { cima, r:T.pompon, nappe }
     ciuffo(peli, O, T.pompon * 1.08, n, [C.pompon ?? C.secondo, C.pompon ?? C.secondo, C.pompon ?? C.terzo].map(lin), d ? 0.0056 : 0.0021)
     if (n) {
       apriFili(peli, n, T.pompon, seme)
       const r = T.pompon * .66
-      palla.stendi([20, 14][d], [12, 8][d], (u, v) => [
+      yield; palla.stendi([20, 14][d], [12, 8][d], (u, v) => [
         O[0] + Math.cos(u * PI2) * Math.sin(v * PI) * r,
         O[1] + Math.cos(v * PI) * r,
         O[2] + Math.sin(u * PI2) * Math.sin(v * PI) * r
@@ -258,8 +258,9 @@ function berretto(G, T, C, d, seme) {
     } else sagomaPompon(palla, O, T.pompon, col, seme)
     pezzo(G, palla.forma(), fibra())
   }
-  peluria(peli, Q.peluria[d], (i) => { const a = (caso(i, 21) - .5) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => costa(a, h, .01245, e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => sacco(a, v, e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
-  if (peli.length) pezzo(G, pelo(peli), fibra(), d === 0)
+  yield* peluria(peli, Q.peluria[d], (i) => { const a = (caso(i, 21) - .5) * PI2, v = Math.sqrt(caso(i, 22)); if (T.risvolto && v > 0.72) { const h = (v - 0.72) / 0.28; return [(e) => costa(a, h, .01245, e), tinte[SCHEMI[T.disegno](0, FASCIA + 5)]] } return [(e) => sacco(a, v, e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * righe))]] })
+  if (peli.length) pezzo(G, yield* peloPiano(peli), fibra(), d === 0)
+  yield
   // l'etichetta di stoffa cucita sul risvolto
   if (d < 2 && T.risvolto) {
     const B = new Banco(2 - d)
@@ -268,7 +269,7 @@ function berretto(G, T, C, d, seme) {
     G.add(finito(B.maglia(false)))
   }
 }
-function peluria(peli, n, f) { for (let i = 0; i < n; i++) { const [p, c] = f(i), a = p(0), b = p(0.01); peli.push({ p: a, d: [0, 1, 2].map((k) => (b[k] - a[k]) * 100 + (caso(i, 23 + k) - 0.5) * 2.4), l: 0.0025 + 0.004 * caso(i, 27), w: 0.0002, c: c.map((x) => Math.min(1, x * 1.2 + 0.01)), giu: [0, (caso(i, 28) - 0.6) * 0.003, 0] }) } }
+function* peluria(peli, n, f) { for (let i = 0; i < n; i++) { if (i % 800 === 0) yield; const [p, c] = f(i), a = p(0), b = p(0.01); peli.push({ p: a, d: [0, 1, 2].map((k) => (b[k] - a[k]) * 100 + (caso(i, 23 + k) - 0.5) * 2.4), l: 0.0025 + 0.004 * caso(i, 27), w: 0.0002, c: c.map((x) => Math.min(1, x * 1.2 + 0.01)), giu: [0, (caso(i, 28) - 0.6) * 0.003, 0] }) } }
 const finito = (m) => { m.userData.finito = true; return m }
 const MARCHI = ['CIMA', 'LARICE', 'BORA']
 function etichetta(B, p, n = 0) {
@@ -283,9 +284,9 @@ function etichetta(B, p, n = 0) {
 }
 
 // ───────── La fascia: due strati di maglia, più alta sulle orecchie
-function fascia(G, T, C, d, seme) {
+function* fascia(G, T, C, d, seme) {
   const P = new Pelle(), Q = QUALITA_CAPPELLI, mezzo = (a) => { const c = Math.cos(davanti(a)); return .0025 + (c > 0 ? .030 : .005) * c * c } /* il bordo di sopra è in piano, quello di sotto scende sulle orecchie: come pressioneLana() in filamenti.js */, alto = (a) => .022 + .016 * Math.exp(-(((davanti(a) - 1.6) / .7) ** 2)) + .004 * Math.max(0, Math.cos(davanti(a))), nv = [30, 18, 8][d]
-  P.stendi(Q.giri[d], nv, (u, v) => {
+  yield* P.stendiPiano(Q.giri[d], nv, (u, v) => {
     const a = (u - .5) * PI2, g = v * PI2, c = Math.cos(g), s = Math.sin(g)
     const h = Math.sign(c) * Math.abs(c) ** .42, k = Math.sign(s) * Math.abs(s) ** .6
     const y = mezzo(a) + h * alto(a)
@@ -295,8 +296,8 @@ function fascia(G, T, C, d, seme) {
     const r = .0044 + .0036 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + k * .0032 - .0034 * sfuma(-.35, -1, h) * sfuma(.5, 1.1, davanti(a)) + (.0007 * Math.sin(a * 9 + seme) + costa + chiusura) * Math.max(0, k)
     return suTesta(a, versoY(a, y), r)
   }, (u, v) => [u * PUNTI / 8, -(v < 0.5 ? v * 2 * 21 : 21 + (v - 0.5) * 4) / 8], (u, v) => (v < 0.5 ? [1, 1, 1] : [0.5, 0.5, 0.5]), { giro: true, rovescia: false })
-  pezzo(G, P.forma(), lana(T.disegno, C, seme))
-  const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin); peluria(peli, Q.peluria[d] >> 1, (i) => { const a = caso(i, 21) * PI2, v = caso(i, 22); return [(e) => suTesta(a, versoY(a, mezzo(a) + (1 - 2 * v) * alto(a)), 0.0084 * (1 - (2 * v - 1) ** 6) + e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * 21))]] }); if (peli.length) pezzo(G, pelo(peli), fibra(), false)
+  yield; const stoffa = P.forma(); yield; pezzo(G, stoffa, lana(T.disegno, C, seme)); yield
+  const peli = [], tinte = [C.base, C.secondo, C.terzo].map(lin); yield* peluria(peli, Q.peluria[d] >> 1, (i) => { const a = caso(i, 21) * PI2, v = caso(i, 22); return [(e) => suTesta(a, versoY(a, mezzo(a) + (1 - 2 * v) * alto(a)), 0.0084 * (1 - (2 * v - 1) ** 6) + e), tinte[SCHEMI[T.disegno](Math.floor((a / PI2 + 0.5) * PUNTI), Math.floor(v * 21))]] }); if (peli.length) pezzo(G, yield* peloPiano(peli), fibra(), false)
   if (d < 2) { const B = new Banco(2 - d); etichetta(B, (u, v, e) => { const a = -1.9 + (u - 0.5) * 0.28; return suTesta(a, versoY(a, mezzo(a) + 0.010 - v * 0.02), .0094 + .0016 * Math.exp(-(((davanti(a) - 1.57) / .3) ** 2)) + e + .0007 * Math.sin(a * 9 + seme)) }, 1); G.add(finito(B.maglia(false))) }
 }
 
@@ -504,12 +505,15 @@ export function abbinaCappello(n, { tipo = null } = {}) {
 /** Quelli da festa stanno in src/cappelli-festa.js: non si pescano a caso, li mette solo il guardaroba. */
 const FESTA = { tirolese: [tirolese, '#2c4030', '#8c1d1a', '#d9b45a'], colbacco: [colbacco, '#5a3f2a', '#5c2a22', '#3a2718'], corna: [corna, '#eeeae2', '#1a1714', '#d9a0a0'] }
 /** Lo stesso di cappello(), a passi: i cappelli di pelo costano troppo per un quadro solo. */
-export function* cappelloPiano(tipo, colori = {}, dettaglio = 0) { const f = { colbacco: colbaccoPiano, corna: cornaPiano }[tipo]; if (!f) return cappello(tipo, colori, dettaglio); const [, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); yield* f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); return chiudi(G, tipo, dettaglio) }
+export function* cappelloPiano(tipo, colori = {}, dettaglio = 0) { const f = { colbacco: colbaccoPiano, corna: cornaPiano }[tipo]; if (!f) return FESTA[tipo] ? cappello(tipo, colori, dettaglio) : yield* dilana(tipo, colori, dettaglio); const [, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); yield* f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); return chiudi(G, tipo, dettaglio) }
 const chiudi = (G, tipo, dettaglio) => { G.traverse((o) => { o.userData.finito = true }); return Object.assign(G, { userData: Object.assign(G.userData, { tipo, dettaglio, libera: () => G.traverse((o) => o.geometry?.dispose()) }) }) }
 export function cappello(tipo = 'pompon', colori = {}, dettaglio = 0) {
   if (FESTA[tipo]) { const [f, base, secondo, terzo] = FESTA[tipo], G = new THREE.Group(); f(G, { base, secondo, terzo, ...colori }, dettaglio, colori.seme ?? 1); return chiudi(G, tipo, dettaglio) }
+  const g = dilana(tipo, colori, dettaglio); let q = g.next(); while (!q.done) q = g.next(); return q.value
+}
+function* dilana(tipo, colori, dettaglio) {
   const k = CAPPELLI[tipo] ? tipo : 'pompon', T = CAPPELLI[k], D = DI_CASA[k], C = { base: D[0], secondo: D[1], terzo: D[2], ...colori }, G = new THREE.Group(), seme = colori.seme ?? 1
-  if (k === 'cappellino') cappellino(G, T, C, dettaglio); else if (k === 'cappuccio') cappuccio(G, T, C, dettaglio); else (k === 'fascia' ? fascia : berretto)(G, T, C, dettaglio, seme)
+  if (k === 'cappellino') cappellino(G, T, C, dettaglio); else if (k === 'cappuccio') cappuccio(G, T, C, dettaglio); else yield* (k === 'fascia' ? fascia : berretto)(G, T, C, dettaglio, seme)
   G.traverse((o) => { o.userData.finito = true }); Object.assign(G.userData, { tipo: k, dettaglio })
   /** Libera forme e schemi; la trama, comune a tutti, resta. */
   G.userData.libera = () => G.traverse((o) => { o.geometry?.dispose(); if (o.material?.userData.schema) { o.material.userData.schema.dispose(); o.material.dispose() } }); return G

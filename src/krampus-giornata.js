@@ -183,9 +183,9 @@ export class Banda {
     if (k.cerca) return this.vaAPrendere(k, dt)
     if (!k.meta && k.stato === 'torna' && !k.inFondo) this.manda(k, [this.P.arrivo])
     if (!k.meta) { this.frena(k, dt); if (k.perso) return; const q = k.sta; if (q && k.v < 0.05) { const a = Math.min(1, dt * 4); k.x += (q.x - k.x) * a; k.z += (q.z - k.z) * a } // l'ultimo palmo, fino al posto esatto
-      if (k.stato === 'park' && k.guarda_ && this.t > k.guardaFino) return this.rampa(k); if (k.gira !== undefined) this.volta(k, k.gira, dt); return }
+      if (k.stato === 'park' && k.guarda_ && this.t > k.guardaFino) return this.rampa(k); if ((k.verso_ ?? k.gira) !== undefined) this.volta(k, k.verso_ ?? k.gira, dt, k.verso_ === undefined ? 2.1 : 1.5); return }
     if (k.salta_) return this.giuDalSalto(k, dt)
-    if ((k.rivedi = (k.rivedi ?? 0) - dt) < 0) { k.rivedi = 0.7; if (!k.capanna && this.sviato(k)) { const [M, ...L] = this.attorno(k, k.meta, false); k.meta = M; k.strada.unshift(...L) } }
+    if ((k.rivedi = (k.rivedi ?? 0) - dt) < 0) { k.rivedi = 0.7; if (!k.capanna && this.sviato(k)) { const [M, ...L] = this.attorno(k, k.meta, false); k.meta = M; k.strada.unshift(...L) } const G = !k.capanna && this.intorno?.giro(k, k.meta); if (G) { k.strada.unshift(...G.slice(1), k.meta); k.meta = G[0] } }
     if (!this.va(k, k.meta, dt, 1, k.strada.length > 0 && !k.meta.sosta)) return
     if (k.strada.length) { if (k.meta.sosta) { k.aspetta = k.meta.sosta; k.gira = k.meta.giro } k.meta = k.strada.shift(); return }
     const giro = k.meta.giro, dopo = k.dopo; k.gira = giro; k.sta = dopo === 'rampa' || dopo === 'pista' || dopo === 'scia' || k.stato === 'torna' ? null : k.meta; k.meta = null
@@ -272,7 +272,7 @@ export class Banda {
     const dx = M.x - k.x, dz = M.z - k.z, l = Math.hypot(dx, dz); if (passa && l < (M.giusto ? 0.45 : M.stretto ? 0.75 : 0.7 + 0.8 * k.v)) return true // un punto del giro: ci si passa accanto senza fermarsi
     if (l < 0.35) { k.v = 0; if (l > 0.02) { k.x += dx * Math.min(1, dt * 4); k.z += dz * Math.min(1, dt * 4) } return true }
     const fuori = this.volta(k, Math.atan2(dx, -dz) + this.scansa(k, dx / l, dz / l, l), dt), g = (this.quota(k.x, k.z) - this.quota(k.x + dx / l * 6, k.z + dz / l * 6)) / 6, lungo = k.stato !== 'siede' && l > 25, sci = lungo || k.stato === 'torna' && g > 0.03, base = sci ? lim(k.chi.passo * (l > 60 ? 2.1 : 1.5) * (1 - lim(-g * 0.8, 0, 0.25)) + 34 * Math.max(0, g), k.chi.passo, k.stato === 'park' ? 10 : k.chi.scia) : k.chi.passo
-    const v = Math.min(Math.min(base * fretta, Math.max(base, k.chi.scia * 0.8)) * lim(1.25 - fuori * 0.8, 0.12, 1), fuori > 0.5 ? 0.4 + l * 0.7 : 99, passa ? 99 : Math.sqrt(2 * 1.6 * l) * 0.8 + 0.12) * this.cede(k, dt); k.v += lim(v - k.v, -2.6 * dt, 1.5 * dt); k.x += Math.sin(k.rotta) * k.v * dt; k.z -= Math.cos(k.rotta) * k.v * dt; k.sci = !!sci; return false
+    const v = Math.min(Math.min(base * fretta, Math.max(base, k.chi.scia * 0.8)) * lim(1.25 - fuori * 0.8, 0.12, 1), fuori > 0.5 ? 0.4 + l * 0.7 : 99, passa ? 99 : Math.sqrt(2 * 1.6 * l) * 0.8 + 0.12) * this.cede(k, dt) * (sci ? 1 : k.fatica ?? 1); k.v += lim(v - k.v, -2.6 * dt, 1.5 * dt); const x = k.x + Math.sin(k.rotta) * k.v * dt, z = k.z - Math.cos(k.rotta) * k.v * dt; if (this.intorno) this.intorno.muovi(k, x, z); else { k.x = x; k.z = z } k.sci = !!sci; return false
   }
 
   /** Precedenza: chi viene dopo nell'elenco rallenta e lascia passare, ma mai per più di tre secondi. Così davanti a una porta stretta si entra uno alla volta. */
@@ -302,15 +302,15 @@ export class Banda {
   strade(da, L) { return L.flatMap((q, i) => this.attorno(i ? L[i - 1] : da, q, false)) }
   /** Verso qualcuno che si muove: il giro si rifà ogni mezzo secondo. */
   verso(k, M, dt, fretta) {
-    if (!k.via_ || (k.via_.t -= dt) < 0) k.via_ = { t: 0.5, L: this.attorno(k, M) }
+    if (!k.via_ || (k.via_.t -= dt) < 0) { const L = this.attorno(k, M), G = this.intorno?.giro(k, L[0]); k.via_ = { t: 0.5, L: G ? [...G, ...L] : L } }
     const V = k.via_.L; if (V.length > 1) { if (this.va(k, V[0], dt, V[0].stretto ? Math.min(fretta, 1.15) : fretta, true)) V.shift(); return false } return this.va(k, M, dt, fretta)
   }
   /** Un punto è dentro quel muro? */
   dentro(m, q) { const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.3 && Math.abs(w) < m.d / 2 + 0.3 }
   /** Qui si può stare in piedi: né dentro un muro né nel fuoco o sulla tavola. */
-  libero(x, z, m_ = 0.35) { return !this.P.muri.some((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + m_ && Math.abs(w) < m.d / 2 + m_ }) }
+  libero(x, z, m_ = 0.35) { return !this.P.muri.some((m) => { const [u, w] = versoLocale(m, x, z); return Math.abs(u) < m.w / 2 + m_ && Math.abs(w) < m.d / 2 + m_ }) && (this.intorno?.posto(x, z) ?? true) }
   /** Chi ha un altro davanti gli passa di fianco, tutti dallo stesso lato: così due che si incrociano non si bloccano. */
-  scansa(k, tx, tz, l) { if (l < 1.4 || k.cerca) return 0; let a = 0; for (const q of this.L) { if (q === k || q.nascosto) continue; const dx = q.x - k.x, dz = q.z - k.z, u = dx * tx + dz * tz, w = dx * tz - dz * tx; if (u < 0.1 || u > 1.6 + 0.5 * k.v || u > l - 0.6 || Math.abs(w) > 0.85) continue; a = Math.max(a, 0.75 * (1 - Math.abs(w) / 0.85) + 0.2) }
+  scansa(k, tx, tz, l) { if (l < 1.4 || k.cerca) return 0; const foga = k.lite?.token > 0 && k.lite.ruolo === 'addosso' /* chi ti insegue in una lite si fa largo fra i curiosi: girando attorno a tutti ti perdeva */; let a = 0; for (const q of this.tu ? [...this.L, this.tu] : this.L) { if (q === k || q.nascosto || q === this.tu && k.fase) continue; const dx = q.x - k.x, dz = q.z - k.z, u = dx * tx + dz * tz, w = dx * tz - dz * tx; if (u < 0.1 || u > 1.6 + 0.5 * k.v || u > l - 0.6 || Math.abs(w) > (foga ? 0.5 : 0.85) || foga && u > 1.1) continue; a = Math.max(a, foga ? 0.45 : 0.75 * (1 - Math.abs(w) / 0.85) + 0.2) }
     const g = Math.atan2(tx, -tz), libero = (s) => { const q = { x: k.x + 1.1 * Math.sin(g + s), z: k.z - 1.1 * Math.cos(g + s) }; return !this.P.muri.some((m) => { if (!s && m.id || Math.abs(m.x - q.x) + Math.abs(m.z - q.z) > m.w + m.d + 1) return false; const [u, w] = versoLocale(m, q.x, q.z); return Math.abs(u) < m.w / 2 + 0.25 && Math.abs(w) < m.d / 2 + 0.25 }) }; if (!a) { if (libero(0)) return 0; a = 0.8 } return libero(a) ? a : libero(-a) ? -a : 0 }
 
   /** L'orologio del gioco è saltato avanti (la notte, un altro giorno): i bisogni vanno avanti lo stesso, e chi era fuori è a casa. */
